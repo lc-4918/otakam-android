@@ -9,27 +9,52 @@ import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Les dossiers. Les lectures ignorent les tombstones (`deletedAt`). Les ecritures ne s'appellent que depuis
+ * [com.tunturo.app.data.repo.LibraryWrites] : chacune pose la date du champ touche, `updatedAt` et
+ * `pendingSync` (verifie par DaoWritesTest).
+ */
 @Dao
 interface FolderDao {
-    @Query("SELECT * FROM folders ORDER BY sortOrder, name") fun all(): Flow<List<FolderEntity>>
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(f: FolderEntity): Long
-    @Update suspend fun update(f: FolderEntity)
-    @Delete suspend fun delete(f: FolderEntity)
-    @Query("UPDATE folders SET name=:name WHERE id=:id") suspend fun rename(id: Long, name: String)
-    @Query("UPDATE folders SET parentId=:parentId WHERE id=:id") suspend fun move(id: Long, parentId: Long?)
-    @Query("UPDATE folders SET sortOrder=:o WHERE id=:id") suspend fun setSort(id: Long, o: Int)
+    @Query("SELECT * FROM folders WHERE deletedAt IS NULL ORDER BY sortKey, name") fun all(): Flow<List<FolderEntity>>
+    @Query("SELECT * FROM folders WHERE id=:id") suspend fun byIdIncludingDeleted(id: Long): FolderEntity?
+    @Insert suspend fun insert(f: FolderEntity): Long
+    @Query("UPDATE folders SET name=:name, nameUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0) WHERE id=:id")
+    suspend fun rename(id: Long, name: String, now: Long)
+    @Query("UPDATE folders SET parentId=:parentId, sortKey=:sortKey, positionUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0) WHERE id=:id")
+    suspend fun place(id: Long, parentId: Long?, sortKey: String, now: Long)
+    @Query("SELECT MAX(sortKey) FROM folders WHERE parentId IS :parentId AND deletedAt IS NULL AND sortKey != ''")
+    suspend fun maxSortKey(parentId: Long?): String?
+    @Query("SELECT MIN(sortKey) FROM folders WHERE parentId IS :parentId AND deletedAt IS NULL AND sortKey != ''")
+    suspend fun minSortKey(parentId: Long?): String?
+    @Query("SELECT MIN(sortKey) FROM folders WHERE parentId IS :parentId AND deletedAt IS NULL AND sortKey > :after")
+    suspend fun minSortKeyAfter(parentId: Long?, after: String): String?
+    @Query("SELECT * FROM folders WHERE parentId IS :parentId AND deletedAt IS NULL")
+    suspend fun children(parentId: Long?): List<FolderEntity>
+    @Query("UPDATE folders SET deletedAt=:now, updatedAt=:now, pendingSync=(localOnly=0) WHERE id=:id")
+    suspend fun markDeleted(id: Long, now: Long)
+    @Query("DELETE FROM folders WHERE id=:id") suspend fun erase(id: Long)
+    @Query("UPDATE folders SET localOnly=1, pendingSync=0 WHERE id=:id") suspend fun markLocalOnly(id: Long)
+    /** Les tombstones deja envoyees, plus vieilles que [before] : le serveur les a purgees aussi. */
+    @Query("DELETE FROM folders WHERE deletedAt IS NOT NULL AND deletedAt < :before AND pendingSync=0")
+    suspend fun purgeSentTombstones(before: Long)
 }
 
+/** Les couches. Memes regles que [FolderDao]. `visible` et `slopeColored` restent locaux : sans date. */
 @Dao
 interface LayerDao {
-    @Query("SELECT * FROM layers ORDER BY name") fun all(): Flow<List<LayerEntity>>
-    @Query("SELECT * FROM layers WHERE id=:id") suspend fun byId(id: Long): LayerEntity?
+    @Query("SELECT * FROM layers WHERE deletedAt IS NULL ORDER BY name") fun all(): Flow<List<LayerEntity>>
+    @Query("SELECT * FROM layers WHERE id=:id AND deletedAt IS NULL") suspend fun byId(id: Long): LayerEntity?
+    @Query("SELECT * FROM layers WHERE id=:id") suspend fun byIdIncludingDeleted(id: Long): LayerEntity?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(l: LayerEntity): Long
+    /** Une ligne entiere : seulement depuis LibraryWrites, qui date les champs changes. */
     @Update suspend fun update(l: LayerEntity)
-    @Delete suspend fun delete(l: LayerEntity)
-    @Query("UPDATE layers SET name=:name WHERE id=:id") suspend fun rename(id: Long, name: String)
-    @Query("UPDATE layers SET folderId=:folderId WHERE id=:id") suspend fun move(id: Long, folderId: Long?)
-    @Query("UPDATE layers SET schemaJson=:schema WHERE id=:id") suspend fun updateSchema(id: Long, schema: String)
+    @Query("UPDATE layers SET name=:name, nameUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
+    suspend fun rename(id: Long, name: String, now: Long)
+    @Query("UPDATE layers SET folderId=:folderId, sortKey=:sortKey, positionUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
+    suspend fun place(id: Long, folderId: Long?, sortKey: String, now: Long)
+    @Query("UPDATE layers SET schemaJson=:schema, geometryUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
+    suspend fun updateSchema(id: Long, schema: String, now: Long)
     @Query("UPDATE layers SET visible=:v WHERE id=:id") suspend fun setVisible(id: Long, v: Boolean)
     /**
      * La visibilite de toutes les couches de ces dossiers, en UNE requete : la liste ne se reemet qu'une fois,
@@ -38,11 +63,25 @@ interface LayerDao {
      */
     @Query("UPDATE layers SET visible=:visible WHERE folderId IN (:folderIds)")
     suspend fun setVisibleInFolders(folderIds: Collection<Long>, visible: Boolean)
-    @Query("UPDATE layers SET sortOrder=:o WHERE id=:id") suspend fun setSort(id: Long, o: Int)
-    @Query("UPDATE layers SET color=:c WHERE id=:id") suspend fun setColor(id: Long, c: String)
+    @Query("UPDATE layers SET color=:c, colorUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
+    suspend fun setColor(id: Long, c: String, now: Long)
     @Query("UPDATE layers SET slopeColored=:on WHERE id=:id") suspend fun setSlopeColored(id: Long, on: Boolean)
-    @Query("SELECT color FROM layers WHERE folderId IS :folderId") suspend fun colorsInFolder(folderId: Long?): List<String>
-    @Query("SELECT COALESCE(MAX(sortOrder),0) FROM layers WHERE folderId IS :folderId") suspend fun maxSort(folderId: Long?): Int
+    @Query("SELECT color FROM layers WHERE folderId IS :folderId AND deletedAt IS NULL")
+    suspend fun colorsInFolder(folderId: Long?): List<String>
+    @Query("SELECT MAX(sortKey) FROM layers WHERE folderId IS :folderId AND deletedAt IS NULL AND sortKey != ''")
+    suspend fun maxSortKey(folderId: Long?): String?
+    @Query("SELECT MIN(sortKey) FROM layers WHERE folderId IS :folderId AND deletedAt IS NULL AND sortKey != ''")
+    suspend fun minSortKey(folderId: Long?): String?
+    @Query("SELECT MIN(sortKey) FROM layers WHERE folderId IS :folderId AND deletedAt IS NULL AND sortKey > :after")
+    suspend fun minSortKeyAfter(folderId: Long?, after: String): String?
+    @Query("SELECT * FROM layers WHERE folderId IS :folderId AND deletedAt IS NULL")
+    suspend fun children(folderId: Long?): List<LayerEntity>
+    @Query("UPDATE layers SET deletedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
+    suspend fun markDeleted(id: Long, now: Long)
+    @Query("DELETE FROM layers WHERE id=:id") suspend fun erase(id: Long)
+    @Query("UPDATE layers SET localOnly=1, pendingSync=0 WHERE id=:id") suspend fun markLocalOnly(id: Long)
+    @Query("DELETE FROM layers WHERE deletedAt IS NOT NULL AND deletedAt < :before AND pendingSync=0")
+    suspend fun purgeSentTombstones(before: Long)
 }
 
 @Dao

@@ -25,7 +25,7 @@ object FolderExport {
         val visited = HashSet<Long>()
         fun visit(id: Long, prefix: String) {
             if (!visited.add(id)) return   // un cycle (que le deplacement interdit) ne doit pas figer l'export
-            layers.filter { it.folderId == id }.sortedBy { it.sortOrder }.forEach { layer ->
+            layers.filter { it.folderId == id }.sortedBy { it.sortKey }.forEach { layer ->
                 val base = GpxWriter.safeName(layer.name)
                 var path = "$prefix$base.$extension"
                 var n = 2
@@ -33,7 +33,7 @@ object FolderExport {
                 result += Entry(path, layer)
             }
             val segments = HashSet<String>()
-            folders.filter { it.parentId == id }.sortedBy { it.sortOrder }.forEach { child ->
+            folders.filter { it.parentId == id }.sortedBy { it.sortKey }.forEach { child ->
                 val base = GpxWriter.safeName(child.name, "dossier")
                 var segment = base
                 var n = 2

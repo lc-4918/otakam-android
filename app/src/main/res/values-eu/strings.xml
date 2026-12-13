@@ -808,7 +808,6 @@
     <string name="watch_send_channel_name">Erlojurako bidalketa</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recordings_folder_name">Nire ibilbideak</string>
     <string name="recording_default_name">Ibilbidea</string>
     <string name="recording_action_record">Grabatu ibilbidea</string>
     <string name="recording_action_pause">Grabaketa eten edo amaitu</string>

@@ -810,7 +810,6 @@
     <string name="watch_send_channel_name">Envoi à la montre</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recordings_folder_name">Mes parcours</string>
     <string name="recording_default_name">Parcours</string>
     <string name="recording_action_record">Enregistrer le parcours</string>
     <string name="recording_action_pause">Mettre en pause ou terminer l\'enregistrement</string>

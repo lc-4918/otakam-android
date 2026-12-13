@@ -245,7 +245,7 @@ class TunturoRepositoryTest {
     /** Etat d'une installation neuve : ni drapeau, ni dossier Demo. */
     private suspend fun installationNeuve() {
         ctx.getSharedPreferences("demo_prefs", android.content.Context.MODE_PRIVATE).edit().clear().commit()
-        dossiersDemo().forEach { db.folders().delete(it) }
+        dossiersDemo().forEach { db.folders().erase(it.id) }
         db.settings().upsert((db.settings().get() ?: SettingsEntity()).copy(demoSeeded = false))
     }
 
@@ -278,9 +278,46 @@ class TunturoRepositoryTest {
     @Test fun `une demo supprimee ne revient pas`() = runTest {
         installationNeuve()
         repo.ensureSeed()
-        dossiersDemo().forEach { db.folders().delete(it) }
+        dossiersDemo().forEach { db.folders().erase(it.id) }
         reglagesReecrits()
         repo.ensureSeed()
         assertEquals(0, dossiersDemo().size)
+    }
+
+    /** TL-27 : l'ancien "Mes parcours", meme renomme, rend son contenu a la racine, une seule fois. */
+    @Test fun `l'ancien dossier Mes parcours rend son contenu a la racine`() = runTest {
+        val folderId = repo.library.createFolder("Mes sorties renommees", null)
+        val layerId = repo.library.insertNewLayer(LayerEntity(name = "Sortie de mai", folderId = folderId, geometryFile = "mai.geojson"))
+        com.tunturo.app.data.RecordingPrefs.setFolderId(ctx, folderId)
+        repo.ensureSeed()
+        assertEquals(null, db.folders().byIdIncludingDeleted(folderId))
+        assertEquals(null, db.layers().byId(layerId)!!.folderId)
+        assertEquals(null, com.tunturo.app.data.RecordingPrefs.folderId(ctx))
+    }
+
+    /** La demonstration posee au premier lancement reste sur le telephone. */
+    @Test fun `la demo importee est locale`() = runTest {
+        installationNeuve()
+        repo.ensureSeed()
+        val demoFolder = dossiersDemo().single()
+        assertTrue(demoFolder.localOnly)
+        assertFalse(demoFolder.pendingSync)
+        val demoLayers = db.layers().all().first().filter { it.folderId == demoFolder.id }
+        assertTrue(demoLayers.isNotEmpty())
+        assertTrue(demoLayers.all { it.localOnly && !it.pendingSync })
+    }
+
+    /** Une demonstration importee avant la base 95 est reconnue et devient locale ; le reste du dossier non. */
+    @Test fun `la demo d'une base d'avant devient locale`() = runTest {
+        installationNeuve()
+        com.tunturo.app.data.DemoPrefs.markSeeded(ctx)
+        val folderId = repo.library.createFolder(demo, null)
+        val demoLayer = repo.library.insertNewLayer(LayerEntity(name = com.tunturo.app.data.seed.DemoData.LAYER_NAME, folderId = folderId, geometryFile = "ev1.geojson"))
+        val ownLayer = repo.library.insertNewLayer(LayerEntity(name = "A moi", folderId = folderId, geometryFile = "moi.geojson"))
+        repo.ensureSeed()
+        assertTrue(db.folders().byIdIncludingDeleted(folderId)!!.localOnly)
+        assertTrue(db.layers().byId(demoLayer)!!.localOnly)
+        assertFalse(db.layers().byId(ownLayer)!!.localOnly)
+        assertTrue(db.layers().byId(ownLayer)!!.pendingSync)
     }
 }

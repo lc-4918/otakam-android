@@ -91,6 +91,8 @@ class TunturoRepository(private val ctx: Context) {
      */
     val folders = db.folders()
     val layers = db.layers()
+    /** Les ecritures dans les dossiers et les couches : toutes passent par la (dates et synchronisation). */
+    val library = LibraryWrites(db)
     val providers = db.providers()
     val composites = db.composites()
     val basemapFolders = db.basemapFolders()
@@ -220,6 +222,7 @@ class TunturoRepository(private val ctx: Context) {
             db.settings().upsert(current.copy(customTitle = ctx.getString(R.string.drawer_default_title)))
         }
         seedDemoIfNeeded()
+        prepareLibraryForSync()
     }
 
     /**
@@ -264,8 +267,9 @@ class TunturoRepository(private val ctx: Context) {
                 }
             }
             val gpx = DemoData.rewritePhotoPaths(gpxRaw, staging)
-            val folderId = db.folders().insert(FolderEntity(name = ctx.getString(R.string.demo_folder_name)))
-            importLayer(gpx.toByteArray(), gpxName, folderId)
+            // La demonstration reste sur le telephone : jamais envoyee au compte (decision du 2026-12-10).
+            val folderId = library.createFolder(ctx.getString(R.string.demo_folder_name), null, localOnly = true)
+            importLayer(gpx.toByteArray(), gpxName, folderId, localOnly = true)
         } finally {
             staging.deleteRecursively()
         }
@@ -392,6 +396,7 @@ class TunturoRepository(private val ctx: Context) {
      */
     suspend fun importLayer(
         bytes: ByteArray, fileName: String, folderId: Long?, routingProfile: String? = null,
+        localOnly: Boolean = false,
         onElevation: (Boolean) -> Unit = {},
     ): ImportedLayer =
         withContext(Dispatchers.IO) {
@@ -407,13 +412,12 @@ class TunturoRepository(private val ctx: Context) {
             )
             val written = writeGeometry(parsed.points, parsed.lines)
             val color = Palette.pick(db.layers().colorsInFolder(folderId))
-            val order = db.layers().maxSort(folderId) + 1
-            val layerId = db.layers().insert(
+            val layerId = library.insertNewLayer(
                 LayerEntity(
                     name = parsed.name, folderId = folderId, link = parsed.link,
                     description = parsed.description, source = "import",
-                    color = color, sortOrder = order, geometryFile = written.fileName,
-                    routingProfile = routingProfile,
+                    color = color, sortKey = LibraryWrites.UNPLACED, geometryFile = written.fileName,
+                    routingProfile = routingProfile, localOnly = localOnly,
                 ).describedBy(written)
             )
             ImportedLayer(layerId, written.computed.bounds)
@@ -427,9 +431,6 @@ class TunturoRepository(private val ctx: Context) {
 
     /** Ou ranger un parcours enregistre. */
     sealed interface RecordingFolder {
-        /** "Mes parcours", cree au premier enregistrement (cf. [ensureRecordingsFolder]). */
-        data object Recordings : RecordingFolder
-
         /** La racine de la bibliotheque. */
         data object Root : RecordingFolder
 
@@ -460,11 +461,10 @@ class TunturoRepository(private val ctx: Context) {
     ): SavedRecording? = withContext(Dispatchers.IO) {
         if (lines.isEmpty()) return@withContext null
         val stored = if (smoothElevation) smoothRecordedElevation(lines) else lines
+        // Un dossier supprime entre l'ouverture de la boite et l'enregistrement : la racine.
         val folderId = when (folder) {
-            RecordingFolder.Recordings -> ensureRecordingsFolder()
             RecordingFolder.Root -> null
             is RecordingFolder.Existing -> folder.id.takeIf { id -> db.folders().all().first().any { it.id == id } }
-                ?: ensureRecordingsFolder()
         }
         val existing = previousLayerId?.let { db.layers().byId(it) }
         val siblings = db.layers().all().first()
@@ -475,18 +475,18 @@ class TunturoRepository(private val ctx: Context) {
             rewriteLayer(
                 existing.copy(
                     name = unique, folderId = folderId, routingProfile = routingProfile,
-                    sortOrder = if (moved) db.layers().maxSort(folderId) + 1 else existing.sortOrder,
+                    sortKey = if (moved) library.keyAtEnd(folderId) else existing.sortKey,
                 ),
                 geometryOf(existing).points, stored,
             )
             return@withContext SavedRecording(existing.id, unique)
         }
         val written = writeGeometry(emptyList(), stored)
-        val layerId = db.layers().insert(
+        val layerId = library.insertNewLayer(
             LayerEntity(
                 name = unique, folderId = folderId, source = RECORDING_SOURCE,
                 color = Palette.pick(db.layers().colorsInFolder(folderId)),
-                sortOrder = db.layers().maxSort(folderId) + 1,
+                sortKey = LibraryWrites.UNPLACED,
                 geometryFile = written.fileName,
                 routingProfile = routingProfile,
             ).describedBy(written)
@@ -512,17 +512,31 @@ class TunturoRepository(private val ctx: Context) {
     }
 
     /**
-     * Le dossier "Mes parcours", cree au premier enregistrement. Retrouve par son identifiant (cf.
-     * [RecordingPrefs]) ; s'il a ete supprime, par son nom a la racine ; sinon, il est recree.
+     * Ce que la base 95 ne pouvait pas faire seule (TL-27, TL-28), fait au demarrage :
+     *
+     * - "Mes parcours" disparait : l'ancien dossier, designe par son identifiant dans [RecordingPrefs] (renomme
+     *   ou non), rend son contenu a la racine, a sa place et dans son ordre, puis s'efface. La preference est
+     *   effacee dans tous les cas : c'est elle qui fait que cela n'arrive qu'une fois.
+     * - La demonstration importee avant la base 95 devient locale (`localOnly`) : son dossier a la racine, et
+     *   la trace d'exemple qu'il contient. Une seule fois aussi (cf. [DemoPrefs.markedLocal]).
+     * - Les suppressions deja envoyees au serveur depuis plus de 90 jours sont oubliees.
      */
-    private suspend fun ensureRecordingsFolder(): Long {
-        val folders = db.folders().all().first()
-        RecordingPrefs.folderId(ctx)?.let { id -> if (folders.any { it.id == id }) return id }
-        val name = ctx.getString(R.string.recordings_folder_name)
-        val folderId = folders.firstOrNull { it.name == name && it.parentId == null }?.id
-            ?: db.folders().insert(FolderEntity(name = name))
-        RecordingPrefs.setFolderId(ctx, folderId)
-        return folderId
+    private suspend fun prepareLibraryForSync() {
+        RecordingPrefs.folderId(ctx)?.let { id ->
+            db.folders().byIdIncludingDeleted(id)?.takeIf { it.deletedAt == null }?.let { library.dissolveFolder(it) }
+            RecordingPrefs.clearFolderId(ctx)
+        }
+        if (!DemoPrefs.markedLocal(ctx)) {
+            val demoName = ctx.getString(R.string.demo_folder_name)
+            db.folders().children(null).filter { it.name == demoName }.forEach { folder ->
+                val demoLayers = db.layers().children(folder.id).filter { it.name == DemoData.LAYER_NAME }
+                if (demoLayers.isEmpty()) return@forEach
+                db.folders().markLocalOnly(folder.id)
+                demoLayers.forEach { db.layers().markLocalOnly(it.id) }
+            }
+            DemoPrefs.markLocal(ctx)
+        }
+        library.purgeSentTombstones()
     }
 
     private fun typeOf(v: PropValue): PropType = when (v) {
@@ -607,7 +621,8 @@ class TunturoRepository(private val ctx: Context) {
         layer: LayerEntity, points: List<PointFeature>, lines: List<List<TrackPoint>>,
     ) {
         val written = writeGeometry(points, lines, layer.geometryFile)
-        db.layers().update(layer.describedBy(written))
+        val stored = db.layers().byIdIncludingDeleted(layer.id) ?: layer
+        library.updateLayer(stored, layer.describedBy(written))
     }
 
     /** Points et lignes d'une couche, tels que son fichier les porte. */
@@ -640,12 +655,12 @@ class TunturoRepository(private val ctx: Context) {
         val (head, tail) = withContext(Dispatchers.Default) { TrackEdit.splitAtHit(g.lines, hit) } ?: return null
         rewriteLayer(layer, g.points, head)
         val written = writeGeometry(emptyList(), tail)
-        return db.layers().insert(
+        return library.insertNewLayer(
             LayerEntity(
                 name = ctx.getString(R.string.layer_part_two, layer.name),
                 folderId = layer.folderId, source = layer.source,
                 color = Palette.pick(db.layers().colorsInFolder(layer.folderId)),
-                sortOrder = db.layers().maxSort(layer.folderId) + 1,
+                sortKey = LibraryWrites.UNPLACED, localOnly = layer.localOnly,
                 geometryFile = written.fileName, visible = layer.visible,
             ).describedBy(written)
         )
@@ -803,13 +818,13 @@ class TunturoRepository(private val ctx: Context) {
         deleteIds.forEach { id -> db.layers().byId(id)?.let { deleteLayer(it) } }
         snapshots.forEach { s ->
             val written = writeGeometry(s.points, s.lines, s.layer.geometryFile)
-            db.layers().insert(s.layer.describedBy(written))
+            library.restoreLayer(s.layer.describedBy(written))
         }
     }
 
     /** Supprime la couche (ligne en base + fichier géométrie + .map précalculé). */
     suspend fun deleteLayer(layer: LayerEntity) = withContext(Dispatchers.IO) {
-        db.layers().delete(layer)
+        library.deleteLayerRow(layer)
         File(layersDir, layer.geometryFile).delete()
         File(layersDir, layer.geometryFile + MAP_SUFFIX).delete()
         File(layersDir, layer.geometryFile + PROF_SUFFIX).delete()
@@ -959,7 +974,7 @@ class TunturoRepository(private val ctx: Context) {
             f.writeText(geoJson)
             // Régénère le .map précalculé (les points ont changé).
             File(layersDir, layer.geometryFile + MAP_SUFFIX).writeText(mapGeoJson)
-            db.layers().updateSchema(layer.id, LayerGeoJson.writeSchema(data.schema))
+            library.updateLayerSchema(layer.id, LayerGeoJson.writeSchema(data.schema))
             // On vient d'ecrire le fichier : on connait deja son contenu, autant garder le cache chaud plutot
             // que de le laisser perimer et faire re-parser le prochain tap. Revision lue APRES l'ecriture.
             pointCache = PointCache(layer.id, fileRevision(f), data.detached())

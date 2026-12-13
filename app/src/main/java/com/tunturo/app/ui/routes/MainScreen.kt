@@ -1913,7 +1913,6 @@ fun MainScreen(
     if (recording.finishDialogOpen) RecordingFinishDialog(
         dark = isDarkTheme(settings.theme),
         folders = folders,
-        recordingsFolderId = RecordingPrefs.folderId(LocalContext.current),
         defaultProfile = RoutingProfile.of(settings.routingProfile),
         smoothByDefault = settings.recordingSmoothElevation,
         suggestName = { recording.suggestedName() },

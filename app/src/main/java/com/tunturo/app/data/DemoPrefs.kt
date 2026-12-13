@@ -16,9 +16,18 @@ import androidx.core.content.edit
 object DemoPrefs {
     private const val PREFS_NAME = "demo_prefs"
     private const val KEY_SEEDED = "seeded"
+    private const val KEY_MARKED_LOCAL = "marked_local"
 
     fun seeded(context: Context): Boolean =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SEEDED, false)
+
+    /** La demonstration d'avant la base 95 a-t-elle deja ete marquee locale (cf. TunturoRepository) ? */
+    fun markedLocal(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_MARKED_LOCAL, false)
+
+    fun markLocal(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit(commit = true) { putBoolean(KEY_MARKED_LOCAL, true) }
+    }
 
     fun markSeeded(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit(commit = true) { putBoolean(KEY_SEEDED, true) }

@@ -24,14 +24,14 @@ import org.junit.Test
  */
 class DrawerTreeTest {
 
-    private val raids = FolderEntity(id = 1, name = "Raids", sortOrder = 0)
-    private val projects = FolderEntity(id = 2, name = "Projets", sortOrder = 1)
-    private val corsica = FolderEntity(id = 3, name = "Corse", parentId = 1, sortOrder = 0)
+    private val raids = FolderEntity(id = 1, name = "Raids", sortKey = "a0")
+    private val projects = FolderEntity(id = 2, name = "Projets", sortKey = "a1")
+    private val corsica = FolderEntity(id = 3, name = "Corse", parentId = 1, sortKey = "a0")
     private val folders = listOf(raids, projects, corsica)
 
     private fun layer(id: Long, folderId: Long?, sortOrder: Int, visible: Boolean) = LayerEntity(
         id = id, name = "trace $id", folderId = folderId, geometryFile = "t$id.geojson",
-        sortOrder = sortOrder, visible = visible,
+        sortKey = "a$sortOrder", visible = visible,
     )
 
     private val larzac = layer(10, folderId = 1, sortOrder = 1, visible = false)

@@ -2,6 +2,7 @@ package com.tunturo.app.ui.routes
 
 import com.tunturo.app.data.db.FolderEntity
 import com.tunturo.app.data.db.LayerEntity
+import com.tunturo.app.data.repo.LibraryWrites
 
 /**
  * L'arborescence du menu lateral, mise a plat : une liste de lignes portant chacune sa profondeur.
@@ -71,9 +72,7 @@ internal class DrawerTree(folders: List<FolderEntity>, layers: List<LayerEntity>
     fun children(parentId: Long?): List<Any> {
         val folders = childFolders[parentId].orEmpty()
         val layers = childLayers[parentId].orEmpty()
-        return (folders + layers).sortedWith(
-            compareBy<Any>({ sortOrderOf(it) }, { if (it is FolderEntity) 0 else 1 }, { idOf(it) })
-        )
+        return (folders + layers).sortedWith(LibraryWrites.TREE_ORDER)
     }
 
     /**
@@ -182,11 +181,7 @@ internal class DrawerTree(folders: List<FolderEntity>, layers: List<LayerEntity>
     private fun hasChildren(folderId: Long): Boolean =
         childFolders[folderId].orEmpty().isNotEmpty() || childLayers[folderId].orEmpty().isNotEmpty()
 
-    private fun sortOrderOf(element: Any): Int = when (element) {
-        is FolderEntity -> element.sortOrder
-        is LayerEntity -> element.sortOrder
-        else -> 0
-    }
+
 
     private fun idOf(element: Any): Long = when (element) {
         is FolderEntity -> element.id

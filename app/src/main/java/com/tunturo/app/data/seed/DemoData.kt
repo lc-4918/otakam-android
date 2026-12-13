@@ -22,6 +22,9 @@ object DemoData {
     /** Dossier des assets ou deposer le .gpx et ses photos, a plat. */
     const val ASSET_DIR = "demo"
 
+    /** Le nom de la trace d'exemple, celui que porte son GPX : il la reconnait dans une base d'avant la 95. */
+    const val LAYER_NAME = "EV1 Nantes-Hendaye"
+
     /**
      * Reecrit les chemins de photos du GPX pour les faire pointer vers [photoDir].
      *

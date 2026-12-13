@@ -808,7 +808,6 @@
     <string name="watch_send_channel_name">Senden an die Uhr</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recordings_folder_name">Meine Touren</string>
     <string name="recording_default_name">Tour</string>
     <string name="recording_action_record">Tour aufzeichnen</string>
     <string name="recording_action_pause">Aufzeichnung pausieren oder beenden</string>

@@ -29,7 +29,6 @@ class RecordingFinishDialogTest {
         RecordingFinishDialog(
             dark = false,
             folders = emptyList(),
-            recordingsFolderId = null,
             defaultProfile = RoutingProfile.of(null),
             smoothByDefault = false,
             suggestName = { "Sortie" },

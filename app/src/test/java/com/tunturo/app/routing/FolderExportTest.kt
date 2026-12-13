@@ -10,10 +10,10 @@ import org.junit.Test
 class FolderExportTest {
 
     private fun folder(id: Long, name: String, parentId: Long? = null, sortOrder: Int = 0) =
-        FolderEntity(id = id, name = name, parentId = parentId, sortOrder = sortOrder)
+        FolderEntity(id = id, name = name, parentId = parentId, sortKey = "a$sortOrder")
 
     private fun layer(id: Long, name: String, folderId: Long?, hasLine: Boolean = true, sortOrder: Int = 0) =
-        LayerEntity(id = id, name = name, folderId = folderId, geometryFile = "$id.geojson", hasLine = hasLine, sortOrder = sortOrder)
+        LayerEntity(id = id, name = name, folderId = folderId, geometryFile = "$id.geojson", hasLine = hasLine, sortKey = "a$sortOrder")
 
     private fun paths(entries: List<FolderExport.Entry>) = entries.map { it.path }
 

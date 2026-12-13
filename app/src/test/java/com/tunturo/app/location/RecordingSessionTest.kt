@@ -43,7 +43,6 @@ class RecordingSessionTest {
     }
 
     private var clockMs = 1_000L
-    private val folderName get() = ctx.getString(R.string.recordings_folder_name)
     private val today get() = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
 
     @Before fun setUp() = runBlocking {
@@ -66,7 +65,7 @@ class RecordingSessionTest {
 
     private suspend fun finish(
         name: String = "Sortie",
-        folder: RecordingFolder = RecordingFolder.Recordings,
+        folder: RecordingFolder = RecordingFolder.Root,
         profile: String? = "gravel",
         smooth: Boolean = false,
     ): RecordingSession.SaveOutcome {
@@ -96,17 +95,13 @@ class RecordingSessionTest {
         assertTrue(layer.hasTime)
     }
 
-    @Test fun `le premier enregistrement cree Mes parcours, le suivant le reutilise`() = runBlocking {
+    @Test fun `un enregistrement se range a la racine par defaut, sans creer de dossier`() = runBlocking {
+        val foldersBefore = db.folders().all().first().size
         TrackRecorder.start()
         record(0.0, 50.0)
         finish("Premier")
-        TrackRecorder.start()
-        record(0.0, 60.0)
-        finish("Second")
-        val folders = db.folders().all().first().filter { it.name == folderName && it.parentId == null }
-        assertEquals(1, folders.size)
-        assertEquals(folders.single().id, layerNamed("Premier").folderId)
-        assertEquals(folders.single().id, layerNamed("Second").folderId)
+        assertNull(layerNamed("Premier").folderId)
+        assertEquals(foldersBefore, db.folders().all().first().size)
     }
 
     @Test fun `le nom propose porte les communes de depart et d'arrivee et le jour`() = runBlocking {
@@ -127,7 +122,7 @@ class RecordingSessionTest {
     }
 
     @Test fun `le parcours se range dans le dossier choisi ou a la racine`() = runBlocking {
-        val folderId = db.folders().insert(FolderEntity(name = "Vacances"))
+        val folderId = repository.library.createFolder("Vacances", null)
         TrackRecorder.start()
         record(0.0, 50.0)
         finish("Plage", RecordingFolder.Existing(folderId))
@@ -138,18 +133,13 @@ class RecordingSessionTest {
         assertNull(layerNamed("Racine").folderId)
     }
 
-    @Test fun `le dossier supprime est recree`() = runBlocking {
+    @Test fun `un dossier supprime avant la fin donne la racine`() = runBlocking {
+        val folderId = repository.library.createFolder("Ephemere", null)
+        db.folders().erase(folderId)
         TrackRecorder.start()
         record(0.0, 50.0)
-        finish("Un")
-        val folder = db.folders().all().first().first { it.id == RecordingPrefs.folderId(ctx) }
-        db.folders().delete(folder)
-        TrackRecorder.start()
-        record(0.0, 50.0)
-        finish("Deux")
-        val recreated = RecordingPrefs.folderId(ctx)!!
-        assertNotEquals(folder.id, recreated)
-        assertTrue(db.folders().all().first().any { it.id == recreated && it.name == folderName })
+        finish("Orphelin", RecordingFolder.Existing(folderId))
+        assertNull(layerNamed("Orphelin").folderId)
     }
 
     /** Un parcours deja range par la v0.36 (a chaque pause) se termine dans sa couche, reecrite en place. */

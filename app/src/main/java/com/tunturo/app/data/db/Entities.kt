@@ -2,32 +2,60 @@ package com.tunturo.app.data.db
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.tunturo.app.domain.model.PoiFilters
 import com.tunturo.app.domain.model.RouteEngine
 import com.tunturo.app.domain.model.RoutingPrefs
 import com.tunturo.app.domain.model.RoutingProfile
 
-/** Dossier de l'arborescence. parentId null = dossier principal (racine). */
-@Entity(tableName = "folders")
+/**
+ * Dossier de l'arborescence. parentId null = dossier principal (racine).
+ *
+ * LES CHAMPS DE SYNCHRONISATION (dossiers et couches, base 95) servent a l'echange avec le compte du site,
+ * qui viendra plus tard. Ils n'ont aucun effet a l'ecran :
+ * - `uuid` : l'identifiant commun avec le serveur, tire a la creation et jamais change. `id` reste celui du code.
+ * - `sortKey` : la cle d'ordre fractionnaire ([com.tunturo.app.data.sync.FractionalKey]), partagee par les
+ *   dossiers et les couches d'un meme parent. Ranger un element ne change que SA cle.
+ * - une date par champ synchronise (`nameUpdatedAt`, `positionUpdatedAt`...) : le dernier ecrit gagne, champ
+ *   par champ. `updatedAt` est la plus recente.
+ * - `serverRevision` : null tant que le serveur ne connait pas l'element. `pendingSync` : a envoyer.
+ * - `deletedAt` : un element supprime que le serveur connait reste en base (tombstone) jusqu'a l'envoi de la
+ *   suppression ; toutes les lectures l'ignorent. Inconnu du serveur, il est efface tout de suite.
+ * - `localOnly` : jamais envoye (le dossier de demonstration et ses couches).
+ * Toutes les ecritures passent par [com.tunturo.app.data.repo.LibraryWrites], qui pose ces champs.
+ */
+@Entity(tableName = "folders", indices = [Index(value = ["uuid"], unique = true)])
 data class FolderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val uuid: String = java.util.UUID.randomUUID().toString(),
     val name: String,
     val parentId: Long? = null,
-    val sortOrder: Int = 0,
+    // "" : pas encore rangee (LibraryWrites pose la cle a l'insertion).
+    val sortKey: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = createdAt,
+    val nameUpdatedAt: Long = createdAt,
+    val positionUpdatedAt: Long = createdAt,
+    val serverRevision: Long? = null,
+    val pendingSync: Boolean = true,
+    val deletedAt: Long? = null,
+    val localOnly: Boolean = false,
 )
 
 /** Couche importée : peut contenir des points et/ou des traces (lignes), dans un même fichier GeoJSON.
- *  hasLine/hasPoints indiquent ce que contient réellement geometryFile, sans avoir à le reparser. */
-@Entity(tableName = "layers")
+ *  hasLine/hasPoints indiquent ce que contient réellement geometryFile, sans avoir à le reparser.
+ *  Champs de synchronisation : voir [FolderEntity]. Ne se synchronisent pas : `visible`, `slopeColored` et les
+ *  fichiers recalculables (.map, .prof, .ways). */
+@Entity(tableName = "layers", indices = [Index(value = ["uuid"], unique = true)])
 data class LayerEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val uuid: String = java.util.UUID.randomUUID().toString(),
     val name: String,
     val folderId: Long?,
     val link: String? = null,
     val description: String? = null,
-    val source: String = "import",         // import | bundled
-    val importedAt: Long = System.currentTimeMillis(),
+    val source: String = "import",         // import | record | bundled
     val geometryFile: String,              // nom de fichier GeoJSON dans le stockage de l'app
     val color: String = "#E8590C",          // pas le bleu primaire : il est reserve au trace du planificateur
     val schemaJson: String = "[]",         // schéma des propriétés des points (vide si pas de points)
@@ -42,13 +70,28 @@ data class LayerEntity(
     val hasLine: Boolean = false,
     val hasPoints: Boolean = false,
     val visible: Boolean = true,
-    val sortOrder: Int = 0,
+    // "" : pas encore rangee (LibraryWrites pose la cle a l'insertion).
+    val sortKey: String = "",
     val west: Double = 0.0, val south: Double = 0.0, val east: Double = 0.0, val north: Double = 0.0,
     // Trait colorie selon la pente plutot que de la couleur de la couche (menu de la couche).
     val slopeColored: Boolean = false,
     // La discipline d'un parcours enregistre (cle de RoutingProfile), choisie a la fin de l'enregistrement ;
     // null pour une couche importee, qui ne la dit pas.
     val routingProfile: String? = null,
+    // Avant la base 95 : `importedAt`.
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = createdAt,
+    val nameUpdatedAt: Long = createdAt,
+    val positionUpdatedAt: Long = createdAt,
+    val colorUpdatedAt: Long = createdAt,
+    val descriptionUpdatedAt: Long = createdAt,
+    val linkUpdatedAt: Long = createdAt,
+    val disciplineUpdatedAt: Long = createdAt,
+    val geometryUpdatedAt: Long = createdAt,
+    val serverRevision: Long? = null,
+    val pendingSync: Boolean = source != "bundled",
+    val deletedAt: Long? = null,
+    val localOnly: Boolean = false,
 )
 
 /** Dossier de l'arborescence du gestionnaire de fonds de plan (Basemap Control), distinct de `folders`. */

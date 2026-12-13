@@ -808,7 +808,6 @@
     <string name="watch_send_channel_name">Enviament al rellotge</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recordings_folder_name">Els meus recorreguts</string>
     <string name="recording_default_name">Recorregut</string>
     <string name="recording_action_record">Enregistrar el recorregut</string>
     <string name="recording_action_pause">Posar en pausa o acabar l\'enregistrament</string>

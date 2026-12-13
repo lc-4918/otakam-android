@@ -808,7 +808,6 @@
     <string name="watch_send_channel_name">Sending to watch</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recordings_folder_name">My tracks</string>
     <string name="recording_default_name">Track</string>
     <string name="recording_action_record">Record track</string>
     <string name="recording_action_pause">Pause or finish the recording</string>

@@ -8,6 +8,7 @@ import com.tunturo.app.TunturoApp
 import com.tunturo.app.data.db.CompositeEntity
 import com.tunturo.app.data.db.FolderEntity
 import com.tunturo.app.data.db.LayerEntity
+import com.tunturo.app.data.repo.LibraryWrites
 import com.tunturo.app.data.db.ProviderEntity
 import com.tunturo.app.data.SettingsSnapshot
 import com.tunturo.app.data.ThemePrefs
@@ -724,7 +725,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!v && _activeLayerId.value == l.id) closeProfile()
         if (!v && _markerLayerId.value == l.id) closeMarker()
     }
-    fun setLayerColor(l: LayerEntity, color: String) = viewModelScope.launch { repo.layers.setColor(l.id, color) }
+    fun setLayerColor(l: LayerEntity, color: String) = viewModelScope.launch { repo.library.setLayerColor(l.id, color) }
 
     /** Colorie le trait d'une couche selon la pente, ou lui rend sa couleur (menu de la couche). */
     fun setLayerSlopeColored(l: LayerEntity, on: Boolean) =
@@ -742,7 +743,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun setFolderColor(folderId: Long, color: String) = viewModelScope.launch {
         val ids = descendantFolderIds(folderId, folders.value)
-        layers.value.filter { it.folderId in ids }.forEach { repo.layers.setColor(it.id, color) }
+        layers.value.filter { it.folderId in ids }.forEach { repo.library.setLayerColor(it.id, color) }
     }
 
     /** Applique la visibilité à toutes les couches du dossier (et de ses sous-dossiers). */
@@ -1012,28 +1013,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- arborescence ----------
     fun createFolder(name: String, parentId: Long?) =
-        viewModelScope.launch { repo.folders.insert(FolderEntity(name = name, parentId = parentId)) }
+        viewModelScope.launch { repo.library.createFolder(name, parentId) }
     /** Crée un dossier et renvoie son id (pour enchaîner un import dedans). */
     fun createFolder(name: String, parentId: Long?, onCreated: (Long) -> Unit) = viewModelScope.launch {
-        val id = repo.folders.insert(FolderEntity(name = name, parentId = parentId)); onCreated(id)
+        val id = repo.library.createFolder(name, parentId); onCreated(id)
     }
-    fun renameFolder(id: Long, name: String) = viewModelScope.launch { repo.folders.rename(id, name) }
-    fun moveFolder(id: Long, parentId: Long?) = viewModelScope.launch { repo.folders.move(id, parentId) }
+    fun renameFolder(id: Long, name: String) = viewModelScope.launch { repo.library.renameFolder(id, name) }
+    fun moveFolder(id: Long, parentId: Long?) = viewModelScope.launch { repo.library.moveFolderToEnd(id, parentId) }
 
     /**
      * Supprime un dossier. Si [deleteContents], supprime récursivement ses sous-dossiers et toutes leurs
-     * couches (retirées aussi de la carte via le flux `layers`) ; sinon remonte le contenu direct au
-     * dossier parent (racine si le dossier était au premier niveau) avant de le supprimer.
+     * couches (retirées aussi de la carte via le flux `layers`) ; sinon remonte le contenu direct dans le
+     * dossier parent (racine si le dossier était au premier niveau), à la place du dossier, avant de le supprimer.
      */
     fun deleteFolder(f: FolderEntity, deleteContents: Boolean) = viewModelScope.launch {
         if (deleteContents) {
             val ids = descendantFolderIds(f.id, folders.value)
             layers.value.filter { it.folderId in ids }.forEach { repo.deleteLayer(it) }
-            folders.value.filter { it.id in ids }.forEach { repo.folders.delete(it) }
+            folders.value.filter { it.id in ids }.forEach { repo.library.deleteFolderRow(it) }
         } else {
-            layers.value.filter { it.folderId == f.id }.forEach { repo.layers.move(it.id, f.parentId) }
-            folders.value.filter { it.parentId == f.id }.forEach { repo.folders.move(it.id, f.parentId) }
-            repo.folders.delete(f)
+            repo.library.dissolveFolder(f)
         }
     }
 
@@ -1048,53 +1047,39 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return result
     }
 
-    fun renameLayer(id: Long, name: String) = viewModelScope.launch { repo.layers.rename(id, name) }
-    fun moveLayer(id: Long, folderId: Long?) = viewModelScope.launch { repo.layers.move(id, folderId) }
+    fun renameLayer(id: Long, name: String) = viewModelScope.launch { repo.library.renameLayer(id, name) }
+    fun moveLayer(id: Long, folderId: Long?) = viewModelScope.launch { repo.library.moveLayerToEnd(id, folderId) }
     fun deleteLayer(l: LayerEntity) = viewModelScope.launch { repo.deleteLayer(l) }
 
     // ---------- réordonnancement unifié par drag & drop (dossiers/couches mélangés) ----------
     /**
      * Dépose l'élément (`kind`,`id`) juste avant/après (`targetKind`,`targetId`) - comme nouveau sibling dans le
-     * parent de la cible -, ou dedans si `position == INTO` (la cible doit alors être un dossier). Renumérote
-     * l'ensemble combiné (dossiers+couches) du parent d'arrivée, et celui de départ si le parent change.
+     * parent de la cible -, ou dedans si `position == INTO` (la cible doit alors être un dossier). Seule la clé
+     * d'ordre de l'élément déposé change (cf. LibraryWrites.placeAt) : ses voisins ne sont pas renumérotés.
      */
     suspend fun reorderDrop(kind: String, id: Long, targetKind: String, targetId: Long, position: DropPosition) {
         val newParentId: Long? = if (position == DropPosition.INTO) targetId else parentOf(targetKind, targetId)
-        val oldParentId = parentOf(kind, id)
         val current = combinedChildren(newParentId).filterNot { it.first == kind && it.second == id }
         val newList = droppedOrder(
             siblings = current,
-            moved = Triple(kind, id, 0),
+            moved = Pair(kind, id),
             targetIndex = current.indexOfFirst { it.first == targetKind && it.second == targetId },
             position = position,
         )
-        if (oldParentId != newParentId) {
-            when (kind) {
-                "folder" -> repo.folders.move(id, newParentId)
-                "layer" -> repo.layers.move(id, newParentId)
-            }
-        }
-        newList.forEachIndexed { idx, (k, itemId, _) -> setSort(k, itemId, idx) }
-        if (oldParentId != newParentId) {
-            combinedChildren(oldParentId).filterNot { it.first == kind && it.second == id }
-                .forEachIndexed { idx, (k, itemId, _) -> setSort(k, itemId, idx) }
-        }
+        repo.library.placeAt(kind, id, newParentId, newList.indexOfFirst { it.first == kind && it.second == id })
     }
 
-    private suspend fun setSort(kind: String, id: Long, order: Int) = when (kind) {
-        "folder" -> repo.folders.setSort(id, order)
-        else -> repo.layers.setSort(id, order)
-    }
     private fun parentOf(kind: String, id: Long): Long? = when (kind) {
         "folder" -> folders.value.firstOrNull { it.id == id }?.parentId
         else -> layers.value.firstOrNull { it.id == id }?.folderId
     }
-    private fun combinedChildren(parentId: Long?): List<Triple<String, Long, Int>> {
-        val f = folders.value.filter { it.parentId == parentId }.map { Triple("folder", it.id, it.sortOrder) }
-        val l = layers.value.filter { it.folderId == parentId }.map { Triple("layer", it.id, it.sortOrder) }
-        return (f + l).sortedWith(compareBy({ it.third }, { typeRank(it.first) }, { it.second }))
+    private fun combinedChildren(parentId: Long?): List<Pair<String, Long>> {
+        val childFolders = folders.value.filter { it.parentId == parentId }
+        val childLayers = layers.value.filter { it.folderId == parentId }
+        return (childFolders + childLayers).sortedWith(LibraryWrites.TREE_ORDER).map {
+            if (it is FolderEntity) "folder" to it.id else "layer" to (it as LayerEntity).id
+        }
     }
-    private fun typeRank(kind: String) = if (kind == "folder") 0 else 1
 
     // ---------- Gestionnaire de couches (ordre des cartes, reglages du panneau) ----------
 

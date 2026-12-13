@@ -131,15 +131,13 @@ private fun BubbleAction(icon: ImageVector, label: String, onClick: () -> Unit) 
     }
 }
 
-/** Les dossiers proposes a la fin d'un enregistrement : "Mes parcours" d'abord, la racine, puis les autres. */
-internal fun recordingFolderOptions(folders: List<FolderEntity>, recordingsFolderId: Long?, recordingsFolderName: String): List<RecordingFolder> =
-    listOf(RecordingFolder.Recordings, RecordingFolder.Root) + folders
-        .filter { it.id != recordingsFolderId && !(it.parentId == null && it.name == recordingsFolderName) }
-        .map { RecordingFolder.Existing(it.id) }
+/** Les dossiers proposes a la fin d'un enregistrement : la racine d'abord, puis les dossiers existants. */
+internal fun recordingFolderOptions(folders: List<FolderEntity>): List<RecordingFolder> =
+    listOf(RecordingFolder.Root) + folders.map { RecordingFolder.Existing(it.id) }
 
 /**
  * La boite de fin : le nom du parcours, pre-rempli, et sous "Details" ce qui se regle moins souvent - la
- * discipline, le lissage des altitudes, le dossier ("Mes parcours" par defaut).
+ * discipline, le lissage des altitudes, le dossier (la racine par defaut).
  *
  * Le nom propose arrive un instant apres l'ouverture : il demande les communes de depart et d'arrivee (cf.
  * RecordingSession.suggestedName). Il ne remplace pas ce qu'on aurait deja commence a taper.
@@ -152,7 +150,6 @@ internal fun recordingFolderOptions(folders: List<FolderEntity>, recordingsFolde
 fun RecordingFinishDialog(
     dark: Boolean,
     folders: List<FolderEntity>,
-    recordingsFolderId: Long?,
     defaultProfile: RoutingProfile,
     smoothByDefault: Boolean,
     suggestName: suspend () -> String,
@@ -166,16 +163,13 @@ fun RecordingFinishDialog(
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
     var profile by remember { mutableStateOf(defaultProfile) }
     var smooth by remember { mutableStateOf(smoothByDefault) }
-    var folder by remember { mutableStateOf<RecordingFolder>(RecordingFolder.Recordings) }
+    var folder by remember { mutableStateOf<RecordingFolder>(RecordingFolder.Root) }
     LaunchedEffect(Unit) {
         val suggested = runCatching { suggestName() }.getOrNull() ?: return@LaunchedEffect
         if (!typed) name = suggested
     }
-    val recordingsName = stringResource(R.string.recordings_folder_name)
     val rootName = stringResource(R.string.label_root)
-    val options = remember(folders, recordingsFolderId, recordingsName) {
-        recordingFolderOptions(folders, recordingsFolderId, recordingsName)
-    }
+    val options = remember(folders) { recordingFolderOptions(folders) }
     ProvideSettingsPalette(dark = dark) {
         val palette = settingsPalette
         AlertDialog(
@@ -221,7 +215,6 @@ fun RecordingFinishDialog(
                                     stringResource(R.string.recording_finish_folder), folder, options,
                                     optionLabel = { option ->
                                         when (option) {
-                                            RecordingFolder.Recordings -> recordingsName
                                             RecordingFolder.Root -> rootName
                                             is RecordingFolder.Existing -> folders.firstOrNull { it.id == option.id }?.name.orEmpty()
                                         }

@@ -808,7 +808,6 @@
     <string name="watch_send_channel_name">Invio all\'orologio</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recordings_folder_name">I miei percorsi</string>
     <string name="recording_default_name">Percorso</string>
     <string name="recording_action_record">Registra il percorso</string>
     <string name="recording_action_pause">Metti in pausa o termina la registrazione</string>
