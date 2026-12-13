@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rentabilité de Tunturo</title>
+<meta name="claude:search" content="Tableau de bord des dépenses et de la rentabilité de Tunturo, en français. On règle les prix, les ventes et les dépenses, et la page donne le nombre d'abonnés nécessaire pour rembourser chaque dépense ou atteindre un bénéfice annuel. Simulateur de seuil de rentabilité, palette vert mousse.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE travail, outil de décision
+   IDEA une pente à gravir : on part sous zéro, on passe l'équilibre, on vise le sommet
+   PICTURE la courbe du bénéfice selon le nombre d'abonnés, à côté des variateurs
+   COLOUR palette Mousse du guide de style
+   TYPE Outfit
+   LAYOUT bandeau résultat, courbe et variateurs, seuils, dépenses, fonctionnalités, points à régler */
+:root{color-scheme:light dark;--bg:light-dark(#fafaee,#12140d);--card:light-dark(#fff,#1f2019);--ink:light-dark(#2b380a,#e3edc4);--mute:light-dark(#5a6147,#c3caaa);--line:light-dark(#c6c8b8,#45483c);--main:light-dark(#536525,#b9cf83);--onmain:light-dark(#fff,#273500);--soft:light-dark(#dfe6c5,#2f361f);--band:light-dark(#536525,#2c390b);--neg:light-dark(#ba1a1a,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,44px) max(16px,calc((100vw - 1200px)/2),4vw)}
+.top{background:var(--band);color:#fff;padding-block:clamp(20px,3vw,34px)}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+.mute{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0 0}
+.kpis div{border-top:1px solid #ffffff66;padding-top:8px}
+.kpis dt{font-size:14px}
+.kpis dd{margin:0;font-size:28px;font-weight:600;line-height:1.2}
+.work{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px}
+.figwrap{display:flex;flex-direction:column}
+.fig{position:relative;min-height:380px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+svg text{font:14px Outfit,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .tick{fill:var(--mute);font-size:13px}
+svg .b{font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:14px;white-space:nowrap;top:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:500 15px Outfit,system-ui,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--main);color:var(--onmain)}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:5px 0}
+.ctl output{font-weight:600;white-space:nowrap}
+.ctl input{grid-column:1/-1;width:100%;height:30px;margin:0;accent-color:var(--main)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+summary::before{content:"+";width:1.2em;font-weight:700}
+details[open] summary::before{content:"-"}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-size:14px;font-weight:500;color:var(--mute);vertical-align:bottom}
+tbody th{font-weight:500}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.barcell{width:30%;min-width:130px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;align-items:center;gap:8px}
+.bar i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--main);min-width:2px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.sum th,.sum td{background:var(--soft);font-weight:600}
+.sum th{padding-left:10px}
+.tint{background:light-dark(#f0f2e0,#1b1c15)}
+.exp input[type=number]{font:16px Outfit,system-ui,sans-serif;width:7em;height:44px;text-align:right;border:1px solid var(--mute);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px}
+.exp input[type=checkbox]{width:22px;height:22px;accent-color:var(--main);margin:0 10px 0 0;flex:none}
+.exp label{display:flex;align-items:center;min-height:44px}
+.exp .off{color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:500;white-space:nowrap}
+.tag.pay{background:var(--main);color:var(--onmain)}
+.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin:18px 0 0;padding:0;list-style:none}
+.todo b{display:block;font-size:18px;font-weight:600}
+a{color:var(--main)}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.work,.todo{grid-template-columns:minmax(0,1fr)}.fig{min-height:310px}table{font-size:14px}.kpis dd{font-size:23px}
+.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack th,.stack td{display:block;border:0;padding:3px 0;text-align:left}.stack th{font-size:16px}.stack td[data-l]::before{content:attr(data-l) " : ";color:var(--mute)}}
+</style></head><body>
+<header class="band top"><h1 id="headline" aria-live="polite"></h1>
+<dl class="kpis">
+<div><dt>Abonnés pour l'équilibre</dt><dd id="k-even"></dd></div>
+<div><dt>Utilisateurs au total pour l'objectif</dt><dd id="k-users"></dd></div>
+<div><dt>Dépenses par an</dt><dd id="k-cost"></dd></div>
+<div><dt>Il te reste par abonné et par an</dt><dd id="k-net"></dd></div></dl></header>
+
+<main>
+<section class="band" id="rentabilite">
+<div class="work"><div class="figwrap"><h2>Bénéfice par an selon le nombre d'abonnés</h2><p class="mute" id="current"></p>
+<div class="fig"><svg id="chart" role="img" aria-label="Courbe du bénéfice annuel selon le nombre d'abonnés. Les seuils sont repris en texte et dans le tableau."></svg><div class="tip" id="tip" hidden></div></div></div>
+<div><div class="presets" id="presets"><button data-p="full">Complet</button><button data-p="noios">Avant iOS</button><button data-p="first">Tout payé en 1 an</button></div>
+<div id="main-controls"></div><details><summary>Commissions, TVA, cotisations, étalement</summary><div id="more-controls"></div></details>
+<button id="reset">Tout remettre au départ</button></div></div>
+</section>
+
+<section class="band tint"><h2>Combien d'abonnés remboursent chaque dépense</h2>
+<p>Chaque barre prend la dépense seule. Le cumul additionne les lignes de haut en bas. Le Mac est en dernier : la ligne juste au-dessus donne donc le total sans lui. Sur téléphone, fais glisser le tableau vers la gauche pour voir toutes les colonnes.</p>
+<div class="scroll"><table><thead><tr><th>Dépense</th><th class="n">Par an</th><th class="barcell">Abonnés, dépense seule</th><th class="n">Abonnés,<br>cumul</th><th class="n">Utilisateurs<br>au total, seule</th><th class="n">Ou ventes<br>de montre</th></tr></thead><tbody id="thresholds"></tbody></table></div>
+<p class="note" style="margin-top:12px">Utilisateurs au total = abonnés divisés par la part qui s'abonne. Ce tableau ne déduit pas les ventes de montre réglées plus haut. La dernière colonne indique combien de ventes de l'app montre rembourseraient la dépense sans aucun abonné.</p></section>
+
+<section class="band exp" id="depenses"><h2>Les dépenses</h2><p>Décoche une ligne ou change son montant : toute la page se recalcule.</p>
+<table class="stack"><thead><tr><th>Dépense</th><th>Montant TTC</th><th class="n">Par an</th><th>D'où vient le chiffre</th></tr></thead><tbody id="expenses"></tbody></table>
+<p style="margin-top:16px" id="upfront"></p></section>
+
+<section class="band tint"><h2>Ce qui peut devenir payant</h2><p>Le principe : on paie ce qui coûte en serveur ou en organisation. Ce qui tourne sur le téléphone reste gratuit, et rien n'est payant sur le site.</p>
+<table class="stack"><thead><tr><th>Fonctionnalité</th><th>Ce qu'elle te coûte</th><th>Proposition</th></tr></thead><tbody id="features"></tbody></table></section>
+
+<section class="band"><h2>Ce que coûte le Scan 25</h2><p>Le barème de l'IGN (décision 2021-295) vise les apps grand public, gratuites ou payantes. Le Plan IGN n'entre pas dans ce barème : il est en licence ouverte.</p>
+<table class="stack"><thead><tr><th>Usage</th><th>Tarif IGN</th><th>Pour Tunturo</th></tr></thead><tbody>
+<tr><th>En ligne seulement, sans cache ni téléchargement</th><td data-l="Tarif">Gratuit sous 10 millions de transactions par an, puis 5 000 € HT par tranche de 10 millions entamée</td><td id="quota"></td></tr>
+<tr><th>En ligne, avec cache et téléchargement</th><td data-l="Tarif">6 € HT (7,20 € TTC) par utilisateur et par an</td><td id="minimum"></td></tr>
+<tr><th>Téléchargement de lots seulement</th><td data-l="Tarif">5 € HT sous un département, 20 € HT au-delà de la moitié de la France, 10 € entre les deux</td><td>À chaque téléchargement : trop cher pour des zones prises avant chaque sortie, et pour une app montre à petit prix</td></tr></tbody></table></section>
+
+<section class="band tint"><h2>À régler avant de vendre</h2><ul class="todo">
+<li><b>Le VPS-3 est trop petit pour l'Europe</b>Il a 100 Go de disque. Le document du fond de plan en prévoit environ 200 pour l'Europe entière. Il faut commencer par une zone réduite ou prévoir un VPS plus grand (ligne à cocher dans les dépenses).</li>
+<li><b>Les fonds IGN, Google et Mapbox</b>L'app les utilise avec des clés personnelles ou des accès directs. Pour le Scan 25, il faut une licence de l'IGN même si l'app est gratuite, et l'offre sans frais interdit le cache. Les conditions de Google et Mapbox restent à vérifier.</li>
+<li><b>Les serveurs publics gratuits</b>Recherche de lieux, calcul d'itinéraire et points d'intérêt passent par des serveurs partagés (Photon, Valhalla, Overpass). Avec des milliers d'utilisateurs, ils peuvent limiter l'app. Les héberger augmenterait la dépense du VPS.</li>
+<li><b>Le contrôle de l'abonnement se fait sur le serveur</b>Le code Android est public, sous GPLv3 : un verrou placé dans l'app peut être retiré. Le serveur doit vérifier l'abonnement avant de synchroniser ou d'envoyer le fond.</li>
+<li><b>Un accès au fond séparé pour le site et l'app</b>Le fond reste gratuit sur le site. Sans accès distinct, l'app pourrait lire l'adresse du site sans abonnement.</li>
+<li><b>Le taux de cotisations</b>Calcul fait en prestations de services (BIC). En libéral (BNC), compte environ 28 % au lieu de 23,2 %. La base (somme reversée ou prix avant commission) est aussi à confirmer avec un comptable, tout comme la CFE.</li></ul></section>
+
+<section class="band"><h2>Calcul et sources</h2>
+<p id="formula"></p>
+<p>La part d'utilisateurs qui s'abonnent (3 % au départ) et les prix de vente sont des hypothèses, pas des prévisions. La commission Garmin de 15 % n'a pas été confirmée. Les montants en dollars sont comptés à peu près un pour un, par prudence. Le calcul prend la TVA française et suppose que les stores la retirent du prix affiché.</p>
+<p>Pour situer le prix, d'après une recherche du 8 décembre 2026 à revérifier : IGNrando Plus à 16,99 € par an, Visorando entre 19,99 et 25 € selon les sources.</p>
+<p>Sources : <a href="https://www.ovhcloud.com/fr/vps/">OVH, VPS</a>, <a href="https://developer.garmin.com/connect-iq/monetization/merchant-onboarding">Garmin, compte marchand</a>, <a href="https://developer.apple.com/fr/support/compare-memberships/">Apple, adhésions</a>, <a href="https://android-developers.googleblog.com/2026/06/play-expanded-billing.html">Google, commissions 2026</a>, <a href="https://www.blog-nouvelles-technologies.fr/produit/apple-mac-mini-m6/">prix du Mac mini M6</a>, <a href="https://geoservices.ign.fr/cgu-licences">IGN, licences</a>, décision IGN 2021-295 (barème de juin 2021, à faire confirmer pour 2026), étude du statut d'entreprise du 14 novembre 2026.</p></section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id), KEY='tunturo-rentabilite-2';
+const EXPENSES=[
+ ['vps','VPS-3 OVH',12.48,'month',1,'Ta demande, confirmé chez OVH : 10,40 € HT'],
+ ['domains','Domaines .com et .fr',26.50,'year',1,'Ta demande : 14,29 + 7,79 € au renouvellement, supposés HT. Moins cher la première année'],
+ ['google','Compte Google Play',25,'once',1,'25 $, payé une seule fois'],
+ ['apple','Compte Apple Developer',99,'year',1,'99 $ par an, prix en euros à confirmer'],
+ ['garmin','Compte marchand Garmin',100,'year',1,'100 $ par an, page officielle de Garmin'],
+ ['business','Micro-entreprise et domiciliation',60,'year',1,'Ta demande'],
+ ['biggervps','Supplément pour un VPS plus grand',0,'month',0,'En option, montant à saisir'],
+ ['ign','Scan 25 en ligne, au-delà du gratuit',6000,'year',0,'Par tranche de 10 millions de transactions entamée : 5 000 € HT. Gratuit en dessous'],
+ ['brand','Dépôt de marque',0,'once',0,'En option, montant à saisir'],
+ ['mac','Mac mini M6, 16 / 256 Go',1049,'once',1,'Modèle de base, prix relevé le 8 décembre 2026']];
+const IGN_USER_FEE=7.2, IGN_FREE_TRANSACTIONS=1e7;
+const PERIOD={month:'€ par mois',year:'€ par an',once:'€ une fois'};
+const CONTROLS=[
+ ['price','Prix de l\'abonnement annuel',0,40,.01,9.99,'€',0],['conversion','Utilisateurs qui s\'abonnent',.5,20,.5,3,'%',0],
+ ['subscribers','Abonnés à simuler',0,2000,5,150,'',0],['goal','Bénéfice visé par an',0,10000,100,1000,'€',0],
+ ['watchPrice','Prix de l\'app montre',0,20,.01,4.99,'€',0],['watchSales','Ventes de montre par an',0,1000,5,0,'',0],
+ ['scanShare','Abonnés avec Scan 25 hors ligne',0,100,5,0,'%',0],
+ ['commission','Commission Google et Apple',0,30,1,15,'%',1],['watchCommission','Commission Garmin (hypothèse)',0,30,1,15,'%',1],
+ ['vat','TVA',0,27,.5,20,'%',1],['charges','Cotisations et impôt',0,50,.1,23.2,'%',1],['years','Étalement des achats uniques',1,6,1,4,'ans',1]];
+const FEATURES=[
+ ['Synchronisation du compte entre l\'app et le site','VPS, sauvegardes, support, RGPD','Abonnement',1],
+ ['Fond de plan Tunturo dans l\'app','Disque et trafic du VPS','Abonnement',1],
+ ['Courbes de niveau','25 à 40 Go sur le VPS','Abonnement, avec le fond',1],
+ ['Fond Tunturo et courbes hors ligne','Gros téléchargements','Abonnement',1],
+ ['Sauvegarde en ligne des parcours et des photos','Disque, qui grossit avec les utilisateurs','Abonnement, plus tard',1],
+ ['App montre Garmin','Compte marchand Garmin','Achat unique',1],
+ ['Envoi du fond Tunturo à la montre','Un peu de trafic','Inclus dans la montre',1],
+ ['Scan 25 hors ligne','7,20 € TTC par utilisateur et par an à l\'IGN','Option plus chère, ou à retirer',1],
+ ['Index de lieux et de photos','Faible : fichiers statiques','Gratuit',0],
+ ['Import, suivi, alerte, enregistrement, calcul d\'itinéraire, fonds libres','Rien aujourd\'hui','Gratuit',0],
+ ['Site : consultation, planificateur, compte','VPS','Gratuit',0]];
+const defaults=()=>({c:Object.fromEntries(CONTROLS.map(c=>[c[0],c[5]])),e:Object.fromEntries(EXPENSES.map(e=>[e[0],{amount:e[2],on:!!e[4]}]))});
+let state=defaults();
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){for(const k in state.c)if(Number.isFinite(saved.c?.[k]))state.c[k]=saved.c[k];for(const k in state.e)if(Number.isFinite(saved.e?.[k]?.amount))state.e[k]={amount:saved.e[k].amount,on:!!saved.e[k].on}}}catch{}
+const fmt=(v,d=0)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const euro=(v,d=0)=>fmt(v,d)+' €', count=v=>Number.isFinite(v)?fmt(v):'impossible';
+const needed=(amount,net)=>amount<=1e-9?0:net<=0?Infinity:Math.ceil(amount/net-1e-9);
+const yearly=e=>{const {amount,on}=state.e[e[0]];return on?amount*(e[3]=='month'?12:e[3]=='once'?1/state.c.years:1):0};
+function compute(){const c=state.c,keep=(p,com)=>p/(1+c.vat/100)*(1-com/100)*(1-c.charges/100);
+ const scanFee=IGN_USER_FEE*c.scanShare/100,net=keep(c.price,c.commission)-scanFee,watchNet=keep(c.watchPrice,c.watchCommission),cost=EXPENSES.reduce((s,e)=>s+yearly(e),0),watch=watchNet*c.watchSales;
+ return{net,scanFee,watchNet,cost,watch,even:needed(cost-watch,net),target:needed(cost+c.goal-watch,net),users:n=>n>0&&Number.isFinite(n)?Math.ceil(n/(c.conversion/100)-1e-9):n,profit:n=>n*net+watch-cost}}
+const control=([id,label,min,max,step])=>`<div class="ctl"><label for="c-${id}">${label}</label><output id="o-${id}" for="c-${id}"></output><input type="range" id="c-${id}" min="${min}" max="${max}" step="${step}"></div>`;
+$('main-controls').innerHTML=CONTROLS.filter(c=>!c[7]).map(control).join('');$('more-controls').innerHTML=CONTROLS.filter(c=>c[7]).map(control).join('');
+$('expenses').innerHTML=EXPENSES.map(([id,name,,period,,note])=>`<tr id="r-${id}"><th><label><input type="checkbox" id="on-${id}">${name}</label></th><td><input type="number" id="a-${id}" min="0" step="0.01" aria-label="Montant : ${name}"> <span style="white-space:nowrap">${PERIOD[period]}</span></td><td class="n" data-l="Par an" id="y-${id}"></td><td class="note">${note}</td></tr>`).join('');
+$('features').innerHTML=FEATURES.map(f=>`<tr><th>${f[0]}</th><td data-l="Coût">${f[1]}</td><td><span class="tag ${f[3]?'pay':''}">${f[2]}</span></td></tr>`).join('');
+function syncInputs(){for(const c of CONTROLS)$('c-'+c[0]).value=state.c[c[0]];for(const e of EXPENSES){$('a-'+e[0]).value=state.e[e[0]].amount;$('on-'+e[0]).checked=state.e[e[0]].on}}
+let scale=null;
+function draw(hover){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const m=compute(),c=state.c,L=62,R=14,T=26,B=46;
+ const finite=[m.even,m.target].filter(Number.isFinite),nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,2,2.5,5,10].find(k=>k*p>=v)*p};
+ const xStep=Math.max(5,nice(Math.max(50,c.subscribers*1.05,...finite.map(v=>v*1.35))/5)),xMax=Math.ceil(Math.max(50,c.subscribers*1.05,...finite.map(v=>v*1.35))/xStep)*xStep;
+ const lo=Math.min(0,m.profit(0)),hi=Math.max(c.goal*1.15,m.profit(xMax),100),yStep=nice((hi-lo)/5),y0=Math.floor(lo/yStep)*yStep,y1=Math.ceil(hi/yStep)*yStep;
+ const X=v=>L+v/xMax*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);scale={L,R,W,xMax,X};let g='';
+ for(let v=y0;v<=y1+1e-6;v+=yStep)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${Math.abs(v)<1e-6?2:.6}"/><text class="tick" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${euro(v)}</text>`;
+ for(let v=0,i=0;v<=xMax+1e-6;v+=xStep,i++)if(W>520||i%2==0)g+=`<text class="tick" x="${X(v)}" y="${H-B+20}" text-anchor="middle">${fmt(v)}</text>`;
+ g+=`<text class="tick" x="${W-R}" y="${H-5}" text-anchor="end">Nombre d'abonnés</text>`;
+ const x0=m.net>0?Math.min(xMax,Math.max(0,(m.cost-m.watch)/m.net)):(m.profit(0)<0?xMax:0),area=(a,b,f)=>`<path d="M${X(a)},${Y(0)}L${X(a)},${Y(m.profit(a))}L${X(b)},${Y(m.profit(b))}L${X(b)},${Y(0)}Z" fill="${f}" opacity=".16"/>`;
+ g+=area(0,x0,'var(--neg)')+area(x0,xMax,'var(--main)')+`<line x1="${X(0)}" y1="${Y(m.profit(0))}" x2="${X(xMax)}" y2="${Y(m.profit(xMax))}" stroke="var(--main)" stroke-width="3" stroke-linecap="round"/>`;
+ const dot=(n,r,f)=>`<circle cx="${X(n)}" cy="${Y(m.profit(n))}" r="${r}" fill="${f}" stroke="var(--bg)" stroke-width="2"/>`;
+ if(m.even>0&&Number.isFinite(m.even))g+=dot(m.even,6,'var(--main)')+`<text class="b" x="${X(m.even)+10}" y="${Y(0)+22}">Équilibre : ${fmt(m.even)}</text>`;
+ if(c.goal>0&&m.target>0&&Number.isFinite(m.target)){const end=X(m.target)>190;g+=dot(m.target,7,'var(--main)')+`<text class="b" x="${X(m.target)+(end?-12:12)}" y="${Y(c.goal)+(end?-10:22)}" text-anchor="${end?'end':'start'}">${euro(c.goal)} : ${fmt(m.target)}</text>`}
+ g+=`<circle cx="${X(c.subscribers)}" cy="${Y(m.profit(c.subscribers))}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ if(hover!=null)g+=`<line x1="${X(hover)}" x2="${X(hover)}" y1="${T}" y2="${H-B}" stroke="var(--ink)"/>`+dot(hover,5,'var(--ink)');
+ s.innerHTML=g;const tip=$('tip');tip.hidden=hover==null;
+ if(hover!=null){tip.textContent=`${fmt(hover)} abonnés : ${euro(m.profit(hover))}`;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X(hover)-tip.offsetWidth/2))+'px'}}
+function render(){const m=compute(),c=state.c;
+ $('headline').textContent=!Number.isFinite(m.target)?'Avec ces réglages, l\'objectif est hors d\'atteinte':m.target==0?(c.goal?`Les ventes de montre suffisent pour ${euro(c.goal)} de bénéfice par an`:'Les dépenses sont couvertes sans abonné'):c.goal?`Il faut ${fmt(m.target)} abonnés pour gagner ${euro(c.goal)} par an`:`Il faut ${fmt(m.target)} abonnés pour couvrir les dépenses`;
+ $('k-even').textContent=count(m.even);$('k-users').textContent=count(m.users(m.target));$('k-cost').textContent=euro(m.cost);$('k-net').textContent=euro(m.net,2);
+ const now=m.profit(c.subscribers);$('current').textContent=`Avec ${fmt(c.subscribers)} abonnés (rond évidé) et ${fmt(c.watchSales)} ventes de montre : ${now<0?'perte':'bénéfice'} de ${euro(Math.abs(now))} par an.`;
+ for(const k of CONTROLS){const v=c[k[0]],d=k[4]==.01?2:k[4]<1?1:0;$('o-'+k[0]).textContent=fmt(v,d)+(k[6]?' '+k[6]:'')}
+ const active=EXPENSES.filter(e=>yearly(e)>0),biggest=Math.max(1,...active.map(yearly));let total=0;
+ $('thresholds').innerHTML=(active.map(e=>{const y=yearly(e),n=needed(y,m.net);total+=y;return`<tr><th>${e[1]}</th><td class="n">${euro(y,2)}</td><td><div class="bar"><span><i style="width:${y/biggest*100}%"></i></span><b>${count(n)}</b></div></td><td class="n">${count(needed(total,m.net))}</td><td class="n">${count(m.users(n))}</td><td class="n">${count(needed(y,m.watchNet))}</td></tr>`}).join('')||'<tr><td colspan="6">Aucune dépense cochée.</td></tr>')
+ +`<tr class="sum"><th>Toutes les dépenses</th><td class="n">${euro(m.cost,2)}</td><td><div class="bar"><span></span><b>${count(needed(m.cost,m.net))}</b></div></td><td class="n">${count(needed(m.cost,m.net))}</td><td class="n">${count(m.users(needed(m.cost,m.net)))}</td><td class="n">${count(needed(m.cost,m.watchNet))}</td></tr>`;
+ for(const e of EXPENSES){$('y-'+e[0]).textContent=euro(yearly(e),2);$('r-'+e[0]).classList.toggle('off',!state.e[e[0]].on)}
+ const first=EXPENSES.reduce((s,e)=>s+(state.e[e[0]].on?state.e[e[0]].amount*(e[3]=='month'?12:1):0),0);
+ $('upfront').textContent=`Total : ${euro(m.cost,2)} par an, achats uniques étalés sur ${c.years} an${c.years>1?'s':''}. À sortir réellement la première année : ${euro(first,2)}.`;
+ $('formula').textContent=`Ce qui te reste par abonné : ${euro(c.price,2)} / ${fmt(1+c.vat/100,3)} (TVA) x ${fmt(1-c.commission/100,2)} (après commission) x ${fmt(1-c.charges/100,3)} (après cotisations et impôt)${m.scanFee?` - ${euro(m.scanFee,2)} (licence Scan 25 hors ligne)`:''} = ${euro(m.net,2)}. Pour une vente de l'app montre : ${euro(m.watchNet,2)}. Chaque seuil est arrondi à l'abonné supérieur.`;
+ const users=m.users(m.target);$('quota').textContent=Number.isFinite(users)&&users>0?`Avec les ${fmt(users)} utilisateurs de l'objectif, le quota gratuit donne environ ${fmt(Math.floor(IGN_FREE_TRANSACTIONS/users))} transactions par personne et par an. L'IGN doit préciser ce que compte une transaction : une tuile ou un groupe de tuiles.`:'';
+ const minimum=IGN_USER_FEE/((1-c.commission/100)*(1-c.charges/100)/(1+c.vat/100));$('minimum').textContent=`Avec tes réglages, un abonnement qui comprend le Scan 25 hors ligne perd de l'argent en dessous de ${euro(Math.ceil(minimum*100-1e-9)/100,2)} par an.`;
+ const ios=state.e.mac.on||state.e.apple.on,preset=c.years==1&&ios?'first':c.years==4?(ios?(state.e.mac.on&&state.e.apple.on?'full':''):'noios'):'';
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.p==preset);
+ draw();try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+for(const c of CONTROLS)$('c-'+c[0]).addEventListener('input',ev=>{state.c[c[0]]=+ev.target.value;render()});
+for(const e of EXPENSES){$('a-'+e[0]).addEventListener('input',ev=>{state.e[e[0]].amount=Math.max(0,+ev.target.value||0);render()});$('on-'+e[0]).addEventListener('change',ev=>{state.e[e[0]].on=ev.target.checked;render()})}
+$('presets').addEventListener('click',ev=>{const p=ev.target.dataset.p;if(!p)return;state.e.mac.on=state.e.apple.on=p!='noios';state.c.years=p=='first'?1:4;syncInputs();render()});
+$('reset').addEventListener('click',()=>{state=defaults();syncInputs();render()});
+$('chart').addEventListener('pointermove',ev=>{if(!scale)return;const x=ev.clientX-$('chart').getBoundingClientRect().left;draw(Math.round(Math.max(0,Math.min(1,(x-scale.L)/(scale.W-scale.L-scale.R)))*scale.xMax))});
+$('chart').addEventListener('pointerleave',()=>draw());
+syncInputs();render();const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+}
+</script></body></html>

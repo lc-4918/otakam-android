@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test calcul d'itineraire</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+/* Page : reglages a droite, telephone S10e (412 x 869 dp) a gauche, a l'echelle */
+:root{--bg:#f1efe4;--card:#fff;--tx:#25301a;--mu:#6b7258;--bd:#d9d6c5;--accent:#4b5e24}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1e16;--card:#262a1f;--tx:#eceedd;--mu:#a3a88f;--bd:#3a3f2e;--accent:#b7cc8a}}
+:root[data-theme="dark"]{--bg:#1b1e16;--card:#262a1f;--tx:#eceedd;--mu:#a3a88f;--bd:#3a3f2e;--accent:#b7cc8a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Outfit,system-ui,sans-serif;overflow-x:hidden}
+.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;padding:12px 16px;max-width:1180px;margin:auto;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.phone-slot{position:sticky;top:12px;display:flex;justify-content:center}
+@media(max-width:820px){.phone-slot{position:relative;top:0}}
+.phone-frame{position:relative;border-radius:30px;overflow:hidden;border:1px solid var(--bd);box-shadow:0 6px 30px #0002}
+
+/* Ecran du telephone : 1 px CSS = 1 dp, mis a l'echelle par transform */
+.screen{position:absolute;left:0;top:0;width:412px;height:869px;transform-origin:0 0;overflow:hidden;background:#e7edd9;isolation:isolate;
+ --surface:#faf8ee;--tile:#efecdd;--primary:#4b5e24;--on-primary:#fff;--on-surface:#2f3a12;--on-var:#5d6346;--outline:#d5d3c3;--outline-strong:#bdbba9;--tonal:#e5e8cf;--grip:#b9b8a6;--danger:#b3261e;--chart:#e9ebd6;
+ font-family:Outfit,system-ui,sans-serif;color:var(--on-surface);user-select:none;-webkit-user-select:none}
+.screen.dark{--surface:#22261b;--tile:#2d3224;--primary:#b7cc8a;--on-primary:#1f2a0a;--on-surface:#e4e7d2;--on-var:#b0b59b;--outline:#41463a;--outline-strong:#5a604c;--tonal:#353c27;--grip:#5f6452;--danger:#f2b8b5;--chart:#2c3122}
+.map{position:absolute;inset:0;width:100%;height:100%}
+.status{position:absolute;top:0;left:0;right:0;height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:13px;font-weight:500;color:#222;z-index:1}
+.map-btn{position:absolute;width:52px;height:52px;border-radius:14px;background:linear-gradient(#5d7136,#3f4f1e);color:#fff;display:grid;place-items:center;box-shadow:0 3px 8px #0004;border:0;cursor:pointer}
+.map-btn svg{width:24px;height:24px}
+#openBtn{right:12px;bottom:28px;transition:opacity .2s}
+.measure{position:absolute;top:30px;left:50%;transform:translateX(-50%);background:#000b;color:#fff;font-size:12px;padding:4px 10px;border-radius:12px;z-index:5;white-space:nowrap;pointer-events:none}
+.measure b{font-weight:600}.measure .ok{color:#b9f08a}.measure .ko{color:#ffb4a8}
+.cap-line{position:absolute;left:0;right:0;border-top:1.5px dashed #c0392b;z-index:4;pointer-events:none}
+.cap-line span{position:absolute;right:6px;top:-18px;font-size:11px;color:#fff;background:#c0392b;padding:0 6px;border-radius:6px}
+
+/* Panneau */
+.sheet{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:color-mix(in srgb,var(--surface) 96%,transparent);border-radius:28px 28px 0 0;box-shadow:0 -3px 18px #0003;z-index:3;will-change:transform}
+.sheet.anim{transition:transform var(--dur,380ms) cubic-bezier(.2,.85,.25,1)}
+.detent-mark{position:absolute;left:0;right:0;border-top:1px dashed #1e88e5;pointer-events:none;z-index:6}
+.detent-mark span{position:absolute;left:4px;top:-15px;font-size:10px;color:#1e88e5;background:#fffc;padding:0 4px;border-radius:4px}
+.grip{height:24px;display:flex;justify-content:center;align-items:center;cursor:grab;touch-action:none;flex:none}
+.grip i{width:36px;height:4px;border-radius:2px;background:var(--grip)}
+.drag{touch-action:none;cursor:grab}
+.head{display:flex;align-items:center;gap:8px;padding:0 16px;height:44px;flex:none}
+.head h2{margin:0;flex:1;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;position:relative}
+.icon-btn:active{background:var(--tonal)}
+.icon-btn svg{width:24px;height:24px}
+.body{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;padding:0 16px 16px}
+.body.one-scroll{overflow-y:auto;overscroll-behavior:contain}
+/* Defilement d'un seul tenant : la liste ne defile plus d'elle-meme, elle prend sa hauteur */
+.body.one-scroll .steps{flex:none;overflow:visible;min-height:0}
+/* Pastille de discipline : 32 dp, dans l'en-tete ou sur la ligne Profil / Details */
+.disc-chip{height:32px;border-radius:16px;border:1px solid var(--outline-strong);background:none;color:var(--on-surface);font:inherit;font-weight:500;font-size:14px;display:flex;align-items:center;gap:4px;padding:0 6px 0 8px;cursor:pointer;flex:none;white-space:nowrap}
+.disc-chip svg{width:20px;height:20px}.disc-chip svg:last-child{width:16px;height:16px;color:var(--on-var)}
+.head .disc-chip{margin-left:4px}
+.disc-pop{position:absolute;background:var(--surface);border-radius:12px;box-shadow:0 6px 24px #0004;padding:6px 0;z-index:8;min-width:190px}
+.disc-pop button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;font-size:15px;color:var(--on-surface);padding:10px 16px;cursor:pointer;text-align:left}
+.disc-pop button[aria-checked=true]{color:var(--primary);font-weight:600;background:var(--tonal)}
+.disc-pop svg{width:22px;height:22px}
+.row-discipline{display:flex;align-items:center;gap:8px;margin-top:8px;flex:none}
+.select{height:52px;flex:1 1 auto;min-width:0;border:1px solid var(--outline-strong);border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:17px;cursor:pointer}
+.select svg{flex:none}.select .grow{flex:1}
+.select.narrow{flex:0 0 150px}
+.act-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--on-var);background:none;border:0;cursor:pointer;font-family:inherit;padding:4px 0}
+.act-col svg{width:24px;height:24px;color:var(--on-surface)}
+.act-col.danger,.act-col.danger svg{color:var(--danger)}
+.chip-add{height:36px;border-radius:18px;border:1px solid var(--primary);color:var(--primary);background:none;font:inherit;font-weight:500;display:flex;align-items:center;gap:4px;padding:0 12px 0 8px;cursor:pointer;flex:none}
+
+/* Liste des etapes */
+.steps{position:relative;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:12px}
+.steps.min3{min-height:calc(3 * (var(--field) + 2 * var(--gap)))}
+.step{display:flex;align-items:center;gap:8px;position:relative;padding:var(--gap) 0}
+.rail{width:24px;flex:none;align-self:stretch;position:relative;display:flex;align-items:center;justify-content:center}
+.rail::before{content:"";position:absolute;left:11px;width:2px;background:var(--outline-strong);top:0;bottom:0}
+.step:first-child .rail::before{top:50%}
+.step.last .rail::before{bottom:50%}
+.dot{position:relative;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:var(--primary);color:var(--on-primary);box-shadow:0 0 0 2px var(--surface)}
+.dot.hollow{background:var(--surface);border:3px solid var(--primary)}
+.dot.ring{background:var(--surface);border:2px solid var(--primary)}.dot.ring::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.step:not([data-ghost]) .rail .dot{cursor:grab;touch-action:none}
+.step:not([data-ghost]) .rail .dot::before{content:"";position:absolute;inset:-12px}
+.step.dragging{position:relative;z-index:5;cursor:grabbing}
+.step.dragging .field{box-shadow:0 6px 16px #0003;background:var(--surface)}
+.step.dragging .dot{transform:scale(1.2)}
+.step.shifting{transition:transform 150ms ease}
+.tools .handle{cursor:grab;touch-action:none}
+.dot.ghost::before{content:"";position:absolute;inset:-12px}
+.dot.ghost{background:var(--surface);border:2px dashed var(--outline-strong);color:var(--on-var)}
+.field{flex:1;min-width:0;height:var(--field);border:1px solid var(--outline-strong);border-radius:12px;display:flex;align-items:center;padding:0 10px 0 14px;font-size:16px;gap:6px;background:color-mix(in srgb,var(--surface) 80%,var(--tile))}
+.field .txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field .ph{color:var(--on-var)}
+.field .clear{width:22px;height:22px;color:var(--on-var);flex:none}
+.field.ghost{border-style:dashed;color:var(--primary);font-weight:500;cursor:pointer;background:none}
+.tools{display:flex;align-items:center;flex:none}
+.tools .handle{width:28px;display:grid;place-items:center;color:var(--on-var)}
+.tools .icon-btn{width:36px;height:36px;color:var(--on-var)}
+.tools .icon-btn svg{width:22px;height:22px}
+.rail-add{position:absolute;left:2px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--primary);background:var(--surface);color:var(--primary);display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}
+.rail-add::before{content:"";position:absolute;inset:-12px}/* zone tactile 44 dp */
+.rail-add svg{width:14px;height:14px}
+.add-line{display:flex;align-items:center;gap:8px;height:40px;margin-top:4px;color:var(--primary);font-weight:500;font-size:16px;cursor:pointer;flex:none;background:none;border:0;font-family:inherit;padding:0}
+.add-line .ring{width:24px;height:24px;border-radius:50%;border:1.5px dashed var(--primary);display:grid;place-items:center}
+.add-mini{width:32px;height:32px;border-radius:50%;background:var(--tonal);color:var(--primary);border:0;display:grid;place-items:center;cursor:pointer;margin:4px 0 0 -4px;flex:none}
+
+/* Actions sous la liste */
+.act-bar{display:flex;gap:8px;margin-top:10px;flex:none}
+.btn{height:40px;border-radius:20px;border:0;font:inherit;font-weight:500;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;cursor:pointer;flex:1 1 0;min-width:0;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.filled{background:var(--primary);color:var(--on-primary)}
+.btn.tonal{background:var(--tonal);color:var(--on-surface)}
+.btn.text{background:none;color:var(--danger);flex:0 0 auto;padding:0 8px}
+.btn.outline{background:none;border:1px solid var(--outline-strong);color:var(--on-surface)}
+.btn.icon-only{flex:0 0 40px;padding:0}
+.bottom-bar{position:absolute;left:0;right:0;padding:10px 16px calc(10px);display:flex;gap:8px;background:var(--surface);border-top:1px solid var(--outline);z-index:2}
+
+/* Menu deroulant */
+.menu-pop{position:absolute;right:12px;top:64px;background:var(--surface);border-radius:12px;box-shadow:0 6px 24px #0004;padding:6px 0;z-index:8;min-width:180px}
+.menu-pop button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;font-size:15px;color:var(--on-surface);padding:10px 16px;cursor:pointer;text-align:left}
+.menu-pop button.danger{color:var(--danger)}
+.menu-pop svg{width:20px;height:20px}
+
+/* Resultats */
+.results{margin-top:22px;background:var(--tile);border-radius:16px;padding:10px 14px 6px;flex:none}
+.results.first{margin-top:10px}
+.totals{display:flex;align-items:center;gap:4px}
+.totals .cells{flex:1;display:grid;grid-template-columns:1.25fr 1fr 1fr 1.25fr;gap:2px}
+.totals .cells.distanceDuration{grid-template-columns:1.2fr 1.3fr 1fr .9fr}
+.cell small{display:block;font-size:11px;letter-spacing:.06em;color:var(--on-var);text-transform:uppercase}
+.cell b{font-size:20px;font-weight:600}.cell span{font-size:12px;margin-left:1px}
+.cell.end{text-align:right}
+.totals .mini-toggles{display:flex;flex-direction:column;gap:2px;margin-right:-8px}
+.mini-toggles .icon-btn{width:36px;height:30px;border-radius:10px;color:var(--on-var)}
+.mini-toggles .icon-btn[aria-pressed=true]{background:var(--tonal);color:var(--primary)}
+.mini-toggles svg{width:20px;height:20px}
+/* Comme dans l'app : trait (marge 10 dp au-dessus du premier, 2 dp du second, 2 dp dessous) puis 40 dp de ligne */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;height:40px;box-sizing:content-box;padding-top:2px;border-top:1px solid var(--outline);font-size:16px;font-weight:500;cursor:pointer;margin-top:10px}
+.reveal+.toggle-row{margin-top:2px}
+.toggle-row svg{width:20px;height:20px;color:var(--on-var);transition:transform .25s}
+.toggle-row[aria-expanded=true] svg{transform:rotate(180deg)}
+.chips{display:flex;gap:8px;margin:8px 0 4px}
+.chip{height:32px;border-radius:16px;border:1px solid var(--outline-strong);background:none;color:var(--on-surface);font:inherit;font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px;padding:0 12px;cursor:pointer}
+.chip svg{width:16px;height:16px}
+.chip[aria-pressed=true]{background:var(--tonal);border-color:transparent;color:var(--primary)}
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;margin:8px 0 4px}
+.seg button{flex:1;height:30px;border:0;background:none;border-radius:9px;font:inherit;font-weight:500;color:var(--on-var);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--tonal);color:var(--primary);font-weight:600}
+.reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur,380ms) cubic-bezier(.4,0,.2,1)}
+.reveal.on{grid-template-rows:1fr}
+.reveal>div{overflow:hidden;min-height:0}
+.profile svg{display:block;width:100%;height:118px}
+.details h4{margin:8px 0 6px;font-size:16px}
+.paved-legend{display:flex;gap:16px;font-size:14px;font-weight:600;margin:2px 0 8px}.paved-legend em{font-style:normal;font-weight:400;color:var(--on-var)}
+.details-note{font-size:13px;color:var(--on-var);margin:4px 0 6px}
+/* Bloc qui vient de s'ouvrir : il apparait en fondu pendant que le panneau monte */
+.reveal.fresh>div{animation:blockIn calc(var(--dur,380ms) * .8) ease-out}
+@keyframes blockIn{from{opacity:0;transform:translateY(-6px)}}
+.bar2{display:flex;height:10px;gap:3px;margin:4px 0 6px}.bar2 i{border-radius:5px}
+.legend{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
+.legend .sw{width:16px;height:16px;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:10px}
+.legend em{font-style:normal;color:var(--on-var);margin-left:auto;margin-right:18px}
+
+/* Appui long sur la carte et infobulle */
+.map-touch{position:absolute;inset:0;touch-action:none;-webkit-touch-callout:none}
+#mapOverlay{position:absolute;inset:0;pointer-events:none;z-index:1}
+.press{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#2f3a1255;animation:pressGrow var(--press,500ms) linear forwards}
+@keyframes pressGrow{from{transform:scale(.1);opacity:.2}to{transform:scale(1);opacity:.9}}
+.press.done{animation:pressDone .25s ease-out forwards}
+@keyframes pressDone{to{transform:scale(1.3);opacity:0}}
+.lp-marker{position:absolute;width:30px;height:40px;margin:-40px 0 0 -15px;animation:markerDrop .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes markerDrop{from{transform:translateY(-14px) scale(.6);opacity:0}}
+.bubble{position:absolute;width:280px;background:var(--surface);color:var(--on-surface);border-radius:16px;box-shadow:0 4px 18px #0004;padding:6px 16px 8px;z-index:4;font-size:14px;animation:bubbleIn .2s ease-out}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.94)}}
+.bubble .b-close{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:var(--on-var);display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.bubble .b-close svg{width:20px;height:20px}
+.bubble .b-addr{padding:8px 28px 8px 0;font-weight:600;line-height:1.35}
+.bubble .b-addr span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bubble hr{border:0;border-top:1px solid var(--outline);margin:4px 0 2px}
+.bubble .b-act{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;cursor:pointer;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.bubble .b-act:active{background:var(--tonal)}
+.bubble .b-act svg{width:20px;height:20px;flex:none;color:var(--primary);margin-top:1px}
+.bubble .b-act small{display:block;color:var(--on-var);font-size:13px}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:9;white-space:nowrap}
+
+/* Etape ajoutee : entree puis surbrillance */
+.step.pending{opacity:0}
+.step.inserted{animation:stepIn calc(var(--dur,380ms) * .8) ease-out both}
+/* Nouvelle etape touchee dans le panneau : le regard y est deja, tout va plus vite */
+.step.inserted.quick{animation-duration:calc(var(--dur,380ms) * .45)}
+.step.new.quick .field{animation-duration:calc(var(--dur,380ms) * 2.6)}
+.step.new.quick .dot{animation-duration:calc(var(--dur,380ms) * .9)}
+@keyframes stepIn{from{opacity:0;transform:translateX(-14px)}}
+.step.new .field{animation:fieldFlash calc(var(--dur,380ms) * 5) ease-out}
+@keyframes fieldFlash{0%{background:color-mix(in srgb,var(--primary) 30%,var(--surface));border-color:var(--primary);box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 60%,transparent)}
+ 20%{box-shadow:0 0 0 8px color-mix(in srgb,var(--primary) 0%,transparent)}
+ 45%{background:color-mix(in srgb,var(--primary) 22%,var(--surface));border-color:var(--primary);box-shadow:none}}
+.step.new .dot{animation:dotPop calc(var(--dur,380ms) * 1.4) cubic-bezier(.3,1.6,.5,1)}
+@keyframes dotPop{0%{transform:scale(.3)}60%{transform:scale(1.35)}}
+.pin{transform-box:fill-box;transform-origin:50% 100%}
+.pin.pop{animation:pinPop calc(var(--dur,380ms) * 1.4) cubic-bezier(.3,1.6,.5,1)}
+@keyframes pinPop{0%{transform:scale(.2)}60%{transform:scale(1.3)}}
+#body{position:relative}
+
+/* Reglages */
+.settings{display:grid;gap:12px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.card label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.card label>span{color:var(--mu);font-size:13px;min-width:0}
+.card select{max-width:60%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:4px}
+.card input[type=range]{max-width:50%}
+.note{color:var(--mu);font-size:13px;margin:2px 0 6px}
+.why{font-size:13px;margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:0 8px 8px 0}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button,.card .plain{font:inherit;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:18px;padding:6px 14px;cursor:pointer}
+.presets button.main{background:var(--accent);color:var(--card);border-color:transparent;font-weight:600}
+.card ul{margin:4px 0;padding-left:18px}.card li{margin:3px 0}
+code{font-size:12px;background:var(--bg);padding:1px 4px;border-radius:4px}
+</style></head><body>
+<div class="wrap">
+ <div class="phone-slot"><div class="phone-frame" id="frame"><div class="screen" id="screen">
+  <svg class="map" viewBox="0 0 412 869" preserveAspectRatio="none" aria-hidden="true">
+   <rect width="412" height="869" fill="#e5ecd5"/>
+   <path d="M0 120C80 160 140 90 220 140S350 120 412 90" stroke="#c9d9ad" stroke-width="60" fill="none"/>
+   <path d="M60 0C90 200 30 420 120 869" stroke="#d6e3c0" stroke-width="80" fill="none"/>
+   <path d="M0 330C120 300 200 360 412 320M0 470C140 440 230 500 412 480" stroke="#e7a6b6" stroke-width="2" fill="none"/>
+   <path d="M0 80C100 120 160 60 240 90S360 60 412 50" stroke="#e8650a" stroke-width="5" fill="none"/>
+   <g id="mapTowns"></g>
+   <g id="mapRoute"></g>
+  </svg>
+  <div class="map-touch" id="mapTouch"></div>
+  <div id="mapOverlay"></div>
+  <div class="status"><span>22:00</span><span>95 %</span></div>
+  <button class="map-btn" style="left:12px;top:34px" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="map-btn" style="right:12px;top:34px" aria-label="Couches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button class="map-btn" style="left:12px;top:96px" aria-label="Marque-page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
+  <button class="map-btn" id="openBtn" aria-label="Ouvrir l'itineraire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></button>
+  <div class="measure" id="measure"></div>
+  <div class="cap-line" id="capLine"><span>plafond</span></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="bubble" id="bubble" hidden></div>
+ </div></div></div>
+
+ <div class="settings">
+  <div class="card">
+   <h3>Calcul d'itineraire : maquette</h3>
+   <p class="note">Glisser la poignee ou l'en-tete du panneau : il se pose sur des crans (traits bleus). Glisser franchement vers le bas le range. Les champs, croix, corbeilles et boutons repondent aux appuis. Pour deplacer une etape, tenir sa pastille A/1/B sur le rail et glisser.</p>
+   <div class="presets"><button class="main" data-preset="proposal">Ma proposition</button><button data-preset="current">Actuel (v0.45)</button><button data-preset="chosen">Configuration retenue (2026-12-02)</button><button id="replay">Rejouer l'ouverture</button><button id="resetSettings">Reinitialiser les reglages</button></div>
+   <div class="presets" style="margin-top:8px"><button id="exportConfig">Copier ma configuration</button></div>
+   <p class="note" id="exportNote" style="margin-top:8px">Copie le texte des reglages (et l'etat du panneau) : colle-le dans la conversation pour que je reprenne exactement cette configuration.</p>
+   <textarea id="exportText" readonly hidden rows="5" style="width:100%;font:12px/1.4 monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px"></textarea>
+  </div>
+
+  <div class="card">
+   <h3>Preambule : la hauteur du panneau</h3>
+   <p class="note" style="margin-bottom:4px">Ni fixe, ni proportionnelle : elle <b>suit le contenu</b>, entre un plancher de 96 dp et un plafond de <b>60 % de l'ecran</b> (moins la barre d'etat et le clavier). Sur S10e : environ 520 dp. Des que le parcours est calcule, le panneau atteint vite le plafond (deux etapes et les totaux le frolent deja, capture 3) ; c'est alors la liste des etapes qui se tasse, d'ou une seule etape visible avec trois etapes (capture 6).</p>
+   <p class="note">Code : <code>PlannerMaxHeightRatio = 0.6f</code> (MainScreen.kt), <code>BandMinHeight = 96.dp</code>, liste en <code>weight(1f, fill = false)</code> (RoutePlannerBand.kt). Le tableau de bord monte a 70 %.</p>
+  </div>
+
+  <div class="card">
+   <h3>Appui long sur la carte</h3>
+   <p class="note">Appui long (0,5 s) sur la carte, ou clic droit a la souris : un repere tombe et l'infobulle s'ouvre, comme dans l'app (MapPointBubble). Ses trois actions suivent les regles du code : un nouveau depart ou une nouvelle arrivee garde l'ancien comme etape, un point de passage se glisse dans le segment le plus proche (somme des deux distances la plus petite). Un simple tap sur la carte referme la bulle. Dans l'app la carte se decale pour loger la bulle ; ici la carte est fixe, la bulle peut donc recouvrir le repere.</p>
+   <label><span>Apres l'ajout</span><select id="afterAdd"><option value="center">l'etape au milieu de la liste, en surbrillance</option><option value="none">le panneau s'ouvre, sans plus (actuel)</option></select></label>
+   <p class="why" id="whyAfterAdd"></p>
+  </div>
+
+  <div class="card">
+   <h3>Etat</h3>
+   <label><span>Parcours</span><select id="computed"><option value="0">avant calcul</option><option value="1">calcule</option></select></label>
+   <label><span>Nombre d'etapes</span><input type="range" id="stepCount" min="2" max="8" step="1"><output id="stepCountOut"></output></label>
+   <label><span>Libelles</span><select id="names"><option value="long">longs (adresses)</option><option value="short">courts</option></select></label>
+   <label><span>Theme</span><select id="theme"><option value="light">clair</option><option value="dark">sombre</option></select></label>
+  </div>
+
+  <div class="card">
+   <h3>Hauteur et crans</h3>
+   <label><span>Plafond</span><select id="cap"><option value="0.7">70 % (comme le tableau de bord)</option><option value="0.6">60 % (actuel)</option><option value="0.55">55 %</option><option value="0.5">50 %</option></select></label>
+   <label><span>Crans</span><select id="detents"><option value="none">aucun (actuel)</option><option value="dashboard">comme le tableau de bord</option></select></label>
+   <label><span>Ouverture sur</span><select id="openOn"><option value="full">le cran le plus haut</option><option value="steps">le cran des etapes</option></select></label>
+   <label><span>Liste quand la place manque</span><select id="listMode"><option value="shrink">se tasse (actuel)</option><option value="min3">garde 3 etapes</option><option value="oneScroll">tout defile d'un tenant</option></select></label>
+   <label><span>Reperes des crans</span><select id="showMarks"><option value="1">visibles</option><option value="0">masques</option></select></label>
+   <label><span>Animation</span><select id="speed"><option value="1">vitesse normale (380 ms)</option><option value="4">ralentie x4</option></select></label>
+   <p class="why" id="whyDetents"></p>
+  </div>
+
+  <div class="card">
+   <h3>Ordre du contenu</h3>
+   <label><span>Chiffres du resume</span><select id="statsOrder"><option value="current">Distance, D+, D-, Duree (actuel)</option><option value="distanceDuration">Distance, Duree, D+, D-</option></select></label>
+   <label><span>Une fois calcule</span><select id="order"><option value="stepsFirst">etapes puis resultats (actuel)</option><option value="summaryFirst">resume en haut, etapes dessous</option></select></label>
+   <p class="why" id="whyOrder"></p>
+  </div>
+
+  <div class="card">
+   <h3>Discipline</h3>
+   <label><span>Emplacement</span><select id="discipline"><option value="row">ligne pleine largeur de 52 dp (actuel)</option><option value="header">pastille dans l'en-tete</option><option value="summary">pastille sur la ligne Profil / Details (en-tete avant calcul)</option></select></label>
+   <p class="why" id="whyDiscipline"></p>
+  </div>
+
+  <div class="card">
+   <h3>Profil et details</h3>
+   <label><span>Commandes</span><select id="toggles"><option value="rows">deux lignes de 40 dp (actuel)</option><option value="chips">deux pastilles sur une ligne</option><option value="inTotals">deux icones dans les totaux</option><option value="tabs">segments Profil | Details</option></select></label>
+   <p class="why" id="whyToggles"></p>
+  </div>
+
+  <div class="card">
+   <h3>Enregistrer, Exporter, Reinitialiser</h3>
+   <label><span>Emplacement</span><select id="actions"><option value="row">ligne de la discipline (actuel)</option><option value="underList">barre sous la liste</option><option value="bottom">barre collee en bas</option><option value="menu">menu dans l'en-tete</option></select></label>
+   <label><span>Reinitialiser</span><select id="resetPlace"><option value="withOthers">avec les autres</option><option value="header">icone dans l'en-tete</option></select></label>
+   <p class="why" id="whyActions"></p>
+  </div>
+
+  <div class="card">
+   <h3>Ajouter une etape</h3>
+   <label><span>Forme</span><select id="addStep"><option value="line">ligne sous la liste (actuel)</option><option value="ghost">ligne fantome dans la liste</option><option value="rail">+ sur le rail, entre deux etapes</option><option value="railGhost">+ sur le rail et ligne fantome</option><option value="mini">petit bouton rond sous le rail</option><option value="chip">pastille dans la ligne discipline</option><option value="menu">Nouvelle etape dans le menu 3 points</option><option value="menuRail">menu 3 points et + sur le rail</option></select></label>
+   <p class="why" id="whyAdd"></p>
+  </div>
+
+  <div class="card">
+   <h3>Densite de la liste</h3>
+   <label><span>Hauteur des champs</span><select id="field"><option value="44">44 dp (actuel)</option><option value="40">40 dp</option><option value="36">36 dp</option></select></label>
+   <p class="why" id="whyDensity"></p>
+  </div>
+
+  <div class="card">
+   <h3>Synthese de l'avis UX</h3>
+   <ul>
+    <li><b>Crans</b> : apercu (resume), edition (3 etapes), puis sous le profil et sous les details quand ils sont ouverts. Le cran apercu rend la carte : c'est ce qu'on veut regarder une fois le trace calcule.</li>
+    <li><b>Plafond a 70 %</b>, comme le tableau de bord : le panneau s'ouvre toujours a 405 dp (47 %) avec 3 etapes, plus bas qu'aujourd'hui ; les 70 % ne servent que quand on tire pour lire le profil et les details en entier.</li>
+    <li><b>Discipline en pastille</b> : dans l'en-tete avant le calcul, sur la ligne Profil / Details apres. 60 dp rendus aux etapes.</li>
+    <li><b>Resume en haut</b> une fois calcule : distance, D+, duree sont l'information la plus consultee ; les etapes se modifient, elles se lisent moins.</li>
+    <li><b>Une ligne de pastilles</b> Profil / Details au lieu de deux lignes : 40 dp au lieu de 84, et l'etat ouvert se voit sur la pastille. A l'ouverture, le panneau monte juste assez : le profil en entier, les details jusqu'a la fin des surfaces, ou un cran separe surfaces et types de voies.</li>
+    <li><b>Actions sous la liste</b> : Enregistrer en bouton plein (l'action attendue), Exporter en tonal, Reinitialiser en icone dans l'en-tete (destructif, rare, confirme par une question).</li>
+    <li><b>Ajouter</b> : la ligne fantome seule, alignee sur les champs (decouvrable, ajoute avant l'arrivee) ; l'insertion precise passe par l'appui long sur la carte, qui range le point dans le bon segment.</li>
+    <li><b>Champs a 40 dp</b> : gain de 12 dp par etape, toujours au-dessus du minimum tactile de 40 dp ; 36 dp descend sous le confort du pouce.</li>
+   </ul>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const SCREEN_W = 412, SCREEN_H = 869, STATUS_H = 24;
+
+/* ---------- Icones (SVG inline, trait 2) ---------- */
+const svgIcon = (paths, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${paths}</svg>`;
+const ICONS = {
+ bike: svgIcon('<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-7h6l3 7M9.5 9l3 7h-7M13 6h3"/>', 'width="26" height="26"'),
+ chevron: svgIcon('<path d="M6 9l6 6 6-6"/>', 'width="20" height="20"'),
+ folder: svgIcon('<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+ save: svgIcon('<path d="M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
+ upload: svgIcon('<path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
+ reset: svgIcon('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+ close: svgIcon('<path d="M6 6l12 12M18 6L6 18"/>'),
+ clear: svgIcon('<path d="M7 7l10 10M17 7L7 17"/>'),
+ plus: svgIcon('<path d="M12 5v14M5 12h14"/>'),
+ trash: svgIcon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'),
+ handle: '<svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></svg>',
+ chart: svgIcon('<path d="M3 20l5-8 4 4 4-9 5 13z"/>'),
+ list: svgIcon('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+ more: svgIcon('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'),
+ walk: svgIcon('<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-2-3 1-5 4 3 3 1M9 11l-2 4M12 15l3 6"/>'),
+ check: svgIcon('<path d="M5 12l5 5 9-10"/>'),
+ play: svgIcon('<path d="M7 4l12 8-12 8z"/>'),
+ flag: svgIcon('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+ myLocation: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+ ruler: svgIcon('<path d="M3 15l12-12 6 6-12 12z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/>'),
+};
+
+/* ---------- Reglages ---------- */
+const PRESETS = {
+ current: {computed: "1", stepCount: 2, names: "long", theme: "light", cap: "0.6", detents: "none", openOn: "full", listMode: "shrink", showMarks: "1", speed: "1", order: "stepsFirst", toggles: "rows", actions: "row", resetPlace: "withOthers", addStep: "line", field: "44", tools: "both", afterAdd: "none", discipline: "row", statsOrder: "current"},
+ chosen: {computed: "1", stepCount: 3, names: "long", theme: "light", cap: "0.7", detents: "dashboard", openOn: "steps", listMode: "min3", showMarks: "1", speed: "1", order: "summaryFirst", toggles: "tabs", actions: "menu", resetPlace: "header", addStep: "ghost", field: "40", tools: "trashOnly", afterAdd: "center", discipline: "summary", statsOrder: "distanceDuration"},
+ proposal: {computed: "1", stepCount: 3, names: "long", theme: "light", cap: "0.7", detents: "dashboard", openOn: "steps", listMode: "min3", showMarks: "1", speed: "1", order: "summaryFirst", toggles: "chips", actions: "underList", resetPlace: "header", addStep: "ghost", field: "40", tools: "trashOnly", afterAdd: "center", discipline: "summary", statsOrder: "distanceDuration"},
+};
+const STORAGE_KEY = "tunturo-planner-mockup";
+let settings = {...PRESETS.proposal};
+try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (saved) settings = {...settings, ...saved}; } catch (error) { /* stockage indisponible */ }
+// Decision : plus de poignee, on glisse une etape en tenant sa pastille du rail (le preset Actuel la remontre)
+if (location.hash.slice(1).split("&")[0] !== "current") settings.tools = "trashOnly";
+const saveSettings = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (error) { /* ignore */ } };
+
+/* Les explications de chaque variante (avis UX) */
+const WHY = {
+ detents: {
+  none: "Sans crans, le panneau n'a qu'une hauteur : pour voir la carte il faut le ranger, pour voir le profil il faut faire defiler.",
+  dashboard: "Memes regles que le tableau de bord (DashboardDetents) : le panneau s'arrete sous un bloc entier, jamais au milieu d'un champ. Projection du geste 0,2 s, elastique au-dessus du plein, rangement 24 dp sous le cran bas.",
+ },
+ statsOrder: {
+  current: "La duree, qu'on lit avec la distance, est rejetee au bout, separee d'elle par les deux denivelees.",
+  distanceDuration: "Recommande : on lit d'abord combien de chemin et combien de temps, la paire qui decide si le trajet convient, puis l'effort (D+, puis D-, le moins consulte, en dernier). Les unites se groupent aussi : km et h, puis m et m.",
+ },
+ order: {
+  stepsFirst: "Les resultats arrivent sous la liste : plus il y a d'etapes, plus ils descendent, souvent hors du panneau.",
+  summaryFirst: "Recommande : le resume (distance, D+, D-, duree) reste a la meme place quel que soit le nombre d'etapes, et forme a lui seul le premier cran, l'apercu. C'est le schema des applis de navigation (resume en tete de feuille).",
+ },
+ toggles: {
+  rows: "84 dp pour deux libelles qu'on lit une fois. Les lignes descendent quand le profil s'ouvre, le second bouton fuit sous le pouce.",
+  chips: "Recommande : 40 dp, les deux commandes restent en place, l'etat ouvert se lit sur la pastille (fond tonal). Deux pastilles peuvent etre ouvertes ensemble.",
+  inTotals: "Le plus compact (0 dp ajoute), mais deux icones sans libelle se decouvrent mal ; a garder si la place devient critique.",
+  tabs: "Un seul panneau ouvert a la fois : propre, mais on ne voit plus le profil et les surfaces ensemble. Toucher le segment actif le referme.",
+ },
+ actions: {
+  row: "Les trois actions compriment la discipline, et Reinitialiser (destructif) est a cote d'Enregistrer.",
+  underList: "Recommande : apparaissent sous les etapes, la ou le regard arrive apres avoir saisi. Enregistrer est le bouton plein (action attendue), Exporter tonal. La discipline reprend toute la largeur.",
+  bottom: "Toujours visibles quel que soit le cran ou le defilement, mais cachent 60 dp de contenu en permanence.",
+  menu: "Le plus discret, mais Enregistrer devient invisible : a eviter pour l'action principale.",
+ },
+ add: {
+  line: "Bien comprise mais 44 dp de plus, et ajoute toujours avant l'arrivee.",
+  ghost: "Recommande : le champ fantome prend la forme d'une etape a venir, au meme endroit que le futur champ ; on comprend ce qui va se passer. Seul, il suffit : l'appui long sur la carte range deja le point dans le bon segment, et une etape vide ajoutee avant l'arrivee se deplace ensuite en la faisant glisser. Les + du rail chargeaient la liste (un rond entre chaque etape) pour un usage rare.",
+  rail: "Inserer entre deux etapes au bon endroit, sans reordonner ensuite. Les + sont petits a l'oeil mais leur zone tactile fait 44 dp. Seul, ce n'est pas assez decouvrable.",
+  railGhost: "La ligne fantome pour le cas courant (ajouter a la fin, avant l'arrivee) et les + du rail pour les inserts precis.",
+  mini: "Compact (32 dp), mais un rond sans libelle sous le rail se confond avec un repere de la liste.",
+  chip: "Toujours visible meme liste defilee, mais loin de la liste qu'elle modifie.",
+  menu: "Defendable puisque l'infobulle de la carte est le moyen principal d'ajouter une etape : la liste regagne une ligne entiere, et l'en-tete reste net. Le prix : une action cachee derriere un appui de plus, moins decouvrable pour un premier usage. L'etape vide s'ajoute avant l'arrivee, la liste defile jusqu'a elle et elle s'allume.",
+  menuRail: "Recommande si Nouvelle etape passe dans le menu : le menu pour ajouter avant l'arrivee, les petits + du rail pour inserer a un endroit precis, sans rien ajouter a la hauteur de la liste. Dans les deux cas la liste defile jusqu'a l'etape vide creee, qui s'allume.",
+ },
+ discipline: {
+  row: "60 dp en permanence pour un choix qu'on fait une fois par trajet, et qui pousse les etapes vers le bas.",
+  header: "La discipline reste visible (elle conditionne le calcul) sans prendre de hauteur : 0 dp au lieu de 60. Un appui ouvre la liste des disciplines.",
+  summary: "Recommande : avant le calcul, la pastille est dans l'en-tete, la ou se prepare le trajet ; une fois calcule, elle rejoint Profil et Details, a cote des chiffres qu'elle explique (la duree depend de la discipline). 0 dp ajoute dans les deux cas. Elle n'a pas besoin d'etre en haut : on la regle avant de saisir, on la change rarement apres.",
+ },
+ afterAdd: {
+  center: "Recommande : le geste fait sur la carte trouve sa reponse dans le panneau. Le panneau monte au premier cran qui montre au moins 3 etapes, la liste defile pour poser la nouvelle etape au milieu (au plus pres quand elle est en tete ou en fin), puis le champ s'allume et s'eteint en 2 s, la pastille du rail et le repere de la carte rebondissent. La surbrillance attend la fin du defilement : vue pendant le mouvement, elle serait perdue. Avec un ancien depart ou une ancienne arrivee devenu etape, la ligne inseree glisse en place, sans couleur : seul le point ajoute s'allume.",
+  none: "Le panneau s'ouvre a sa hauteur, la liste ne bouge pas : l'etape ajoutee peut etre hors de vue (sous le bord, ou en tete d'une liste defilee), et rien ne dit ou elle s'est rangee.",
+ },
+ density: "Les champs a 40 dp gardent la cible tactile minimale et rendent 12 dp par etape. Plus de poignee : on glisse une etape en tenant sa pastille A/1/B sur le rail, avec le geste actuel (la ligne suit le doigt, les voisines se decalent, l'ordre ne change qu'au lacher). Les 28 dp de la poignee reviennent aux libelles.",
+};
+
+/* ---------- Donnees ---------- */
+/* Les localites de la carte, en dp d'ecran (la carte ne se deplace pas dans la maquette) */
+const TOWNS = [
+ {town: "Capestang", zip: "34310", x: 376, y: 212}, {town: "Mourel de Lagardie", zip: "11600", x: 36, y: 236},
+ {town: "Olonzac", zip: "34210", x: 262, y: 226}, {town: "Homps", zip: "11200", x: 214, y: 268},
+ {town: "Trebes", zip: "11800", x: 104, y: 270}, {town: "Capendu", zip: "11700", x: 140, y: 312},
+ {town: "Azille", zip: "11700", x: 182, y: 214}, {town: "Peyriac-Minervois", zip: "11160", x: 130, y: 176},
+ {town: "Lezignan-Corbieres", zip: "11200", x: 236, y: 336}, {town: "Narbonne", zip: "11100", x: 340, y: 360},
+ {town: "Saint-Chinian", zip: "34360", x: 318, y: 146}, {town: "Carcassonne", zip: "11000", x: 54, y: 330},
+ {town: "Puicheric", zip: "11700", x: 172, y: 386}, {town: "Minerve", zip: "34210", x: 236, y: 150},
+];
+const ROADS = ["Chemin des Vignes", "Route de la Garrigue", "Rue du Moulin", "Chemin de Halage", "Avenue de la Gare", "Impasse des Oliviers", "Chemin du Canal", "Route des Corbieres"];
+const VIA_TOWNS = ["Olonzac", "Homps", "Trebes", "Capendu", "Azille", "Peyriac-Minervois"];
+const MAX_STEPS = 25;
+const DISCIPLINES = ["Velo de route", "Gravel", "VTC", "VTT", "A pied"];
+const disciplineIcon = name => name === "A pied" ? ICONS.walk : ICONS.bike;
+const townPlace = town => ({long: `${town.town}, ${town.zip} ${town.zip.startsWith("34") ? "Herault" : "Aude"}, France`, short: town.town, x: town.x, y: town.y});
+const findTown = name => TOWNS.find(town => town.town === name);
+let nextStepId = 1;
+let steps = [];
+/* Etapes par defaut : depart a Capestang, arrivee a Mourel, les etapes entre les deux d'est en ouest */
+function defaultSteps(count, filled) {
+ const vias = VIA_TOWNS.slice(0, Math.max(0, count - 2)).map(findTown).sort((a, b) => b.x - a.x);
+ const towns = [findTown("Capestang"), ...vias, findTown("Mourel de Lagardie")];
+ return towns.map(town => ({id: nextStepId++, place: filled ? townPlace(town) : null}));
+}
+const isComputed = () => steps.length >= 2 && !!steps[0].place && !!steps[steps.length - 1].place;
+const stepName = place => settings.names === "long" ? place.long : place.short;
+/* L'adresse d'un point designe : la localite la plus proche, et une voie choisie d'apres les coordonnees */
+function placeAt(point) {
+ const town = TOWNS.reduce((best, candidate) => Math.hypot(candidate.x - point.x, candidate.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? candidate : best);
+ const road = ROADS[Math.abs(Math.round(point.x * 7 + point.y * 13)) % ROADS.length];
+ return {long: `${road}, ${town.zip} ${town.town}`, short: `${road}, ${town.town}`, x: point.x, y: point.y, lines: [road, `${town.zip} ${town.town}`]};
+}
+const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
+const samePlace = (first, second) => first && second && first.x === second.x && first.y === second.y;
+const elevation = Array.from({length: 120}, (unused, index) => {
+ const t = index / 119;
+ return 10 + 25 * Math.pow(t, 2.6) * 9 + 6 * Math.sin(index * 0.9) + 4 * Math.sin(index * 0.37);
+});
+
+/* ---------- Port en JS de DashboardDetents.kt ---------- */
+const Detents = {
+ PROJECTION_S: 0.2, RUBBER_RATE: 0.3,
+ of(marks, full, minGap) {
+  const all = [...marks.filter(value => value > 0 && value < full), full].sort((a, b) => a - b);
+  return all.filter((value, index) => index === all.length - 1 || all[index + 1] - value > minGap);
+ },
+ nearest(detents, height) { return detents.reduce((best, value) => Math.abs(value - height) < Math.abs(best - height) ? value : best, detents[0] ?? height); },
+ projected(height, velocity) { return height - velocity * this.PROJECTION_S; },
+ settle(detents, height, velocity) { return this.nearest(detents, this.projected(height, velocity)); },
+ collapses(detents, height, velocity, collapseDistance) { return detents.length > 0 && this.projected(height, velocity) < detents[0] - collapseDistance; },
+ rubber(raw, full) { return raw > full ? full + (raw - full) * this.RUBBER_RATE : Math.max(0, raw); },
+};
+const DETENT_MARGIN = 8, DETENT_MIN_GAP = 24, COLLAPSE_DISTANCE = 24;
+
+/* ---------- Etat du panneau ---------- */
+const sheet = $("#sheet"), screen = $("#screen");
+const panel = {open: true, height: 0, full: 0, profileOpen: false, detailsOpen: false, tab: null, menuOpen: false, discipline: "VTC", disciplineMenu: null};
+const blocksOpen = () => panel.profileOpen || panel.detailsOpen || !!panel.tab;
+const disciplineChip = () => `<button class="disc-chip" data-action="discipline" aria-label="Discipline : ${panel.discipline}">${disciplineIcon(panel.discipline)}${panel.discipline}${ICONS.chevron}</button>`;
+/* Ou se pose la pastille : en-tete, ou ligne Profil / Details une fois calcule (si cette ligne existe) */
+const disciplineInSummary = () => settings.discipline === "summary" && isComputed() && settings.toggles === "chips";
+const disciplineInHeader = () => settings.discipline === "header" || (settings.discipline === "summary" && !disciplineInSummary());
+
+/* ---------- Rendu du panneau ---------- */
+function stepRow(index, count) {
+ const computed = isComputed();
+ const step = steps[index];
+ const isFirst = index === 0, isLast = index === count - 1;
+ let dot;
+ if (computed) dot = `<div class="dot">${isFirst ? "A" : isLast ? "B" : index}</div>`;
+ else dot = `<div class="dot ${isFirst ? "hollow" : isLast ? "ring" : ""}">${isFirst || isLast ? "" : index}</div>`;
+ const text = step.place ? `<span class="txt">${stepName(step.place)}</span><span class="clear" data-action="clear" data-index="${index}">${ICONS.clear}</span>`
+  : `<span class="txt ph">${isFirst ? "Depart" : isLast ? "Arrivee" : "Etape " + index}</span>`;
+ const handle = settings.tools === "both" ? `<span class="handle">${ICONS.handle}</span>` : "";
+ const trash = settings.tools !== "none" ? `<button class="icon-btn" data-action="remove" data-index="${index}" aria-label="Supprimer">${ICONS.trash}</button>` : "";
+ const railAdd = ["rail", "railGhost", "menuRail"].includes(settings.addStep) && !isLast
+  ? `<button class="rail-add" data-action="insert" data-index="${index + 1}" style="bottom:calc(-10px)" aria-label="Inserer une etape">${ICONS.plus}</button>` : "";
+ const lastClass = isLast && !hasGhostRow() ? " last" : "";
+ // Ligne inseree par l'infobulle : cachee jusqu'a ce que le panneau et la liste soient en place
+ const pendingClass = reveal && reveal.insertedIds.includes(step.id) ? " pending" : "";
+ return `<div class="step${lastClass}${pendingClass}" data-step="${index}" data-id="${step.id}"><div class="rail">${dot}${railAdd}</div><div class="field">${text}</div><div class="tools">${handle}${trash}</div></div>`;
+}
+const hasGhostRow = () => settings.addStep === "ghost" || settings.addStep === "railGhost";
+
+function addControl() {
+ switch (settings.addStep) {
+  case "line": return `<button class="add-line" data-action="append" data-mark="add"><span class="ring">${svgIcon('<path d="M12 7v10M7 12h10"/>', 'width="16" height="16"')}</span>Ajouter une etape</button>`;
+  case "mini": return `<button class="add-mini" data-action="append" aria-label="Ajouter une etape">${svgIcon('<path d="M12 6v12M6 12h12"/>', 'width="18" height="18"')}</button>`;
+  default: return "";
+ }
+}
+
+function actionsMarkup(place) {
+ const computed = isComputed();
+ if (!computed) return "";
+ const resetInHeader = settings.resetPlace === "header";
+ if (place === "row" && settings.actions === "row") {
+  return `<button class="act-col" data-action="noop">${ICONS.folder}Enregistrer</button><button class="act-col" data-action="noop">${ICONS.upload}Exporter</button>`
+   + (resetInHeader ? "" : `<button class="act-col danger" data-action="reset">${ICONS.reset}Reinitialiser</button>`);
+ }
+ if ((place === "underList" && settings.actions === "underList") || (place === "bottom" && settings.actions === "bottom")) {
+  return `<button class="btn filled" data-action="noop">${ICONS.save}Enregistrer</button><button class="btn tonal" data-action="noop">${ICONS.upload}Exporter</button>`
+   + (resetInHeader ? "" : `<button class="btn tonal icon-only" data-action="reset" aria-label="Reinitialiser" style="color:var(--danger)">${ICONS.reset}</button>`);
+ }
+ return "";
+}
+
+function profileSvg() {
+ const width = 340, height = 118, left = 28, bottom = 18;
+ const max = Math.max(...elevation), plotW = width - left - 4, plotH = height - bottom - 6;
+ const points = elevation.map((value, index) => [left + index / (elevation.length - 1) * plotW, 6 + plotH - value / max * plotH]);
+ const line = points.map((point, index) => (index ? "L" : "M") + point[0].toFixed(1) + " " + point[1].toFixed(1)).join("");
+ const grid = [0, 50, 100, 150, 200, 250].filter(value => value <= max + 20).map(value => {
+  const y = 6 + plotH - value / max * plotH;
+  return `<line x1="${left}" x2="${width}" y1="${y}" y2="${y}" stroke="var(--outline)"/><text x="${left - 4}" y="${y + 4}" font-size="10" text-anchor="end" fill="var(--on-var)">${value}</text>`;
+ }).join("");
+ const ticks = [0, 15, 29, 44, 58].map((km, index) => `<text x="${left + index / 4 * plotW}" y="${height - 3}" font-size="10" text-anchor="middle" fill="var(--on-var)">${km}</text>`).join("");
+ return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${grid}<path d="${line}L${left + plotW} ${6 + plotH}L${left} ${6 + plotH}Z" fill="var(--primary)" opacity=".18"/><path d="${line}" stroke="var(--primary)" stroke-width="2" fill="none"/>${ticks}</svg>`;
+}
+function detailsMarkup() {
+ const surfaces = [["Asphalte", "#8a93a3", "25,3 km", "43 %"], ["Goudronne", "#c3c8d4", "23,4 km", "40 %"], ["Gravier compact", "#d3c3ad", "7,6 km", "13 %"], ["Non goudronne", "#ddd0bf", "1,7 km", "3 %"], ["Terrain", "#9b7653", "485 m", "1 %"]];
+ const ways = [["Petite route", "#6f7d4a", "21,8 km", "37 %"], ["Route secondaire", "#a3ad7c", "14,6 km", "25 %"], ["Piste cyclable", "#4f8fb8", "9,9 km", "17 %"], ["Chemin", "#b89b6a", "8,2 km", "14 %"], ["Sentier", "#8c6b4a", "2,9 km", "5 %"], ["Rue", "#c9c4b4", "0,9 km", "2 %"]];
+ const bar = list => `<div class="bar2">${list.map(row => `<i style="flex:${parseInt(row[3], 10)};background:${row[1]}"></i>`).join("")}</div>`;
+ const legend = list => list.map(row => `<div class="legend"><span><i class="sw" style="background:${row[1]}"></i>${row[0]}</span><em>${row[2]}</em><b>${row[3]}</b></div>`).join("");
+ return `<div class="details"><div data-mark="surfaces"><h4>Surfaces</h4><div class="bar2"><i style="flex:83;background:#8a93a3"></i><i style="flex:17;background:repeating-linear-gradient(90deg,#9b7653 0 2px,transparent 2px 4px)"></i></div>`
+  + `<div class="paved-legend"><span><i class="sw" style="background:#8a93a3"></i>Revetu <em>83 %</em></span><span><i class="sw" style="background:#9b7653"></i>Non revetu <em>17 %</em></span></div>`
+  + bar(surfaces) + legend(surfaces)
+  + `<p class="details-note">Dont 57 % estimes d'apres le type de voie, faute de revetement renseigne</p></div>`
+  + `<h4>Types de voies</h4>` + bar(ways) + legend(ways) + "</div>";
+}
+
+function resultsMarkup(isFirst) {
+ if (!isComputed()) return "";
+ const count = steps.length;
+ const distance = count === 2 ? "58,29" : (58.29 + (count - 2) * 38.6).toFixed(2).replace(".", ",");
+ const distanceCell = `<div class="cell"><small>Distance</small><b>${distance}</b><span>km</span></div>`;
+ const durationCell = `<div class="cell"><small>Duree</small><b>${3 + (count - 2) * 2} h ${count === 2 ? 11 : 42}</b><span>min</span></div>`;
+ const climbCell = `<div class="cell"><small>D+</small><b>${529 + (count - 2) * 341}</b><span>m</span></div>`;
+ const descentCell = `<div class="cell"><small>D-</small><b>${328 + (count - 2) * 341}</b><span>m</span></div>`;
+ // Distance et duree d'abord (combien de temps, combien de chemin), puis l'effort : D+ et D-
+ const ordered = settings.statsOrder === "distanceDuration" ? [distanceCell, durationCell, climbCell, descentCell] : [distanceCell, climbCell, descentCell, durationCell];
+ const cells = `<div class="cells ${settings.statsOrder}">${ordered.join("").replace(/<div class="cell">(?!.*<div class="cell">)/, '<div class="cell end">')}</div>`;
+ let toggles = "", miniToggles = "";
+ const profileOn = panel.profileOpen, detailsOn = panel.detailsOpen;
+ if (settings.toggles === "rows") {
+  toggles = `<div class="toggle-row" data-action="toggleProfile" aria-expanded="${profileOn}" data-mark="tg1">${profileOn ? "Masquer" : "Afficher"} le profil altimetrique${ICONS.chevron}</div>`
+   + `<div class="reveal${profileOn ? " on" : ""}" data-mark="profile"><div class="profile">${profileSvg()}</div></div>`
+   + `<div class="toggle-row" data-action="toggleDetails" aria-expanded="${detailsOn}" data-mark="tg2">${detailsOn ? "Masquer" : "Afficher"} les details${ICONS.chevron}</div>`
+   + `<div class="reveal${detailsOn ? " on" : ""}" data-mark="details"><div>${detailsMarkup()}</div></div>`;
+ } else if (settings.toggles === "chips") {
+  toggles = `<div class="chips" data-mark="tg">${disciplineInSummary() ? disciplineChip() : ""}<button class="chip" data-action="toggleProfile" aria-pressed="${profileOn}">${ICONS.chart}Profil</button><button class="chip" data-action="toggleDetails" aria-pressed="${detailsOn}">${ICONS.list}Details</button></div>`
+   + `<div class="reveal${profileOn ? " on" : ""}" data-mark="profile"><div class="profile">${profileSvg()}</div></div><div class="reveal${detailsOn ? " on" : ""}" data-mark="details"><div>${detailsMarkup()}</div></div>`;
+ } else if (settings.toggles === "inTotals") {
+  miniToggles = `<div class="mini-toggles"><button class="icon-btn" data-action="toggleProfile" aria-pressed="${profileOn}" aria-label="Profil">${ICONS.chart}</button><button class="icon-btn" data-action="toggleDetails" aria-pressed="${detailsOn}" aria-label="Details">${ICONS.list}</button></div>`;
+  toggles = `<div class="reveal${profileOn ? " on" : ""}" data-mark="profile"><div class="profile">${profileSvg()}</div></div><div class="reveal${detailsOn ? " on" : ""}" data-mark="details"><div>${detailsMarkup()}</div></div>`;
+ } else {
+  toggles = `<div class="seg" role="tablist" data-mark="tg"><button role="tab" data-action="tab" data-tab="profile" aria-selected="${panel.tab === "profile"}">Profil</button><button role="tab" data-action="tab" data-tab="details" aria-selected="${panel.tab === "details"}">Details</button></div>`
+   + `<div class="reveal${panel.tab === "profile" ? " on" : ""}" data-mark="profile"><div class="profile">${profileSvg()}</div></div><div class="reveal${panel.tab === "details" ? " on" : ""}" data-mark="details"><div>${detailsMarkup()}</div></div>`;
+ }
+ return `<div class="results${isFirst ? " first" : ""}"><div class="totals" data-mark="totals">${cells}${miniToggles}</div>${toggles}</div>`;
+}
+
+function render(keepHeight) {
+ const computed = isComputed();
+ const count = steps.length;
+ screen.classList.toggle("dark", settings.theme === "dark");
+ screen.style.setProperty("--field", settings.field + "px");
+ screen.style.setProperty("--gap", "4px");
+ screen.style.setProperty("--dur", (380 * Number(settings.speed)) + "ms");
+ renderMap();
+
+ // Le menu 3 points de l'en-tete : Nouvelle etape, et/ou les actions du parcours calcule.
+ // Des qu'il existe, Reinitialiser y entre aussi : un seul menu plutot qu'une icone de plus a cote.
+ const menuItems = [];
+ if (settings.addStep === "menu" || settings.addStep === "menuRail") menuItems.push(`<button data-action="append">${ICONS.plus}Nouvelle etape</button>`);
+ if (computed && settings.actions === "menu") menuItems.push(`<button data-action="noop">${ICONS.save}Enregistrer</button>`, `<button data-action="noop">${ICONS.upload}Exporter</button>`);
+ const resetInMenu = computed && menuItems.length > 0 && (settings.actions === "menu" || settings.resetPlace === "header");
+ if (resetInMenu) menuItems.push(`<button class="danger" data-action="reset">${ICONS.reset}Reinitialiser</button>`);
+ const resetIcon = computed && settings.resetPlace === "header" && !resetInMenu && settings.actions !== "menu"
+  ? `<button class="icon-btn" data-action="reset" aria-label="Reinitialiser" style="color:var(--danger)">${ICONS.reset}</button>` : "";
+ const menuBtn = menuItems.length ? `<button class="icon-btn" data-action="menu" aria-label="Plus d'actions" aria-expanded="${panel.menuOpen}">${ICONS.more}</button>` : "";
+ const chipAdd = settings.addStep === "chip" ? `<button class="chip-add" data-action="append">${svgIcon('<path d="M12 6v12M6 12h12"/>', 'width="18" height="18"')}Etape</button>` : "";
+ const rowActions = actionsMarkup("row");
+ const ghost = hasGhostRow() ? `<div class="step last" data-ghost="1"><div class="rail" data-action="append" aria-label="Ajouter une etape" style="cursor:pointer"><div class="dot ghost">${svgIcon('<path d="M12 7v10M7 12h10"/>', 'width="12" height="12"')}</div></div><div class="field ghost" data-action="append">Ajouter une etape</div><div class="tools" style="width:${settings.tools === "none" ? 0 : settings.tools === "both" ? 64 : 36}px"></div></div>` : "";
+ const stepList = `<div class="steps${settings.listMode === "min3" ? " min3" : ""}" id="steps">${steps.map((unused, index) => stepRow(index, count)).join("")}${ghost}</div>`;
+ const underList = actionsMarkup("underList");
+ const summaryFirst = computed && settings.order === "summaryFirst";
+
+ const body = [
+  settings.discipline === "row" || rowActions || chipAdd
+   ? `<div class="row-discipline drag" data-mark="discipline">${settings.discipline === "row" ? `<div class="select${rowActions ? " narrow" : ""}" data-action="discipline">${disciplineIcon(panel.discipline)}<span class="grow">${panel.discipline}</span>${ICONS.chevron}</div>` : ""}${rowActions}${chipAdd}</div>` : "",
+  summaryFirst ? resultsMarkup(true) : "",
+  stepList,
+  addControl(),
+  underList ? `<div class="act-bar" data-mark="actions">${underList}</div>` : "",
+  summaryFirst ? "" : resultsMarkup(false),
+ ].join("");
+ const bottom = actionsMarkup("bottom");
+ const menu = (panel.menuOpen && menuItems.length ? `<div class="menu-pop">${menuItems.join("")}</div>` : "")
+  + (panel.disciplineMenu ? `<div class="disc-pop" style="left:${panel.disciplineMenu.left}px;top:${panel.disciplineMenu.top}px">${DISCIPLINES.map(name => `<button data-action="pickDiscipline" data-name="${name}" aria-checked="${name === panel.discipline}">${disciplineIcon(name)}${name}</button>`).join("")}</div>` : "");
+
+ // Le defilement de la liste survit au rendu : sans quoi chaque appui la ramenerait en tete
+ const previousListScroll = $("#steps")?.scrollTop || 0, previousBodyScroll = $("#body")?.scrollTop || 0;
+ sheet.innerHTML = `<div class="grip" id="grip"><i></i></div><div class="head drag" data-mark="head"><h2 style="flex:0 1 auto">Itineraire</h2>${disciplineInHeader() ? disciplineChip() : ""}<span style="flex:1"></span>${resetIcon}${menuBtn}<button class="icon-btn" data-action="close" aria-label="Fermer">${ICONS.close}</button></div>`
+  + `<div class="body${settings.listMode === "oneScroll" || blocksOpen() ? " one-scroll" : ""}" id="body">${body}</div>${bottom ? `<div class="bottom-bar" id="bottomBar">${bottom}</div>` : ""}${menu}`;
+ if (bottom) $("#body").style.paddingBottom = "76px";
+ $("#steps").scrollTop = previousListScroll;
+ $("#body").scrollTop = previousBodyScroll;
+ layout(false, keepHeight);
+}
+
+/* ---------- Mise en page : plafond, crans, position ---------- */
+const capPx = () => Math.min(SCREEN_H * Number(settings.cap), SCREEN_H - STATUS_H);
+function sheetBottomOf(element) {
+ // Mesure independante du defilement : on rajoute ce que les conteneurs ont fait defiler
+ const sheetRect = sheet.getBoundingClientRect(), rect = element.getBoundingClientRect();
+ let scrolled = 0;
+ for (let parent = element.parentElement; parent && parent !== sheet; parent = parent.parentElement) scrolled += parent.scrollTop;
+ return (rect.bottom - sheetRect.top) / currentScale + scrolled;
+}
+/*
+ * La ligne sous laquelle se pose le cran des etapes : la troisieme etape, ou - avec 3 etapes ou moins -
+ * la derniere ligne, ligne fantome comprise : sans quoi l'ajout tomberait juste sous le bord, invisible.
+ */
+function stepsDetentRow(rows) {
+ const realCount = [...rows].filter(row => !row.dataset.ghost).length;
+ return rows[realCount <= 3 ? rows.length - 1 : 2];
+}
+function detentList() {
+ if (settings.detents === "none") return [panel.full];
+ const marks = [];
+ const add = element => { if (element) marks.push(sheetBottomOf(element) + DETENT_MARGIN); };
+ const computed = isComputed();
+ if (computed && settings.order === "summaryFirst") {
+  add(sheet.querySelector('[data-mark="tg"]') || sheet.querySelector('[data-mark="totals"]'));
+ } else add(sheet.querySelector('[data-mark="discipline"]') || sheet.querySelector('[data-mark="head"]'));
+ // Cran des etapes : sous la troisieme ligne (ou la derniere) de la liste
+ const rows = sheet.querySelectorAll("#steps .step");
+ if (rows.length) add(stepsDetentRow(rows));
+ if (computed && settings.order !== "summaryFirst") add(sheet.querySelector('[data-mark="totals"]'));
+ // Sous le profil et sous les details, quand ils sont ouverts : le panneau s'arrete sous le bloc entier
+ add(sheet.querySelector('.reveal.on[data-mark="profile"]'));
+ add(sheet.querySelector('.reveal.on[data-mark="details"] [data-mark="surfaces"]'));
+ add(sheet.querySelector('.reveal.on[data-mark="details"]'));
+ return Detents.of(marks, panel.full, DETENT_MIN_GAP);
+}
+let detents = [];
+function applyTransform(animated) {
+ sheet.classList.toggle("anim", animated);
+ const offset = panel.open ? panel.full - panel.height : panel.full + 30;
+ sheet.style.transform = `translateY(${offset}px)`;
+ const bottomBar = $("#bottomBar");
+ if (bottomBar) bottomBar.style.bottom = Math.max(0, panel.full - panel.height) + "px";
+ $("#openBtn").style.opacity = panel.open ? 0 : 1;
+ $("#openBtn").style.pointerEvents = panel.open ? "none" : "auto";
+ drawMarks();
+ if (bubbleState) positionBubble();
+ if (animated) setTimeout(updateMeasure, 380 * Number(settings.speed) + 40); else updateMeasure();
+}
+function layout(animated, keepTarget) {
+ sheet.style.maxHeight = capPx() + "px";
+ const previousFull = panel.full, previousHeight = panel.height;
+ panel.full = sheet.offsetHeight;
+ detents = detentList();
+ if (!previousFull) panel.height = openTarget();
+ else if (keepTarget) panel.height = keepTarget;
+ // Le panneau garde sa hauteur : il ne se pose sur un cran qu'au lacher du doigt. Il ne suit le plein
+ // que vers le bas (contenu qui raccourcit) ; un contenu qui grandit ne le fait jamais monter seul.
+ else panel.height = Math.min(previousHeight, panel.full);
+ const capLine = $("#capLine");
+ capLine.style.top = (SCREEN_H - capPx()) + "px";
+ applyTransform(animated);
+}
+function openTarget() {
+ if (settings.openOn === "steps" && detents.length > 1) {
+  const rows = sheet.querySelectorAll("#steps .step");
+  if (rows.length) return Detents.nearest(detents, sheetBottomOf(stepsDetentRow(rows)) + DETENT_MARGIN);
+ }
+ return panel.full;
+}
+function drawMarks() {
+ // Le trait se pose DANS le panneau, a la ligne ou il se coupe quand il est sur ce cran
+ sheet.querySelectorAll(".detent-mark").forEach(mark => mark.remove());
+ if (settings.showMarks !== "1" || settings.detents === "none") return;
+ detents.forEach((value, index) => {
+  const mark = document.createElement("div");
+  mark.className = "detent-mark";
+  mark.style.top = (value - 1) + "px";
+  mark.innerHTML = `<span>cran ${index + 1} : ${Math.round(value)} dp</span>`;
+  sheet.appendChild(mark);
+ });
+}
+function updateMeasure() {
+ const measure = $("#measure");
+ if (!panel.open) { measure.innerHTML = "Panneau range"; return; }
+ const visibleTop = SCREEN_H - panel.height;
+ const screenRect = screen.getBoundingClientRect();
+ const list = $("#steps");
+ let visibleSteps = 0;
+ if (list) {
+  const listRect = list.getBoundingClientRect();
+  const top = Math.max((listRect.top - screenRect.top) / currentScale, visibleTop);
+  const bottom = Math.min((listRect.bottom - screenRect.top) / currentScale, SCREEN_H);
+  list.querySelectorAll(".step:not([data-ghost])").forEach(row => {
+   const rect = row.getBoundingClientRect();
+   const field = row.querySelector(".field").getBoundingClientRect();
+   const fieldTop = (field.top - screenRect.top) / currentScale, fieldBottom = (field.bottom - screenRect.top) / currentScale;
+   if (fieldTop >= top - 1 && fieldBottom <= bottom + 1) visibleSteps++;
+  });
+ }
+ const count = steps.length, height = Math.round(panel.height);
+ const target = Math.min(3, count);
+ const reference = Math.round(SCREEN_H * 0.6 - 0);
+ const goalOk = visibleSteps >= target && height <= reference + 1;
+ measure.innerHTML = `<b>${height} dp</b> (${Math.round(height / SCREEN_H * 100)} %) - etapes lisibles : <b class="${goalOk ? "ok" : "ko"}">${visibleSteps}/${count}</b>${goalOk ? "" : " (objectif " + target + " sous " + reference + " dp)"}`;
+}
+
+/* ---------- Geste : glisser le panneau ---------- */
+let drag = null;
+sheet.addEventListener("pointerdown", event => {
+ const zone = event.target.closest(".grip, .drag");
+ if (!zone || event.target.closest("button, .select, .field")) return;
+ drag = {startY: event.clientY, startHeight: panel.height, samples: [[event.timeStamp, event.clientY]], moved: false, onGrip: !!event.target.closest(".grip")};
+ sheet.setPointerCapture(event.pointerId);
+ sheet.classList.remove("anim");
+});
+sheet.addEventListener("pointermove", event => {
+ if (!drag) return;
+ const delta = (drag.startY - event.clientY) / currentScale;
+ if (Math.abs(delta) > 4) drag.moved = true;
+ panel.height = Detents.rubber(drag.startHeight + delta, panel.full);
+ drag.samples.push([event.timeStamp, event.clientY]);
+ if (drag.samples.length > 8) drag.samples.shift();
+ applyTransform(false);
+});
+const endDrag = event => {
+ if (!drag) return;
+ const current = drag; drag = null;
+ if (!current.moved) { if (current.onGrip) closePanel(); else { panel.height = current.startHeight; applyTransform(true); } return; }
+ const recent = current.samples.filter(sample => event.timeStamp - sample[0] < 120);
+ let velocity = 0; // dp/s, positive vers le bas
+ if (recent.length > 1) {
+  const first = recent[0], last = recent[recent.length - 1];
+  const elapsed = (last[0] - first[0]) / 1000;
+  if (elapsed > 0) velocity = (last[1] - first[1]) / currentScale / elapsed;
+ }
+ const shown = Math.min(panel.height, panel.full);
+ if (Detents.collapses(detents, shown, velocity, COLLAPSE_DISTANCE)) { closePanel(); return; }
+ panel.height = Detents.settle(detents, shown, velocity);
+ applyTransform(true);
+};
+sheet.addEventListener("pointerup", endDrag);
+sheet.addEventListener("pointercancel", endDrag);
+
+function closePanel() { panel.open = false; panel.menuOpen = false; applyTransform(true); }
+function openPanel() { panel.open = true; panel.height = openTarget(); applyTransform(true); }
+$("#openBtn").addEventListener("click", openPanel);
+
+/* ---------- Glisser-deposer d'une etape (comme StepDrag dans l'app) ----------
+ * Par la pastille du rail (et par la poignee dans le preset Actuel). Pendant le geste les lignes ne font
+ * que se decaler a l'ecran ; l'ordre ne change qu'au lacher, une seule fois. */
+let stepDrag = null;
+sheet.addEventListener("pointerdown", event => {
+ const grip = event.target.closest(".step:not([data-ghost]) .rail .dot, .step:not([data-ghost]) .tools .handle");
+ if (!grip) return;
+ const row = grip.closest(".step");
+ const rows = [...sheet.querySelectorAll("#steps .step:not([data-ghost])")];
+ stepDrag = {from: rows.indexOf(row), to: rows.indexOf(row), startY: event.clientY, rows,
+  heights: rows.map(item => item.getBoundingClientRect().height / currentScale)};
+ row.classList.add("dragging");
+ rows.forEach(item => { if (item !== row) item.classList.add("shifting"); });
+ try { grip.setPointerCapture(event.pointerId); } catch (error) { /* pointeur synthetique */ }
+ event.preventDefault();
+}, true);
+sheet.addEventListener("pointermove", event => {
+ if (!stepDrag) return;
+ const {from, rows, heights} = stepDrag;
+ const offset = (event.clientY - stepDrag.startY) / currentScale;
+ rows[from].style.transform = `translateY(${offset}px)`;
+ // La ligne tenue franchit une voisine quand elle depasse sa moitie
+ let to = from, travelled = 0;
+ if (offset > 0) for (let index = from + 1; index < rows.length && offset > travelled + heights[index] / 2; index++) { to = index; travelled += heights[index]; }
+ else for (let index = from - 1; index >= 0 && -offset > travelled + heights[index] / 2; index--) { to = index; travelled += heights[index]; }
+ stepDrag.to = to;
+ rows.forEach((item, index) => {
+  if (index === from) return;
+  const shift = from < index && index <= to ? -heights[from] : to <= index && index < from ? heights[from] : 0;
+  item.style.transform = shift ? `translateY(${shift}px)` : "";
+ });
+});
+const endStepDrag = () => {
+ if (!stepDrag) return;
+ const {from, to} = stepDrag;
+ stepDrag = null;
+ if (to !== from) {
+  const [moved] = steps.splice(from, 1);
+  steps.splice(to, 0, moved);
+  syncInputs(); saveSettings();
+ }
+ renderKeeping(panel.height);
+};
+sheet.addEventListener("pointerup", endStepDrag);
+sheet.addEventListener("pointercancel", endStepDrag);
+
+/* ---------- Appuis dans le panneau ---------- */
+sheet.addEventListener("click", event => {
+ const target = event.target.closest("[data-action]");
+ if (!target) { if (panel.menuOpen || panel.disciplineMenu) { panel.menuOpen = false; panel.disciplineMenu = null; render(); } return; }
+ const action = target.dataset.action;
+ const keep = panel.height;
+ switch (action) {
+  case "close": closePanel(); return;
+  case "toggleProfile": panel.profileOpen = !panel.profileOpen; break;
+  case "toggleDetails": panel.detailsOpen = !panel.detailsOpen; break;
+  case "tab": panel.tab = panel.tab === target.dataset.tab ? null : target.dataset.tab; break;
+  case "menu": panel.menuOpen = !panel.menuOpen; panel.disciplineMenu = null; break;
+  case "discipline": {
+   // La liste des disciplines s'ouvre sous la pastille (ou le champ), calee dans l'ecran
+   if (panel.disciplineMenu) { panel.disciplineMenu = null; break; }
+   const sheetRect = sheet.getBoundingClientRect(), anchorRect = target.getBoundingClientRect();
+   const left = Math.min((anchorRect.left - sheetRect.left) / currentScale, SCREEN_W - 206);
+   panel.disciplineMenu = {left: Math.max(8, left), top: (anchorRect.bottom - sheetRect.top) / currentScale + 4};
+   panel.menuOpen = false;
+   break;
+  }
+  case "pickDiscipline": panel.discipline = target.dataset.name; panel.disciplineMenu = null; break;
+  case "append":
+  case "insert": {
+   // Nouvelle etape vide : avant l'arrivee, ou a la place du + touche sur le rail. La liste defile
+   // jusqu'a elle (au milieu), puis elle s'allume, comme une etape ajoutee depuis la carte.
+   if (steps.length >= MAX_STEPS) { showToast("Planificateur plein : 25 etapes au maximum"); return; }
+   const step = {id: nextStepId++, place: null};
+   steps.splice(action === "append" ? steps.length - 1 : Number(target.dataset.index), 0, step);
+   panel.menuOpen = false;
+   syncInputs(); saveSettings();
+   revealStep({highlightId: step.id, insertedIds: [step.id]}, true);
+   return;
+  }
+  case "remove": { const index = Number(target.dataset.index); if (steps.length > 2) steps.splice(index, 1); else steps[index].place = null; syncInputs(); break; }
+  case "clear": steps[Number(target.dataset.index)].place = null; syncInputs(); break;
+  case "reset": if (confirm("Reinitialiser l'itineraire ?")) { steps = defaultSteps(2, false); panel.profileOpen = panel.detailsOpen = false; panel.tab = null; syncInputs(); } break;
+  default: return;
+ }
+ panel.menuOpen = action === "menu" ? panel.menuOpen : false;
+ if (action !== "discipline") panel.disciplineMenu = null;
+ saveSettings();
+ const openedBlock = action === "toggleProfile" && panel.profileOpen ? "profile"
+  : action === "toggleDetails" && panel.detailsOpen ? "details" : action === "tab" && panel.tab ? panel.tab : null;
+ renderKeeping(keep, openedBlock);
+});
+/*
+ * Rendu qui garde la hauteur du panneau. Un bloc qui s'ouvre (profil, details) fait monter le panneau
+ * JUSTE ce qu'il faut pour le voir, a tout cran : le profil en entier, les details jusqu'a la fin des
+ * surfaces (le cran pose entre surfaces et types de voies ; les types de voies se lisent en tirant ou en
+ * faisant defiler). Jamais plus haut, jamais de saut au cran
+ * suivant, et jamais vers le bas : un bloc deja visible ne bouge rien.
+ */
+function renderKeeping(keepHeight, openedBlock = null) {
+ const duration = 380 * Number(settings.speed);
+ render(keepHeight);
+ panel.height = Math.min(keepHeight, panel.full);
+ if (openedBlock) revealBlock(openedBlock, duration);
+ applyTransform(true);
+}
+function revealBlock(key, duration) {
+ const block = sheet.querySelector(`.reveal.on[data-mark="${key}"]`);
+ if (!block) return;
+ block.classList.add("fresh");
+ const body = $("#body"), oneScroll = body.classList.contains("one-scroll");
+ const scrolled = oneScroll ? body.scrollTop : 0;
+ // Positions dans le contenu (defilement compris), mesurees sur le bloc deja ouvert
+ const blockHeight = block.getBoundingClientRect().height / currentScale;
+ const blockBottom = sheetBottomOf(block), blockTop = blockBottom - blockHeight;
+ const surfaces = key === "details" ? block.querySelector('[data-mark="surfaces"]') : null;
+ const wanted = (surfaces ? sheetBottomOf(surfaces) : blockBottom) + DETENT_MARGIN;
+ const neededHeight = wanted - scrolled;
+ if (neededHeight <= panel.height) return;
+ panel.height = Math.min(panel.full, neededHeight);
+ // Le plafond atteint, le reste se gagne en faisant defiler, sans jamais cacher le haut du bloc
+ const remaining = neededHeight - panel.height;
+ if (remaining > 0 && oneScroll) {
+  const bodyTop = (body.getBoundingClientRect().top - sheet.getBoundingClientRect().top) / currentScale;
+  const target = Math.min(body.scrollHeight - body.clientHeight, scrolled + remaining, blockTop - bodyTop - 8);
+  animateScroll(body, scrolled, Math.max(scrolled, target), duration);
+ }
+}
+
+/* ---------- Reglages <-> champs ---------- */
+const SETTING_IDS = Object.keys(PRESETS.current);
+function syncInputs() {
+ // Le nombre d'etapes et l'etat calcule se lisent sur la liste elle-meme
+ settings.stepCount = steps.length;
+ settings.computed = isComputed() ? "1" : "0";
+ $("#stepCount").max = Math.max(8, steps.length);
+ $("#whyAfterAdd").textContent = WHY.afterAdd[settings.afterAdd];
+ SETTING_IDS.forEach(id => { const input = document.getElementById(id); if (input) input.value = settings[id]; });
+ $("#stepCountOut").textContent = settings.stepCount;
+ $("#whyDetents").textContent = WHY.detents[settings.detents];
+ $("#whyOrder").textContent = WHY.order[settings.order] + " " + WHY.statsOrder[settings.statsOrder];
+ $("#whyDiscipline").textContent = WHY.discipline[settings.discipline];
+ $("#whyToggles").textContent = WHY.toggles[settings.toggles];
+ $("#whyActions").textContent = WHY.actions[settings.actions];
+ $("#whyAdd").textContent = WHY.add[settings.addStep];
+ $("#whyDensity").textContent = WHY.density;
+}
+SETTING_IDS.forEach(id => {
+ const input = document.getElementById(id);
+ if (!input) return;
+ input.addEventListener("input", () => {
+  settings[id] = input.type === "range" ? Number(input.value) : input.value;
+  if (id === "stepCount" || id === "computed") steps = defaultSteps(Number(settings.stepCount), settings.computed === "1");
+  saveSettings(); syncInputs();
+  panel.full = 0; // repart du cran d'ouverture
+  render();
+ });
+});
+document.querySelectorAll("[data-preset]").forEach(button => button.addEventListener("click", () => {
+ settings = {...PRESETS[button.dataset.preset]};
+ steps = defaultSteps(settings.stepCount, true); closeBubble();
+ panel.profileOpen = panel.detailsOpen = false; panel.tab = null;
+ saveSettings(); syncInputs(); panel.full = 0; panel.open = true; render();
+}));
+/* Export : les reglages, les etapes et l'etat du panneau en un texte a recoller dans la conversation */
+$("#exportConfig").addEventListener("click", () => {
+ const config = {
+  settings,
+  panel: {discipline: panel.discipline, profileOpen: panel.profileOpen, detailsOpen: panel.detailsOpen, tab: panel.tab, heightDp: Math.round(panel.height), detentsDp: detents.map(Math.round)},
+  steps: steps.map(step => step.place ? step.place.long : null),
+ };
+ const text = "Configuration maquette calcul d'itineraire :\n" + JSON.stringify(config, null, 1);
+ const area = $("#exportText");
+ area.hidden = false; area.value = text; area.select();
+ const done = () => { $("#exportNote").textContent = "Copie dans le presse-papiers : colle-le dans la conversation. Le texte reste aussi ci-dessous."; };
+ const fallback = () => { try { document.execCommand("copy"); done(); } catch (error) { $("#exportNote").textContent = "Copie impossible ici : selectionne le texte ci-dessous et copie-le a la main."; } };
+ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+});
+$("#resetSettings").addEventListener("click", () => {
+ settings = {...PRESETS.proposal}; try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* ignore */ }
+ steps = defaultSteps(settings.stepCount, true); closeBubble();
+ syncInputs(); panel.full = 0; render();
+});
+$("#replay").addEventListener("click", () => {
+ panel.open = false; applyTransform(false);
+ requestAnimationFrame(() => requestAnimationFrame(openPanel));
+});
+
+/* ---------- Carte : localites, trace et reperes des etapes ---------- */
+function smoothPath(points) {
+ // Catmull-Rom converti en courbes de Bezier : un trace qui passe par chaque etape
+ let path = `M${points[0].x} ${points[0].y}`;
+ for (let index = 0; index < points.length - 1; index++) {
+  const previous = points[index - 1] || points[index], current = points[index], next = points[index + 1], afterNext = points[index + 2] || next;
+  const control1 = {x: current.x + (next.x - previous.x) / 6, y: current.y + (next.y - previous.y) / 6};
+  const control2 = {x: next.x - (afterNext.x - current.x) / 6, y: next.y - (afterNext.y - current.y) / 6};
+  path += `C${control1.x.toFixed(1)} ${control1.y.toFixed(1)} ${control2.x.toFixed(1)} ${control2.y.toFixed(1)} ${next.x} ${next.y}`;
+ }
+ return path;
+}
+function renderMap() {
+ $("#mapTowns").innerHTML = TOWNS.map(town => `<circle cx="${town.x}" cy="${town.y}" r="2.5" fill="#6b6f5a"/><text x="${town.x + 5}" y="${town.y + 14}" font-size="11" fill="#555c48">${town.town}</text>`).join("");
+ const filled = steps.map((step, index) => ({step, index})).filter(entry => entry.step.place);
+ let markup = "";
+ if (isComputed() && filled.length >= 2) {
+  const path = smoothPath(filled.map(entry => entry.step.place));
+  markup += `<path d="${path}" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="${path}" stroke="#4b5e24" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ }
+ markup += filled.map(({step, index}) => {
+  const {x, y} = step.place;
+  const label = index === 0 ? "A" : index === steps.length - 1 ? "B" : String(index);
+  return `<g class="pin" data-id="${step.id}"><path d="M${x} ${y}l-11-18a13 13 0 1 1 22 0z" fill="#3f4f1e" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y - 22}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${label}</text></g>`;
+ }).join("");
+ $("#mapRoute").innerHTML = markup;
+}
+function popPin(stepId) {
+ const pin = document.querySelector(`#mapRoute .pin[data-id="${stepId}"]`);
+ if (!pin) return;
+ pin.classList.remove("pop"); pin.getBoundingClientRect(); pin.classList.add("pop");
+}
+function showToast(text) {
+ const toast = document.createElement("div");
+ toast.className = "toast"; toast.textContent = text;
+ screen.appendChild(toast);
+ setTimeout(() => toast.remove(), 2500);
+}
+
+/* ---------- Appui long sur la carte ---------- */
+const LONG_PRESS_MS = 500, PRESS_SLOP = 8;
+const mapTouch = $("#mapTouch"), mapOverlay = $("#mapOverlay"), bubble = $("#bubble");
+let press = null;
+function screenPoint(event) {
+ const rect = screen.getBoundingClientRect();
+ return {x: (event.clientX - rect.left) / currentScale, y: (event.clientY - rect.top) / currentScale};
+}
+function cancelPress() {
+ if (!press) return;
+ clearTimeout(press.timer);
+ if (!press.fired) press.ripple.remove();
+ press = null;
+}
+mapTouch.addEventListener("pointerdown", event => {
+ if (event.button === 2) return; // le clic droit passe par contextmenu
+ const point = screenPoint(event);
+ const ripple = document.createElement("div");
+ ripple.className = "press"; ripple.style.left = point.x + "px"; ripple.style.top = point.y + "px";
+ mapOverlay.appendChild(ripple);
+ press = {point, startX: event.clientX, startY: event.clientY, ripple, fired: false};
+ press.timer = setTimeout(() => {
+  press.fired = true;
+  ripple.classList.add("done"); setTimeout(() => ripple.remove(), 260);
+  if (navigator.vibrate) { try { navigator.vibrate(15); } catch (error) { /* ignore */ } }
+  openBubble(point);
+ }, LONG_PRESS_MS);
+});
+mapTouch.addEventListener("pointermove", event => {
+ if (press && !press.fired && Math.hypot(event.clientX - press.startX, event.clientY - press.startY) > PRESS_SLOP) cancelPress();
+});
+const endPress = () => {
+ if (!press) return;
+ const wasLongPress = press.fired;
+ cancelPress();
+ // Un simple tap sur la carte referme l'infobulle, comme dans l'app
+ if (!wasLongPress && bubbleState) closeBubble();
+};
+mapTouch.addEventListener("pointerup", endPress);
+mapTouch.addEventListener("pointercancel", endPress);
+mapTouch.addEventListener("pointerleave", () => { if (press && !press.fired) cancelPress(); });
+mapTouch.addEventListener("contextmenu", event => { event.preventDefault(); cancelPress(); openBubble(screenPoint(event)); });
+
+/* ---------- Infobulle du point designe (MapPointBubble) ---------- */
+let bubbleState = null;
+function openBubble(point) {
+ bubbleState = {point, place: placeAt(point), fromPosition: null, fromPoint: null};
+ mapOverlay.querySelectorAll(".lp-marker").forEach(marker => marker.remove());
+ const marker = document.createElement("div");
+ marker.className = "lp-marker"; marker.style.left = point.x + "px"; marker.style.top = point.y + "px";
+ marker.innerHTML = '<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 39S2 24 2 15a13 13 0 0 1 26 0c0 9-13 24-13 24z" fill="#c0392b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>';
+ mapOverlay.appendChild(marker);
+ renderBubble();
+}
+function bubbleAction(kind, icon, label, detail) {
+ return `<button class="b-act" data-bubble="${kind}">${icon}<span>${label}${detail ? `<small>${detail}</small>` : ""}</span></button>`;
+}
+function renderBubble() {
+ const state = bubbleState;
+ bubble.hidden = false;
+ bubble.innerHTML = `<button class="b-close" data-bubble="close" aria-label="Fermer">${ICONS.close}</button>`
+  + `<div class="b-addr">${state.place.lines.map(line => `<span>${line}</span>`).join("")}</div><hr>`
+  + bubbleAction("fromPosition", ICONS.myLocation, "Distance depuis la position", state.fromPosition)
+  + bubbleAction("fromPoint", ICONS.ruler, "Distance depuis un point", state.fromPoint)
+  + bubbleAction("start", ICONS.play, "Definir comme point de depart")
+  + bubbleAction("end", ICONS.flag, "Definir comme point d'arrivee")
+  + bubbleAction("via", ICONS.plus, "Ajouter l'etape");
+ positionBubble();
+}
+function positionBubble() {
+ // Au-dessus du repere si la place le permet, sinon dessous, sinon a cote ; toujours dans la carte visible
+ const {x, y} = bubbleState.point, width = 280, height = bubble.offsetHeight;
+ const visibleTop = STATUS_H + 6, visibleBottom = (panel.open ? SCREEN_H - panel.height : SCREEN_H) - 6;
+ let left = Math.min(Math.max(x - width / 2, 8), SCREEN_W - width - 8), top;
+ if (y - 48 - height >= visibleTop) top = y - 48 - height;
+ else if (y + 12 + height <= visibleBottom) top = y + 12;
+ else {
+  top = Math.max(visibleTop, Math.min(visibleBottom - height, y - height / 2));
+  left = x < SCREEN_W / 2 ? Math.min(x + 24, SCREEN_W - width - 8) : Math.max(8, x - 24 - width);
+ }
+ bubble.style.left = left + "px"; bubble.style.top = top + "px";
+}
+function closeBubble() {
+ bubbleState = null;
+ bubble.hidden = true;
+ mapOverlay.querySelectorAll(".lp-marker").forEach(marker => marker.remove());
+}
+bubble.addEventListener("click", event => {
+ const target = event.target.closest("[data-bubble]");
+ if (!target) return;
+ const kind = target.dataset.bubble;
+ if (kind === "close") { closeBubble(); return; }
+ if (kind === "fromPosition") { bubbleState.fromPosition = "12,4 km - 48 min a VTC"; renderBubble(); return; }
+ if (kind === "fromPoint") { bubbleState.fromPoint = "8,7 km - 36 min a VTC"; renderBubble(); return; }
+ addFromBubble(kind, bubbleState.place);
+});
+
+/* ---------- Les regles de RoutePlannerState : setStart, setEnd, addWaypoint ---------- */
+function applyRouteAction(kind, place) {
+ if (kind === "start" || kind === "end") {
+  const target = kind === "start" ? steps[0] : steps[steps.length - 1];
+  const other = kind === "start" ? steps[steps.length - 1] : steps[0];
+  // Sur un trajet compose, l'ancien bout devient une etape : le trajet se prolonge, il ne s'efface pas
+  const extendsRoute = target.place && other.place && !samePlace(target.place, place);
+  const insertedIds = [];
+  if (extendsRoute && steps.length < MAX_STEPS) {
+   const demoted = {id: nextStepId++, place: target.place};
+   steps.splice(kind === "start" ? 1 : steps.length - 1, 0, demoted);
+   insertedIds.push(demoted.id);
+  }
+  target.place = place;
+  return {highlightId: target.id, insertedIds};
+ }
+ // Point de passage : dans le segment A-B dont d(A,P) + d(P,B) est le plus petit
+ const chain = steps.filter(step => step.place);
+ let best = null;
+ for (let index = 0; index < chain.length - 1; index++) {
+  const cost = distance(chain[index].place, place) + distance(chain[index + 1].place, place);
+  if (!best || cost < best.cost) best = {cost, upstream: chain[index]};
+ }
+ if (!best) {
+  const empty = steps.find(step => !step.place);
+  if (empty) { empty.place = place; return {highlightId: empty.id, insertedIds: []}; }
+ }
+ if (steps.length >= MAX_STEPS) { showToast("Planificateur plein : 25 etapes au maximum"); return null; }
+ const index = best ? steps.indexOf(best.upstream) + 1 : steps.length - 1;
+ const step = {id: nextStepId++, place};
+ steps.splice(index, 0, step);
+ return {highlightId: step.id, insertedIds: [step.id]};
+}
+
+/* ---------- Apres l'ajout : panneau, defilement, surbrillance ---------- */
+let reveal = null;
+function addFromBubble(kind, place) {
+ const result = applyRouteAction(kind, place);
+ if (!result) return;
+ closeBubble();
+ syncInputs(); saveSettings();
+ if (settings.afterAdd === "none") {
+  // Comportement actuel : le panneau s'ouvre a sa hauteur, la liste ne bouge pas
+  const wasOpen = panel.open;
+  render();
+  if (!wasOpen) { panel.open = true; panel.height = openTarget(); }
+  applyTransform(true);
+  popPin(result.highlightId);
+  return;
+ }
+ revealStep(result);
+}
+/*
+ * Choisit la hauteur du panneau et le defilement de la liste qui posent l'etape [row] au milieu de la
+ * partie visible de la liste. Parmi les crans (a partir de la hauteur courante : le panneau ne descend
+ * jamais) qui montrent au moins 3 etapes et l'etape entiere, celui ou elle tombe le plus pres du milieu ;
+ * a ecart egal, le plus bas. Une etape en fin de liste ne peut pas remonter au milieu (le defilement
+ * bute) : le panneau monte alors d'un cran plutot que de la laisser collee au bord, l'arrivee cachee.
+ */
+function planReveal(row, scroller, startHeight) {
+ const sheetRect = sheet.getBoundingClientRect(), scrollerRect = scroller.getBoundingClientRect(), rowRect = row.getBoundingClientRect();
+ const scrollerTop = (scrollerRect.top - sheetRect.top) / currentScale;
+ const rowTop = (rowRect.top - scrollerRect.top) / currentScale + scroller.scrollTop;
+ const rowHeight = rowRect.height / currentScale;
+ const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+ const rowsWanted = Math.min(3, steps.length);
+ const centered = visible => Math.min(maxScroll, Math.max(0, rowTop + rowHeight / 2 - visible / 2));
+ const candidates = [...new Set([startHeight, ...detents, panel.full])].filter(height => height > 0 && height >= startHeight - 1).sort((a, b) => a - b);
+ let best = null;
+ for (const height of candidates) {
+  const visible = Math.min(scroller.clientHeight, height - scrollerTop);
+  if (visible < rowsWanted * rowHeight - 2) continue;
+  const scrollTop = centered(visible), top = rowTop - scrollTop;
+  if (top < -1 || top + rowHeight > visible + 1) continue;
+  const offCenter = Math.abs(top + rowHeight / 2 - visible / 2);
+  // Ecart au milieu mesure en part de la hauteur visible : 0 = centre, 0,5 = au bord
+  const score = offCenter / visible;
+  if (!best || score < best.score - 0.04) best = {height, scrollTop, score};
+ }
+ return best || {height: panel.full, scrollTop: centered(Math.min(scroller.clientHeight, panel.full - scrollerTop))};
+}
+function animateScroll(element, from, to, duration) {
+ if (Math.abs(to - from) < 1 || duration <= 0) { element.scrollTop = to; return; }
+ const start = performance.now();
+ const frame = now => {
+  const progress = Math.min(1, (now - start) / duration);
+  element.scrollTop = from + (to - from) * (1 - Math.pow(1 - progress, 3));
+  if (progress < 1) requestAnimationFrame(frame);
+ };
+ requestAnimationFrame(frame);
+}
+/*
+ * [quick] : Nouvelle etape touchee dans le panneau. Le regard est deja sur la liste : defilement court,
+ * la ligne entre pendant qu'il s'acheve, surbrillance d'une seconde. Depuis la carte, le regard doit
+ * redescendre vers le panneau : on attend que tout soit pose, et la surbrillance dure deux secondes.
+ */
+function revealStep(result, quick = false) {
+ reveal = result;
+ const wasOpen = panel.open, startHeight = wasOpen ? panel.height : 0;
+ render();
+ const row = sheet.querySelector(`.step[data-id="${result.highlightId}"]`);
+ const scroller = $("#body").classList.contains("one-scroll") ? $("#body") : $("#steps");
+ const plan = planReveal(row, scroller, startHeight);
+ const duration = (quick ? 220 : 380) * Number(settings.speed);
+ const moves = !wasOpen || Math.abs(plan.height - startHeight) > 1 || Math.abs(plan.scrollTop - scroller.scrollTop) > 1;
+ panel.open = true; panel.height = plan.height;
+ applyTransform(true);
+ animateScroll(scroller, scroller.scrollTop, plan.scrollTop, duration);
+ // La surbrillance attend que tout soit en place : vue pendant le mouvement, elle serait perdue
+ setTimeout(() => {
+  sheet.querySelectorAll(".step.pending").forEach(pendingRow => { pendingRow.classList.remove("pending"); pendingRow.classList.add("inserted"); if (quick) pendingRow.classList.add("quick"); });
+  const target = sheet.querySelector(`.step[data-id="${result.highlightId}"]`);
+  if (target) { target.classList.remove("new"); target.getBoundingClientRect(); target.classList.add("new"); if (quick) target.classList.add("quick"); }
+  popPin(result.highlightId);
+  reveal = null;
+ }, moves ? (quick ? duration * 0.5 : duration + 30) : 0);
+}
+
+/* ---------- Echelle du telephone ---------- */
+let currentScale = 1;
+function fitPhone() {
+ const narrow = window.innerWidth <= 820;
+ const availableW = narrow ? window.innerWidth - 32 : Math.min(460, window.innerWidth * 0.45);
+ const availableH = narrow ? window.innerHeight * 0.85 : window.innerHeight - 24;
+ currentScale = Math.min(1, availableW / SCREEN_W, availableH / SCREEN_H);
+ screen.style.transform = `scale(${currentScale})`;
+ const frame = $("#frame");
+ frame.style.width = SCREEN_W * currentScale + "px";
+ frame.style.height = SCREEN_H * currentScale + "px";
+}
+window.addEventListener("resize", () => { fitPhone(); updateMeasure(); });
+
+// Une erreur de script s'affiche dans le badge plutot que de laisser une maquette figee
+window.addEventListener("error", event => { $("#measure").textContent = "Erreur : " + event.message + " (ligne " + event.lineno + ")"; });
+// #current ou #proposal dans l'adresse : ouvre directement sur ce jeu de reglages.
+// &test=bubble ou &test=via : scenario de verification (infobulle ouverte, ou etape ajoutee sans animation)
+const hashParts = location.hash.slice(1).split("&");
+if (PRESETS[hashParts[0]]) settings = {...PRESETS[hashParts[0]]};
+const testScenario = (hashParts.find(part => part.startsWith("test=")) || "").slice(5);
+if (testScenario) { settings.stepCount = 5; settings.speed = "0"; }
+steps = defaultSteps(Number(settings.stepCount), settings.computed === "1");
+fitPhone(); syncInputs(); render();
+if (testScenario === "bubble" || testScenario === "via") {
+ const testPoint = {x: 200, y: 300};
+ openBubble(testPoint);
+ if (testScenario === "via") addFromBubble("via", placeAt(testPoint));
+}
+// &cran=N : le panneau pose sur le cran N avant le scenario
+const testDetent = Number((hashParts.find(part => part.startsWith("cran=")) || "").slice(5));
+if (testDetent && detents[testDetent - 1]) { panel.height = detents[testDetent - 1]; applyTransform(false); }
+// profile / details : la pastille touchee ; disc : la liste des disciplines ouverte
+if (testScenario === "profile" || testScenario === "details") sheet.querySelector(`[data-action="toggle${testScenario === "profile" ? "Profile" : "Details"}"]`).click();
+if (testScenario === "disc") sheet.querySelector('[data-action="discipline"]').click();
+// drag : la pastille A tenue et glissee de 110 dp vers le bas, doigt pas encore leve
+if (testScenario === "drag") {
+ const dot = sheet.querySelector('#steps .step .rail .dot'), rect = dot.getBoundingClientRect();
+ const at = deltaY => ({bubbles: true, pointerId: 7, clientX: rect.left + 5, clientY: rect.top + 5 + deltaY * currentScale});
+ dot.dispatchEvent(new PointerEvent("pointerdown", at(0)));
+ dot.dispatchEvent(new PointerEvent("pointermove", at(110)));
+}
+// ghostIcon : le rond + de la ligne fantome touche
+if (testScenario === "ghostIcon") sheet.querySelector('[data-ghost] .dot').click();
+// menu : le menu 3 points ouvert ; append : Nouvelle etape touchee dans ce menu
+if (testScenario === "menu" || testScenario === "append") {
+ settings.addStep = "menuRail"; syncInputs();
+ panel.menuOpen = true; render();
+ if (testScenario === "append") sheet.querySelector('.menu-pop [data-action="append"]').click();
+}
+// Police chargee : on remesure sans rien remettre a zero (le panneau garde son cran, la liste son defilement)
+document.fonts && document.fonts.ready.then(() => layout(false));
+</script>
+</body></html>

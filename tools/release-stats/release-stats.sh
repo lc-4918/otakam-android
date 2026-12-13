@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Compteurs de telechargement des releases GitHub de Otakam : le seul signal d'usage dont on dispose
+# Compteurs de telechargement des releases GitHub d'Otakam : le seul signal d'usage dont on dispose
 # sans serveur.
 #
 #   APK downloads   telechargements des APK (mise a jour de l'appli, ou installation a la main)

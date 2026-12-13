@@ -8,7 +8,7 @@ import java.io.File
 
 /**
  * Les chemins d'images venus d'une sauvegarde Trailog (ou d'un autre profil Android) se retrouvent dans
- * le dossier `images` de Otakam ; tout le reste est rendu tel quel.
+ * le dossier `images` d'Otakam ; tout le reste est rendu tel quel.
  */
 class LocalImagePathTest {
 

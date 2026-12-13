@@ -13,7 +13,7 @@ import kotlin.math.floor
  * chaque geste, et rien de ce qu'on demandait pour l'une ne se retrouvait pour la suivante : un pas de
  * cote relancait tout, une reponse tronquee rendait un sous-ensemble que rien ne fixait, et les lieux
  * paraissaient et disparaissaient d'un geste a l'autre. Une cellule, elle, est demandee UNE fois, gardee,
- * et rendue a l'identique chaque fois qu'on y repasse. C'est le principe de la collecte de Otakam, qui
+ * et rendue a l'identique chaque fois qu'on y repasse. C'est le principe de la collecte d'Otakam, qui
  * ne rencontre aucun de ces defauts : de petites emprises fixes, jamais tronquees.
  */
 data class PoiCell(val ix: Int, val iy: Int) {

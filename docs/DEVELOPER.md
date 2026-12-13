@@ -1,7 +1,7 @@
 # Guide de développement - Otakam
 
 Ce guide s'adresse aux développeurs souhaitant compiler, comprendre ou contribuer au
-code de Otakam (application Android native, Kotlin + Jetpack Compose).
+code d'Otakam (application Android native, Kotlin + Jetpack Compose).
 
 ## 1. Prérequis
 

@@ -173,8 +173,8 @@ class BackupArchiveTest {
         assertTrue(File(target.layers, "layer_1.geojson").exists())
     }
 
-    /** L'entete s'ecrit sous le nom de Otakam, plus sous celui de Trailog. */
-    @Test fun `une nouvelle sauvegarde porte l'entete de Otakam`() {
+    /** L'entete s'ecrit sous le nom d'Otakam, plus sous celui de Trailog. */
+    @Test fun `une nouvelle sauvegarde porte l'entete d'Otakam`() {
         val source = install("source"); source.db.writeText("BASE")
         val names = ZipInputStream(ByteArrayInputStream(archiveOf(source))).use { zip ->
             generateSequence { zip.nextEntry }.map { it.name }.toList()

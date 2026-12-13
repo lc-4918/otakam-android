@@ -5,7 +5,7 @@ import kotlin.math.abs
 
 /**
  * Le style du fond Otakam pour la montre : les couches OpenMapTiles (donnees OpenStreetMap) dessinees dans les couleurs du style
- * « bright » d'OpenFreeMap que Otakam retouche, ramenees chacune a la couleur de la grille de la montre la plus proche (aucune
+ * « bright » d'OpenFreeMap qu'Otakam retouche, ramenees chacune a la couleur de la grille de la montre la plus proche (aucune
  * n'est choisie a la main). Les batiments, les routes, les chemins, les rails et les textes reprennent ceux du fond PLAN.IGN
  * ([WatchVectorStyle]) : un trait de sentier ou un batiment se lit de la meme facon d'un fond a l'autre.
  */

@@ -522,7 +522,7 @@ l'écran éteint, l'application en arrière-plan, le téléphone en poche - c'es
 s'arrêtait jusqu'ici à la première mise en veille. Une **notification permanente** l'annonce, dit l'écart à
 la trace suivie quand il y en a une, et porte un bouton d'arrêt ; le bouton de position de la carte reste le
 second. Android impose cette notification dès que le suivi tourne, application à l'écran comprise (sans
-l'autorisation de localisation "toujours", que Otakam ne demande pas, et qui ne dispenserait pas de la
+l'autorisation de localisation "toujours", qu'Otakam ne demande pas, et qui ne dispenserait pas de la
 notification écran éteint). Elle est d'**importance basse** : un canal d'importance minimale, essayé en
 v0.36 tant que l'application était à l'écran, est refusé par Android pour un service au premier plan, qui
 le remonte en importance basse. Qui la veut plus discrète la minimise dans les réglages d'Android : un choix

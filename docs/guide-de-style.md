@@ -1,6 +1,6 @@
 # Guide de style Otakam
 
-L'identité commune de Otakam (application Android), Otakam (site) et Otakam pour Garmin (montre),
+L'identité commune d'Otakam (application Android), Otakam (site) et Otakam pour Garmin (montre),
 définie par TM-3 et validée par Luc le 15 novembre 2026. Ce fichier fait référence : une valeur qui
 change ici change dans le code, et inversement.
 
@@ -92,7 +92,7 @@ Lisibilité : tout texte se lit à 4,5:1 au moins sur son fond, et un contour à
   position n'est plus sûre.
 - **Bouton allumé en alerte** (cloche hors trace) : rouge #B3261E.
 - **Traces de la bibliothèque** : palette de traces (`MapPalette`), quinze couleurs.
-- **Disciplines de Otakam** : VTT #B8621B, VTC #1F6F8B, randonnée #6A4C93.
+- **Disciplines d'Otakam** : VTT #B8621B, VTC #1F6F8B, randonnée #6A4C93.
 
 ### Couleurs réservées au parcours calculé
 
@@ -185,7 +185,7 @@ de Material sont pleines et massives (la poubelle). Un trait, 24 dp, bouts et an
 - aplat sur Enregistrer, Exporter et Réinitialiser du calcul d'itinéraire ;
 - couleur du thème sur le repère GPS ;
 - filets sous l'en-tête du menu latéral et du gestionnaire de couches (retirés) ;
-- l'ancien thème bleu #16588F de l'application et l'orange de Otakam ;
+- l'ancien thème bleu #16588F de l'application et l'orange d'Otakam ;
 - Inter (remplacée par Outfit partout).
 
 ## 8. Reste à appliquer

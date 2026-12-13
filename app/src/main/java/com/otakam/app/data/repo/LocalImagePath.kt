@@ -8,7 +8,7 @@ import java.io.File
  * Les photos de points et l'avatar sont enregistres par leur chemin COMPLET, qui contient le dossier
  * prive de l'application, donc son nom de paquet : `/data/user/0/fr.lc4918.trailog/files/images/...`
  * pour une sauvegarde faite par Trailog. Restauree dans Otakam, l'image est bien revenue dans le dossier
- * `images` de Otakam, mais le chemin pointe toujours vers celui de Trailog, et l'infobulle affichait
+ * `images` d'Otakam, mais le chemin pointe toujours vers celui de Trailog, et l'infobulle affichait
  * "image introuvable". Meme chose pour une sauvegarde restauree sous un autre profil Android
  * (`/data/user/10/...`).
  *

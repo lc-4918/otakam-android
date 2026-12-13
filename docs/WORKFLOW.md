@@ -1,7 +1,7 @@
 # Workflow CI/CD - Otakam
 
 Ce document explique comment fonctionne l'intégration continue et la distribution des
-APK de Otakam via GitHub Actions et GitHub Releases.
+APK d'Otakam via GitHub Actions et GitHub Releases.
 
 ## 1. Vue d'ensemble
 

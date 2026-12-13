@@ -1,0 +1,431 @@
+<title>Statut d'entreprise Tunturo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une colonne de lecture, sommaire collant a gauche sur grand ecran ; trois statuts codes par couleur (micro = lichen, EURL = ardoise, SASU = bruyere), comme trois versants d'un meme fjeld. */
+:root {
+  --bg: #f5f7f6;
+  --surface: #ffffff;
+  --fg: #1c2622;
+  --muted: #5a6964;
+  --line: #d6dedb;
+  --accent: #2f6f62;
+  --micro: #4d8a3c;
+  --micro-soft: #e7f1e2;
+  --eurl: #3d6488;
+  --eurl-soft: #e3ecf5;
+  --sasu: #8a4d77;
+  --sasu-soft: #f3e6ef;
+  --warn: #9a6a12;
+  --warn-soft: #fbf1dc;
+  --good: #2e7a4f;
+  --bad: #a43f36;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121816; --surface: #1a2220; --fg: #e3ebe8; --muted: #9db0aa; --line: #2e3a37;
+    --accent: #7cc2b1; --micro: #8cc576; --micro-soft: #1f2e1b; --eurl: #8fb6db; --eurl-soft: #1b2733;
+    --sasu: #d39cc2; --sasu-soft: #2e1e29; --warn: #e2b45a; --warn-soft: #2f2614; --good: #6fcf97; --bad: #f08a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121816; --surface: #1a2220; --fg: #e3ebe8; --muted: #9db0aa; --line: #2e3a37;
+  --accent: #7cc2b1; --micro: #8cc576; --micro-soft: #1f2e1b; --eurl: #8fb6db; --eurl-soft: #1b2733;
+  --sasu: #d39cc2; --sasu-soft: #2e1e29; --warn: #e2b45a; --warn-soft: #2f2614; --good: #6fcf97; --bad: #f08a80;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px;
+}
+@media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 56px; } nav.toc { display: none; } }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 14px; }
+nav.toc p { font-family: var(--font-display); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; color: var(--muted); margin: 0 0 10px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: toc; }
+nav.toc li { counter-increment: toc; }
+nav.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; }
+nav.toc a::before { content: counter(toc); font-family: var(--font-data); color: var(--muted); min-width: 1.4em; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+
+main { min-width: 0; display: grid; gap: 64px; }
+section { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 24px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(32px, 5vw, 50px); font-weight: 800; letter-spacing: -.01em; }
+h2 { font-size: clamp(24px, 3vw, 31px); font-weight: 800; }
+h3 { font-size: 19px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 20px; color: var(--muted); max-width: 62ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 70ch; }
+strong { font-weight: 700; }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: .92em; }
+
+.hero { display: grid; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.fact b { font-weight: 700; }
+
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.status { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 6px; padding: 18px 18px 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.status.micro { --c: var(--micro); --soft: var(--micro-soft); }
+.status.eurl { --c: var(--eurl); --soft: var(--eurl-soft); }
+.status.sasu { --c: var(--sasu); --soft: var(--sasu-soft); }
+.status h3 { color: var(--c); }
+.status .tag { font-size: 13px; color: var(--muted); }
+.status ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 15.5px; }
+.verdict { font-size: 15px; background: var(--soft); border-radius: 4px; padding: 10px 12px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+thead th { font-family: var(--font-display); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+thead th.micro { color: var(--micro); } thead th.eurl { color: var(--eurl); } thead th.sasu { color: var(--sasu); }
+tbody th { font-weight: 600; width: 22%; }
+td .ok { color: var(--good); font-weight: 700; }
+td .ko { color: var(--bad); font-weight: 700; }
+td .mid { color: var(--warn); font-weight: 700; }
+td.n, th.n { text-align: right; font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.total th, tr.total td { font-weight: 700; background: var(--bg); }
+
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; font-size: 15.5px; max-width: 76ch; }
+.note p { max-width: none; }
+.callout { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; border-radius: 6px; display: grid; gap: 8px; max-width: 76ch; }
+
+.timeline { display: grid; gap: 0; max-width: 76ch; }
+.step { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.step:last-child { border-bottom: none; }
+.step .when { font-family: var(--font-data); font-size: 14px; color: var(--muted); }
+@media (max-width: 520px) { .step { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+ol.questions { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 74ch; }
+ol.questions li::marker { font-family: var(--font-data); color: var(--accent); }
+.copy-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+button.copy { font: 600 14px var(--font-body); color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+button.copy:hover { background: var(--bg); }
+.copy-status { font-size: 14px; color: var(--muted); }
+
+.sources { font-size: 14.5px; columns: 2 320px; column-gap: 32px; padding-left: 1.1em; margin: 0; }
+.sources li { break-inside: avoid; margin-bottom: 6px; }
+footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; max-width: 76ch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="page">
+  <nav class="toc" aria-label="Sommaire">
+    <p>Sommaire</p>
+    <ol>
+      <li><a href="#contexte">Le besoin</a></li>
+      <li><a href="#resume">Les trois statuts</a></li>
+      <li><a href="#stores">Ce que montrent les stores</a></li>
+      <li><a href="#couts">Coûts et cotisations</a></li>
+      <li><a href="#exemple">Exemple chiffré</a></li>
+      <li><a href="#changer">Changer plus tard</a></li>
+      <li><a href="#calendrier">Calendrier</a></li>
+      <li><a href="#lecture">Lecture pour Tunturo</a></li>
+      <li><a href="#questions">Questions au comptable</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <span class="eyebrow">Étude préparatoire à TL-19 - 14 novembre 2026</span>
+      <h1>Statut d'entreprise de Tunturo</h1>
+      <p class="lead">Micro-entreprise, EURL ou SASU : ce que chaque statut affiche sur Google Play, l'App Store et Garmin Connect IQ, ce qu'il coûte, et à quel moment le choisir.</p>
+      <div class="facts">
+        <span class="fact"><b>Android</b> gratuite</span>
+        <span class="fact"><b>Montre</b> payante (mai 2027)</span>
+        <span class="fact"><b>iOS</b> payante (octobre 2027)</span>
+        <span class="fact"><b>Souhait</b> : la fiche affiche le nom de l'entreprise</span>
+      </div>
+    </header>
+
+    <section id="contexte">
+      <span class="eyebrow">1. Le besoin</span>
+      <h2>Ce qu'il faut décider, et pourquoi maintenant</h2>
+      <p>Le compte Google Play (TL-19) est sur le chemin critique de la 1.0.0 de février 2027. Le type de compte dépend du statut : un compte <strong>organisation</strong> demande un numéro D-U-N-S, donc une entreprise immatriculée. En contrepartie, il échappe au test fermé à 12 testeurs pendant 14 jours imposé aux nouveaux comptes personnels.</p>
+      <p>Le nom légal de l'entreprise peut être le tien, à condition que les fiches des stores montrent <strong>Tunturo</strong>. Ce point se joue store par store : Google sépare le nom affiché du nom légal, Apple ne le fait pas.</p>
+    </section>
+
+    <section id="resume">
+      <span class="eyebrow">2. Les trois statuts</span>
+      <h2>L'essentiel en trois colonnes</h2>
+      <div class="cols">
+        <article class="status micro">
+          <h3>Micro-entreprise</h3>
+          <span class="tag">Entreprise individuelle (EI), régime micro</span>
+          <ul>
+            <li>Nom légal : <strong>ton nom + "EI"</strong>, avec "Tunturo" en nom commercial.</li>
+            <li>Création gratuite (guichet unique INPI).</li>
+            <li>Cotisations proportionnelles au chiffre d'affaires : rien à payer si rien n'est encaissé.</li>
+            <li>Comptabilité réduite à un livre des recettes, sans comptable.</li>
+            <li>Les frais réels (Mac, comptes développeur, VPS) ne se déduisent pas : un abattement forfaitaire les remplace.</li>
+          </ul>
+          <p class="verdict">Google : "Tunturo" affiché. Apple : <strong>ton nom</strong> comme vendeur.</p>
+        </article>
+        <article class="status eurl">
+          <h3>EURL</h3>
+          <span class="tag">Société à associé unique, gérant non salarié</span>
+          <ul>
+            <li>Personne morale nommée <strong>Tunturo</strong>, avec son propre D-U-N-S.</li>
+            <li>Création : environ 200 à 250 € de frais légaux, plus l'aide d'un professionnel si besoin.</li>
+            <li>Cotisations minimales du gérant d'environ 1 100 à 1 250 € par an, <strong>même sans rémunération</strong>.</li>
+            <li>Bilan annuel, comptes déposés au greffe, comptable conseillé.</li>
+            <li>Impôt sur les sociétés à 15 % jusqu'à 42 500 € de bénéfice, frais réels déductibles.</li>
+          </ul>
+          <p class="verdict">Google et Apple : <strong>Tunturo</strong> partout.</p>
+        </article>
+        <article class="status sasu">
+          <h3>SASU</h3>
+          <span class="tag">Société par actions simplifiée unipersonnelle</span>
+          <ul>
+            <li>Personne morale nommée <strong>Tunturo</strong>, avec son propre D-U-N-S.</li>
+            <li>Création : environ 250 € de frais légaux, un peu plus que l'EURL.</li>
+            <li><strong>Aucune cotisation</strong> si le président ne se rémunère pas, mais alors aucune protection sociale.</li>
+            <li>Salaire du président très chargé ; dividendes au prélèvement forfaitaire de 31,4 % en 2026.</li>
+            <li>Mêmes obligations comptables que l'EURL.</li>
+          </ul>
+          <p class="verdict">Google et Apple : <strong>Tunturo</strong> partout.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="stores">
+      <span class="eyebrow">3. Ce que montrent les stores</span>
+      <h2>Le nom qui apparaît sur chaque fiche</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Store</th><th class="micro">Micro-entreprise</th><th class="eurl">EURL</th><th class="sasu">SASU</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Google Play<br><span class="tag">Tunturo Android, gratuite</span></th>
+              <td><span class="ok">Tunturo</span> comme nom du développeur, en compte organisation (D-U-N-S au nom "Nom EI"). Le nom légal ne s'affiche que si le compte est déclaré commerçant.</td>
+              <td><span class="ok">Tunturo</span>, compte organisation.</td>
+              <td><span class="ok">Tunturo</span>, compte organisation.</td>
+            </tr>
+            <tr>
+              <th>App Store<br><span class="tag">Tunturo iOS, payante</span></th>
+              <td><span class="ko">Ton nom</span> : un entrepreneur individuel s'inscrit en compte individuel, sans D-U-N-S, et son nom légal apparaît comme vendeur.</td>
+              <td><span class="ok">Tunturo</span>, compte organisation avec le D-U-N-S de la société.</td>
+              <td><span class="ok">Tunturo</span>, compte organisation avec le D-U-N-S de la société.</td>
+            </tr>
+            <tr>
+              <th>Garmin Connect IQ<br><span class="tag">App Montre, payante</span></th>
+              <td><span class="mid">À vérifier</span> : la vente passe par un compte marchand chez le prestataire de paiement de Garmin, avec documents fiscaux demandés.</td>
+              <td><span class="mid">À vérifier</span>, même compte marchand.</td>
+              <td><span class="mid">À vérifier</span>, même compte marchand.</td>
+            </tr>
+            <tr>
+              <th>Statut "commerçant" (DSA)</th>
+              <td>Si le compte est déclaré commerçant, nom légal, adresse et téléphone deviennent publics sur Google. Avec une app Android gratuite, la déclaration "non commerçant" est peut-être possible.</td>
+              <td colspan="2">Les coordonnées publiées sont celles de la société : son siège, chez toi ou dans une domiciliation commerciale.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><p><strong>Adresse en micro-entreprise :</strong> la non-diffusion demandée à l'INSEE masque ton adresse dans les registres publics (SIRENE). Elle ne masque pas ce que Google affiche si le compte est déclaré commerçant.</p></div>
+    </section>
+
+    <section id="couts">
+      <span class="eyebrow">4. Coûts et cotisations</span>
+      <h2>Ce que chaque statut coûte, chiffres 2026</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Poste</th><th class="micro">Micro-entreprise</th><th class="eurl">EURL</th><th class="sasu">SASU</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Création</th><td>Gratuite</td><td>Environ 200 à 250 € (greffe 33,83 €, bénéficiaires effectifs 19,33 €, annonce légale environ 140 €)</td><td>Environ 250 € (annonce légale un peu plus chère)</td></tr>
+            <tr><th>Cotisations sociales</th><td>21,2 % du CA en prestations de services BIC, ou 25,6 % en libéral BNC (classement des revenus d'apps à faire confirmer)</td><td>Environ 45 % de la rémunération du gérant ; minimum d'environ 1 100 à 1 250 € par an, même sans rémunération</td><td>0 € sans rémunération ; salaire nettement plus chargé qu'en EURL ; pas de cotisations sur les dividendes</td></tr>
+            <tr><th>Impôt</th><td>Impôt sur le revenu après abattement de 50 % (BIC services) ou 34 % (BNC), ou versement libératoire d'environ 1,7 % ou 2,2 % du CA</td><td>Impôt sur les sociétés : 15 % jusqu'à 42 500 € de bénéfice</td><td>Impôt sur les sociétés à 15 %, puis 31,4 % sur les dividendes versés</td></tr>
+            <tr><th>Frais réels</th><td><span class="ko">Non déductibles</span> (couverts par l'abattement)</td><td><span class="ok">Déductibles</span></td><td><span class="ok">Déductibles</span></td></tr>
+            <tr><th>Comptabilité</th><td>Livre des recettes, sans comptable</td><td colspan="2">Bilan, liasse fiscale, dépôt des comptes ; coût d'un comptable à obtenir par devis (non trouvé de source fiable)</td></tr>
+            <tr><th>Plafond et TVA</th><td>CA maximal 83 600 € en services ; franchise de TVA jusqu'à 37 500 €</td><td colspan="2">Pas de plafond ; même franchise de TVA possible</td></tr>
+            <tr><th>Protection sociale</th><td>Proportionnelle aux cotisations</td><td>Validée par les cotisations minimales</td><td>Aucune sans salaire</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <h3>Frais propres au projet</h3>
+        <ul class="plain">
+          <li>Apple Developer Program : 99 $ par an. Commission de 15 % sous 1 M$ de recettes, avec le Small Business Program (inscription nécessaire).</li>
+          <li>Google Play : 25 $ une seule fois. Les commissions évoluent en 2026 (de 10 % + 5 % de facturation à 15 % ou 20 % selon les cas), à vérifier dans la Play Console.</li>
+          <li>Garmin : compte marchand, avec un coût annuel d'environ 100 $ rapporté par des développeurs (non confirmé par Garmin).</li>
+          <li>Mac pour iOS, VPS de Trailmap, domaines tunturo.com et tunturo.fr, dépôt de marque.</li>
+        </ul>
+        <p>Ces frais pèsent dans le choix : en micro-entreprise ils restent à ta charge, en société ils réduisent le bénéfice imposable.</p>
+      </div>
+    </section>
+
+    <section id="exemple">
+      <span class="eyebrow">5. Exemple chiffré</span>
+      <h2>Une année type, pour comparer les ordres de grandeur</h2>
+      <div class="note"><p><strong>Exemple illustratif, pas une prévision.</strong> Hypothèses : 3 000 € reversés par les stores sur l'année (montre et iOS), 1 200 € de frais réels (comptes développeur, VPS, domaines, part du Mac), aucune rémunération versée en société, comptable à 1 000 € par an en société (à remplacer par un vrai devis). Micro-entreprise classée en prestations de services BIC, avec versement libératoire.</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sur l'année</th><th class="n micro">Micro</th><th class="n eurl">EURL</th><th class="n sasu">SASU</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Recettes des stores</th><td class="n">3 000</td><td class="n">3 000</td><td class="n">3 000</td></tr>
+            <tr><th>Frais réels</th><td class="n">- 1 200</td><td class="n">- 1 200</td><td class="n">- 1 200</td></tr>
+            <tr><th>Comptable</th><td class="n">0</td><td class="n">- 1 000</td><td class="n">- 1 000</td></tr>
+            <tr><th>Cotisations sociales</th><td class="n">- 636</td><td class="n">- 1 200</td><td class="n">0</td></tr>
+            <tr><th>Formation professionnelle</th><td class="n">- 9</td><td class="n">inclus</td><td class="n">0</td></tr>
+            <tr><th>Impôt (versement libératoire ou IS)</th><td class="n">- 51</td><td class="n">0 (perte)</td><td class="n">- 120</td></tr>
+            <tr><th>Prélèvement sur dividendes (31,4 %)</th><td class="n">-</td><td class="n">-</td><td class="n">- 213</td></tr>
+            <tr class="total"><th>Reste dans ta poche</th><td class="n">1 104</td><td class="n">- 400</td><td class="n">467</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>À ce niveau de recettes, la micro-entreprise garde le plus, malgré ses frais non déductibles. L'EURL perd de l'argent à cause des cotisations minimales et du comptable. La SASU reste positive mais ne t'ouvre aucun droit social. L'écart se resserre si les recettes augmentent ou si les frais réels dépassent largement l'abattement.</p>
+    </section>
+
+    <section id="changer">
+      <span class="eyebrow">6. Changer plus tard</span>
+      <h2>Commencer en micro-entreprise n'enferme pas</h2>
+      <div class="cols">
+        <div class="callout">
+          <h3>Google Play</h3>
+          <p>Une app se transfère vers un autre compte développeur, avec ses utilisateurs et ses notes. Les deux comptes doivent exister ; la demande passe par un formulaire Google, et la réponse arrive en général sous 2 jours ouvrés.</p>
+        </div>
+        <div class="callout">
+          <h3>App Store</h3>
+          <p>Un compte individuel se convertirait en compte organisation : on contacte le support Apple avec le D-U-N-S de la société et ses documents (source tierce, à confirmer). Comme iOS arrive en octobre 2027, la société peut être créée d'ici là.</p>
+        </div>
+        <div class="callout">
+          <h3>La micro-entreprise elle-même</h3>
+          <p>Elle se ferme quand la société reprend l'activité. Le plafond de 83 600 € et la franchise de TVA à 37 500 € laissent de la marge avant d'y être obligé.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendrier">
+      <span class="eyebrow">7. Calendrier</span>
+      <h2>Ce que chaque voie ajoute au chemin critique</h2>
+      <div class="timeline">
+        <div class="step"><span class="when">1 à 4 semaines</span><p><strong>Micro-entreprise</strong> : déclaration en ligne au guichet unique, puis réception du SIREN/SIRET.</p></div>
+        <div class="step"><span class="when">2 à 4 semaines</span><p><strong>EURL ou SASU</strong> : statuts, dépôt du capital, annonce légale, immatriculation au RCS.</p></div>
+        <div class="step"><span class="when">jusqu'à 30 jours</span><p><strong>Numéro D-U-N-S</strong>, gratuit, demandé avec le SIREN, dans les deux cas. Apple met ensuite jusqu'à 2 jours ouvrés à le recevoir.</p></div>
+        <div class="step"><span class="when">quelques jours</span><p><strong>Compte Google Play organisation</strong> : inscription, vérification d'identité et de l'organisation.</p></div>
+        <div class="step"><span class="when">0 ou 14 jours</span><p><strong>Test fermé</strong> : obligatoire (12 testeurs, 14 jours) pour un compte personnel ; selon les sources tierces, un compte organisation en est dispensé. À confirmer dans la Play Console.</p></div>
+      </div>
+      <p>Dans les deux voies, l'attente du D-U-N-S domine. Plus la démarche démarre tôt, plus la marge de février est préservée.</p>
+    </section>
+
+    <section id="lecture">
+      <span class="eyebrow">8. Lecture pour Tunturo</span>
+      <h2>Ce que les faits suggèrent</h2>
+      <ul class="plain">
+        <li><strong>Pour Google Play et février 2027</strong>, la micro-entreprise suffit : compte organisation, "Tunturo" affiché, pas de test à 12 testeurs, coûts quasi nuls tant que l'app Android est gratuite.</li>
+        <li><strong>Pour l'App Store</strong>, seule une société affiche "Tunturo". La décision peut attendre que les ventes de la montre (mai 2027) donnent une idée des recettes, puisque iOS n'arrive qu'en octobre 2027.</li>
+        <li><strong>Entre EURL et SASU</strong>, avec peu de recettes et sans rémunération, la SASU coûte moins cher (pas de cotisations minimales). L'EURL redevient intéressante si tu veux te verser une rémunération régulière avec une protection sociale.</li>
+        <li><strong>Le point à trancher avec un professionnel</strong> : le coût réel d'une société sans chiffre d'affaires (comptable, CFE, banque), comparé à l'intérêt d'afficher "Tunturo" sur l'App Store dès le départ.</li>
+      </ul>
+    </section>
+
+    <section id="questions">
+      <span class="eyebrow">9. Questions au comptable ou à la CCI</span>
+      <h2>À poser au rendez-vous</h2>
+      <ol class="questions" id="question-list">
+        <li>Les revenus reversés par Apple, Google et Garmin relèvent-ils du BIC (prestations de services, 21,2 %) ou du BNC (25,6 %) ? Quel code APE (58.29C, édition de logiciels) ?</li>
+        <li>La micro-entreprise est-elle compatible avec ma situation actuelle (emploi salarié, autre activité) ?</li>
+        <li>Les stores encaissent la TVA à la vente : que reste-t-il à déclarer de mon côté, et la franchise de TVA s'applique-t-elle aux sommes qu'ils me reversent ?</li>
+        <li>Quel coût annuel réel pour une SASU ou une EURL sans chiffre d'affaires la première année (comptable, CFE, banque, assurance) ?</li>
+        <li>SASU sans rémunération ou EURL avec cotisations minimales : laquelle convient le mieux à une activité qui démarre petit ?</li>
+        <li>Passer d'une micro-entreprise à une société en 2027 : démarches, coûts, et sort des recettes déjà encaissées ?</li>
+        <li>Domiciliation : siège chez moi ou domiciliation commerciale, pour ne pas publier mon adresse personnelle ?</li>
+        <li>ACRE et exonération de CFE la première année : y ai-je droit ?</li>
+        <li>Statut "commerçant" (DSA) sur Google Play et Garmin : comment le déclarer, avec une app Android gratuite et une app montre payante ?</li>
+      </ol>
+      <div class="copy-row">
+        <button class="copy" id="copy-questions" type="button">Copier les questions</button>
+        <span class="copy-status" id="copy-status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section id="sources">
+      <span class="eyebrow">10. Sources</span>
+      <h2>D'où viennent les chiffres</h2>
+      <p>Recherches du 14 novembre 2026. Plusieurs sources sont des sites commerciaux ou des forums ; les montants sont à confirmer sur urssaf.fr, service-public.fr et les consoles des stores.</p>
+      <ul class="sources">
+        <li><a href="https://support.google.com/googleplay/android-developer/answer/13634885?hl=en">Google : types de comptes développeur</a></li>
+        <li><a href="https://support.google.com/googleplay/android-developer/answer/13628312?hl=en">Google : informations pour créer un compte</a></li>
+        <li><a href="https://play.google.com/console/about/static/pdf/Verifying_your_Play_Console_developer_account_for_organizations.pdf">Google : vérifier un compte d'organisation (PDF)</a></li>
+        <li><a href="https://support.google.com/googleplay/android-developer/answer/14151465?hl=en">Google : test fermé des nouveaux comptes personnels</a></li>
+        <li><a href="https://support.google.com/googleplay/android-developer/answer/10788890?authuser=4">Google : transférer une app</a></li>
+        <li><a href="https://www.goodbarber.com/help/manage-developer-accounts-apple-google-r97/android-transfer-an-app-to-a-different-google-play-account-a221/">GoodBarber : transfert d'app Android</a></li>
+        <li><a href="https://developer.apple.com/support/D-U-N-S/index.html">Apple : numéro D-U-N-S</a></li>
+        <li><a href="https://www.anything.com/blog/ios-developer-account-setup-solo-founders">Anything : compte Apple pour fondateur seul</a></li>
+        <li><a href="https://www.mobiloud.com/help/knowledge-base/convert-apple-developer-program-individual-to-organization">MobiLoud : convertir un compte Apple en organisation</a></li>
+        <li><a href="https://adapty.io/blog/app-store-small-business-program/">Adapty : App Store Small Business Program</a></li>
+        <li><a href="https://developer.garmin.com/connect-iq/monetization/merchant-onboarding">Garmin : compte marchand Connect IQ</a></li>
+        <li><a href="https://developer.garmin.com/downloads/connect-iq/sdks/agreement.html">Garmin : contrat du SDK Connect IQ</a></li>
+        <li><a href="https://forums.garmin.com/developer/connect-iq/b/news-announcements/posts/trader-verification">Garmin : vérification du statut de commerçant</a></li>
+        <li><a href="https://www.testerscommunity.com/blog/google-play-trader-status-declaration">Testers Community : statut de commerçant sur Google Play</a></li>
+        <li><a href="https://entreprendre.service-public.gouv.fr/vosdroits/F23283?quest0=1">Service-public : dénomination d'une entreprise individuelle</a></li>
+        <li><a href="https://www.astrolabe-conseil.fr/micro-entreprise-taux-2026/">Astrolabe Conseil : taux et plafonds micro 2026</a></li>
+        <li><a href="https://tjmetre.fr/micro-entreprise-plafond">TJMetre : plafonds et TVA 2026</a></li>
+        <li><a href="https://creacompare.com/guides/micro-entreprise/bic-ou-bnc">Creacompare : BIC ou BNC en micro-entreprise</a></li>
+        <li><a href="https://hayot-expertise.fr/blog/createur-app-mobile-monetisation-fiscalite">Hayot Expertise : fiscalité d'un créateur d'app</a></li>
+        <li><a href="https://creation.superindep.fr/guides-pratiques/code-ape/5829c-5829y-edition-logiciels-applicatifs/">Superindep : code APE 58.29C</a></li>
+        <li><a href="https://www.legalplace.fr/guides/charges-sociales-eurl/">LegalPlace : charges sociales en EURL 2026</a></li>
+        <li><a href="https://www.moinsdimpots.fr/salaire-ou-dividendes-2026-sasu-eurl/">Moinsdimpots : salaire ou dividendes 2026</a></li>
+        <li><a href="https://www.lscompta.fr/blog/sasu-ou-eurl/">LS Compta : SASU ou EURL en 2026</a></li>
+        <li><a href="https://www.swim.legal/blog/cout-creation-eurl">Swim Legal : coût de création d'une EURL</a></li>
+        <li><a href="https://www.swim.legal/blog/cout-creation-sasu">Swim Legal : coût de création d'une SASU</a></li>
+        <li><a href="https://www.lecoindesentrepreneurs.fr/couts-creation-sasu/">Le Coin des Entrepreneurs : coûts d'une SASU</a></li>
+      </ul>
+    </section>
+
+    <footer>Document de travail préparé pour la roadmap Tunturo. Il ne remplace pas l'avis d'un expert-comptable, de la CCI ou de l'URSSAF.</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var button = document.getElementById("copy-questions");
+  var status = document.getElementById("copy-status");
+  var list = document.getElementById("question-list");
+  if (!button || !list) return;
+  button.addEventListener("click", function () {
+    var text = Array.prototype.map.call(list.querySelectorAll("li"), function (item, index) {
+      return (index + 1) + ". " + item.textContent.trim();
+    }).join("\n");
+    function selectFallback() {
+      var range = document.createRange();
+      range.selectNodeContents(list);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Questions sélectionnées : copie-les avec Ctrl+C.";
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        status.textContent = "Questions copiées.";
+      }, selectFallback);
+    } catch (error) {
+      selectFallback();
+    }
+  });
+})();
+</script>

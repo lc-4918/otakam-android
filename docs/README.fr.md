@@ -53,7 +53,7 @@ avec un fonctionnement pensé pour le hors-ligne.
 
 ---
 
-## Qu'est-ce que Otakam ?
+## Qu'est-ce qu'Otakam ?
 
 Otakam permet de garder ses traces organisées localement sur son téléphone, et de les
 visualiser sur une carte avec un profil altimétrique synchronisé, sans dépendre d'un service en ligne.

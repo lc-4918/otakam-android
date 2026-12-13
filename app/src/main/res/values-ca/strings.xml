@@ -44,7 +44,7 @@
     <string name="backup_failed">No s\'ha pogut escriure la còpia.</string>
     <string name="backup_restore_warning">Restaurar substitueix TOT el que conté l\'aplicació: traces, punts, fotos i ajustos. El que no sigui a l\'arxiu es perdrà.</string>
     <string name="backup_restored">Còpia restaurada. L\'aplicació es reiniciarà.</string>
-    <string name="backup_not_a_backup">Aquest fitxer no és una còpia de Otakam. No s\'ha modificat res.</string>
+    <string name="backup_not_a_backup">Aquest fitxer no és una còpia d\'Otakam. No s\'ha modificat res.</string>
     <string name="backup_too_recent">Aquesta còpia ve d\'una versió més recent. No s\'ha modificat res.</string>
     <string name="backup_restore_failed">La restauració ha fallat. No s\'ha modificat res.</string>
     <string name="backup_writing">Còpia de seguretat en curs</string>
@@ -873,7 +873,7 @@
     <string name="backup_section_system_desc">Desa la configuració, la biblioteca (carpetes, recorreguts, traces i punts, amb les seves fotos) i la llista de mapes. No inclou els fitxers dels mapes fora de línia, la memòria cau de tessel·les, les dades de càlcul d\'itineraris fora de línia ni l\'idioma de l\'aplicació.</string>
     <string name="backup_section_maps">Mapes</string>
     <string name="backup_section_maps_desc">Desa la llista de mapes.</string>
-    <string name="backup_not_recognized">Aquest fitxer no és ni una còpia de seguretat de Otakam ni una llista de mapes. No s\'ha modificat res.</string>
+    <string name="backup_not_recognized">Aquest fitxer no és ni una còpia de seguretat d\'Otakam ni una llista de mapes. No s\'ha modificat res.</string>
     <string name="basemap_key_missing">El mapa %1$s necessita una clau d\'API, que falta: introduïu-la al seu editor.</string>
     <string name="basemap_key_refused">El servei de %1$s rebutja la clau d\'API (no vàlida, caducada o quota esgotada).</string>
     <string name="layer_new_online_map">Afegir un mapa en línia</string>
