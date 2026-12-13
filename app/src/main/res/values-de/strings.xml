@@ -620,6 +620,8 @@
     <string name="settings_poi_corridor_off">Ohne Begrenzung</string>
     <string name="settings_poi_corridor_hint">Points of Interest, die von allen angezeigten Spuren und von der berechneten Route entfernt sind, werden nicht angezeigt. Ganz rechts gilt keine Begrenzung. Ohne angezeigte Spur oder Route wird nichts gefiltert.</string>
     <string name="settings_poi_attribution">Daten: DATAtourisme, Etalab Open Licence 2.0, und OpenStreetMap, ODbL-Lizenz.</string>
+    <string name="poi_photos">Fotos</string>
+    <string name="settings_photos_attribution">Fotos: Wikimedia Commons, Autor und Lizenz unter jedem Foto. Festland-Frankreich und Korsika.</string>
     <string name="settings_clear_poi_cache">Zwischenspeicher der Sonderziele leeren</string>
     <string name="settings_poi_cache_empty">Keine gespeicherten Orte</string>
     <string name="settings_poi_cache_count">%1$d gespeicherte Orte</string>
@@ -780,7 +782,7 @@
     <string name="watch_send_detail_fine">Fein</string>
     <string name="watch_send_detail_very_fine">Sehr fein</string>
     <string name="watch_send_detail_ultra_fine">Ultrafein</string>
-    <string name="watch_send_provider_vector">Scan 25 Vektor</string>
+    <string name="watch_send_provider_vector">Plan IGN</string>
     <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Korridor</string>
     <string name="watch_send_corridor_value">%1$s auf jeder Seite</string>

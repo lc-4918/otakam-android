@@ -1,5 +1,9 @@
 package com.tunturo.app.ui.poi
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import com.tunturo.app.poi.PoiPhoto
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -208,5 +212,16 @@ class PoiBubbleUiTest {
         val g = compose.onNodeWithTag("poi_google_maps").fetchSemanticsNode().boundsInRoot
         val bord = com.tunturo.app.ui.points.InfoBubbleWidth.value - 16f
         assertTrue("le G touche le bord droit : ${g.right / densite} pour $bord", g.right / densite >= bord - 1f)
+    }
+
+    @Test fun `une photo montre son credit et s'agrandit`() {
+        ouvre(camping.copy(imageUrl = "https://exemple.fr/a.jpg", photo = PoiPhoto("a.jpg", 8, "Jean", "CC BY-SA 4.0")))
+        compose.onNodeWithText("Jean, CC BY-SA 4.0").assertIsDisplayed()
+        compose.onAllNodesWithText(ctx.getString(poiCategoryLabelRes(PoiCategory.CAMPINGS))).assertCountEquals(0)
+        compose.onNodeWithContentDescription(ctx.getString(R.string.action_expand_image))
+            // Robolectric ne rend pas le toucher a un bouton decoupe en rond.
+            .performSemanticsAction(SemanticsActions.OnClick)
+        // La croix de la bulle, et celle du plein ecran.
+        compose.onAllNodesWithContentDescription(ctx.getString(R.string.action_close)).assertCountEquals(2)
     }
 }

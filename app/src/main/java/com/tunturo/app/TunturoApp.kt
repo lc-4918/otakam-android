@@ -19,6 +19,8 @@ import com.tunturo.app.data.repo.LocalImagePath
 import com.tunturo.app.data.repo.TunturoRepository
 import com.tunturo.app.location.RecordingSession
 import com.tunturo.app.location.TrackRecorder
+import com.tunturo.app.map.offline.TileHttp
+import okhttp3.OkHttpClient
 import com.tunturo.app.update.UpdateManager
 import com.tunturo.app.watch.WatchExportService
 import com.tunturo.app.watch.WatchExportSession
@@ -126,13 +128,22 @@ open class TunturoApp : Application(), SingletonImageLoader.Factory {
         MapLibre.getInstance(this)
     }
 
+    /** Wikimedia refuse (403) le nom par defaut d'OkHttp : on s'y presente comme aux serveurs de tuiles. */
+    private fun imageHttpClient() = OkHttpClient.Builder().addInterceptor { chain ->
+        val request = chain.request()
+        val isWikimedia = request.url.host.endsWith("wikimedia.org")
+        chain.proceed(
+            if (isWikimedia) request.newBuilder().header("User-Agent", TileHttp.USER_AGENT).build() else request,
+        )
+    }.build()
+
     /** Loader d'images partagé (avatar + champs image des infobulles) : SVG, GIF, chargement réseau. */
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
             .components {
                 add(SvgDecoder.Factory())
                 add(GifDecoder.Factory())
-                add(OkHttpNetworkFetcherFactory())
+                add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient() }))
             }
             .build()
 }

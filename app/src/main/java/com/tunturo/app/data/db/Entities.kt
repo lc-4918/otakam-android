@@ -306,6 +306,8 @@ data class SettingsEntity(
     // carte, son filtre reste entier (cf. PoiState.masked). Enregistree : qui a range les epingles pour
     // regarder le relief les retrouvait toutes au lancement suivant.
     val poiMasked: Boolean = false,
+    // La couche Photos (cf. PhotoIndex) : eteinte tant qu'on ne l'allume pas dans la bulle des points d'interet.
+    val poiPhotos: Boolean = false,
     // Recentrer la carte sur la position a l'allumage de la localisation. ETEINT par defaut : "ou suis-je"
     // et "emmene-moi" sont deux questions distinctes, et l'allumage sautait a la position en emportant la
     // zone qu'on etudiait. Le zoom, lui, ne bouge JAMAIS - meme recentrage demande (cf. startGps).

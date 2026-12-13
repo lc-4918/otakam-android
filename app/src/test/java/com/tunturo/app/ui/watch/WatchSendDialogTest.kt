@@ -37,7 +37,7 @@ class WatchSendDialogTest {
     private val osm = ProviderEntity(id = "osm", name = "OpenStreetMap", groupName = "Monde", type = "XYZ", urlTemplate = "x")
     private val track = listOf(5.85 to 45.10, 5.90 to 45.13)
 
-    private val scan25Native = ProviderEntity(id = "ign_fr", name = "IGN", groupName = "Pays", type = "WMTS", urlTemplate = "x")
+    private val zoom16Only = ProviderEntity(id = "coarse", name = "Topo", groupName = "Pays", type = "WMTS", urlTemplate = "x", maxZoom = 16)
 
     private var sentProvider: ProviderEntity? = null
     private var sentDetail: WatchTiles.Detail? = null
@@ -86,9 +86,9 @@ class WatchSendDialogTest {
         assertTrue(expectedTiles.size > WatchTiles.tilesAlong(track, 500.0).size)
     }
 
-    /** Le Scan 25 n'a pas de detail propre au-dela du zoom 16 : le niveau le plus fin n'est pas offert. */
+    /** Un fond qui s'arrete au zoom 16 n'a pas de detail au-dela : le niveau le plus fin n'est pas offert. */
     @Test fun `a basemap without finer zoom does not offer the finest level`() {
-        show(listOf(scan25Native))
+        show(listOf(zoom16Only))
         // Un seul niveau possible : le selecteur n'est pas affiche.
         compose.onNodeWithTag("watch_detail_select").assertDoesNotExist()
         compose.onNodeWithTag("watch_detail_VERY_FINE").assertDoesNotExist()
@@ -215,7 +215,7 @@ class WatchSendDialogTest {
         assertEquals("2 km", formatRadius(2000.0))
     }
 
-    private val vector = com.tunturo.app.watch.vector.WatchVectorSource.provider("Scan 25 vectoriel")
+    private val vector = com.tunturo.app.watch.vector.WatchVectorSource.provider("Plan IGN")
 
     /** Le fond vectoriel offre trois niveaux, dont "Ultra fin" (17,0) ; ce niveau part avec l'envoi. */
     @Test fun `the vector basemap offers the ultra fine level and it is sent`() {

@@ -138,6 +138,7 @@ import com.tunturo.app.ui.planner.RoutePlannerBand
 import com.tunturo.app.ui.planner.RoutePlannerState
 import com.tunturo.app.ui.planner.defaultRouteName
 import com.tunturo.app.ui.planner.stepBadgeLabels
+import com.tunturo.app.ui.poi.PhotoEffects
 import com.tunturo.app.ui.poi.PoiEffects
 import com.tunturo.app.ui.poi.PoiStatusBanner
 import com.tunturo.app.ui.poi.poiGroupColor
@@ -870,8 +871,8 @@ fun MainScreen(
      * masquer l'eteint (cf. PoiFilters). Les deux se contredisaient - couche allumee, toutes les
      * categories decochees, c'est-a-dire une carte vide qu'aucun reglage n'expliquait.
      */
-    val poiFilters = remember(settings.poiHiddenCategories) {
-        PoiFilters.of(settings.poiHiddenCategories)
+    val poiFilters = remember(settings.poiHiddenCategories, settings.poiPhotos) {
+        PoiFilters.of(settings.poiHiddenCategories, settings.poiPhotos)
     }
     // Les traces affichees, pour le couloir des points d'interet (cf. PoiCorridor). Collectees ici et non
     // dans les effets : c'est le ViewModel qui les tient, deja decimees et deja lues.
@@ -900,7 +901,8 @@ fun MainScreen(
         if (routeCorridor == null) trackCorridor else trackCorridor + listOf(routeCorridor)
     }
     LaunchedEffect(poiFilters, settings.poiEnabled) {
-        poi.showLayer(settings.poiEnabled && !poiFilters.nothingShown)
+        poi.showLayer(settings.poiEnabled && !poiFilters.noCategoryShown)
+        poi.showPhotos(settings.poiEnabled && poiFilters.photos)
     }
     // La mise de cote est un reglage : l'ecran la recopie a chaque changement, lancement compris.
     LaunchedEffect(settings.poiMasked) { poi.restoreMask(settings.poiMasked) }
@@ -922,6 +924,7 @@ fun MainScreen(
         styleTick = styleTick,
         positioned = positioned,
     )
+    PhotoEffects(poi, controller, styleTick)
     /*
      * Un point d'interet CONSULTE alimente l'historique du planificateur (cf. PlannerHistory), sans
      * attendre qu'on en fasse une etape : ouvrir son infobulle, c'est deja s'y interesser, et les trois
@@ -932,7 +935,8 @@ fun MainScreen(
      * couche rendent des objets distincts pour le meme endroit, qui relanceraient l'effet pour rien.
      */
     LaunchedEffect(poi.selected?.uuid) {
-        poi.selected?.let { vm.rememberPlannerPlace(placeOfPoi(it, ctx)) }
+        // Pas une photo : on les feuillette, et chacune y chasserait un lieu choisi.
+        poi.selected?.takeIf { it.photo == null }?.let { vm.rememberPlannerPlace(placeOfPoi(it, ctx)) }
     }
     /*
      * Quelque chose s'ouvre au bas de l'ecran pendant qu'un trajet se compose : la bande se range d'elle-meme.
@@ -1005,6 +1009,11 @@ fun MainScreen(
         // Un point d'interet ouvert prend la main : les deux infobulles ne peuvent pas etre ouvertes en
         // meme temps, et les deux se disputeraient les memes calques d'ombre et de pin de tete.
         val p = poi.selected
+        // Une photo garde son icone en trait, sans epingle par-dessus.
+        if (p?.photo != null) {
+            controller.setSelectedMarker(null, null, null, null, markerPx)
+            return@LaunchedEffect
+        }
         if (p != null) {
             controller.setSelectedMarker(
                 p.lon, p.lat, null, poiGroupColor(p.category.group), markerPx, poiIcon(p.category),
@@ -1844,10 +1853,10 @@ fun MainScreen(
                 WatchSendDialog(
                     trackName = layer.name,
                     trackPoints = points,
-                    providers = providers.filter { it.enabled && WatchTileSource.supports(it) } +
-                        com.tunturo.app.watch.vector.WatchVectorSource.provider(stringResource(R.string.watch_send_provider_vector)) +
-                        com.tunturo.app.watch.vector.WatchOsmSource.provider(stringResource(R.string.watch_send_provider_osm)),
-                    initialProviderId = settings.defaultBasemapId,
+                    providers = com.tunturo.app.watch.WatchBasemaps.sendable(providers,
+                        planIgnName = stringResource(R.string.watch_send_provider_vector),
+                        osmName = stringResource(R.string.watch_send_provider_osm)),
+                    initialProviderId = com.tunturo.app.watch.WatchBasemaps.initialId(settings.defaultBasemapId),
                     session = watchSession,
                     link = watchLink,
                     dark = chrome.dark,

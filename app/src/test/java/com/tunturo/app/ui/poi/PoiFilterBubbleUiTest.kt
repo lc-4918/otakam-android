@@ -187,4 +187,13 @@ class PoiFilterBubbleUiTest {
         compose.onAllNodesWithContentDescription(ctx.getString(R.string.poi_filter_hide_layer))
             .assertCountEquals(0)
     }
+
+    @Test fun `la ligne Photos bascule seule, et la poubelle l'eteint`() {
+        val filters = bulle(PoiFilters().hideAll())
+        compose.onNodeWithText(ctx.getString(R.string.poi_photos)).performClick()
+        assertTrue(filters().photos)
+        assertTrue("aucune categorie ne s'allume avec elle", filters().noCategoryShown)
+        compose.onNodeWithContentDescription(ctx.getString(R.string.poi_filter_hide_all)).performClick()
+        assertTrue(filters().nothingShown)
+    }
 }

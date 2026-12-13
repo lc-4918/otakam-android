@@ -111,11 +111,11 @@ class ProvidersTest {
 
     /** Le Basemap Control ne liste que les fonds actifs : la liste ci-dessous est ce que voit un nouvel
      *  utilisateur. Un "enabled = false" oublie sur un fond ajoute la rallongerait sans qu'on le remarque. */
-    @Test fun `seuls huit fonds sont actifs d entree`() {
+    @Test fun `seuls neuf fonds sont actifs d entree`() {
         assertEquals(
             // Le relief se pose entre les fonds mondiaux et les fonds nationaux, d'ou sa place ici.
             listOf("osm", "mapbox_outdoors", "google_street", "google_sat", "google_relief",
-                "dem_terrarium", "ign_fr", "ign_es"),
+                "dem_terrarium", "ign_fr", "plan_ign", "ign_es"),
             all.filter { it.enabled }.map { it.id },
         )
     }

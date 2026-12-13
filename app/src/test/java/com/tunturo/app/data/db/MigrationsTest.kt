@@ -1547,4 +1547,65 @@ class MigrationsTest {
         assertTrue(SettingsEntity().selectionVibration)
         db.close()
     }
+
+    // ---------- 92 -> 93 : la couche Photos ----------
+
+    @Test fun `92 vers 93 ajoute la couche Photos, eteinte`() {
+        val db = freshDb("m9293")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY NOT NULL)")
+        db.execSQL("INSERT INTO settings (id) VALUES (1)")
+        db.execSQL(MigrationSql.ADD_POI_PHOTOS)
+        assertEquals(0, scalar(db, "SELECT poiPhotos FROM settings") { it.getInt(0) })
+        assertEquals(false, SettingsEntity().poiPhotos)
+        db.close()
+    }
+
+    // ---------- 93 -> 94 : le Plan IGN ----------
+
+    /** La table des fonds telle que Room la cree : aucune valeur par defaut, une colonne oubliee ferait taire l'ajout. */
+    private fun basemapsV93(db: SQLiteDatabase, vararg rows: Pair<String, Int>) {
+        db.execSQL("CREATE TABLE providers (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, groupName TEXT NOT NULL, " +
+            "type TEXT NOT NULL, urlTemplate TEXT NOT NULL, apiKey TEXT, subdomains TEXT, minZoom INTEGER NOT NULL, " +
+            "maxZoom INTEGER NOT NULL, tileSize INTEGER NOT NULL, attribution TEXT, transparent INTEGER NOT NULL, " +
+            "enabled INTEGER NOT NULL, builtin INTEGER NOT NULL, sortOrder INTEGER NOT NULL, folderId INTEGER, " +
+            "legendAsset TEXT, opacityPct INTEGER NOT NULL, countryCode TEXT)")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY NOT NULL, sortOrder INTEGER NOT NULL)")
+        rows.forEach { (id, sortOrder) ->
+            db.execSQL("INSERT INTO providers VALUES ('$id', '$id', 'Pays', 'XYZ', 'x', NULL, NULL, 0, 19, 256, NULL, 0, 1, 1, $sortOrder, NULL, NULL, 30, NULL)")
+        }
+    }
+
+    private fun basemapOrder(db: SQLiteDatabase) =
+        db.rawQuery("SELECT id, sortOrder FROM providers ORDER BY sortOrder", null).use { cursor ->
+            generateSequence { if (cursor.moveToNext()) cursor.getString(0) to cursor.getInt(1) else null }.toList()
+        }
+
+    @Test fun `93 vers 94 ajoute le Plan IGN juste apres le Scan 25, une seule fois`() {
+        val db = freshDb("m9394")
+        basemapsV93(db, "osm" to 0, "ign_fr" to 1, "ign_es" to 2, "zone" to 1000)
+        db.execSQL("INSERT INTO composites VALUES (1, 3), (2, 2000)")
+        repeat(2) { MigrationSql.INSERT_PLAN_IGN.forEach(db::execSQL) }
+        assertEquals(listOf("osm" to 0, "ign_fr" to 1, "plan_ign" to 2, "ign_es" to 3, "zone" to 1000), basemapOrder(db))
+        assertEquals("4,2000", scalar(db, "SELECT group_concat(sortOrder) FROM (SELECT sortOrder FROM composites ORDER BY id)") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `93 vers 94 range le Plan IGN apres les cartes en ligne quand le Scan 25 manque`() {
+        val db = freshDb("m9394b")
+        basemapsV93(db, "osm" to 0, "ign_es" to 1, "zone" to 1000)
+        MigrationSql.INSERT_PLAN_IGN.forEach(db::execSQL)
+        assertEquals(listOf("osm" to 0, "ign_es" to 1, "plan_ign" to 2, "zone" to 1000), basemapOrder(db))
+        db.close()
+    }
+
+    @Test fun `93 vers 94 pose le meme Plan IGN que le semis`() {
+        val db = freshDb("m9394c")
+        basemapsV93(db, "ign_fr" to 1)
+        MigrationSql.INSERT_PLAN_IGN.forEach(db::execSQL)
+        val seeded = com.tunturo.app.data.seed.Providers.defaults().first { it.id == "plan_ign" }
+        val row = "SELECT name || '|' || groupName || '|' || type || '|' || urlTemplate || '|' || maxZoom || '|' || enabled || '|' || opacityPct FROM providers WHERE id = 'plan_ign'"
+        assertEquals(listOf(seeded.name, seeded.groupName, seeded.type, seeded.urlTemplate, seeded.maxZoom, 1, seeded.opacityPct).joinToString("|"),
+            scalar(db, row) { it.getString(0) })
+        db.close()
+    }
 }

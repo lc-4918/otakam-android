@@ -117,12 +117,13 @@ internal object BasemapPreview {
     )
 
     /**
-     * Les endroits propres a un fond, avant celui de son pays. Le Scan 25 de l'IGN se montre sur un sommet
+     * Les endroits propres a un fond, avant celui de son pays. Le Scan 25 et le Plan IGN se montrent sur un sommet
      * (Chamechaude, 2082 m, en Chartreuse, presque au centre de sa tuile au zoom 13) : rochers, courbes et
-     * cote, ce qu'il dessine de mieux, plutot que la ville de Grenoble.
+     * cote, ce qu'ils dessinent de mieux, plutot que la ville de Grenoble.
      */
     private val ProviderSpots = mapOf(
         "ign_fr" to (45.2878 to 5.7878),
+        "plan_ign" to (45.2878 to 5.7878),
     )
 
     /** Les types dont une tuile se demande par une simple URL. */

@@ -115,8 +115,9 @@ class LayerManagerLogicTest {
         val shuffled = com.tunturo.app.data.seed.Providers.defaults().shuffled(java.util.Random(7))
         val codes = catalogItems(CatalogTab.ONLINE, OnlineScope.COUNTRY, shuffled, emptyList())
             .map { com.tunturo.app.map.flagCodeFor((it as LayerItem.Provider).provider) }
-        assertEquals(listOf("fr", "es", "be", "ch"), codes.take(4))
-        assertEquals(CountryPageOrder, codes)
+        // La France a deux cartes, qui se suivent : Scan 25 et Plan IGN.
+        assertEquals(listOf("fr", "fr", "es", "be", "ch"), codes.take(5))
+        assertEquals(CountryPageOrder, codes.distinct())
     }
 
     @Test fun `les cartes retirees ne font plus partie des cartes livrees`() {

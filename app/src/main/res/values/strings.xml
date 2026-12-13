@@ -622,6 +622,8 @@
     <string name="settings_poi_corridor_off">Sans limite</string>
     <string name="settings_poi_corridor_hint">Les points d\'intérêt éloignés de toutes les traces affichées et de l\'itinéraire calculé ne sont pas recherchés. Tout à droite, aucune limite n\'est appliquée. Sans trace ni itinéraire affiché, rien n\'est filtré.</string>
     <string name="settings_poi_attribution">Données : DATAtourisme, Licence Ouverte Etalab 2.0, et OpenStreetMap, licence ODbL.</string>
+    <string name="poi_photos">Photos</string>
+    <string name="settings_photos_attribution">Photos : Wikimedia Commons, auteur et licence indiqués sous chaque photo. France métropolitaine.</string>
     <string name="settings_clear_poi_cache">Vider le cache des points d\'intérêt</string>
     <string name="settings_poi_cache_empty">Aucun lieu en cache</string>
     <string name="settings_poi_cache_count">%1$d lieux retenus</string>
@@ -782,7 +784,7 @@
     <string name="watch_send_detail_fine">Fin</string>
     <string name="watch_send_detail_very_fine">Très fin</string>
     <string name="watch_send_detail_ultra_fine">Ultra fin</string>
-    <string name="watch_send_provider_vector">Scan 25 vectoriel</string>
+    <string name="watch_send_provider_vector">Plan IGN</string>
     <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Couloir</string>
     <string name="watch_send_corridor_value">%1$s de chaque côté</string>

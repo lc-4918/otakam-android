@@ -2,6 +2,8 @@ package com.tunturo.app.ui.components
 
 import com.tunturo.app.map.VectorStyleStore
 import com.tunturo.app.map.BasemapLayers
+import com.tunturo.app.poi.Poi
+import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.content.Context
@@ -145,6 +147,15 @@ private const val FOOTPRINT_LINE = "offline-footprint-line"
 
 /** Le voile de l'emprise : bien plus leger que celui des anciennes miniatures (0,5 a 0,63), la carte se lit dessous. */
 internal const val FOOTPRINT_FILL_OPACITY = 0.08f
+
+/** Les photos en GeoJSON, chacune avec son zoom d'apparition. */
+internal fun photoGeoJson(photos: List<Poi>): String {
+    val features = photos.joinToString(",") {
+        """{"type":"Feature","geometry":{"type":"Point","coordinates":[${it.lon},${it.lat}]},""" +
+            """"properties":{"__id":"${it.uuid}","__minzoom":${it.photo?.minZoom ?: 0}}}"""
+    }
+    return """{"type":"FeatureCollection","features":[$features]}"""
+}
 
 class MapController {
     var map: MapLibreMap? = null
@@ -382,7 +393,21 @@ class MapController {
     private val revertPreviewRunnable = Runnable { revertLinePreview() }
 
     /** Action de selection du marqueur sous [screen], ou null si aucun n'y est. */
-    private fun markerPickAt(screen: PointF): (() -> Unit)? {
+    private fun markerPickAt(screen: PointF): (() -> Unit)? = placePickAt(screen) ?: photoPickAt(screen)
+
+    /** La photo sous [screen]. Apres tous les autres marqueurs : elle illustre la carte, eux s'y utilisent. */
+    private fun photoPickAt(screen: PointF): (() -> Unit)? {
+        val m = map ?: return null
+        if (style?.getLayer(PHOTO_LAYER) == null) return null
+        val tol = tapToleranceDp * density
+        val rect = RectF(screen.x - tol, screen.y - tol, screen.x + tol, screen.y + tol)
+        val feature = m.queryRenderedFeatures(rect, PHOTO_LAYER).firstOrNull() ?: return null
+        val id = feature.getStringProperty("__id") ?: return null
+        val point = feature.geometry() as? org.maplibre.geojson.Point ?: return null
+        return { onPickPoi?.invoke(id, point.longitude(), point.latitude()) }
+    }
+
+    private fun placePickAt(screen: PointF): (() -> Unit)? {
         val m = map ?: return null
         val tol = tapToleranceDp * density
         val rect = RectF(screen.x - tol, screen.y - tol, screen.x + tol, screen.y + tol)
@@ -641,6 +666,10 @@ class MapController {
     /** Source et couche des points d'interet (cf. [setPoiMarkers]). */
     private val POI_SRC = "poi-src"
     private val POI_LAYER = "poi-pt"
+    /** Source, couche et image des photos (cf. [setPhotoMarkers]). */
+    private val PHOTO_SRC = "photo-src"
+    private val PHOTO_LAYER = "photo-pt"
+    private val PHOTO_IMAGE = "photo-marker"
     /** Source et couches du repere de position GPS : le cercle de precision, puis le symbole par-dessus. */
     private val USER_SRC = "user-location"
     private val USER_ACCURACY = MapHeadOverlays.USER_ACCURACY
@@ -982,6 +1011,40 @@ class MapController {
             val lowest = lowestHeadOverlay(s)
             if (lowest != null) s.addLayerBelow(layer, lowest) else s.addLayer(layer)
         }
+    }
+
+    /**
+     * Les photos (cf. PhotoIndex), en icone de trait centree sur l'endroit. Liste vide : la couche disparait.
+     *
+     * Toutes dans la source, et c'est le filtre de la couche qui les fait apparaitre selon leur zoom : zoomer
+     * ne demande ni calcul ni nouvelle source.
+     */
+    suspend fun setPhotoMarkers(photos: List<Poi>) {
+        if (photos.isEmpty()) {
+            val s = style ?: return
+            s.getLayer(PHOTO_LAYER)?.let { s.removeLayer(it) }
+            s.getSource(PHOTO_SRC)?.let { s.removeSource(it) }
+            return
+        }
+        val geojson = withContext(Dispatchers.Default) { photoGeoJson(photos) }
+        // Le style a pu changer pendant l'assemblage : on prend le courant.
+        val s = style ?: return
+        if (s.getImage(PHOTO_IMAGE) == null) {
+            val drawable = appContext?.let { ContextCompat.getDrawable(it, R.drawable.ic_photo_marker) } ?: return
+            s.addImage(PHOTO_IMAGE, drawable.toBitmap())
+        }
+        val existing = s.getSourceAs<GeoJsonSource>(PHOTO_SRC)
+        if (existing == null) s.addSource(GeoJsonSource(PHOTO_SRC, geojson)) else existing.setGeoJson(geojson)
+        if (s.getLayer(PHOTO_LAYER) != null) return
+        val layer = SymbolLayer(PHOTO_LAYER, PHOTO_SRC).withProperties(
+            PropertyFactory.iconImage(PHOTO_IMAGE), PropertyFactory.iconSize(1f),
+            // Deja espacees par l'index : aucune n'a a ceder sa place.
+            PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true),
+        ).withFilter(Expression.gte(Expression.zoom(), Expression.get("__minzoom")))
+        // Sous les points d'interet, sous le marqueur ouvert et sous les reperes de tete.
+        val above = s.layers.map { it.id }.firstOrNull { it == POI_LAYER || it == SEL_SHADOW || it == SEL_TOP }
+            ?: lowestHeadOverlay(s)
+        if (above != null) s.addLayerBelow(layer, above) else s.addLayer(layer)
     }
 
     /**

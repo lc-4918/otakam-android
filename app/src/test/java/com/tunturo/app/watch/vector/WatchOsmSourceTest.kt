@@ -47,7 +47,7 @@ class WatchOsmSourceTest {
         val provider = WatchOsmSource.provider("Trailmap")
         assertTrue(WatchOsmSource.isOsm(provider))
         assertFalse(WatchVectorSource.isVector(provider))
-        assertFalse(WatchOsmSource.isOsm(WatchVectorSource.provider("Scan 25 vectoriel")))
+        assertFalse(WatchOsmSource.isOsm(WatchVectorSource.provider("Plan IGN")))
         assertEquals("Trailmap", provider.name)
     }
 }

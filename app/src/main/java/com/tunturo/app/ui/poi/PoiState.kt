@@ -64,6 +64,23 @@ class PoiState {
     var masked by mutableStateOf(false)
         private set
 
+    /** La couche Photos est allumee. Elle suit le filtre comme [visible], sans rien demander aux services. */
+    var photosVisible by mutableStateOf(false)
+        private set
+
+    /** Les photos de l'index embarque, lues au premier allumage de leur couche (cf. PhotoEffects). */
+    var photos by mutableStateOf<List<Poi>>(emptyList())
+
+    val showingPhotos: Boolean get() = photosVisible && !masked
+
+    /** Des lieux ou des photos : ce qui allume le bouton de la carte. */
+    val anyLayerOn: Boolean get() = visible || photosVisible
+
+    fun showPhotos(on: Boolean) {
+        photosVisible = on
+        if (!on && selected?.photo != null) selected = null
+    }
+
     /** Les marqueurs sont-ils reellement poses sur la carte. */
     val showingMarkers: Boolean get() = visible && !masked
 
@@ -134,12 +151,16 @@ class PoiState {
 
     private fun clear() {
         armed = false
-        pois = emptyList(); selected = null; loading = false
+        // Une photo ouverte reste : sa couche ne depend pas des categories.
+        if (selected?.photo == null) selected = null
+        pois = emptyList(); loading = false
         tooFar = false; fromCache = false; needsNetwork = false; partial = false; awayFromTracks = false
     }
 
     fun select(poi: Poi?) { selected = poi }
-    fun selectById(uuid: String) { selected = pois.firstOrNull { it.uuid == uuid } }
+    fun selectById(uuid: String) {
+        selected = pois.firstOrNull { it.uuid == uuid } ?: photos.firstOrNull { it.uuid == uuid }
+    }
 
     /** Une cellule au moins n'a pas pu être chargée, et l'on montre à sa place ce que le cache en gardait.
      *  L'écran le dit, pour qu'une liste ancienne ne passe pas pour une réponse fraîche. */
@@ -208,14 +229,14 @@ class PoiState {
      *  marqueur qu'elle decrit quitte la carte a l'instant meme (cf. le filtre local de `PoiEffects`). */
     fun dropSelectionIfHidden(filters: PoiFilters) {
         val s = selected ?: return
-        if (!filters.isShown(s.category)) selected = null
+        if (s.photo == null && !filters.isShown(s.category)) selected = null
     }
 
     /** Un point d'intérêt disparu du dernier chargement ne doit pas laisser son infobulle ouverte sur la
      *  carte : elle décrirait un marqueur qui n'y est plus. */
     fun dropSelectionIfGone() {
         val s = selected ?: return
-        if (pois.none { it.uuid == s.uuid }) selected = null
+        if (s.photo == null && pois.none { it.uuid == s.uuid }) selected = null
     }
 }
 

@@ -126,6 +126,10 @@ fun PoiFilterBubble(
         ),
     ) {
         EnTete(filters, onFilters, onClose, masked, onToggleMask)
+        // Hors des onglets : les photos ne sont pas une categorie de lieux.
+        FilterRow(R.drawable.ic_photo_outline, stringResource(R.string.poi_photos),
+            MaterialTheme.colorScheme.primary, filters.photos) { onFilters(filters.togglePhotos()) }
+        Spacer(Modifier.height(Spacing.s))
         Onglets(groupe, filters) { groupeKey = it.key }
         // La cle du defilement suit l'onglet : chacun garde sa position, et passer de "Pratique" - neuf
         // lignes - a "Restauration" - deux - ne doit pas ouvrir sur une liste defilee hors de sa fin.
@@ -289,8 +293,12 @@ private fun LigneGroupe(etat: GroupCheck, teinte: Color, onToggle: () -> Unit) {
  * la ou l'on veut dire "voila ce que montre la carte".
  */
 @Composable
-private fun LigneCategorie(cat: PoiCategory, retenue: Boolean, onToggle: () -> Unit) {
-    val teinte = Color(poiGroupColor(cat.group).toColorInt())
+private fun LigneCategorie(cat: PoiCategory, retenue: Boolean, onToggle: () -> Unit) =
+    FilterRow(poiIcon(cat), poiCategoryLabel(cat), Color(poiGroupColor(cat.group).toColorInt()), retenue, onToggle)
+
+/** Le dessin commun a une categorie et aux photos (cf. [LigneCategorie]). */
+@Composable
+private fun FilterRow(iconRes: Int, label: String, teinte: Color, retenue: Boolean, onToggle: () -> Unit) {
     val eteint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth()
@@ -305,14 +313,14 @@ private fun LigneCategorie(cat: PoiCategory, retenue: Boolean, onToggle: () -> U
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painterResource(poiIcon(cat)), null,
+                painterResource(iconRes), null,
                 modifier = Modifier.size(18.dp),
                 tint = if (retenue) teinte else eteint,
             )
         }
         Spacer(Modifier.width(12.dp))
         Text(
-            poiCategoryLabel(cat),
+            label,
             style = MaterialTheme.typography.bodyMedium,
             color = if (retenue) MaterialTheme.colorScheme.onSurface else eteint,
             maxLines = 2, overflow = TextOverflow.Ellipsis,

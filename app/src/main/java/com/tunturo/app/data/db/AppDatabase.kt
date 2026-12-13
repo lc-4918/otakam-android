@@ -741,8 +741,36 @@ internal object MigrationSql {
     /** La vibration breve a la selection sur la carte : active par defaut (cf. MapHaptics). */
     const val ADD_SELECTION_VIBRATION = "ALTER TABLE settings ADD COLUMN selectionVibration INTEGER NOT NULL DEFAULT 1"
 
+    /** La couche Photos : eteinte au depart. */
+    const val ADD_POI_PHOTOS = "ALTER TABLE settings ADD COLUMN poiPhotos INTEGER NOT NULL DEFAULT 0"
+
     /** Le mode expert des reglages : eteint, les reglages fins restent caches (cf. ExpertTaps). */
     const val ADD_EXPERT_MODE = "ALTER TABLE settings ADD COLUMN expertMode INTEGER NOT NULL DEFAULT 0"
+
+    /** Gabarit du Plan IGN, fige au moment de la migration 93->94. */
+    private const val PLAN_IGN_URL = "https://data.geopf.fr/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" +
+        "&EXCEPTIONS=text/xml&FORMAT=image/png&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal" +
+        "&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}"
+
+    /**
+     * Le Plan IGN dans une base deja en place, juste apres le Scan 25 : les cartes suivantes reculent d'un rang,
+     * sauf les familles rangees a part (.mbtiles et composites, cf. [MbtilesSortOrder]). Sans Scan 25, il vient en
+     * dernier des cartes en ligne. Rejouee, elle ne change rien. `opacityPct` est ecrit expres : la colonne n'a pas de
+     * valeur par defaut sur une installation recente, et OR IGNORE tairait le refus.
+     */
+    val INSERT_PLAN_IGN = listOf("providers", "composites").map { table ->
+        "UPDATE $table SET sortOrder = sortOrder + 1 WHERE sortOrder < $MbtilesSortOrder " +
+            "AND sortOrder > (SELECT sortOrder FROM providers WHERE id = 'ign_fr') " +
+            "AND NOT EXISTS (SELECT 1 FROM providers WHERE id = 'plan_ign')"
+    }.reversed() + """
+        INSERT OR IGNORE INTO providers
+          (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom, tileSize, attribution,
+           transparent, enabled, builtin, sortOrder, folderId, legendAsset, opacityPct, countryCode)
+        SELECT 'plan_ign', 'Plan IGN', 'Pays', 'WMTS', '$PLAN_IGN_URL', NULL, NULL, 0, 19, 256, NULL, 0, 1, 1,
+               COALESCE((SELECT sortOrder + 1 FROM providers WHERE id = 'ign_fr'),
+                        (SELECT MAX(sortOrder) + 1 FROM providers WHERE sortOrder < $MbtilesSortOrder), 0),
+               NULL, NULL, $DefaultDemOpacityPct, NULL
+    """.trimIndent()
 
     val INSERT_AF3V = """
         INSERT OR IGNORE INTO providers
@@ -765,7 +793,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 92
+internal const val DB_VERSION = 94
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1343,6 +1371,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_92_93 = object : Migration(92, 93) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(MigrationSql.ADD_POI_PHOTOS)
+            }
+        }
+
+        // Le Plan IGN : la table n'est semee qu'a vide, une base deja en place ne le recevrait jamais.
+        private val MIGRATION_93_94 = object : Migration(93, 94) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MigrationSql.INSERT_PLAN_IGN.forEach(db::execSQL)
+            }
+        }
+
         /**
          * Les dossiers du gestionnaire de couches disparaissent : les cartes passent a plat, dans l'ordre
          * ou l'arbre les montrait (cf. [BasemapFlattening]). La table des dossiers est videe et non
@@ -1392,7 +1433,7 @@ abstract class AppDatabase : RoomDatabase() {
          * de l'enregistrer ici. Rien ne le signale a la compilation, et Room se rabat alors sur ce qu'il
          * sait faire d'autre (cf. [OLDEST_SUPPORTED]).
          */
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92)
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

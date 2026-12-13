@@ -620,6 +620,8 @@
     <string name="settings_poi_corridor_off">Sem limite</string>
     <string name="settings_poi_corridor_hint">Os pontos de interesse afastados de todos os trajetos apresentados e do itinerário calculado não são mostrados. Totalmente à direita, não se aplica nenhum limite. Sem trajeto nem itinerário apresentado, nada é filtrado.</string>
     <string name="settings_poi_attribution">Dados: DATAtourisme, Licença Aberta Etalab 2.0, e OpenStreetMap, licença ODbL.</string>
+    <string name="poi_photos">Fotos</string>
+    <string name="settings_photos_attribution">Fotos: Wikimedia Commons, autor e licença indicados por baixo de cada foto. França continental e Córsega.</string>
     <string name="settings_clear_poi_cache">Esvaziar a cache dos pontos de interesse</string>
     <string name="settings_poi_cache_empty">Nenhum local em cache</string>
     <string name="settings_poi_cache_count">%1$d locais guardados</string>
@@ -780,7 +782,7 @@
     <string name="watch_send_detail_fine">Fino</string>
     <string name="watch_send_detail_very_fine">Muito fino</string>
     <string name="watch_send_detail_ultra_fine">Ultrafino</string>
-    <string name="watch_send_provider_vector">Scan 25 vetorial</string>
+    <string name="watch_send_provider_vector">Plan IGN</string>
     <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Corredor</string>
     <string name="watch_send_corridor_value">%1$s de cada lado</string>

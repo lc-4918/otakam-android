@@ -198,7 +198,7 @@ class WatchExportSessionTest {
         val vectorSession = WatchExportSession(scope, onStarted = {}, port = 0,
             vectorFetch = { url -> asked.add(url); if (url.endsWith("/17/66062/47861.pbf")) realTile else null })
         try {
-            val vectorProvider = com.tunturo.app.watch.vector.WatchVectorSource.provider("Scan 25 vectoriel")
+            val vectorProvider = com.tunturo.app.watch.vector.WatchVectorSource.provider("Plan IGN")
             val tile = WatchTile(2 * 66062, 2 * 47861 + 1)
             assertTrue(vectorSession.start("Ville", listOf(tile), vectorProvider, null, detail = WatchTiles.Detail.ULTRA_FINE))
             val connection = get("/watch/tile/17/${tile.x}/${tile.y}", vectorSession.boundPort)

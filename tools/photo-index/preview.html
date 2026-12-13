@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photos : essai Isère</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html,body,#map{height:100%;margin:0;font-family:sans-serif}
+#status{position:absolute;top:10px;left:10px;background:#fff;color:#222;padding:8px 12px;border-radius:8px;box-shadow:0 1px 4px #0006;z-index:1000}
+.photo{width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
+.photo svg{width:24px;overflow:visible;fill:none;stroke-linejoin:round}
+.halo{stroke:#fff;stroke-width:4.5;stroke-opacity:.9}.line{stroke:#24503b;stroke-width:1.9}
+.leaflet-popup-content{color:#222}
+.leaflet-popup-content img{width:300px;height:200px;object-fit:cover;border-radius:4px;display:block;background:#ddd}
+.credit{font-size:11px;color:#555;margin-top:4px}
+</style></head><body><div id="map"></div><div id="status"></div>
+<script>
+const photos = __PHOTOS__;
+// Le trait, sur un lisere blanc qui le detache de la carte ; rien n'est rempli.
+const SHAPE = '<path d="M4 7h3.2L9 4.5h6L16.800 7H20a1.500 1.500 0 0 1 1.500 1.500v9.500a1.500 1.500 0 0 1-1.500 1.500H4a1.500 1.500 0 0 1-1.500-1.500V8.500A1.500 1.500 0 0 1 4 7z"/><circle cx="12" cy="13" r="3.600"/>';
+const ICON = `<svg viewBox="0 0 24 24"><g class="halo">${SHAPE}</g><g class="line">${SHAPE}</g></svg>`;
+// Leaflet compte ses zooms sur des tuiles de 256 px, l'application sur 512 : un cran d'ecart.
+const ZOOM_OFFSET = 1;
+const map = L.map('map', {zoomControl: false, maxZoom: 18}).setView([45.2, 5.75], 9 + ZOOM_OFFSET);
+L.control.zoom({position: 'topright'}).addTo(map);
+const plan = L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', {maxZoom: 18, attribution: 'IGN, Wikimedia Commons, Wikidata'}).addTo(map);
+const aerial = L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', {maxZoom: 18, attribution: 'IGN, Wikimedia Commons, Wikidata'});
+L.control.layers({'Plan IGN': plan, 'Photo aérienne': aerial}, null, {position: 'bottomleft', collapsed: false}).addTo(map);
+const plainText = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim();
+async function showPhoto([title, lat, lon, minZoom, place, score]) {
+  const box = document.createElement('div');
+  const add = (tag, text, className) => { const node = document.createElement(tag); node.textContent = text; node.className = className || ''; box.append(node); return node; };
+  const image = add('img', '');
+  add('b', place || title.replace(/\.[^.]+$/, ''));
+  const credit = add('div', 'Chargement...', 'credit');
+  add('div', `visible dès le zoom ${minZoom}, note ${score}`, 'credit');
+  const link = add('a', 'Voir sur Commons', 'credit');
+  link.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(title); link.target = '_blank';
+  L.popup({minWidth: 300, maxWidth: 300, offset: [0, -8]}).setLatLng([lat, lon]).setContent(box).openOn(map);
+  try {
+    const answer = await (await fetch('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({action: 'query', format: 'json', formatversion: 2, origin: '*', titles: 'File:' + title, prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: 500, iiextmetadatafilter: 'Artist|LicenseShortName'}))).json();
+    const info = answer.query.pages[0].imageinfo[0];
+    image.src = info.thumburl;
+    credit.textContent = [plainText(info.extmetadata.Artist?.value), info.extmetadata.LicenseShortName?.value].filter(Boolean).join(', ');
+  } catch { credit.textContent = 'Photo indisponible'; }
+}
+let markers = new Map();
+function refresh() {
+  const zoom = map.getZoom() - ZOOM_OFFSET, bounds = map.getBounds(), next = new Map();
+  for (const photo of photos) {
+    if (photo[3] > zoom || !bounds.contains([photo[1], photo[2]])) continue;
+    let marker = markers.get(photo[0]);
+    if (!marker) {
+      marker = L.marker([photo[1], photo[2]], {title: photo[4] || photo[0], icon: L.divIcon({className: '', iconSize: [36, 36], html: `<div class="photo">${ICON}</div>`})})
+        .on('click', () => showPhoto(photo)).addTo(map);
+    }
+    next.set(photo[0], marker);
+  }
+  for (const [title, marker] of markers) if (!next.has(title)) marker.remove();
+  markers = next;
+  document.getElementById('status').textContent = `Zoom ${zoom} : ${next.size} photos`;
+}
+map.on('moveend', refresh); refresh();
+</script></body></html>

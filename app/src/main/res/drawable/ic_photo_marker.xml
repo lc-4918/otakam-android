@@ -1,0 +1,14 @@
+<!-- Le marqueur d'une photo sur la carte : un trait vert sur un lisere blanc, rien de rempli, pour que la
+     carte se voie au travers. Meme dessin que ic_photo_outline, avec la marge du lisere. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp" android:height="30dp"
+    android:viewportWidth="30" android:viewportHeight="30">
+    <group android:translateX="3" android:translateY="3">
+        <path
+            android:strokeColor="#FFFFFF" android:strokeAlpha="0.9" android:strokeWidth="4.5" android:strokeLineJoin="round"
+            android:pathData="M4,7h3.2L9,4.5h6L16.8,7H20a1.5,1.5 0,0 1,1.5 1.5v9.5a1.5,1.5 0,0 1,-1.5 1.5H4a1.5,1.5 0,0 1,-1.5 -1.5V8.5A1.5,1.5 0,0 1,4 7zM15.6,13a3.6,3.6 0,1 1,-7.2 0a3.6,3.6 0,1 1,7.2 0z" />
+        <path
+            android:strokeColor="#24503B" android:strokeWidth="1.9" android:strokeLineJoin="round"
+            android:pathData="M4,7h3.2L9,4.5h6L16.8,7H20a1.5,1.5 0,0 1,1.5 1.5v9.5a1.5,1.5 0,0 1,-1.5 1.5H4a1.5,1.5 0,0 1,-1.5 -1.5V8.5A1.5,1.5 0,0 1,4 7zM15.6,13a3.6,3.6 0,1 1,-7.2 0a3.6,3.6 0,1 1,7.2 0z" />
+    </group>
+</vector>

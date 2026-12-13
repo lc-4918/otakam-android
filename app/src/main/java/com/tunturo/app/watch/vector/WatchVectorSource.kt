@@ -6,7 +6,7 @@ import java.io.Closeable
 
 /**
  * Les tuiles vectorielles PLAN.IGN de la Geoplateforme (publiques, sans cle), lues et decodees pour le dessin du fond
- * "Scan 25 vectoriel" ([WatchVectorRenderer]). Meme chemin reseau que les fonds raster ([TileHttp]).
+ * "Plan IGN" de la montre ([WatchVectorRenderer]). Meme chemin reseau que les fonds raster ([TileHttp]).
  *
  * Ce fond n'est pas un reglage de l'utilisateur : il n'est pas dans la base des fonds, la fenetre d'envoi l'ajoute a sa liste
  * ([provider]). Son adresse est donc une constante.

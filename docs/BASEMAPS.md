@@ -65,7 +65,7 @@ prise ailleurs - une faute qu'aucune erreur ne signale.
 
 ## Le catalogue livré
 
-Une trentaine de fonds sont semés. **Huit seulement sont cochés d'entrée** : le gestionnaire ne montre que
+Une trentaine de fonds sont semés. **Neuf seulement sont cochés d'entrée** : le gestionnaire ne montre que
 les fonds activés, et une liste de trente entrées y serait illisible. Les autres attendent un interrupteur
 dans les réglages, sans qu'il faille ressaisir leur URL.
 
@@ -75,7 +75,7 @@ dans les réglages, sans qu'il faille ressaisir leur URL.
 | Monde | Thunderforest Cycle et Outdoors, OpenFreeMap Liberty, MapTiler Outdoor, Freemap Outdoor | non |
 | Overlays | Waymarked Trails VTT et Cycle, AF3V voies cyclables | non |
 | Relief | DEM terrarium | oui (listé ; son ombrage, lui, est éteint) |
-| Pays | France (IGN Scan), Espagne (IGN MTN) | oui |
+| Pays | France (Scan 25, Plan IGN), Espagne (IGN MTN) | oui |
 | Pays | Hongrie, Slovaquie, Autriche, Norvège, Belgique, Suède, Croatie, Suisse, Allemagne, Finlande, Slovénie, Tchéquie, Royaume-Uni, Pologne, Portugal | non |
 
 Cinq demandent une **clé** : Mapbox, Thunderforest (à fournir), IGN, Finlande, Royaume-Uni.

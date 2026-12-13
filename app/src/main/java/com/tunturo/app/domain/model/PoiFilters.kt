@@ -8,7 +8,7 @@ package com.tunturo.app.domain.model
  * invisible jusqu'à ce que l'utilisateur aille la chercher.
  *
  * **Le filtre EST l'interrupteur de la couche.** Il n'y a plus de "montrer les points d'intérêt" à côté :
- * la carte montre exactement ce qui est retenu ici, et [nothingShown] - tout masqué - éteint la couche.
+ * la carte montre exactement ce qui est retenu ici, et [noCategoryShown] - tout masqué - éteint la couche.
  * Deux commandes pour un seul comportement finissent toujours par se contredire, et celle-ci se lit sur la
  * bulle elle-même : une catégorie en surbrillance est une catégorie qu'on voit sur la carte.
  *
@@ -18,14 +18,19 @@ package com.tunturo.app.domain.model
  */
 data class PoiFilters(
     val hidden: Set<PoiCategory> = emptySet(),
+    /** La couche Photos, a cote des categories : elle ne vient ni des memes services ni du meme filtre. */
+    val photos: Boolean = false,
 ) {
     /** Les catégories réellement demandées au service. */
     val shown: Set<PoiCategory> get() = PoiCategory.entries.toSet() - hidden
 
     fun isShown(c: PoiCategory) = c !in hidden
 
-    /** Plus rien n'est retenu : la couche n'a rien à montrer, et s'éteint d'elle-même. */
-    val nothingShown: Boolean get() = hidden.size == PoiCategory.entries.size
+    /** Plus aucune catégorie n'est retenue : il n'y a rien à demander aux services. */
+    val noCategoryShown: Boolean get() = hidden.size == PoiCategory.entries.size
+
+    /** Ni catégorie ni photo : la carte n'a rien à montrer. */
+    val nothingShown: Boolean get() = noCategoryShown && !photos
 
     /** Une case à cocher de groupe a trois états : tout coché, rien, ou entre les deux. */
     fun groupState(g: PoiGroup): GroupCheck {
@@ -47,8 +52,10 @@ data class PoiFilters(
         return copy(hidden = if (groupState(g) == GroupCheck.ALL) hidden + cats else hidden - cats)
     }
 
-    /** Tout masquer, tous groupes confondus : éteindre la couche en un geste plutôt qu'en vingt-sept. */
-    fun hideAll(): PoiFilters = copy(hidden = PoiCategory.entries.toSet())
+    fun togglePhotos() = copy(photos = !photos)
+
+    /** Tout masquer, tous groupes confondus et photos comprises : éteindre la couche en un geste plutôt qu'en vingt-sept. */
+    fun hideAll(): PoiFilters = copy(hidden = PoiCategory.entries.toSet(), photos = false)
 
     fun hiddenCsv() = hidden.joinToString(",") { it.key }
 
@@ -57,7 +64,8 @@ data class PoiFilters(
          * Relit le réglage enregistré. Une clé inconnue est ignorée plutôt que fatale : un réglage écrit
          * par une version plus récente, rouvert par une plus ancienne, ne doit pas vider les autres.
          */
-        fun of(hiddenCsv: String?): PoiFilters = PoiFilters(
+        fun of(hiddenCsv: String?, photos: Boolean = false): PoiFilters = PoiFilters(
+            photos = photos,
             hidden = hiddenCsv.orEmpty().split(',').mapNotNull { PoiCategory.byKey(it.trim()) }.toSet(),
         )
 

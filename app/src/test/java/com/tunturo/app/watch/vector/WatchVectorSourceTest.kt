@@ -34,8 +34,8 @@ class WatchVectorSourceTest {
     }
 
     @Test fun `the vector basemap is listed with a translated name and recognised by its identifier`() {
-        val provider = WatchVectorSource.provider("Scan 25 vectoriel")
-        assertEquals("Scan 25 vectoriel", provider.name)
+        val provider = WatchVectorSource.provider("Plan IGN")
+        assertEquals("Plan IGN", provider.name)
         assertTrue(WatchVectorSource.isVector(provider))
         assertFalse(WatchVectorSource.isVector(provider.copy(id = "ign_fr")))
         assertNotNull(provider.urlTemplate)

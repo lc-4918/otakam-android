@@ -620,6 +620,8 @@
     <string name="settings_poi_corridor_off">Mugarik gabe</string>
     <string name="settings_poi_corridor_hint">Erakutsitako aztarna guztietatik eta kalkulatutako ibilbidetik urrun dauden intereseko puntuak ez dira erakusten. Guztiz eskuinean, ez da mugarik aplikatzen. Aztarnarik edo ibilbiderik erakutsi gabe, ez da ezer iragazten.</string>
     <string name="settings_poi_attribution">Datuak: DATAtourisme, Etalab Lizentzia Irekia 2.0, eta OpenStreetMap, ODbL lizentzia.</string>
+    <string name="poi_photos">Argazkiak</string>
+    <string name="settings_photos_attribution">Argazkiak: Wikimedia Commons, egilea eta lizentzia argazki bakoitzaren azpian. Frantzia kontinentala eta Korsika.</string>
     <string name="settings_clear_poi_cache">Hustu intereseko puntuen cachea</string>
     <string name="settings_poi_cache_empty">Cachean lekurik ez</string>
     <string name="settings_poi_cache_count">Gordetako %1$d leku</string>
@@ -780,7 +782,7 @@
     <string name="watch_send_detail_fine">Fina</string>
     <string name="watch_send_detail_very_fine">Oso fina</string>
     <string name="watch_send_detail_ultra_fine">Ultrafina</string>
-    <string name="watch_send_provider_vector">Scan 25 bektorial</string>
+    <string name="watch_send_provider_vector">Plan IGN</string>
     <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Korridorea</string>
     <string name="watch_send_corridor_value">%1$s alde bakoitzean</string>

@@ -22,7 +22,7 @@ const val DATATOURISME_API_KEY = "e9db2b7f-a884-4c5d-9d84-eb7b1cc0bbe8"
  * Les fonds d'un pays portent le nom de leur couche d'origine, sans le pays devant : le drapeau le dit
  * déjà, et le repeter volait la moitie de la ligne du gestionnaire ("France - IGN Scan").
  *
- * Seuls huit sont cochés d'entrée (OSM, Mapbox Outdoors, les trois Google, IGN Scan, IGN MTN, relief) : le Basemap Control
+ * Seuls neuf sont cochés d'entrée (OSM, Mapbox Outdoors, les trois Google, Scan 25, Plan IGN, IGN MTN, relief) : le Basemap Control
  * ne montre que les fonds activés, une liste de trente entrées y serait illisible. Les autres restent
  * semés, donc activables d'un toggle dans les réglages, sans avoir à ressaisir leur URL. Ce choix pilote
  * aussi la remise à zéro des réglages (cf. SettingsViewModel.resetAllSettings).
@@ -97,6 +97,10 @@ object Providers {
             ProviderEntity("ign_fr", "Scan 25", "Pays", "WMTS",
                 "https://data.geopf.fr/private/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.MAPS&apikey={KEY}&EXCEPTIONS=text/xml&FORMAT=image/jpeg&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}",
                 apiKey = "ign_scan_ws", maxZoom = 17, sortOrder = n()),
+            // Public et sans cle, en licence ouverte (Etalab), contrairement au Scan 25. Le service s'arrete au zoom 19.
+            ProviderEntity("plan_ign", "Plan IGN", "Pays", "WMTS",
+                "https://data.geopf.fr/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&EXCEPTIONS=text/xml&FORMAT=image/png&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}",
+                maxZoom = 19, sortOrder = n()),
             ProviderEntity("ign_es", "MTN Raster", "Pays", "WMS",
                 "https://www.ign.es/wms-inspire/mapa-raster?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=mtn_rasterizado&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
                 maxZoom = 20, sortOrder = n()),

@@ -29,6 +29,8 @@ data class Poi(
     val imageUrl: String? = null,
     val webUrl: String? = null,
     val bikeTheme: Boolean = false,
+    /** Renseigne pour une photo de la couche Photos (cf. [PhotoIndex]), null pour un lieu. */
+    val photo: PoiPhoto? = null,
 )
 
 /**

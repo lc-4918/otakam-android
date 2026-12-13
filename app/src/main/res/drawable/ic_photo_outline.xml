@@ -1,0 +1,8 @@
+<!-- L'appareil photo en trait, pour la ligne Photos de la bulle des points d'interet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:strokeColor="#000000" android:strokeWidth="1.9" android:strokeLineJoin="round"
+        android:pathData="M4,7h3.2L9,4.5h6L16.8,7H20a1.5,1.5 0,0 1,1.5 1.5v9.5a1.5,1.5 0,0 1,-1.5 1.5H4a1.5,1.5 0,0 1,-1.5 -1.5V8.5A1.5,1.5 0,0 1,4 7zM15.6,13a3.6,3.6 0,1 1,-7.2 0a3.6,3.6 0,1 1,7.2 0z" />
+</vector>

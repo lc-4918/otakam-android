@@ -1,5 +1,6 @@
 package com.tunturo.app.ui.poi
 
+import com.tunturo.app.poi.PoiPhoto
 import com.tunturo.app.domain.model.PoiCategory
 import com.tunturo.app.domain.model.PoiFilters
 import com.tunturo.app.poi.Poi
@@ -144,5 +145,34 @@ class PoiStateTest {
         poi.selectById(lieu.uuid)
         poi.dropSelectionIfHidden(filtres.toggle(PoiCategory.WATER))
         assertNull(poi.selected)
+    }
+
+    // ---------- la couche Photos ----------
+
+    private val photo = lieu.copy(uuid = "photo:0", photo = PoiPhoto("a.jpg", 8, "Jean", "CC0"))
+
+    @Test fun `une photo ouverte ne depend pas des categories`() {
+        val poi = couche().apply { photos = listOf(photo); showPhotos(true); selectById("photo:0") }
+        poi.dropSelectionIfHidden(filtres.hideAll())
+        poi.show(emptyList(), pending = false, cache = false, missing = false)
+        poi.showLayer(false)
+        assertEquals(photo, poi.selected)
+        assertTrue(poi.anyLayerOn)
+    }
+
+    @Test fun `eteindre les photos ferme celle qui est ouverte, et elle seule`() {
+        val poi = couche().apply { photos = listOf(photo); showPhotos(true); selectById("photo:0") }
+        poi.showPhotos(false)
+        assertNull(poi.selected)
+        poi.select(lieu)
+        poi.showPhotos(false)
+        assertEquals(lieu, poi.selected)
+    }
+
+    @Test fun `l'oeil retire aussi les photos`() {
+        val poi = PoiState().apply { showPhotos(true) }
+        assertTrue(poi.showingPhotos)
+        poi.toggleMask()
+        assertFalse(poi.showingPhotos)
     }
 }

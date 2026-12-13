@@ -48,6 +48,12 @@ import com.tunturo.app.ui.theme.Spacing
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.CircleShape
 import com.tunturo.app.poi.Poi
+import com.tunturo.app.poi.PoiPhoto
+import com.tunturo.app.ui.components.FullscreenImageDialog
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import java.net.URLEncoder
 import com.tunturo.app.ui.mappoint.MeasureState
 import com.tunturo.app.ui.geocode.CloseCorner
@@ -93,6 +99,7 @@ fun PoiBubble(
     onDistanceFromPosition: () -> Unit = {},
     onDistanceFromPoint: () -> Unit = {},
 ) {
+    var enlarged by rememberSaveable(poi.uuid) { mutableStateOf(false) }
     Card(
         modifier = modifier.width(InfoBubbleWidth),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
@@ -129,7 +136,7 @@ fun PoiBubble(
                             painter = peintre,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxWidth().height(150.dp),
+                            modifier = Modifier.fillMaxWidth().height(if (poi.photo != null) 190.dp else 150.dp),
                         )
                         // Pendant le chargement SEULEMENT : une erreur arrete l'attente comme une reussite,
                         // sans quoi le rond tournerait indefiniment sur une image qui ne viendra jamais.
@@ -138,11 +145,16 @@ fun PoiBubble(
                                 Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 3.dp,
                             )
                         }
-                        Box(
-                            Modifier.align(Alignment.BottomStart)
-                                .padding(start = 8.dp, bottom = 8.dp, end = 8.dp),
+                        // Le nom et le bouton d'agrandissement, comme sur l'image de garde d'un waypoint.
+                        Row(
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                                .padding(start = 8.dp, bottom = OverlayInset, end = OverlayInset),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Nom(poi, fontSp, onOpenWeb)
+                            Box(Modifier.weight(1f)) { Nom(poi, fontSp, onOpenWeb) }
+                            Spacer(Modifier.width(Spacing.s))
+                            OverlayIconButton(Icons.Filled.Fullscreen, R.string.action_expand_image,
+                                onClick = { enlarged = true })
                         }
                     }
                 } else {
@@ -163,7 +175,13 @@ fun PoiBubble(
                     // Le lien vers Google Maps lui fait face, a l'autre bout de la meme ligne : la
                     // categorie est courte, la place a sa droite etait perdue, et un bouton pose la ne
                     // coute aucune hauteur a une bulle qui en manque.
-                    Row(
+                    //
+                    // Une photo n'a ni categorie ni fiche : son auteur et sa licence prennent la ligne.
+                    if (poi.photo != null) Text(
+                        poi.photo.credit,
+                        fontSize = (fontSp - 3).sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+                    ) else Row(
                         Modifier.fillMaxWidth()
                             .padding(top = if (poi.imageUrl != null) 8.dp else 6.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -220,6 +238,8 @@ fun PoiBubble(
             }
         }
     }
+    val fullscreenSource = poi.photo?.imageUrl(PoiPhoto.FULLSCREEN_WIDTH) ?: poi.imageUrl
+    if (enlarged && fullscreenSource != null) FullscreenImageDialog(fullscreenSource) { enlarged = false }
 }
 
 /**

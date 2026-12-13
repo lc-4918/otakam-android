@@ -101,11 +101,17 @@ class WatchTileSourceTest {
         }
     }
 
-    @Test fun `the Scan 25 offers the levels up to zoom 16 only, its zoom 17 being another product`() {
-        val scan25 = provider("WMTS", "https://example/{z}/{x}/{y}").copy(id = "ign_fr", maxZoom = 17)
-        assertEquals(listOf(WatchTiles.Detail.FINE), WatchTileSource.availableDetails(scan25))
-        val other = provider("XYZ", "https://example/{z}/{x}/{y}.png")
-        assertEquals(listOf(WatchTiles.Detail.FINE, WatchTiles.Detail.VERY_FINE), WatchTileSource.availableDetails(other))
+    @Test fun `a raster basemap offers only the levels its zooms can fill`() {
+        val url = "https://example/{z}/{x}/{y}.png"
+        assertEquals(listOf(WatchTiles.Detail.FINE), WatchTileSource.availableDetails(provider("XYZ", url, maxZoom = 16)))
+        assertEquals(listOf(WatchTiles.Detail.FINE, WatchTiles.Detail.VERY_FINE), WatchTileSource.availableDetails(provider("XYZ", url)))
+    }
+
+    /** La licence grand public du Scan 25 fait payer toute mise en cache ; l'adresse decide, meme pour un fond ajoute a la main. */
+    @Test fun `the Scan 25 cannot be sent to the watch`() {
+        val seeded = com.tunturo.app.data.seed.Providers.defaults().first { it.id == "ign_fr" }
+        assertFalse(WatchTileSource.supports(seeded))
+        assertFalse(WatchTileSource.supports(provider("WMS", url = "https://data.geopf.fr/private/wms-r?LAYERS=SCAN25TOUR_PYR-JPEG_WLD_WM")))
     }
 
     @Test fun `the osm basemap is sendable and offers the three levels of the vector basemaps`() {
@@ -115,7 +121,7 @@ class WatchTileSourceTest {
     }
 
     @Test fun `the vector basemap offers all three levels and the raster ones never the ultra fine level`() {
-        val vector = com.tunturo.app.watch.vector.WatchVectorSource.provider("Scan 25 vectoriel")
+        val vector = com.tunturo.app.watch.vector.WatchVectorSource.provider("Plan IGN")
         assertTrue(WatchTileSource.supports(vector))
         assertEquals(WatchTiles.Detail.entries.toList(), WatchTileSource.availableDetails(vector))
         assertTrue(WatchTiles.Detail.ULTRA_FINE in WatchTileSource.availableDetails(vector))

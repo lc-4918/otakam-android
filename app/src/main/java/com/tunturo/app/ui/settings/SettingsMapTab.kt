@@ -740,6 +740,7 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
     // Sans filet au-dessus : un filet separe deux reglages, et l'attribution n'en est pas un - c'est
     // la mention que les donnees imposent, au bas de ce qui les affiche.
     Hint(stringResource(R.string.settings_poi_attribution))
+    Hint(stringResource(R.string.settings_photos_attribution))
 }
 
 /**

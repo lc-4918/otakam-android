@@ -620,6 +620,8 @@
     <string name="settings_poi_corridor_off">Sense límit</string>
     <string name="settings_poi_corridor_hint">Els punts d\'interès allunyats de totes les traces mostrades i de l\'itinerari calculat no es mostren. Del tot a la dreta, no s\'aplica cap límit. Sense cap traça ni itinerari mostrat, no es filtra res.</string>
     <string name="settings_poi_attribution">Dades: DATAtourisme, Llicència Oberta Etalab 2.0, i OpenStreetMap, llicència ODbL.</string>
+    <string name="poi_photos">Fotos</string>
+    <string name="settings_photos_attribution">Fotos: Wikimedia Commons, autor i llicència indicats sota cada foto. França continental i Còrsega.</string>
     <string name="settings_clear_poi_cache">Buida la memòria cau de punts d\'interès</string>
     <string name="settings_poi_cache_empty">Cap lloc a la memòria cau</string>
     <string name="settings_poi_cache_count">%1$d llocs desats</string>
@@ -780,7 +782,7 @@
     <string name="watch_send_detail_fine">Fi</string>
     <string name="watch_send_detail_very_fine">Molt fi</string>
     <string name="watch_send_detail_ultra_fine">Ultrafi</string>
-    <string name="watch_send_provider_vector">Scan 25 vectorial</string>
+    <string name="watch_send_provider_vector">Plan IGN</string>
     <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Corredor</string>
     <string name="watch_send_corridor_value">%1$s a cada costat</string>

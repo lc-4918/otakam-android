@@ -821,12 +821,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun savePoiFilters(filters: PoiFilters) = viewModelScope.launch {
         val s = repo.settings.get() ?: return@launch
         val csv = filters.hiddenCsv()
-        if (s.poiHiddenCategories == csv) return@launch
+        if (s.poiHiddenCategories == csv && s.poiPhotos == filters.photos) return@launch
         // Rallumer la couche - une categorie cochee apres tout decoche - leve la mise de cote : c'est une
         // demande de VOIR, et la laisser sans effet derriere un oeil ferme qu'on a oublie serait une carte
         // vide qu'aucun reglage n'explique.
-        val rallume = PoiFilters.of(s.poiHiddenCategories).nothingShown && !filters.nothingShown
-        repo.settings.upsert(s.copy(poiHiddenCategories = csv, poiMasked = s.poiMasked && !rallume))
+        // Allumer les photos le demande aussi, meme quand des categories etaient deja cochees.
+        val rallume = (PoiFilters.of(s.poiHiddenCategories, s.poiPhotos).nothingShown && !filters.nothingShown) ||
+            (filters.photos && !s.poiPhotos)
+        repo.settings.upsert(s.copy(poiHiddenCategories = csv, poiPhotos = filters.photos,
+            poiMasked = s.poiMasked && !rallume))
     }
 
     /** L'instant du premier point horodate d'une trace - le jour de la sortie -, ou null s'il n'y en a pas. */

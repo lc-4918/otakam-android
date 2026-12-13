@@ -27,35 +27,27 @@ class WatchTileSource(private val provider: ProviderEntity, private val mbtilesF
         private val SUPPORTED_TYPES = setOf("XYZ", "WMS", "WMTS", "MBTILES")
 
         /**
-         * Les services dont les conditions n'autorisent pas de ranger leurs tuiles dans une montre : Google. Ils restent
-         * des fonds du telephone ; seul l'envoi les refuse (le telechargement hors ligne, lui, suit BulkDownloadPolicy).
+         * Les fonds dont les conditions n'autorisent pas de ranger les tuiles dans une montre, reconnus a leur adresse :
+         * Google, et le Scan 25 de l'IGN, dont la licence grand public fait payer toute mise en cache (decision IGN
+         * 2021-295). Ils restent des fonds du telephone ; seul l'envoi les refuse (le telechargement hors ligne, lui, suit
+         * BulkDownloadPolicy).
          */
-        private val FORBIDDEN_FOR_WATCH_HOSTS = listOf("google.com")
+        private val FORBIDDEN_FOR_WATCH = listOf("google.com", "GEOGRAPHICALGRIDSYSTEMS.MAPS", "SCAN25")
 
         private fun forbiddenForWatch(provider: ProviderEntity): Boolean =
-            FORBIDDEN_FOR_WATCH_HOSTS.any { provider.urlTemplate.contains(it, ignoreCase = true) }
+            FORBIDDEN_FOR_WATCH.any { provider.urlTemplate.contains(it, ignoreCase = true) }
 
         /**
          * Un fond envoyable a la montre : raster, opaque, servi au zoom de la montre, autorise a y etre range (cf.
-         * [FORBIDDEN_FOR_WATCH_HOSTS]) - et dont le service accepte qu'on telecharge un couloir entier (cf.
+         * [FORBIDDEN_FOR_WATCH]) - et dont le service accepte qu'on telecharge un couloir entier (cf.
          * BulkDownloadPolicy) : l'envoi va chercher ses tuiles en ligne, comme le telechargement hors ligne.
          */
         fun supports(provider: ProviderEntity): Boolean =
             WatchVectorSource.isVector(provider) || WatchOsmSource.isOsm(provider) || (
                 provider.type in SUPPORTED_TYPES && !provider.transparent &&
-                    WatchTiles.Detail.FINE.sourceZoom in provider.minZoom..usableMaxZoom(provider) &&
+                    WatchTiles.Detail.FINE.sourceZoom in provider.minZoom..provider.maxZoom &&
                     !BulkDownloadPolicy.forbids(provider) && !forbiddenForWatch(provider)
                 )
-
-        /**
-         * Le dernier zoom ou un fond a du detail propre, quand il en sert davantage : le Scan 25 de l'IGN est un raster qui
-         * s'arrete au zoom 16, et sa couche sert au zoom 17 un autre produit (sans courbes de niveau ni symbologie du
-         * Scan 25).
-         */
-        private val NATIVE_MAX_ZOOM = mapOf("ign_fr" to 16)
-
-        /** Le zoom maximal ou le fond a du detail : le sien, ou le dernier zoom du Scan 25 pour la couche de l'IGN. */
-        fun usableMaxZoom(provider: ProviderEntity): Int = minOf(provider.maxZoom, NATIVE_MAX_ZOOM[provider.id] ?: provider.maxZoom)
 
         /**
          * Les niveaux de detail que ce fond sait remplir : ceux dont le zoom du fond existe. Au-dela de son zoom
@@ -64,7 +56,7 @@ class WatchTileSource(private val provider: ProviderEntity, private val mbtilesF
         fun availableDetails(provider: ProviderEntity): List<WatchTiles.Detail> =
             if (WatchVectorSource.isVector(provider)) WatchTiles.Detail.entries
             else if (WatchOsmSource.isOsm(provider)) WatchTiles.Detail.entries
-            else WatchTiles.Detail.entries.filter { it != WatchTiles.Detail.ULTRA_FINE && it.sourceZoom in provider.minZoom..usableMaxZoom(provider) }
+            else WatchTiles.Detail.entries.filter { it != WatchTiles.Detail.ULTRA_FINE && it.sourceZoom in provider.minZoom..provider.maxZoom }
 
         /**
          * Le fichier d'un fond MBTiles : chemin absolu derriere `mbtiles://`, ou nom de fichier dans

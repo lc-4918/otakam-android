@@ -6,6 +6,7 @@ import com.tunturo.app.data.db.ProviderEntity
  *  Liste fournie manuellement (cf. data/seed/Providers.kt, groupe "Pays") ; à défaut, icône globe générique. */
 private val NATIONAL_FLAG_CODES = mapOf(
     "ign_fr" to "fr",
+    "plan_ign" to "fr",
     "ign_es" to "es",
     "hu" to "hu",
     "sk" to "sk",

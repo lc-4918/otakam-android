@@ -245,14 +245,14 @@ internal fun BoxScope.MapTopLeftControls(
              */
             IconButton(
                 onClick = { poi.toggleBubble() },
-                modifier = chrome.buttonBackground(poi.visible || poi.bubbleOpen).onGloballyPositioned {
+                modifier = chrome.buttonBackground(poi.anyLayerOn || poi.bubbleOpen).onGloballyPositioned {
                     val p = it.positionInRoot()
                     poiButtonRightPx = p.x.toInt() + it.size.width
                     poiButtonTopPx = p.y.toInt()
                     poiButtonHeightPx = it.size.height
                 },
             ) {
-                val teinte = chrome.buttonForeground(poi.visible || poi.bubbleOpen)
+                val teinte = chrome.buttonForeground(poi.anyLayerOn || poi.bubbleOpen)
                 /*
                  * L'attente prend la place du pictogramme, DANS le bouton.
                  *
@@ -272,7 +272,7 @@ internal fun BoxScope.MapTopLeftControls(
                 } else {
                     MapButtonIcon(
                         chrome, Icons.Outlined.BookmarkBorder, MapGlyphs.Bookmark, stringResource(R.string.poi_layer_title),
-                        lit = poi.visible || poi.bubbleOpen, tint = teinte,
+                        lit = poi.anyLayerOn || poi.bubbleOpen, tint = teinte,
                     )
                 }
             }
