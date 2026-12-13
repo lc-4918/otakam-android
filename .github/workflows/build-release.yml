@@ -136,6 +136,10 @@ jobs:
           token: ${{ secrets.RELEASE_PAT }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
+          # tunturo-release.json : le manifeste fige de Tunturo v0.50.0, la version qui annonce Otakam. Les
+          # Tunturo installees le lisent dans la DERNIERE release : joint a chacune, il amene les retardataires
+          # jusqu'a la v0.50.0, et jamais vers l'APK d'Otakam, qu'elles ne sauraient pas installer.
           files: |
             app/build/outputs/apk/release/*.apk
             ${{ runner.temp }}/otakam-release.json
+            .github/tunturo-release.json
