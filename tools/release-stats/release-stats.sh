@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# Compteurs de telechargement des releases GitHub de Tunturo : le seul signal d'usage dont on dispose
+# Compteurs de telechargement des releases GitHub de Otakam : le seul signal d'usage dont on dispose
 # sans serveur.
 #
 #   APK downloads   telechargements des APK (mise a jour de l'appli, ou installation a la main)
-#   update checks   telechargements de tunturo-release.json (latest-release.json avant le renommage Tunturo) : un par verification de mise a jour
+#   update checks   telechargements de otakam-release.json (latest-release.json avant le renommage Otakam) : un par verification de mise a jour
 #
 # Ce ne sont pas des utilisateurs uniques : un appareil qui verifie a chaque lancement compte autant de
 # fois, et les essais du developpeur y sont comptes. Une release garde son compteur du temps ou elle etait
@@ -15,7 +15,7 @@
 
 set -euo pipefail
 
-repository="lc-4918/tunturo"
+repository="lc-4918/otakam-android"
 limit=0
 
 while [ $# -gt 0 ]; do
@@ -53,7 +53,7 @@ fetch_releases() {
             .tag_name,
             .published_at[0:10],
             ([.assets[] | select(.name | endswith(".apk")) | .download_count] | add // 0),
-            ([.assets[] | select(.name == "tunturo-release.json" or .name == "latest-release.json") | .download_count] | add // 0)
+            ([.assets[] | select(.name == "otakam-release.json" or .name == "latest-release.json") | .download_count] | add // 0)
         ] | @tsv
     '
 }

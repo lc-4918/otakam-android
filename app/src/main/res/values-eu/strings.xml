@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tunturo</string>
+    <string name="app_name">Otakam</string>
 
     <!-- Ekintza arruntak -->
     <string name="action_back">Atzera</string>
@@ -44,7 +44,7 @@
     <string name="backup_failed">Ezin izan da babeskopia idatzi.</string>
     <string name="backup_restore_warning">Berreskuratzeak aplikazioaren DENA ordezkatzen du: ibilbideak, puntuak, argazkiak eta ezarpenak. Artxiboan ez dagoena galduko da.</string>
     <string name="backup_restored">Babeskopia berreskuratuta. Aplikazioa berrabiaraziko da.</string>
-    <string name="backup_not_a_backup">Fitxategi hau ez da Tunturo babeskopia. Ez da ezer aldatu.</string>
+    <string name="backup_not_a_backup">Fitxategi hau ez da Otakam babeskopia. Ez da ezer aldatu.</string>
     <string name="backup_too_recent">Babeskopia hau bertsio berriago batekoa da. Ez da ezer aldatu.</string>
     <string name="backup_restore_failed">Berreskuratzeak huts egin du. Ez da ezer aldatu.</string>
     <string name="backup_writing">Babeskopia egiten</string>
@@ -228,7 +228,7 @@
     <string name="dialog_edit_bubble_title">Editatu informazio-burbuila</string>
 
     <!-- Alboko menua -->
-    <string name="drawer_default_title">Tunturo</string>
+    <string name="drawer_default_title">Otakam</string>
     <!-- Nom du dossier du jeu de demonstration seme au premier lancement -->
     <string name="demo_folder_name">Demo</string>
 
@@ -422,8 +422,8 @@
     <string name="update_action_install">Instalatu</string>
     <string name="update_action_later">Geroago</string>
     <string name="update_unknown_sources_title">Baimena beharrezkoa</string>
-    <string name="update_unknown_sources_text">Androidek Tunturo-ri aplikazioak instalatzeko baimena emateko eskatu behar dizu. Ireki ezarpena, eman baimena eta abiarazi berriro eguneraketa.</string>
-    <string name="update_download_title">Tunturo eguneraketa</string>
+    <string name="update_unknown_sources_text">Androidek Otakam-ri aplikazioak instalatzeko baimena emateko eskatu behar dizu. Ireki ezarpena, eman baimena eta abiarazi berriro eguneraketa.</string>
+    <string name="update_download_title">Otakam eguneraketa</string>
     <string name="update_download_desc">%1$s bertsioa deskargatzen</string>
     <string name="update_state_downloading">Eguneratzea deskargatzen…</string>
     <string name="update_state_installing">Instalatzen…</string>
@@ -433,12 +433,12 @@
     <string name="update_state_retrying">Instalazioa trabatuta, berriro saiatzen…</string>
     <string name="update_install_stalled">Androidek ez du instalazioa amaitu. Saiatu berriro geroago, edo desaktibatu Play Protect-en aplikazioen azterketa Play Store-n.</string>
     <string name="update_install_closes">Aplikazioa itxi egingo da instalatzeko. Ireki berriro ondoren.</string>
-    <string name="update_done_title">Tunturo: eguneratzea amaituta</string>
+    <string name="update_done_title">Otakam: eguneratzea amaituta</string>
     <string name="update_installing_title">Eguneratzea instalatzen</string>
-    <string name="update_installing_text">Tunturo itxi egiten da instalatzeko. Itxaron eguneratzea amaitu dela dioen jakinarazpenari berriro ireki aurretik.</string>
+    <string name="update_installing_text">Otakam itxi egiten da instalatzeko. Itxaron eguneratzea amaitu dela dioen jakinarazpenari berriro ireki aurretik.</string>
     <string name="update_done_open">Ireki</string>
     <string name="update_done_channel">Eguneratzeak</string>
-    <string name="update_downloaded_title">Tunturo: eguneratzea deskargatuta</string>
+    <string name="update_downloaded_title">Otakam: eguneratzea deskargatuta</string>
     <string name="update_done_install">Instalatu</string>
 
     <string name="dialog_import_result_title">Inportazioa</string>
@@ -544,7 +544,7 @@
     <string name="settings_off_track_sound_default">Lehenetsia</string>
     <string name="settings_off_track_hint">Kanpaia aginte-panelean agertzen da arrasto bat jarraitzen duzunean. Piztuta, abisatzen dizu urruntzen bazara; itzalita, arrastoa uztean besterik gabe baztertzen da.</string>
     <string name="settings_off_track_wake_title">Pantaila piztu</string>
-    <string name="settings_off_track_wake_text">Alertak pantaila pizteko eta blokeoaren gainean agertzeko, Android-ek baimen bat eskatzen du: \"Pantaila osoko jakinarazpenak\". Ireki ezarpena eta aktibatu Tunturo-rentzat. Hori gabe, alertak jotzen du baina pantaila itzalita geratzen da.</string>
+    <string name="settings_off_track_wake_text">Alertak pantaila pizteko eta blokeoaren gainean agertzeko, Android-ek baimen bat eskatzen du: \"Pantaila osoko jakinarazpenak\". Ireki ezarpena eta aktibatu Otakam-rentzat. Hori gabe, alertak jotzen du baina pantaila itzalita geratzen da.</string>
     <string name="settings_off_track_wake_open">Ezarpena ireki</string>
     <string name="location_channel_name">Kokapenaren jarraipena</string>
     <string name="location_alert_channel_name">Kokapenaren jarraipena etenda</string>
@@ -626,14 +626,14 @@
     <string name="settings_poi_cache_empty">Cachean lekurik ez</string>
     <string name="settings_poi_cache_count">Gordetako %1$d leku</string>
     <string name="settings_poi_cache_pinned">Lineaz kanpoko eremu batekin eramandako %1$d leku gordeta geratzen dira</string>
-    <string name="settings_poi_cache_hint">Behin ikusitako lekuak astebetez daude eskuragarri sarerik gabe. Hustean, Tunturo-k berriro eskatuko ditu, adibidez fitxa bat okerra bada.</string>
+    <string name="settings_poi_cache_hint">Behin ikusitako lekuak astebetez daude eskuragarri sarerik gabe. Hustean, Otakam-k berriro eskatuko ditu, adibidez fitxa bat okerra bada.</string>
     <string name="poi_from_cache">Azken puntu ezagunak (lineaz kanpo)</string>
     <string name="poi_partial">Ikuspegi zabalegia: erdigunetik gertu dauden lekuak soilik erakusten dira</string>
     <string name="poi_away_from_tracks">Ez dago aztarnarik gertu (distantzia-ezarpena)</string>
     <string name="poi_needs_network">Konexioa behar da eremu honetako interesguneak kargatzeko</string>
     <string name="settings_section_offline_routing">Ibilbidea konexiorik gabe</string>
     <string name="routing_zones_none">Ez dago eremurik deskargatuta</string>
-    <string name="routing_zones_hint">Eremu bat deskargatuta dagoen lekuetan, Tunturok telefonoan kalkulatzen du ibilbidea, sarerik gabe.</string>
+    <string name="routing_zones_hint">Eremu bat deskargatuta dagoen lekuetan, Otakamk telefonoan kalkulatzen du ibilbidea, sarerik gabe.</string>
     <string name="routing_zones_add">Deskargatu eremuak</string>
     <string name="routing_zones_available">Eremu erabilgarriak</string>
     <string name="routing_zones_all_downloaded">Eremu guztiak deskargatuta daude</string>
@@ -783,7 +783,7 @@
     <string name="watch_send_detail_very_fine">Oso fina</string>
     <string name="watch_send_detail_ultra_fine">Ultrafina</string>
     <string name="watch_send_provider_vector">Plan IGN</string>
-    <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
+    <string name="watch_send_provider_osm">Otakam (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Korridorea</string>
     <string name="watch_send_corridor_value">%1$s alde bakoitzean</string>
     <string name="watch_send_size_label">Erlojuan</string>
@@ -798,7 +798,7 @@
     <string name="watch_link_connected">%1$s: konektatuta</string>
     <string name="watch_send_confirm">Bidali</string>
     <string name="watch_send_failed">Ezin izan da bidalketa abiarazi. Agian beste bat dago martxan.</string>
-    <string name="watch_send_instructions">Erlojuan, ireki Tunturo eta abiarazi sinkronizazioa. Telefonoak erlojuarekin konektatuta egon behar du Garmin Connect bidez.</string>
+    <string name="watch_send_instructions">Erlojuan, ireki Otakam eta abiarazi sinkronizazioa. Telefonoak erlojuarekin konektatuta egon behar du Garmin Connect bidez.</string>
     <string name="watch_send_waiting">Erlojuaren zain</string>
     <string name="watch_send_progress">Erlojuak %1$d / %2$d lauza jaso ditu</string>
     <string name="watch_send_stop">Gelditu bidalketa</string>
@@ -873,7 +873,7 @@
     <string name="backup_section_system_desc">Ezarpenak, liburutegia (karpetak, ibilbideak, arrastoak eta puntuak, beren argazkiekin) eta mapen zerrenda gordetzen ditu. Ez ditu barne hartzen lineaz kanpoko mapen fitxategiak, lauzen cachea, lineaz kanpoko ibilbide-kalkuluko datuak ezta aplikazioaren hizkuntza ere.</string>
     <string name="backup_section_maps">Mapak</string>
     <string name="backup_section_maps_desc">Mapen zerrenda gordetzen du.</string>
-    <string name="backup_not_recognized">Fitxategi hau ez da Tunturoren babeskopia bat, ezta mapen zerrenda bat ere. Ez da ezer aldatu.</string>
+    <string name="backup_not_recognized">Fitxategi hau ez da Otakamren babeskopia bat, ezta mapen zerrenda bat ere. Ez da ezer aldatu.</string>
     <string name="basemap_key_missing">%1$s mapak API gakoa behar du, eta falta da: idatzi bere editorean.</string>
     <string name="basemap_key_refused">%1$s zerbitzuak API gakoa baztertzen du (baliogabea, iraungia edo kuota agortua).</string>
     <string name="layer_new_online_map">Lineako mapa bat gehitu</string>
@@ -899,12 +899,4 @@
     <string name="dialog_delete_layer_text">%1$s liburutegitik ezabatuko da.</string>
     <string name="settings_group_library">Liburutegia</string>
     <string name="settings_section_drawer_track_stats">Ibilbidearen estatistikak</string>
-    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
-    <string name="otakam_transition_title">Tunturo Otakam bihurtzen da</string>
-    <string name="otakam_transition_install_text">Tunturok izena aldatzen du: Otakam bihurtzen da, Tunturoren ondoan instalatzen den aplikazio berria. Tunturok ez du eguneratze gehiagorik jasoko.\n\n1. Sortu babeskopia bat (Ezarpenak, Sistema, Sortu babeskopia).\n2. Instalatu Otakam: fitxategia nabigatzailean irekitzen da.\n3. Otakamen, berreskuratu babeskopia hori.\n4. Desinstalatu Tunturo.</string>
-    <string name="otakam_transition_installed_title">Otakam instalatuta dago</string>
-    <string name="otakam_transition_installed_text">Zure datuak eraman behar dira oraindik:\n\n1. Oraindik egin ez baduzu, sortu babeskopia bat hemen (Ezarpenak, Sistema, Sortu babeskopia).\n2. Ireki Otakam eta berreskuratu babeskopia hori (Ezarpenak, Sistema, Berreskuratu babeskopia).\n3. Egiaztatu zure ibilbideak Otakamen, eta gero desinstalatu Tunturo.</string>
-    <string name="otakam_transition_action_backup">Babeskopia egin</string>
-    <string name="otakam_transition_action_install">Instalatu Otakam</string>
-    <string name="otakam_transition_action_open">Ireki Otakam</string>
 </resources>

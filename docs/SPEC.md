@@ -1,4 +1,4 @@
-# Tunturo - Spécification fonctionnelle
+# Otakam - Spécification fonctionnelle
 
 > Ce document décrit l'application **telle qu'elle est**. Il a d'abord décrit le périmètre v1 tel que
 > défini au démarrage du projet ; ces intentions d'origine restent dans l'historique git, où elles sont
@@ -15,7 +15,7 @@
 
 ## 1. Périmètre
 
-Tunturo garde des traces et des points d'intérêt **localement**, les affiche sur une carte avec un profil
+Otakam garde des traces et des points d'intérêt **localement**, les affiche sur une carte avec un profil
 altimétrique synchronisé, et sait travailler sans réseau.
 
 Ce qu'elle fait :
@@ -88,7 +88,7 @@ La force de l'ombrage se règle dans sa fiche.
 - Bouton *Importer* -> sélecteur de fichiers -> lecture GPX / GeoJSON / KML / KMZ -> aperçu (nom,
   distance, D+/D-, présence d'altitude et d'horodatage) -> choix de la destination.
 - Destination : dossier existant, ou nouveau dossier (racine ou sous-dossier).
-- **Ouvrir un fichier depuis ailleurs** : Tunturo figure dans le "Ouvrir avec" et le "Partager vers" du
+- **Ouvrir un fichier depuis ailleurs** : Otakam figure dans le "Ouvrir avec" et le "Partager vers" du
   téléphone pour un GPX, un KML, un KMZ ou un GeoJSON. Un fichier reçu par courriel, posé dans un
   gestionnaire de fichiers ou téléchargé par le navigateur s'importe donc sans passer par le bouton, et
   plusieurs d'un coup si l'on en partage plusieurs. Le chemin est ensuite le même que celui du bouton :
@@ -522,7 +522,7 @@ l'écran éteint, l'application en arrière-plan, le téléphone en poche - c'es
 s'arrêtait jusqu'ici à la première mise en veille. Une **notification permanente** l'annonce, dit l'écart à
 la trace suivie quand il y en a une, et porte un bouton d'arrêt ; le bouton de position de la carte reste le
 second. Android impose cette notification dès que le suivi tourne, application à l'écran comprise (sans
-l'autorisation de localisation "toujours", que Tunturo ne demande pas, et qui ne dispenserait pas de la
+l'autorisation de localisation "toujours", que Otakam ne demande pas, et qui ne dispenserait pas de la
 notification écran éteint). Elle est d'**importance basse** : un canal d'importance minimale, essayé en
 v0.36 tant que l'application était à l'écran, est refusé par Android pour un service au premier plan, qui
 le remonte en importance basse. Qui la veut plus discrète la minimise dans les réglages d'Android : un choix
@@ -860,7 +860,7 @@ allumée, il ouvre ou ferme l'accordéon.
   tap* en accordéon, mode expert), **Enregistrement** (interrupteur de reprise dans le même segment, cf.
   section 14 bis, mode expert), **Stockage** (*Cache* en accordéon ; *Dossiers* et *Sauvegarde* en accordéon, mode
   expert), **Mises à jour** (Auto ou Manuel, une ligne à choix), puis une carte seule, hors groupe, pour la remise à zéro. Le titre du menu
-  latéral n'est plus réglable : il vaut toujours Tunturo.
+  latéral n'est plus réglable : il vaut toujours Otakam.
 
 Tout tient dans une seule ligne de base, écrite à chaque changement.
 

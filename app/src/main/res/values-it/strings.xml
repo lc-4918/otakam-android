@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tunturo</string>
+    <string name="app_name">Otakam</string>
 
     <!-- Azioni comuni -->
     <string name="action_back">Indietro</string>
@@ -44,7 +44,7 @@
     <string name="backup_failed">Impossibile scrivere il backup.</string>
     <string name="backup_restore_warning">Il ripristino sostituisce TUTTO quello che l\'app contiene: tracce, punti, foto e impostazioni. Ciò che non è nell\'archivio andrà perso.</string>
     <string name="backup_restored">Backup ripristinato. L\'app si riavvierà.</string>
-    <string name="backup_not_a_backup">Questo file non è un backup Tunturo. Nulla è stato modificato.</string>
+    <string name="backup_not_a_backup">Questo file non è un backup Otakam. Nulla è stato modificato.</string>
     <string name="backup_too_recent">Questo backup viene da una versione più recente. Nulla è stato modificato.</string>
     <string name="backup_restore_failed">Ripristino fallito. Nulla è stato modificato.</string>
     <string name="backup_writing">Backup in corso</string>
@@ -228,7 +228,7 @@
     <string name="dialog_edit_bubble_title">Modifica il fumetto informativo</string>
 
     <!-- Menu laterale -->
-    <string name="drawer_default_title">Tunturo</string>
+    <string name="drawer_default_title">Otakam</string>
     <!-- Nom du dossier du jeu de demonstration seme au premier lancement -->
     <string name="demo_folder_name">Demo</string>
 
@@ -422,8 +422,8 @@
     <string name="update_action_install">Installa</string>
     <string name="update_action_later">Più tardi</string>
     <string name="update_unknown_sources_title">Autorizzazione necessaria</string>
-    <string name="update_unknown_sources_text">Android deve chiederti di autorizzare Tunturo a installare applicazioni. Apri l\'impostazione, concedi l\'autorizzazione, poi riavvia l\'aggiornamento.</string>
-    <string name="update_download_title">Aggiornamento di Tunturo</string>
+    <string name="update_unknown_sources_text">Android deve chiederti di autorizzare Otakam a installare applicazioni. Apri l\'impostazione, concedi l\'autorizzazione, poi riavvia l\'aggiornamento.</string>
+    <string name="update_download_title">Aggiornamento di Otakam</string>
     <string name="update_download_desc">Download della versione %1$s</string>
     <string name="update_state_downloading">Download dell\'aggiornamento…</string>
     <string name="update_state_installing">Installazione in corso…</string>
@@ -433,12 +433,12 @@
     <string name="update_state_retrying">Installazione bloccata, nuovo tentativo…</string>
     <string name="update_install_stalled">Android non ha completato l\'installazione. Riprova più tardi o disattiva la scansione delle app di Play Protect nel Play Store.</string>
     <string name="update_install_closes">L\'app si chiuderà per installarsi. Riaprila dopo.</string>
-    <string name="update_done_title">Tunturo: aggiornamento completato</string>
+    <string name="update_done_title">Otakam: aggiornamento completato</string>
     <string name="update_installing_title">Installazione dell\'aggiornamento in corso</string>
-    <string name="update_installing_text">Tunturo si chiude per installarsi. Attendi la notifica di aggiornamento completato prima di riaprirlo.</string>
+    <string name="update_installing_text">Otakam si chiude per installarsi. Attendi la notifica di aggiornamento completato prima di riaprirlo.</string>
     <string name="update_done_open">Apri</string>
     <string name="update_done_channel">Aggiornamenti</string>
-    <string name="update_downloaded_title">Tunturo: aggiornamento scaricato</string>
+    <string name="update_downloaded_title">Otakam: aggiornamento scaricato</string>
     <string name="update_done_install">Installa</string>
 
     <string name="dialog_import_result_title">Importazione</string>
@@ -544,7 +544,7 @@
     <string name="settings_off_track_sound_default">Predefinito</string>
     <string name="settings_off_track_hint">La campana compare nel cruscotto appena segui una traccia. Attiva, avvisa se te ne allontani; spenta, lasciando la traccia questa viene semplicemente abbandonata.</string>
     <string name="settings_off_track_wake_title">Accendere lo schermo</string>
-    <string name="settings_off_track_wake_text">Perché l\'avviso accenda lo schermo e appaia sopra il blocco, Android richiede un\'autorizzazione: \"Notifiche a schermo intero\". Apri l\'impostazione e attivala per Tunturo. Senza di essa l\'avviso suona ma lo schermo resta spento.</string>
+    <string name="settings_off_track_wake_text">Perché l\'avviso accenda lo schermo e appaia sopra il blocco, Android richiede un\'autorizzazione: \"Notifiche a schermo intero\". Apri l\'impostazione e attivala per Otakam. Senza di essa l\'avviso suona ma lo schermo resta spento.</string>
     <string name="settings_off_track_wake_open">Apri impostazione</string>
     <string name="location_channel_name">Tracciamento della posizione</string>
     <string name="location_alert_channel_name">Tracciamento della posizione interrotto</string>
@@ -626,14 +626,14 @@
     <string name="settings_poi_cache_empty">Nessun luogo in cache</string>
     <string name="settings_poi_cache_count">%1$d luoghi conservati</string>
     <string name="settings_poi_cache_pinned">%1$d luoghi portati con una zona offline vengono conservati</string>
-    <string name="settings_poi_cache_hint">I luoghi visti una volta restano consultabili senza rete per una settimana. Svuotarli costringe Tunturo a richiederli, per esempio se una scheda è errata.</string>
+    <string name="settings_poi_cache_hint">I luoghi visti una volta restano consultabili senza rete per una settimana. Svuotarli costringe Otakam a richiederli, per esempio se una scheda è errata.</string>
     <string name="poi_from_cache">Ultimi punti noti (offline)</string>
     <string name="poi_partial">Vista troppo ampia: sono mostrati solo i luoghi vicini al centro</string>
     <string name="poi_away_from_tracks">Nessuna traccia nelle vicinanze (impostazione di distanza)</string>
     <string name="poi_needs_network">Connessione necessaria per caricare i punti di interesse di questa zona</string>
     <string name="settings_section_offline_routing">Percorso offline</string>
     <string name="routing_zones_none">Nessuna zona scaricata</string>
-    <string name="routing_zones_hint">Dove una zona è scaricata, Tunturo calcola il percorso sul telefono, senza rete.</string>
+    <string name="routing_zones_hint">Dove una zona è scaricata, Otakam calcola il percorso sul telefono, senza rete.</string>
     <string name="routing_zones_add">Scarica zone</string>
     <string name="routing_zones_available">Zone disponibili</string>
     <string name="routing_zones_all_downloaded">Tutte le zone sono scaricate</string>
@@ -783,7 +783,7 @@
     <string name="watch_send_detail_very_fine">Molto fine</string>
     <string name="watch_send_detail_ultra_fine">Ultrafine</string>
     <string name="watch_send_provider_vector">Plan IGN</string>
-    <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
+    <string name="watch_send_provider_osm">Otakam (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Corridoio</string>
     <string name="watch_send_corridor_value">%1$s per lato</string>
     <string name="watch_send_size_label">Sull\'orologio</string>
@@ -798,7 +798,7 @@
     <string name="watch_link_connected">%1$s: connesso</string>
     <string name="watch_send_confirm">Invia</string>
     <string name="watch_send_failed">Impossibile avviare l\'invio. Forse ne è già in corso un altro.</string>
-    <string name="watch_send_instructions">Sull\'orologio, apri Tunturo e avvia la sincronizzazione. Il telefono deve restare collegato all\'orologio tramite Garmin Connect.</string>
+    <string name="watch_send_instructions">Sull\'orologio, apri Otakam e avvia la sincronizzazione. Il telefono deve restare collegato all\'orologio tramite Garmin Connect.</string>
     <string name="watch_send_waiting">In attesa dell\'orologio</string>
     <string name="watch_send_progress">%1$d / %2$d tessere ricevute dall\'orologio</string>
     <string name="watch_send_stop">Interrompi l\'invio</string>
@@ -873,7 +873,7 @@
     <string name="backup_section_system_desc">Salva le impostazioni, la libreria (cartelle, percorsi, tracce e punti, con le loro foto) e l\'elenco delle mappe. Non contiene i file delle mappe offline, la cache delle tessere, i dati di calcolo percorso offline né la lingua dell\'app.</string>
     <string name="backup_section_maps">Mappe</string>
     <string name="backup_section_maps_desc">Salva l\'elenco delle mappe.</string>
-    <string name="backup_not_recognized">Questo file non è né un backup di Tunturo né un elenco di mappe. Non è stato modificato nulla.</string>
+    <string name="backup_not_recognized">Questo file non è né un backup di Otakam né un elenco di mappe. Non è stato modificato nulla.</string>
     <string name="basemap_key_missing">La mappa %1$s richiede una chiave API, che manca: inseriscila nel suo editor.</string>
     <string name="basemap_key_refused">Il servizio di %1$s rifiuta la chiave API (non valida, scaduta o quota esaurita).</string>
     <string name="layer_new_online_map">Aggiungi una mappa online</string>
@@ -899,12 +899,4 @@
     <string name="dialog_delete_layer_text">%1$s verrà eliminato dalla libreria.</string>
     <string name="settings_group_library">Libreria</string>
     <string name="settings_section_drawer_track_stats">Statistiche della traccia</string>
-    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
-    <string name="otakam_transition_title">Tunturo diventa Otakam</string>
-    <string name="otakam_transition_install_text">Tunturo cambia nome: diventa Otakam, una nuova app che si installa accanto a Tunturo. Tunturo non riceverà più aggiornamenti.\n\n1. Crea un backup (Impostazioni, Sistema, Crea un backup).\n2. Installa Otakam: il file si apre nel browser.\n3. In Otakam, ripristina questo backup.\n4. Disinstalla Tunturo.</string>
-    <string name="otakam_transition_installed_title">Otakam è installata</string>
-    <string name="otakam_transition_installed_text">Restano da trasferire i tuoi dati:\n\n1. Se non l\'hai ancora fatto, crea un backup qui (Impostazioni, Sistema, Crea un backup).\n2. Apri Otakam e ripristina questo backup (Impostazioni, Sistema, Ripristina un backup).\n3. Controlla le tue tracce in Otakam, poi disinstalla Tunturo.</string>
-    <string name="otakam_transition_action_backup">Fai un backup</string>
-    <string name="otakam_transition_action_install">Installa Otakam</string>
-    <string name="otakam_transition_action_open">Apri Otakam</string>
 </resources>

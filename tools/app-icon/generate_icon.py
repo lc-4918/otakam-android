@@ -1,4 +1,4 @@
-"""Genere l'icone d'application Tunturo (TM-3) : logo B1 "sommet en courbes", esquisse retenue par Luc le
+"""Genere l'icone d'application Otakam (TM-3) : logo B1 "sommet en courbes", esquisse retenue par Luc le
 2026-11-15, jeu de couleurs 1 (fond primary Mousse, courbes primaryContainer).
 
 Ecrit, sous app/src/main/res :
@@ -6,8 +6,8 @@ Ecrit, sous app/src/main/res :
 - drawable/ic_launcher_monochrome.xml : le meme en une couleur, pour l'icone a theme d'Android 13 ;
 - mipmap-*/ic_launcher.png et ic_launcher_round.png : les icones figees d'Android 7 (sans icone adaptative).
 
-Avec --web DOSSIER, ecrit aussi les icones du site Trailmap (favicon.svg, favicon.ico, PNG 16 a 512,
-apple-touch-icon) dans DOSSIER, typiquement ~/Projets/trailmap/front/public/favicon.
+Avec --web DOSSIER, ecrit aussi les icones du site Otakam (favicon.svg, favicon.ico, PNG 16 a 512,
+apple-touch-icon) dans DOSSIER, typiquement ~/Projets/otakam-web/front/public/favicon.
 
 Usage : python3 tools/app-icon/generate_icon.py [--web DOSSIER] (depuis la racine du depot). Pillow requis.
 """
@@ -166,10 +166,10 @@ def web_icons(folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--web", type=Path, help="dossier ou ecrire aussi les icones du site Trailmap")
+    parser.add_argument("--web", type=Path, help="dossier ou ecrire aussi les icones du site Otakam")
     arguments = parser.parse_args()
     (RESOURCES / "drawable/ic_launcher_foreground.xml").write_text(vector_drawable(
-        FOREGROUND, "Calque avant de l'icone Tunturo : logo B1 en esquisse, couleur primaryContainer de Mousse."))
+        FOREGROUND, "Calque avant de l'icone Otakam : logo B1 en esquisse, couleur primaryContainer de Mousse."))
     (RESOURCES / "drawable/ic_launcher_monochrome.xml").write_text(vector_drawable(
         "#FF000000", "Icone a theme (Android 13 et plus) : seule la forme compte, le systeme la colore."))
     for density, size in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():

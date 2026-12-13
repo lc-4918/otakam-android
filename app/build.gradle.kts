@@ -32,12 +32,12 @@ val appVersionCode = semver?.destructured?.let { (maj, min, patch) ->
 val appVersionName = gitVersion.removePrefix("v")
 
 android {
-    namespace = "com.tunturo.app"
+    namespace = "com.otakam.app"
     compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.tunturo.app"
+        applicationId = "com.otakam.app"
         minSdk = 24
         targetSdk = 36
         versionCode = appVersionCode.coerceAtLeast(1)
@@ -138,7 +138,7 @@ android {
 // que voit l'utilisateur en téléchargeant l'APK depuis la page GitHub Releases (§WORKFLOW.md §5).
 androidComponents {
     onVariants { variant ->
-        val base = if (variant.buildType == "release") "tunturo-$gitVersion" else "tunturo-debug-$gitVersion"
+        val base = if (variant.buildType == "release") "otakam-$gitVersion" else "otakam-debug-$gitVersion"
         variant.outputs.forEach { output ->
             val impl = output as com.android.build.api.variant.impl.VariantOutputImpl
             // Une sortie par architecture depuis les splits : sans le suffixe, les cinq s'ecriraient dans

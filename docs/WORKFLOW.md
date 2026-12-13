@@ -1,7 +1,7 @@
-# Workflow CI/CD - Tunturo
+# Workflow CI/CD - Otakam
 
 Ce document explique comment fonctionne l'intégration continue et la distribution des
-APK de Tunturo via GitHub Actions et GitHub Releases.
+APK de Otakam via GitHub Actions et GitHub Releases.
 
 ## 1. Vue d'ensemble
 
@@ -12,7 +12,7 @@ qui est poussé :
 - **Un push sur une branche** -> build d'un APK **debug**, disponible en artifact GitHub Actions.
 - **Un push d'un tag `vX.Y.Z`** -> build d'un APK **release signé**, publié comme
   **GitHub Release** téléchargeable publiquement, accompagné du manifeste
-  `tunturo-release.json` qui permet à l'app de se savoir périmée.
+  `otakam-release.json` qui permet à l'app de se savoir périmée.
 
 GitHub Releases fait ainsi office de **"store"** : les utilisateurs téléchargent
 directement l'APK depuis la page Releases du dépôt, sans passer par le Play Store.
@@ -31,7 +31,7 @@ la mise à jour (voir [section 6](#6-mises-à-jour-automatiques)).
 
 **Où trouver l'APK :** onglet **Actions** du dépôt -> sélectionner l'exécution du workflow
 correspondant au commit -> section **Artifacts** en bas de page -> télécharger
-`tunturo-debug-<sha>.zip` (contient l'APK).
+`otakam-debug-<sha>.zip` (contient l'APK).
 
 **Utilité :** tester rapidement les dernières modifications sur un appareil, sans créer de
 release officielle. L'APK debug n'est pas signé avec la clé de release.
@@ -58,7 +58,7 @@ release officielle. L'APK debug n'est pas signé avec la clé de release.
    `KEYSTORE_PATH` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD`
    (voir la config `signingConfigs` dans `app/build.gradle.kts`).
 5. Suppression du keystore temporaire.
-6. Génération de **`tunturo-release.json`** dans un fichier temporaire (voir section 6).
+6. Génération de **`otakam-release.json`** dans un fichier temporaire (voir section 6).
 7. Création d'une **GitHub Release** portant le nom du tag, avec changelog généré
    automatiquement à partir des commits, et les pièces jointes téléchargeables : les APK
    release et le manifeste. La CI ne pousse **aucun commit** sur `main`.
@@ -66,8 +66,8 @@ release officielle. L'APK debug n'est pas signé avec la clé de release.
 **Où trouver l'APK :** page **Releases** du dépôt (publique).
 
 **Cinq APK par release, et non un seul.** Le bloc `splits` de `app/build.gradle.kts` produit un APK
-par architecture - `tunturo-vX.Y.Z-arm64-v8a.apk` et ses trois voisins - plus un **universel**,
-`tunturo-vX.Y.Z.apk`, qui les porte toutes. La raison est le poids : le code natif de MapLibre pèse
+par architecture - `otakam-vX.Y.Z-arm64-v8a.apk` et ses trois voisins - plus un **universel**,
+`otakam-vX.Y.Z.apk`, qui les porte toutes. La raison est le poids : le code natif de MapLibre pèse
 8 à 12 Mo **par architecture**, soit 71 % de l'APK universel, alors qu'un appareil n'en exécute
 qu'une. L'APK d'architecture fait ainsi 29,6 Mo là où l'universel en fait 61,6.
 
@@ -115,7 +115,7 @@ un manifeste que l'app consulte elle-même.
 
 ### Le manifeste
 
-L'étape **Generate tunturo-release.json** produit ce fichier, publié comme **asset de la Release**
+L'étape **Generate otakam-release.json** produit ce fichier, publié comme **asset de la Release**
 aux côtés de l'APK :
 
 ```json
@@ -123,12 +123,12 @@ aux côtés de l'APK :
   "version": "0.2.0",
   "versionCode": 200,
   "releaseDate": "2026-07-15",
-  "apkUrl": "https://github.com/lc-4918/tunturo/releases/download/v0.2.0/tunturo-v0.2.0.apk",
+  "apkUrl": "https://github.com/lc-4918/otakam-android/releases/download/v0.2.0/otakam-v0.2.0.apk",
   "apkUrls": {
-    "arm64-v8a": "https://github.com/lc-4918/tunturo/releases/download/v0.2.0/tunturo-v0.2.0-arm64-v8a.apk",
-    "armeabi-v7a": ".../tunturo-v0.2.0-armeabi-v7a.apk",
-    "x86": ".../tunturo-v0.2.0-x86.apk",
-    "x86_64": ".../tunturo-v0.2.0-x86_64.apk"
+    "arm64-v8a": "https://github.com/lc-4918/otakam-android/releases/download/v0.2.0/otakam-v0.2.0-arm64-v8a.apk",
+    "armeabi-v7a": ".../otakam-v0.2.0-armeabi-v7a.apk",
+    "x86": ".../otakam-v0.2.0-x86.apk",
+    "x86_64": ".../otakam-v0.2.0-x86_64.apk"
   },
   "changelog": "- import : un fichier fautif n'interrompt plus rien, et le dit\n- reglages : les deux sliders parlent d'opacite, comme le code"
 }
@@ -145,7 +145,7 @@ checkout superficiel n'aurait ni les commits ni les tags. S'il n'existe pas de t
 (premier tag du dépôt), la liste part du début de l'historique.
 
 L'app le lit à l'URL stable
-`https://github.com/lc-4918/tunturo/releases/latest/download/tunturo-release.json`, que GitHub
+`https://github.com/lc-4918/otakam-android/releases/latest/download/otakam-release.json`, que GitHub
 redirige (302) vers l'asset de la dernière release, servi par son CDN.
 
 **Pourquoi un asset plutôt qu'un fichier commité ou l'API GitHub :** le CDN de téléchargement
@@ -178,7 +178,7 @@ suffixe (`0.2.0-23-gabc1234`), qu'un découpage numérique lirait comme plus ré
 
 ### Côté app
 
-Le détail vit dans `app/src/main/java/com/tunturo/app/update/`. En résumé : lecture du
+Le détail vit dans `app/src/main/java/com/otakam/app/update/`. En résumé : lecture du
 manifeste, comparaison, téléchargement via `DownloadManager` dans le dossier privé de l'app,
 puis lancement de l'installateur système. Le réglage **Système -> Mises à jour** offre le choix
 entre vérification automatique au démarrage et vérification manuelle.
@@ -197,7 +197,7 @@ plus aucune mise à jour et doit être remplacée à la main depuis la page Rele
 choix assumé, le parc en `0.2.0` se limitant au développeur. Les installations en `v0.2.1` et
 au-delà lisent l'asset de release et se mettront à jour normalement.
 
-Au passage de Trailog à Tunturo (TL-11), le manifeste est devenu `tunturo-release.json`. Les
+Au passage de Trailog à Otakam (TL-11), le manifeste est devenu `otakam-release.json`. Les
 Trailog déjà installées (paquet `fr.lc4918.trailog`) lisent toujours `latest-release.json` sur ce
 même dépôt, GitHub redirigeant l'ancienne adresse : sous l'ancien nom, elles se seraient vu
 proposer l'APK d'un autre paquet, dont l'installation échoue. Avec le nouveau nom, elles ne
@@ -215,5 +215,5 @@ TL-18 abandonné). Le test `ReleaseInfoTest` vérifie que l'app et la CI utilise
   toujours passer par les secrets GitHub Actions.
 - **Vérifier le manifeste après une release** : la Release peut être verte et le manifeste
   faux. Contrôler que
-  [`tunturo-release.json`](https://github.com/lc-4918/tunturo/releases/latest/download/tunturo-release.json)
+  [`otakam-release.json`](https://github.com/lc-4918/otakam-android/releases/latest/download/otakam-release.json)
   annonce la bonne version et que son `apkUrl` répond bien.

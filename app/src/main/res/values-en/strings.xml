@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tunturo</string>
+    <string name="app_name">Otakam</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
@@ -44,7 +44,7 @@
     <string name="backup_failed">The backup could not be written.</string>
     <string name="backup_restore_warning">Restoring replaces EVERYTHING the app holds: tracks, points, photos and settings. Anything not in the archive will be lost.</string>
     <string name="backup_restored">Backup restored. The app will restart.</string>
-    <string name="backup_not_a_backup">This file is not a Tunturo backup. Nothing was changed.</string>
+    <string name="backup_not_a_backup">This file is not a Otakam backup. Nothing was changed.</string>
     <string name="backup_too_recent">This backup comes from a newer version of the app. Nothing was changed.</string>
     <string name="backup_restore_failed">Restore failed. Nothing was changed.</string>
     <string name="backup_writing">Backup in progress</string>
@@ -228,7 +228,7 @@
     <string name="dialog_edit_bubble_title">Edit info bubble</string>
 
     <!-- Side menu -->
-    <string name="drawer_default_title">Tunturo</string>
+    <string name="drawer_default_title">Otakam</string>
     <!-- Nom du dossier du jeu de demonstration seme au premier lancement -->
     <string name="demo_folder_name">Demo</string>
 
@@ -422,8 +422,8 @@
     <string name="update_action_install">Install</string>
     <string name="update_action_later">Later</string>
     <string name="update_unknown_sources_title">Permission required</string>
-    <string name="update_unknown_sources_text">Android must ask you to allow Tunturo to install apps. Open the setting, grant the permission, then start the update again.</string>
-    <string name="update_download_title">Tunturo update</string>
+    <string name="update_unknown_sources_text">Android must ask you to allow Otakam to install apps. Open the setting, grant the permission, then start the update again.</string>
+    <string name="update_download_title">Otakam update</string>
     <string name="update_download_desc">Downloading version %1$s</string>
     <string name="update_state_downloading">Downloading the update…</string>
     <string name="update_state_installing">Installing…</string>
@@ -433,12 +433,12 @@
     <string name="update_state_retrying">Installation stuck, trying again…</string>
     <string name="update_install_stalled">Android did not finish the installation. Try again later, or turn off Play Protect app scanning in the Play Store.</string>
     <string name="update_install_closes">The app will close to install itself. Reopen it afterwards.</string>
-    <string name="update_done_title">Tunturo: update complete</string>
+    <string name="update_done_title">Otakam: update complete</string>
     <string name="update_installing_title">Installing the update</string>
-    <string name="update_installing_text">Tunturo closes to install. Wait for the update complete notification before opening it again.</string>
+    <string name="update_installing_text">Otakam closes to install. Wait for the update complete notification before opening it again.</string>
     <string name="update_done_open">Open</string>
     <string name="update_done_channel">Updates</string>
-    <string name="update_downloaded_title">Tunturo: update downloaded</string>
+    <string name="update_downloaded_title">Otakam: update downloaded</string>
     <string name="update_done_install">Install</string>
 
     <string name="dialog_import_result_title">Import</string>
@@ -544,7 +544,7 @@
     <string name="settings_off_track_sound_default">Default</string>
     <string name="settings_off_track_hint">The bell appears in the dashboard as soon as you are on a track. On, it warns you if you stray from it; off, leaving the track simply drops it.</string>
     <string name="settings_off_track_wake_title">Wake the screen</string>
-    <string name="settings_off_track_wake_text">For the alert to turn on the screen and appear over the lock screen, Android requires a permission: \"Full screen notifications\". Open the setting and enable it for Tunturo. Without it, the alert rings but the screen stays off.</string>
+    <string name="settings_off_track_wake_text">For the alert to turn on the screen and appear over the lock screen, Android requires a permission: \"Full screen notifications\". Open the setting and enable it for Otakam. Without it, the alert rings but the screen stays off.</string>
     <string name="settings_off_track_wake_open">Open setting</string>
     <string name="location_channel_name">Location tracking</string>
     <string name="location_alert_channel_name">Location tracking interrupted</string>
@@ -626,14 +626,14 @@
     <string name="settings_poi_cache_empty">No cached venue</string>
     <string name="settings_poi_cache_count">%1$d venues kept</string>
     <string name="settings_poi_cache_pinned">%1$d venues taken along with an offline area are kept</string>
-    <string name="settings_poi_cache_hint">Venues seen once stay available offline for a week. Clearing them forces Tunturo to ask again, for instance when an entry is wrong.</string>
+    <string name="settings_poi_cache_hint">Venues seen once stay available offline for a week. Clearing them forces Otakam to ask again, for instance when an entry is wrong.</string>
     <string name="poi_from_cache">Last known points (offline)</string>
     <string name="poi_partial">View too wide: only places near the centre are shown</string>
     <string name="poi_away_from_tracks">No track nearby (distance setting)</string>
     <string name="poi_needs_network">Connection required to load points of interest for this area</string>
     <string name="settings_section_offline_routing">Offline routing</string>
     <string name="routing_zones_none">No zone downloaded</string>
-    <string name="routing_zones_hint">Where a zone is downloaded, Tunturo computes the route on the phone, without network.</string>
+    <string name="routing_zones_hint">Where a zone is downloaded, Otakam computes the route on the phone, without network.</string>
     <string name="routing_zones_add">Download zones</string>
     <string name="routing_zones_available">Available zones</string>
     <string name="routing_zones_all_downloaded">All zones are downloaded</string>
@@ -783,7 +783,7 @@
     <string name="watch_send_detail_very_fine">Very fine</string>
     <string name="watch_send_detail_ultra_fine">Ultra fine</string>
     <string name="watch_send_provider_vector">Plan IGN</string>
-    <string name="watch_send_provider_osm">Trailmap (OpenStreetMap)</string>
+    <string name="watch_send_provider_osm">Otakam (OpenStreetMap)</string>
     <string name="watch_send_corridor_label">Corridor</string>
     <string name="watch_send_corridor_value">%1$s on each side</string>
     <string name="watch_send_size_label">On the watch</string>
@@ -798,7 +798,7 @@
     <string name="watch_link_connected">%1$s: connected</string>
     <string name="watch_send_confirm">Send</string>
     <string name="watch_send_failed">The transfer could not start. Another transfer may already be running.</string>
-    <string name="watch_send_instructions">On the watch, open Tunturo and start the sync. The phone must stay connected to the watch through Garmin Connect.</string>
+    <string name="watch_send_instructions">On the watch, open Otakam and start the sync. The phone must stay connected to the watch through Garmin Connect.</string>
     <string name="watch_send_waiting">Waiting for the watch</string>
     <string name="watch_send_progress">%1$d / %2$d tiles received by the watch</string>
     <string name="watch_send_stop">Stop sending</string>
@@ -873,7 +873,7 @@
     <string name="backup_section_system_desc">Saves the settings, the library (folders, routes, tracks and points, with their photos) and the list of maps. Does not include offline map files, the tile cache, offline routing data or the app language.</string>
     <string name="backup_section_maps">Maps</string>
     <string name="backup_section_maps_desc">Saves the list of maps.</string>
-    <string name="backup_not_recognized">This file is neither a Tunturo backup nor a list of maps. Nothing was changed.</string>
+    <string name="backup_not_recognized">This file is neither a Otakam backup nor a list of maps. Nothing was changed.</string>
     <string name="basemap_key_missing">%1$s needs an API key, which is missing: enter it in its editor.</string>
     <string name="basemap_key_refused">The %1$s service refuses the API key (invalid, expired or quota used up).</string>
     <string name="layer_new_online_map">Add an online map</string>
@@ -899,12 +899,4 @@
     <string name="dialog_delete_layer_text">%1$s will be removed from the library.</string>
     <string name="settings_group_library">Library</string>
     <string name="settings_section_drawer_track_stats">Track statistics</string>
-    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
-    <string name="otakam_transition_title">Tunturo becomes Otakam</string>
-    <string name="otakam_transition_install_text">Tunturo is changing its name: it becomes Otakam, a new app installed alongside Tunturo. Tunturo will not receive any more updates.\n\n1. Create a backup (Settings, System, Create a backup).\n2. Install Otakam: the file opens in your browser.\n3. In Otakam, restore this backup.\n4. Uninstall Tunturo.</string>
-    <string name="otakam_transition_installed_title">Otakam is installed</string>
-    <string name="otakam_transition_installed_text">Your data still has to be moved:\n\n1. If not done yet, create a backup here (Settings, System, Create a backup).\n2. Open Otakam and restore this backup (Settings, System, Restore a backup).\n3. Check your tracks in Otakam, then uninstall Tunturo.</string>
-    <string name="otakam_transition_action_backup">Back up</string>
-    <string name="otakam_transition_action_install">Install Otakam</string>
-    <string name="otakam_transition_action_open">Open Otakam</string>
 </resources>

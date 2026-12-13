@@ -1,6 +1,6 @@
-# Guide de style Tunturo
+# Guide de style Otakam
 
-L'identité commune de Tunturo (application Android), Trailmap (site) et Tunturo pour Garmin (montre),
+L'identité commune de Otakam (application Android), Otakam (site) et Otakam pour Garmin (montre),
 définie par TM-3 et validée par Luc le 15 novembre 2026. Ce fichier fait référence : une valeur qui
 change ici change dans le code, et inversement.
 
@@ -8,11 +8,11 @@ Où elle est appliquée :
 
 | Support | Couleurs | Police | Logo et icône |
 |---|---|---|---|
-| Android | `app/.../ui/theme/Color.kt` (TunturoLight, TunturoDark) | `Type.kt`, `res/font/outfit_*.ttf` | `res/drawable/ic_tunturo_logo.xml`, `tools/app-icon/generate_icon.py` |
-| Trailmap | `front/src/styles.scss`, variables `--tm-*` | `front/public/fonts/Outfit-*.ttf` | `front/public/favicon/`, généré par `generate_icon.py --web` |
+| Android | `app/.../ui/theme/Color.kt` (OtakamLight, OtakamDark) | `Type.kt`, `res/font/outfit_*.ttf` | `res/drawable/ic_otakam_logo.xml`, `tools/app-icon/generate_icon.py` |
+| Otakam | `front/src/styles.scss`, variables `--tm-*` | `front/public/fonts/Outfit-*.ttf` | `front/public/favicon/`, généré par `generate_icon.py --web` |
 | Montre | pas encore (MW-8) | pas encore | pas encore |
 
-Maquette de référence : "Tunturo - identite" (https://claude.ai/artifact/GtTztQCUknhkzx6YneUNGj),
+Maquette de référence : "Otakam - identite" (https://claude.ai/artifact/GtTztQCUknhkzx6YneUNGj),
 planches des logos, des palettes et de l'icône.
 
 ## 1. Couleurs : la palette Mousse
@@ -92,7 +92,7 @@ Lisibilité : tout texte se lit à 4,5:1 au moins sur son fond, et un contour à
   position n'est plus sûre.
 - **Bouton allumé en alerte** (cloche hors trace) : rouge #B3261E.
 - **Traces de la bibliothèque** : palette de traces (`MapPalette`), quinze couleurs.
-- **Disciplines de Trailmap** : VTT #B8621B, VTC #1F6F8B, randonnée #6A4C93.
+- **Disciplines de Otakam** : VTT #B8621B, VTC #1F6F8B, randonnée #6A4C93.
 
 ### Couleurs réservées au parcours calculé
 
@@ -101,7 +101,7 @@ sait plus lequel des deux traits est le trajet calculé. "Trop proche" = écart 
 inférieur à **20** avec l'une des deux primaires, claire #536525 et sombre #B9CF83.
 
 - Android : `PlannerColorGuard`, au choix de couleur et à l'import.
-- Trailmap : `planning-maplibre.spec.ts` vérifie que chaque discipline reste à 20 au moins du parcours.
+- Otakam : `planning-maplibre.spec.ts` vérifie que chaque discipline reste à 20 au moins du parcours.
 - Le vert clair #7CB342 (26 de la primaire sombre) reste permis : jugé assez éloigné.
 
 ## 2. Typographie : Outfit
@@ -131,8 +131,8 @@ police du système.
 | labelMedium | 12 | 16 | Medium | |
 | labelSmall | 10,5 | 14 | Medium | approche +0,4 |
 
-**Le nom "Tunturo"** s'écrit toujours en Outfit SemiBold, quel que soit le texte qui l'entoure
-(`brandedText` dans `BrandName.kt`). Le mot-symbole s'écrit en bas de casse : "tunturo".
+**Le nom "Otakam"** s'écrit toujours en Outfit SemiBold, quel que soit le texte qui l'entoure
+(`brandedText` dans `BrandName.kt`). Le mot-symbole s'écrit en bas de casse : "otakam".
 
 ## 3. Logo : B1 "sommet en courbes"
 
@@ -158,10 +158,10 @@ Couleurs du logo : primary sur fond clair, primaryContainer (#D5EC9C) sur fond s
 - Icône à thème (Android 13 et plus) : le même dessin en une couleur, le système le colore.
 - Android 7 : PNG ronds et carrés arrondis, à toutes les densités.
 - Écran de démarrage : le logo clair sur le disque vert de l'icône, fond gris foncé #2C2C2E.
-- Site Trailmap : même icône en carré arrondi ; pour les favicons (32 px et moins), logo à 80 % et trait de 3,4,
+- Site Otakam : même icône en carré arrondi ; pour les favicons (32 px et moins), logo à 80 % et trait de 3,4,
   sans quoi les courbes se brouillent. Favicon SVG et ICO, icône d'écran d'accueil iOS et Android,
   `theme-color` #536525.
-- Tout se régénère par `python3 tools/app-icon/generate_icon.py --web ~/Projets/trailmap/front/public/favicon` :
+- Tout se régénère par `python3 tools/app-icon/generate_icon.py --web ~/Projets/otakam-web/front/public/favicon` :
   changer le script, pas les fichiers.
 
 ## 5. Formes et espacements
@@ -174,7 +174,7 @@ cran, pas une valeur.
 
 ## 6. Icônes
 
-Icônes de Material (Outlined de préférence), et icônes dessinées au trait (`TunturoIcons`) là où celles
+Icônes de Material (Outlined de préférence), et icônes dessinées au trait (`OtakamIcons`) là où celles
 de Material sont pleines et massives (la poubelle). Un trait, 24 dp, bouts et angles arrondis.
 
 ## 7. Essayé et refusé
@@ -185,12 +185,12 @@ de Material sont pleines et massives (la poubelle). Un trait, 24 dp, bouts et an
 - aplat sur Enregistrer, Exporter et Réinitialiser du calcul d'itinéraire ;
 - couleur du thème sur le repère GPS ;
 - filets sous l'en-tête du menu latéral et du gestionnaire de couches (retirés) ;
-- l'ancien thème bleu #16588F de l'application et l'orange de Trailmap ;
+- l'ancien thème bleu #16588F de l'application et l'orange de Otakam ;
 - Inter (remplacée par Outfit partout).
 
 ## 8. Reste à appliquer
 
-- Fond de carte Trailmap aux couleurs de l'identité (TM-11b).
+- Fond de carte Otakam aux couleurs de l'identité (TM-11b).
 - Montre (MW-8) : la montre est limitée à 64 couleurs ; chaque couleur du guide y sera ramenée à la plus
   proche de sa palette, sans couleur arbitraire.
 - iOS : mêmes valeurs que l'application Android.

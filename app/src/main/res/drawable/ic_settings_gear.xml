@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Engrenage a 8 dents du bouton Parametres du menu lateral, recopie de la maquette validee
-     (tunturo_menu_lateral_rendu.html, icone "cog8") : couronne de 8 dents, rayon exterieur 10,5,
+     (otakam_menu_lateral_rendu.html, icone "cog8") : couronne de 8 dents, rayon exterieur 10,5,
      rayon interieur 8,3, et moyeu de rayon 3. Grille de 24, contour de 2, sans remplissage. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
