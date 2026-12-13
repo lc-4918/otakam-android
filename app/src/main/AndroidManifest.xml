@@ -43,6 +43,8 @@
     <!-- Savoir si Garmin Connect est installe, sans en demander la liste complete. -->
     <queries>
         <package android:name="com.garmin.android.apps.connectmobile" />
+        <!-- Le passage a Otakam (OtakamTransition) : savoir si la nouvelle application est deja installee. -->
+        <package android:name="com.otakam.app" />
     </queries>
 
     <application

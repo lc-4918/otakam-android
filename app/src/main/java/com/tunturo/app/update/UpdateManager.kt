@@ -78,15 +78,17 @@ object UpdateManager {
 
     suspend fun check(): UpdateCheck = withContext(Dispatchers.IO) {
         if (!isSupported) return@withContext UpdateCheck.UpToDate
-        val body = fetch(MANIFEST_URL) ?: return@withContext UpdateCheck.Failed
-        val release = runCatching { json.decodeFromString<ReleaseInfo>(body) }.getOrNull()
-            ?: return@withContext UpdateCheck.Failed
+        val release = fetchRelease(MANIFEST_URL) ?: return@withContext UpdateCheck.Failed
         // Compare les versionCode : entiers derives du tag par build.gradle.kts (maj*10000 + min*100 +
         // patch), la ou comparer les versionName obligerait a reparser une chaine dont les builds de dev
         // portent un suffixe ("0.1.2-23-gabc1234") qui se lirait comme une version plus recente.
         if (release.versionCode > BuildConfig.VERSION_CODE) UpdateCheck.Available(release)
         else UpdateCheck.UpToDate
     }
+
+    /** Le manifeste publie a [url], ou null si le reseau ou son contenu fait defaut. Bloquant : appeler hors du thread principal. */
+    internal fun fetchRelease(url: String): ReleaseInfo? =
+        fetch(url)?.let { body -> runCatching { json.decodeFromString<ReleaseInfo>(body) }.getOrNull() }
 
     private fun fetch(url: String): String? {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {

@@ -9,10 +9,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.tunturo.app.ui.routes.MainScreen
 import com.tunturo.app.routing.offline.ZoneUpdateNotice
+import com.tunturo.app.ui.settings.SETTINGS_TAB_SYSTEM
 import com.tunturo.app.ui.settings.SETTINGS_TAB_ZONES
 import com.tunturo.app.ui.settings.SettingsScreen
+import com.tunturo.app.update.OtakamTransition
+import com.tunturo.app.update.OtakamTransitionDialog
 import com.tunturo.app.update.ReleaseInfo
 import com.tunturo.app.update.UpdateCheck
 import com.tunturo.app.update.UpdateFlow
@@ -60,4 +64,28 @@ fun AppRoot(autoCheckUpdates: Boolean) {
         (UpdateManager.check() as? UpdateCheck.Available)?.let { pending = it.release }
     }
     UpdateFlow(release = pending, onDone = { pending = null })
+
+    // Le passage a Otakam : verifie a chaque lancement, meme sans verification automatique des mises a
+    // jour, puisque Tunturo n'en recevra plus. "Plus tard" ne ferme que jusqu'au lancement suivant.
+    val context = LocalContext.current
+    var transition by remember { mutableStateOf<OtakamTransition.Stage>(OtakamTransition.Stage.Silent) }
+    var transitionChecked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (transitionChecked) return@LaunchedEffect
+        transitionChecked = true
+        transition = OtakamTransition.current(context.applicationContext)
+    }
+    // Sauvegarder ouvre les parametres sur l'onglet Systeme ; l'annonce revient quand ils se ferment, pour
+    // enchainer sur l'installation.
+    val shownTransition = transition
+    if (shownTransition != OtakamTransition.Stage.Silent && pending == null && !showSettings) {
+        OtakamTransitionDialog(
+            stage = shownTransition,
+            onBackup = {
+                requestedSettingsTab = SETTINGS_TAB_SYSTEM
+                showSettings = true
+            },
+            onLater = { transition = OtakamTransition.Stage.Silent },
+        )
+    }
 }

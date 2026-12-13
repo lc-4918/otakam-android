@@ -899,4 +899,12 @@
     <string name="dialog_delete_layer_text">%1$s liburutegitik ezabatuko da.</string>
     <string name="settings_group_library">Liburutegia</string>
     <string name="settings_section_drawer_track_stats">Ibilbidearen estatistikak</string>
+    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
+    <string name="otakam_transition_title">Tunturo Otakam bihurtzen da</string>
+    <string name="otakam_transition_install_text">Tunturok izena aldatzen du: Otakam bihurtzen da, Tunturoren ondoan instalatzen den aplikazio berria. Tunturok ez du eguneratze gehiagorik jasoko.\n\n1. Sortu babeskopia bat (Ezarpenak, Sistema, Sortu babeskopia).\n2. Instalatu Otakam: fitxategia nabigatzailean irekitzen da.\n3. Otakamen, berreskuratu babeskopia hori.\n4. Desinstalatu Tunturo.</string>
+    <string name="otakam_transition_installed_title">Otakam instalatuta dago</string>
+    <string name="otakam_transition_installed_text">Zure datuak eraman behar dira oraindik:\n\n1. Oraindik egin ez baduzu, sortu babeskopia bat hemen (Ezarpenak, Sistema, Sortu babeskopia).\n2. Ireki Otakam eta berreskuratu babeskopia hori (Ezarpenak, Sistema, Berreskuratu babeskopia).\n3. Egiaztatu zure ibilbideak Otakamen, eta gero desinstalatu Tunturo.</string>
+    <string name="otakam_transition_action_backup">Babeskopia egin</string>
+    <string name="otakam_transition_action_install">Instalatu Otakam</string>
+    <string name="otakam_transition_action_open">Ireki Otakam</string>
 </resources>

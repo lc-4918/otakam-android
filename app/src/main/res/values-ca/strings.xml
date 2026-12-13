@@ -899,4 +899,12 @@
     <string name="dialog_delete_layer_text">%1$s se suprimirà de la biblioteca.</string>
     <string name="settings_group_library">Biblioteca</string>
     <string name="settings_section_drawer_track_stats">Estadístiques de la traça</string>
+    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
+    <string name="otakam_transition_title">Tunturo es converteix en Otakam</string>
+    <string name="otakam_transition_install_text">Tunturo canvia de nom: es converteix en Otakam, una aplicació nova que s\'instal·la al costat de Tunturo. Tunturo ja no rebrà actualitzacions.\n\n1. Creeu una còpia (Configuració, Sistema, Crea una còpia).\n2. Instal·leu Otakam: el fitxer s\'obre al navegador.\n3. A Otakam, restaureu aquesta còpia.\n4. Desinstal·leu Tunturo.</string>
+    <string name="otakam_transition_installed_title">Otakam està instal·lada</string>
+    <string name="otakam_transition_installed_text">Ara cal traspassar-hi les vostres dades:\n\n1. Si encara no ho heu fet, creeu una còpia aquí (Configuració, Sistema, Crea una còpia).\n2. Obriu Otakam i restaureu aquesta còpia (Configuració, Sistema, Restaura una còpia).\n3. Comproveu els vostres traços a Otakam i després desinstal·leu Tunturo.</string>
+    <string name="otakam_transition_action_backup">Desa una còpia</string>
+    <string name="otakam_transition_action_install">Instal·la Otakam</string>
+    <string name="otakam_transition_action_open">Obre Otakam</string>
 </resources>

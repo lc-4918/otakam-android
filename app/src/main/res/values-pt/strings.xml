@@ -899,4 +899,12 @@
     <string name="dialog_delete_layer_text">%1$s será eliminado da biblioteca.</string>
     <string name="settings_group_library">Biblioteca</string>
     <string name="settings_section_drawer_track_stats">Estatísticas do trajeto</string>
+    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
+    <string name="otakam_transition_title">Tunturo passa a ser Otakam</string>
+    <string name="otakam_transition_install_text">O Tunturo muda de nome: passa a ser Otakam, uma nova aplicação que se instala ao lado do Tunturo. O Tunturo deixará de receber atualizações.\n\n1. Crie uma cópia (Definições, Sistema, Criar uma cópia).\n2. Instale o Otakam: o ficheiro abre-se no navegador.\n3. No Otakam, restaure esta cópia.\n4. Desinstale o Tunturo.</string>
+    <string name="otakam_transition_installed_title">O Otakam está instalado</string>
+    <string name="otakam_transition_installed_text">Falta transferir os seus dados:\n\n1. Se ainda não o fez, crie uma cópia aqui (Definições, Sistema, Criar uma cópia).\n2. Abra o Otakam e restaure esta cópia (Definições, Sistema, Restaurar uma cópia).\n3. Verifique os seus trajetos no Otakam e depois desinstale o Tunturo.</string>
+    <string name="otakam_transition_action_backup">Fazer cópia</string>
+    <string name="otakam_transition_action_install">Instalar o Otakam</string>
+    <string name="otakam_transition_action_open">Abrir o Otakam</string>
 </resources>

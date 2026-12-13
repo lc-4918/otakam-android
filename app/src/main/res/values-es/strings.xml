@@ -899,4 +899,12 @@
     <string name="dialog_delete_layer_text">%1$s se eliminará de la biblioteca.</string>
     <string name="settings_group_library">Biblioteca</string>
     <string name="settings_section_drawer_track_stats">Estadísticas del track</string>
+    <!-- Passage a Otakam (OtakamTransition) : la nouvelle application, a installer a cote. -->
+    <string name="otakam_transition_title">Tunturo se convierte en Otakam</string>
+    <string name="otakam_transition_install_text">Tunturo cambia de nombre: se convierte en Otakam, una aplicación nueva que se instala junto a Tunturo. Tunturo ya no recibirá actualizaciones.\n\n1. Cree una copia (Ajustes, Sistema, Crear una copia).\n2. Instale Otakam: el archivo se abre en el navegador.\n3. En Otakam, restaure esta copia.\n4. Desinstale Tunturo.</string>
+    <string name="otakam_transition_installed_title">Otakam está instalada</string>
+    <string name="otakam_transition_installed_text">Falta trasladar sus datos:\n\n1. Si aún no lo ha hecho, cree una copia aquí (Ajustes, Sistema, Crear una copia).\n2. Abra Otakam y restaure esta copia (Ajustes, Sistema, Restaurar una copia).\n3. Compruebe sus tracks en Otakam y después desinstale Tunturo.</string>
+    <string name="otakam_transition_action_backup">Guardar copia</string>
+    <string name="otakam_transition_action_install">Instalar Otakam</string>
+    <string name="otakam_transition_action_open">Abrir Otakam</string>
 </resources>
