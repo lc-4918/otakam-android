@@ -78,6 +78,21 @@ enum class BackupKind { SYSTEM_ARCHIVE, MAPS, UNKNOWN }
  * verifier par son contenu (cf. [MapsBackup.decodeOrNull]). Le reste n'est pas reconnu.
  */
 object BackupKindDetector {
+    /**
+     * Les [count] premiers octets d'un flux (moins s'il est plus court), de quoi reconnaitre le fichier.
+     * InputStream.readNBytes n'existe qu'a partir d'Android 13 : un flux peut rendre ses octets par morceaux.
+     */
+    fun readHead(input: java.io.InputStream, count: Int): ByteArray {
+        val buffer = ByteArray(count)
+        var filled = 0
+        while (filled < count) {
+            val read = input.read(buffer, filled, count - filled)
+            if (read < 0) break
+            filled += read
+        }
+        return buffer.copyOf(filled)
+    }
+
     fun detect(head: ByteArray): BackupKind {
         if (head.size >= 4 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte() &&
             head[2] == 3.toByte() && head[3] == 4.toByte()) return BackupKind.SYSTEM_ARCHIVE

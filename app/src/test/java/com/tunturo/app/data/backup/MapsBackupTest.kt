@@ -50,4 +50,28 @@ class MapsBackupTest {
         assertEquals(BackupKind.UNKNOWN, BackupKindDetector.detect("GPX".toByteArray()))
         assertEquals(BackupKind.UNKNOWN, BackupKindDetector.detect(ByteArray(0)))
     }
+
+    /** Un flux qui ne rend qu'un octet a la fois, comme certains fournisseurs de contenu. */
+    private class TrickleStream(private val bytes: ByteArray) : java.io.InputStream() {
+        private var position = 0
+        override fun read(): Int = if (position < bytes.size) bytes[position++].toInt() and 0xFF else -1
+        override fun read(target: ByteArray, offset: Int, length: Int): Int {
+            if (length == 0) return 0
+            val next = read()
+            if (next < 0) return -1
+            target[offset] = next.toByte()
+            return 1
+        }
+    }
+
+    @Test fun `readHead gathers a head delivered byte by byte`() {
+        val content = ByteArray(100) { it.toByte() }
+        org.junit.Assert.assertArrayEquals(content.copyOf(64), BackupKindDetector.readHead(TrickleStream(content), 64))
+    }
+
+    @Test fun `readHead returns a short stream whole`() {
+        val content = byteArrayOf(1, 2, 3)
+        org.junit.Assert.assertArrayEquals(content, BackupKindDetector.readHead(TrickleStream(content), 64))
+        org.junit.Assert.assertArrayEquals(ByteArray(0), BackupKindDetector.readHead(TrickleStream(ByteArray(0)), 64))
+    }
 }

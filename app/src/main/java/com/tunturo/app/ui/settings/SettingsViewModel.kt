@@ -183,7 +183,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun inspectRestoreFile(uri: Uri, onKind: (BackupKind) -> Unit) = viewModelScope.launch {
         val app = getApplication<Application>()
         val kind = runCatching {
-            val head = app.contentResolver.openInputStream(uri)?.use { it.readNBytes(64) } ?: ByteArray(0)
+            val head = app.contentResolver.openInputStream(uri)?.use { BackupKindDetector.readHead(it, 64) } ?: ByteArray(0)
             when (BackupKindDetector.detect(head)) {
                 BackupKind.MAPS -> {
                     val text = app.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }.orEmpty()

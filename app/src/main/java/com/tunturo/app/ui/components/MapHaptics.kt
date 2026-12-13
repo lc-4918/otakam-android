@@ -28,7 +28,9 @@ object MapHaptics {
             else @Suppress("DEPRECATION") (it.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)
         }
         if (vibrator == null || !vibrator.hasVibrator()) return false
-        vibrator.vibrate(VibrationEffect.createOneShot(durationMs, amplitude))
+        // Avant Android 8, pas d'amplitude : la vibration est pleine, simplement plus breve qu'un appui.
+        if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(durationMs, amplitude))
+        else @Suppress("DEPRECATION") vibrator.vibrate(durationMs)
         return true
     }
 }

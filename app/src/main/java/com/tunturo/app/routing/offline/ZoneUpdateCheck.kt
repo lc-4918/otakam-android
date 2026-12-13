@@ -1,13 +1,16 @@
 package com.tunturo.app.routing.offline
 
+import android.Manifest
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.tunturo.app.MainActivity
 import com.tunturo.app.R
@@ -51,8 +54,15 @@ object ZoneUpdateCheck {
         if (!ZoneUpdateNotice.shouldNotify(version, prefs.getLong(KEY_LAST_NOTIFIED, 0L))) return
         val manager = NotificationManagerCompat.from(app)
         if (!manager.areNotificationsEnabled()) return
-        (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, app.getString(R.string.routing_zone_updates_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        // Android 13 : l'autorisation de notifier se verifie ici, au plus pres de l'envoi.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        // NotificationChannelCompat : rien a faire avant Android 8, sans garde de version.
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(app.getString(R.string.routing_zone_updates_channel))
+                .build(),
         )
         val names = outdated.map { app.getString(zoneNameRes(it)) }
         if (runCatching { manager.notify(NOTIFICATION_ID, notification(app, names)) }.isSuccess) {

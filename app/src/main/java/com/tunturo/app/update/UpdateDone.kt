@@ -1,13 +1,16 @@
 package com.tunturo.app.update
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
+import android.Manifest
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.tunturo.app.BuildConfig
 import com.tunturo.app.R
 
@@ -27,6 +30,13 @@ object UpdateDone {
     fun shouldNotify(isDebugBuild: Boolean, notificationsAllowed: Boolean): Boolean =
         !isDebugBuild && notificationsAllowed
 
+    /** Le canal des mises a jour. NotificationChannelCompat : rien a faire avant Android 8, sans garde de version. */
+    private fun createChannel(context: Context) = NotificationManagerCompat.from(context).createNotificationChannel(
+        NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+            .setName(context.getString(R.string.update_done_channel))
+            .build(),
+    )
+
     /** Action de l'intention de la notification "mise a jour telechargee" : l'activite lance l'installation. */
     const val ACTION_INSTALL_UPDATE = "com.tunturo.app.update.INSTALL_DOWNLOAD"
     private const val DOWNLOADED_ID = 4919
@@ -42,9 +52,7 @@ object UpdateDone {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, app.getString(R.string.update_done_channel), NotificationManager.IMPORTANCE_DEFAULT),
-        )
+        createChannel(app)
         val notification = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_update)
             .setContentTitle(app.getString(R.string.update_downloaded_title))
@@ -52,6 +60,10 @@ object UpdateDone {
             .addAction(0, app.getString(R.string.update_done_install), install)
             .setAutoCancel(true)
             .build()
+        // Android 13 : l'autorisation de notifier se verifie ici, au plus pres de l'envoi.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
         runCatching { manager.notify(DOWNLOADED_ID, notification) }
     }
 
@@ -73,9 +85,11 @@ object UpdateDone {
         val app = context.applicationContext
         val manager = NotificationManagerCompat.from(app)
         if (!shouldNotify(BuildConfig.DEBUG, manager.areNotificationsEnabled())) return
-        (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, app.getString(R.string.update_done_channel), NotificationManager.IMPORTANCE_DEFAULT),
-        )
+        createChannel(app)
+        // Android 13 : l'autorisation de notifier se verifie ici, au plus pres de l'envoi.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
         runCatching { manager.notify(INSTALLING_ID, installingNotification(app)) }
     }
 
@@ -107,9 +121,7 @@ object UpdateDone {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         } ?: return
         val open = PendingIntent.getActivity(app, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, app.getString(R.string.update_done_channel), NotificationManager.IMPORTANCE_DEFAULT),
-        )
+        createChannel(app)
         val notification = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_update)
             .setContentTitle(app.getString(R.string.update_done_title))
@@ -117,6 +129,10 @@ object UpdateDone {
             .addAction(0, app.getString(R.string.update_done_open), open)
             .setAutoCancel(true)
             .build()
+        // Android 13 : l'autorisation de notifier se verifie ici, au plus pres de l'envoi.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
         runCatching { manager.notify(NOTIFICATION_ID, notification) }
     }
 }
