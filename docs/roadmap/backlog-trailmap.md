@@ -164,6 +164,17 @@ Source : cahier des charges de Luc et proposition validee le 18/11/2026 (https:/
 - Maquette : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 - Depend de : TM-6, TM-9, TM-18.
 - 2026-12-14 : TM-20 pose la table entitlement (droit SYNC accorde a la main par l'administration) ; TM-22 y branchera la verification des achats.
+- Decisions de Luc (14/12/2026), qui remplacent "fond reserve aux abonnes sans essai" : le fond Otakam dans l'app est gratuit 7 jours a compter de son premier affichage, hors ligne compris. Apres, abonnement. Le verrou doit tenir face a une app modifiee (y compris par une IA) : rien ne se decide dans l'app seule. Le modele freemium reste a affiner (palier gratuit apres l'essai ou non, synchro dans l'essai ou non).
+- Plan valide par Luc le 14/12/2026 :
+  - Essai par appareil, sans compte : ANDROID_ID (stable apres reinstallation, change a la reinitialisation du telephone) accepte seulement avec une attestation Play Integrity. Un compte se recree en 30 s, un appareil non. Droit BASEMAP dans la table entitlement, source TRIAL, 7 jours, une fois par appareil.
+  - Fond en ligne dans l'app : jetons de tuiles de courte duree delivres par l'API au seul client atteste et dans son droit.
+  - Hors ligne : zones telechargees par l'API apres controle, fichier chiffre, cle delivree par le serveur avec une date de fin et rangee dans le Keystore. Sans renouvellement apres la fin du droit, la zone ne se lit plus.
+  - Site (gratuit, sans compte) : jetons de tuiles de courte duree lies a l'origine otakam.com, et limite de debit pour empecher l'aspiration.
+- Limite de debit des tuiles (Caddy) :
+  - Elle refuse au-dela d'un seuil, elle ne ralentit pas : un usage normal ne doit jamais l'atteindre. Ordres de grandeur : quelques dizaines de tuiles par deplacement ou zoom, quelques centaines de requetes par minute au plus pour un humain, des dizaines de milliers d'affilee pour aspirer une region au zoom 14. Piste de depart : environ 600 requetes par minute, avec une marge pour les pics.
+  - Compter par jeton (celui delivre a chaque visiteur) plutot que par adresse IP seule : beaucoup d'utilisateurs partagent une adresse (reseaux mobiles, entreprises, campings). Une limite par adresse plus large en second filet.
+  - Module a ajouter a l'image Caddy (par exemple caddy-ratelimit) : changement de l'image deployee.
+  - MESURE A FAIRE AVANT DE FIXER LE SEUIL : relever dans les journaux de Caddy du VPS le nombre de requetes de tuiles (/tuiles/, fond de plan) par visiteur et par minute, sur des sessions reelles (pics compris : chargement de la page, zoom rapide, deplacement continu), sur le site et dans l'app. Fixer le seuil nettement au-dessus du plus haut pic observe, puis surveiller les refus (HTTP 429) les premieres semaines.
 
 ### TM-24 Compte : export ZIP avec les photos des points
 - L'export du compte (GET /api/me/export) doit contenir les photos des points envoyees par la synchronisation (/opt/otakam/photos, 2 Go par compte) : donnees personnelles, portabilite RGPD.
