@@ -115,7 +115,7 @@ class ProvidersTest {
         assertEquals(
             // Le fond Otakam en tete, gratuit, puis le satellite du monde. Le relief se pose entre les fonds mondiaux
             // et les fonds nationaux, d'ou sa place ici.
-            listOf("otakam", "s2cloudless", "osm", "dem_terrarium", "plan_ign", "ign_ortho", "ign_es"),
+            listOf("otakam", "osm", "s2cloudless", "dem_terrarium", "plan_ign", "ign_ortho", "ign_es"),
             all.filter { it.enabled }.map { it.id },
         )
     }

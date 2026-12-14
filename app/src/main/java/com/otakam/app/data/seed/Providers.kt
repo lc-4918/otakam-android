@@ -33,6 +33,7 @@ const val DATATOURISME_API_KEY = "e9db2b7f-a884-4c5d-9d84-eb7b1cc0bbe8"
  */
 object Providers {
     const val SENTINEL2_ID = "s2cloudless"
+    const val SENTINEL2_NAME = "Satellite"
     const val SENTINEL2_URL = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"
     const val SENTINEL2_ATTRIBUTION = "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH " +
         "(Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0"
@@ -50,16 +51,16 @@ object Providers {
             // --- Monde ---
             // Le fond d'Otakam, en tete et par defaut : gratuit pour tous (cf. basemap/BasemapAccess).
             ProviderEntity(OtakamBasemap.PROVIDER_ID, "Otakam", "Monde", "VECTOR", OtakamBasemap.STYLE_URL, sortOrder = n()),
-            // L'image satellite du monde entier, sans cle : Sentinel-2 sans nuages d'EOX, 10 m par pixel. Seule la
-            // couche 2016 est libre (CC BY 4.0) pour une application, sur leurs serveurs publics et avec un trafic
-            // raisonnable : 2018 et apres sont en licence non commerciale, 2017 n'est pas couvert par leur page de
-            // licence (verifie le 2026-12-14). Affichage seul : pas de telechargement hors ligne (cf.
-            // BulkDownloadPolicy). Agrandie au-dela du 15.
-            ProviderEntity(SENTINEL2_ID, "Sentinel-2 satellite", "Monde", "XYZ", SENTINEL2_URL,
-                maxZoom = 15, attribution = SENTINEL2_ATTRIBUTION, sortOrder = n()),
             ProviderEntity("osm", "OpenStreetMap", "Monde", "XYZ",
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 maxZoom = 19, attribution = "", sortOrder = n()),
+            // L'image satellite du monde entier, nommee Satellite et rangee sous OpenStreetMap (choix de Luc), sans
+            // cle : Sentinel-2 sans nuages d'EOX, 10 m par pixel. Seule la couche 2016 est libre (CC BY 4.0) pour une application, sur leurs serveurs publics et avec un trafic
+            // raisonnable : 2018 et apres sont en licence non commerciale, 2017 n'est pas couvert par leur page de
+            // licence (verifie le 2026-12-14). Affichage seul : pas de telechargement hors ligne (cf.
+            // BulkDownloadPolicy). Agrandie au-dela du 15.
+            ProviderEntity(SENTINEL2_ID, SENTINEL2_NAME, "Monde", "XYZ", SENTINEL2_URL,
+                maxZoom = 15, attribution = SENTINEL2_ATTRIBUTION, sortOrder = n()),
             // OSM Cycle et Outdoors (Thunderforest) retires le 2026-11-29 : livres sans cle, ils ne
             // s'affichaient pas (cf. migration 85 -> 86).
             ProviderEntity("openfreemap", "OpenFreeMap Liberty", "Monde", "VECTOR",

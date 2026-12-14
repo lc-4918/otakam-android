@@ -1655,7 +1655,7 @@ class MigrationsTest {
         // Un fond retire, mais ajoute a la main : il reste.
         db.execSQL("UPDATE providers SET builtin = 0 WHERE id = 'gb'")
         repeat(2) { MigrationSql.FREE_BASEMAP_AND_SATELLITE.forEach(db::execSQL) }
-        assertEquals(listOf("otakam" to 0, "s2cloudless" to 1, "osm" to 2, "dem_terrarium" to 5, "plan_ign" to 7,
+        assertEquals(listOf("otakam" to 0, "osm" to 1, "s2cloudless" to 2, "dem_terrarium" to 5, "plan_ign" to 7,
             "ign_ortho" to 8, "gb" to 10, "zone" to 1000), basemapOrder(db))
         assertEquals("otakam", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
         db.close()
@@ -1695,6 +1695,34 @@ class MigrationsTest {
             assertEquals(listOf(seeded.name, seeded.groupName, seeded.type, seeded.urlTemplate, seeded.maxZoom,
                 seeded.attribution, 1).joinToString("|"), scalar(db, row) { it.getString(0) })
         }
+        db.close()
+    }
+
+    @Test fun `98 vers 99 renomme le satellite et le range sous OpenStreetMap, une seule fois`() {
+        val db = freshDb("m9899")
+        basemapsV93(db, "otakam" to 0, "s2cloudless" to 1, "osm" to 2, "dem_terrarium" to 3, "zone" to 1000)
+        db.execSQL("UPDATE providers SET name = 'Sentinel-2 satellite' WHERE id = 's2cloudless'")
+        repeat(2) { MigrationSql.SATELLITE_UNDER_OSM.forEach(db::execSQL) }
+        assertEquals(listOf("otakam" to 0, "osm" to 1, "s2cloudless" to 2, "dem_terrarium" to 3, "zone" to 1000), basemapOrder(db))
+        assertEquals("Satellite", scalar(db, "SELECT name FROM providers WHERE id = 's2cloudless'") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `98 vers 99 garde un nom et un ordre choisis a la main`() {
+        val db = freshDb("m9899b")
+        basemapsV93(db, "otakam" to 0, "osm" to 1, "dem_terrarium" to 2, "s2cloudless" to 3)
+        db.execSQL("UPDATE providers SET name = 'Mon satellite' WHERE id = 's2cloudless'")
+        MigrationSql.SATELLITE_UNDER_OSM.forEach(db::execSQL)
+        assertEquals(listOf("otakam" to 0, "osm" to 1, "dem_terrarium" to 2, "s2cloudless" to 3), basemapOrder(db))
+        assertEquals("Mon satellite", scalar(db, "SELECT name FROM providers WHERE id = 's2cloudless'") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `98 vers 99 ne fait rien sans satellite ni OpenStreetMap`() {
+        val db = freshDb("m9899c")
+        basemapsV93(db, "otakam" to 0, "s2cloudless" to 1)
+        MigrationSql.SATELLITE_UNDER_OSM.forEach(db::execSQL)
+        assertEquals(listOf("otakam" to 0, "s2cloudless" to 1), basemapOrder(db))
         db.close()
     }
 

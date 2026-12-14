@@ -71,7 +71,7 @@ dans les réglages, sans qu'il faille ressaisir leur URL.
 
 | Rubrique | Fonds | Coché d'entrée |
 |---|---|---|
-| Monde | Otakam (défaut, gratuit), Sentinel-2 satellite (EOX, 2016, CC BY 4.0, affichage seul), OpenStreetMap | oui |
+| Monde | Otakam (défaut, gratuit), OpenStreetMap, Satellite (Sentinel-2 cloudless d'EOX, 2016, CC BY 4.0, affichage seul) | oui |
 | Monde | OpenFreeMap Liberty, Freemap Outdoor | non |
 | Overlays | Waymarked Trails VTT et Cycle, AF3V voies cyclables | non |
 | Relief | DEM terrarium | oui (listé ; son ombrage, lui, est éteint) |
