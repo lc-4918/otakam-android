@@ -25,6 +25,20 @@ import java.time.format.DateTimeParseException
 enum class BasemapRight { PREMIUM, TRIAL, NONE }
 
 /**
+ * Les fins du droit au fond Otakam : chaque passage d'un droit (essai ou premium) a aucun, fin d'essai,
+ * d'abonnement ou deconnexion du compte. L'etat de depart ne compte pas comme une fin.
+ */
+fun kotlinx.coroutines.flow.Flow<BasemapAccessState>.rightEnds(): kotlinx.coroutines.flow.Flow<Unit> =
+    kotlinx.coroutines.flow.flow {
+        var hadRight: Boolean? = null
+        collect { state ->
+            val hasRight = state.right != BasemapRight.NONE
+            if (hadRight == true && !hasRight) emit(Unit)
+            hadRight = hasRight
+        }
+    }
+
+/**
  * Le droit au fond Otakam tel que l'application le connait.
  *
  * @param untilMs la fin du droit ; nulle sans fin, ou sans droit

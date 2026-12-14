@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.flow.toList
 import java.time.Instant
 
 /** Un stockage en memoire. */
@@ -275,5 +276,19 @@ class BasemapAccessTest {
         clock += 10 * 60_000
         access.renewIfDue()
         assertEquals(3, tokens())
+    }
+
+    /** Le cache de la carte se vide a chaque fin du droit, jamais au lancement ni quand le droit arrive. */
+    @Test fun `the end of the right is seen once per end`() = runBlocking {
+        val states = kotlinx.coroutines.flow.flowOf(
+            BasemapAccessState(BasemapRight.NONE, null, true),
+            BasemapAccessState(BasemapRight.TRIAL, now + 7 * day, false),
+            BasemapAccessState(BasemapRight.PREMIUM, null, false),
+            BasemapAccessState(BasemapRight.NONE, null, false),
+            BasemapAccessState(BasemapRight.NONE, null, false),
+            BasemapAccessState(BasemapRight.PREMIUM, null, false),
+            BasemapAccessState(BasemapRight.NONE, null, false),
+        )
+        assertEquals(2, states.rightEnds().toList().size)
     }
 }
