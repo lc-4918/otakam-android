@@ -77,9 +77,11 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
         exporting = true
         exportMessage = null
         scope.launch {
-            exportMessage = when (val export = session.exportData()) {
-                is DataExport.Ready -> if (writeArchive(context, uri, export.bytes)) R.string.profile_export_done
-                    else R.string.profile_export_write_failed
+            val export = session.exportData { openArchive(context, uri) }
+            if (export !is DataExport.Saved) discardArchive(context, uri)
+            exportMessage = when (export) {
+                is DataExport.Saved -> R.string.profile_export_done
+                DataExport.WriteFailed -> R.string.profile_export_write_failed
                 is DataExport.Failed -> changeErrorText(export.outcome)
             }
             exporting = false
@@ -128,13 +130,15 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
 private enum class AccountEdit { USERNAME, EMAIL, PASSWORD, DELETE }
 
 /** Ecrit l'archive a l'endroit choisi ; faux si le fichier n'a pas pu s'ecrire. */
-private suspend fun writeArchive(context: Context, uri: Uri, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
-    try {
-        context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
-    } catch (_: java.io.IOException) {
-        false
-    } catch (_: SecurityException) {
-        false
+/** Le fichier choisi pour l'archive, vide a l'ouverture. */
+private fun openArchive(context: Context, uri: Uri): java.io.OutputStream =
+    context.contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("no stream for $uri")
+
+/** Un export rate ne laisse pas un fichier vide ou tronque a l'endroit choisi. */
+private suspend fun discardArchive(context: Context, uri: Uri) {
+    withContext(Dispatchers.IO) {
+        // Un fournisseur qui ne sait pas effacer laisse le fichier, vide ou incomplet.
+        runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
     }
 }
 

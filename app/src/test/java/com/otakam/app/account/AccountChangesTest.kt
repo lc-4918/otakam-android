@@ -2,8 +2,6 @@ package com.otakam.app.account
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.otakam.app.data.sync.BinaryResponse
-import com.otakam.app.data.sync.BinaryTransport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
@@ -15,6 +13,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 /** Les changements du compte depuis l'application : pseudonyme, adresse, mot de passe, archive. */
@@ -27,17 +26,19 @@ class AccountChangesTest {
     private val store = AccountStore(preferences, ReversibleCipher())
     private val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)
 
-    /** Le serveur des octets : il note la derniere requete et rend [binaryReply]. */
-    private var binaryReply: () -> BinaryResponse = { BinaryResponse(500, emptyMap(), ByteArray(0)) }
-    private var binaryHeaders: Map<String, String>? = null
-    private var binaryUrl: String? = null
-    private val binaryTransport = BinaryTransport { _, url, headers, _ ->
-        binaryUrl = url
-        binaryHeaders = headers
-        binaryReply()
+    /** Le serveur de l'archive : il note la derniere requete et rend [downloadReply] (statut, corps). */
+    private var downloadReply: () -> Pair<Int, ByteArray> = { 500 to ByteArray(0) }
+    private var downloadHeaders: Map<String, String>? = null
+    private var downloadUrl: String? = null
+    private val downloadTransport = DownloadTransport { url, headers, openSink ->
+        downloadUrl = url
+        downloadHeaders = headers
+        val (status, body) = downloadReply()
+        if (status in 200..299) DownloadResponse(status, ByteArray(0), copyToSink(body.inputStream(), openSink))
+        else DownloadResponse(status, body, 0)
     }
 
-    private fun session() = AccountSession(AccountApi("https://otakam.test", "0.52.0", server, binaryTransport), store,
+    private fun session() = AccountSession(AccountApi("https://otakam.test", "0.52.0", server, downloadTransport), store,
         "com.otakam.app.debug:/oauth", Dispatchers.Unconfined)
 
     private fun problem(status: Int, code: String) = HttpResponse(status, emptyMap(), """{"status":$status,"code":"$code"}""")
@@ -127,7 +128,7 @@ class AccountChangesTest {
         val session = session()
         assertEquals(AccountChangeOutcome.SIGNED_OUT, session.changeUsername("jeanne2"))
         assertEquals(AccountChangeOutcome.SIGNED_OUT, session.sendPasswordLink())
-        assertTrue(session.exportData() == DataExport.Failed(AccountChangeOutcome.SIGNED_OUT))
+        assertTrue(session.exportData { ByteArrayOutputStream() } == DataExport.Failed(AccountChangeOutcome.SIGNED_OUT))
         assertTrue(server.requests.isEmpty())
     }
 
@@ -142,23 +143,43 @@ class AccountChangesTest {
         assertFalse(request.headers.containsKey("X-Auth-Token"))
     }
 
-    @Test fun `the archive comes as bytes, with the session`() = runBlocking {
-        val zip = byteArrayOf(0x50, 0x4b, 3, 4, 0, -1)
-        binaryReply = { BinaryResponse(200, mapOf("Content-Type" to "application/zip"), zip) }
+    @Test fun `the archive goes straight into the file, with the session`() = runBlocking {
+        val zip = ByteArray(300_000) { (it % 251).toByte() }
+        downloadReply = { 200 to zip }
+        val file = ByteArrayOutputStream()
 
-        val export = session().exportData()
+        val export = session().exportData { file }
 
-        assertArrayEquals(zip, (export as DataExport.Ready).bytes)
-        assertEquals("https://otakam.test/api/v1/me/export", binaryUrl)
-        assertEquals("token-1", binaryHeaders?.get("X-Auth-Token"))
-        assertEquals("0.52.0", binaryHeaders?.get("X-Otakam-App-Version"))
+        assertEquals(DataExport.Saved(zip.size.toLong()), export)
+        assertArrayEquals(zip, file.toByteArray())
+        assertEquals("https://otakam.test/api/v1/me/export", downloadUrl)
+        assertEquals("token-1", downloadHeaders?.get("X-Auth-Token"))
+        assertEquals("0.52.0", downloadHeaders?.get("X-Otakam-App-Version"))
+    }
+
+    @Test fun `a refusal never opens the file`() = runBlocking {
+        downloadReply = { 429 to """{"code":"too_many_requests"}""".toByteArray() }
+        var opened = false
+        assertEquals(DataExport.Failed(AccountChangeOutcome.TOO_MANY_REQUESTS),
+            session().exportData { opened = true; ByteArrayOutputStream() })
+        assertFalse(opened)
+    }
+
+    @Test fun `a full disk is told apart from the network`() = runBlocking {
+        downloadReply = { 200 to ByteArray(10) }
+        val fullDisk = object : java.io.OutputStream() {
+            override fun write(byte: Int) = throw IOException("no space left")
+            override fun write(bytes: ByteArray, offset: Int, length: Int) = throw IOException("no space left")
+        }
+        assertEquals(DataExport.WriteFailed, session().exportData { fullDisk })
+        assertEquals(DataExport.WriteFailed, session().exportData { throw IOException("cannot open") })
     }
 
     @Test fun `an archive asked twice in the hour is refused, and offline says so`() = runBlocking {
-        binaryReply = { BinaryResponse(429, emptyMap(), """{"code":"too_many_requests"}""".toByteArray()) }
-        assertEquals(DataExport.Failed(AccountChangeOutcome.TOO_MANY_REQUESTS), session().exportData())
-        binaryReply = { throw IOException("no network") }
-        assertEquals(DataExport.Failed(AccountChangeOutcome.OFFLINE), session().exportData())
+        downloadReply = { 429 to """{"code":"too_many_requests"}""".toByteArray() }
+        assertEquals(DataExport.Failed(AccountChangeOutcome.TOO_MANY_REQUESTS), session().exportData { ByteArrayOutputStream() })
+        downloadReply = { throw IOException("no network") }
+        assertEquals(DataExport.Failed(AccountChangeOutcome.OFFLINE), session().exportData { ByteArrayOutputStream() })
     }
 
     @Test fun `the rules follow the server`() {

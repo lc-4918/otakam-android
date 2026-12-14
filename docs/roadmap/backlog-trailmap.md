@@ -184,6 +184,7 @@ Source : cahier des charges de Luc et proposition validee le 18/11/2026 (https:/
 - Pourquoi elles n'y sont pas : l'export est construit en memoire (byte[]), 2 Go de photos satureraient l'API (-Xmx2g). A refaire en flux (StreamingResponseBody), photos/<sha256>.jpg, attributs des points et lien des parcours.
 - Estimation : 1 j. Apres fevrier 2027.
 - Depend de : TM-20.
+- 2026-12-14, fait : export ecrit en flux dans la reponse (serveur) et dans le fichier choisi (application), photos/<sha256>.jpg sans recompression, GeoJSON de l'application a cote du GPX de chaque parcours (cle "document" de routes.json). Un export rate efface le fichier entame.
 
 ## Estimations
 A faire apres validation des quatre backlogs, avec les heures disponibles par semaine.

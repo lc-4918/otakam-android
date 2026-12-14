@@ -51,7 +51,11 @@ enum class AccountChangeOutcome {
 
 /** L'archive des donnees, ou pourquoi elle n'est pas venue. */
 sealed interface DataExport {
-    class Ready(val bytes: ByteArray) : DataExport
+    /** L'archive est dans le fichier choisi. */
+    data class Saved(val bytes: Long) : DataExport
+
+    /** Le serveur l'a envoyee, mais le fichier n'a pas pu l'ecrire (place, droits). */
+    data object WriteFailed : DataExport
     data class Failed(val outcome: AccountChangeOutcome) : DataExport
 }
 
@@ -193,11 +197,20 @@ class AccountSession(
         settleChange(api.requestPasswordReset(account.email))
     }
 
-    /** Les donnees du compte en archive ZIP. */
-    suspend fun exportData(): DataExport = withContext(io) {
+    /**
+     * Les donnees du compte en archive ZIP, ecrites au fil de l'eau dans le flux de [openSink] (ouvert
+     * seulement si le serveur accepte). Rien n'est garde en memoire : avec les photos, l'archive peut peser
+     * plusieurs gigaoctets.
+     */
+    suspend fun exportData(openSink: () -> java.io.OutputStream): DataExport = withContext(io) {
         val token = store.session()?.first ?: return@withContext DataExport.Failed(AccountChangeOutcome.SIGNED_OUT)
-        when (val result = api.exportData(token)) {
-            is ApiResult.Success -> DataExport.Ready(result.value)
+        val result = try {
+            api.exportData(token, openSink)
+        } catch (_: ArchiveWriteException) {
+            return@withContext DataExport.WriteFailed
+        }
+        when (result) {
+            is ApiResult.Success -> DataExport.Saved(result.value)
             else -> DataExport.Failed(failure(result))
         }
     }

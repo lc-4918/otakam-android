@@ -1,7 +1,5 @@
 package com.otakam.app.account
 
-import com.otakam.app.data.sync.BinaryTransport
-import com.otakam.app.data.sync.UrlConnectionBinaryTransport
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -58,8 +56,8 @@ class AccountApi(
     private val baseUrl: String,
     private val appVersion: String,
     private val transport: HttpTransport = UrlConnectionTransport,
-    /** Pour l'archive des donnees, qui n'est pas du texte. */
-    private val binaryTransport: BinaryTransport = UrlConnectionBinaryTransport,
+    /** Pour l'archive des donnees, qui n'est pas du texte et passe directement dans un fichier. */
+    private val downloadTransport: DownloadTransport = UrlConnectionDownloadTransport,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -107,19 +105,24 @@ class AccountApi(
     fun requestPasswordReset(email: String): ApiResult<Unit> =
         call("POST", "/api/v1/auth/forgot-password", token = null, body = """{"email":${quote(email)}}""".toByteArray()) { }
 
-    /** Les donnees du compte en archive ZIP. */
-    fun exportData(token: String): ApiResult<ByteArray> {
+    /**
+     * Les donnees du compte en archive ZIP, copiees au fil de l'eau dans le flux de [openSink] : le nombre
+     * d'octets ecrits en cas de succes.
+     *
+     * @throws ArchiveWriteException si l'ecriture dans le fichier echoue
+     */
+    fun exportData(token: String, openSink: () -> java.io.OutputStream): ApiResult<Long> {
         val headers = mapOf(VERSION_HEADER to appVersion, "Accept" to "application/zip, application/json",
             SESSION_HEADER to token)
         val response = try {
-            binaryTransport.send("GET", "$baseUrl/api/v1/me/export", headers, null)
+            downloadTransport.download("$baseUrl/api/v1/me/export", headers, openSink)
         } catch (_: IOException) {
             return ApiResult.Offline
         }
         if (response.status !in 200..299) {
-            return ApiResult.Refused(response.status, problemCode(response.body.toString(Charsets.UTF_8)))
+            return ApiResult.Refused(response.status, problemCode(response.errorBody.toString(Charsets.UTF_8)))
         }
-        return ApiResult.Success(response.body)
+        return ApiResult.Success(response.bytesWritten)
     }
 
     /** L'adresse a ouvrir dans le navigateur pour se connecter par [provider]. */
