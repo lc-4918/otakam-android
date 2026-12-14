@@ -68,6 +68,7 @@ Les dependances sont provisoires. Etat de l'existant (app Connect IQ, depot `tra
 
 ### MW-18 Modele payant et compte de l'application
 - L'application Tunturo Montre est payante, en achat unique. Verifier ce que permet le Connect IQ Store (achat, essai), la fiscalite et le compte vendeur.
+- Decision de Luc (14/12/2026) : vente par Garmin Pay, sans essai. Garmin Pay n'a que le remboursement sous 48 heures (forum Garmin, fil 436796). Fiche de boutique soignee (captures, description) pour remplacer l'essai.
 - Definir ce que le compte debloque, comment la montre verifie l'achat, et ce qui se passe hors ligne.
 - Afficher l'etat du compte dans le menu (MW-4).
 - Modele payant (maquette du 08/12/2026) : decision de Luc, l'app montre est en achat unique, pas en abonnement. L'envoi du fond Tunturo est inclus.

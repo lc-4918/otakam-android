@@ -11,15 +11,15 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 **Decisions de Luc (14/12/2026), qui remplacent "fond reserve aux abonnes sans essai"**
 - Abonnement a l'annee a 9,99 EUR, ou au mois.
 - Option Scan 25 hors ligne vendue a part : elle paie la licence de l'IGN. Sans elle, le Scan 25 reste en ligne seulement, sans cache ni telechargement (cela revient sur le refus du 08/12/2026 de bloquer son hors ligne).
-- App montre en achat unique chez Garmin, envoi du fond Otakam compris.
+- App montre en achat unique chez Garmin (Garmin Pay), envoi du fond Otakam compris, sans essai.
 - Synchronisation : abonnement, sans essai. Quand le droit prend fin, la synchro s'arrete et rien n'est efface.
 
 **Les essais (14/12/2026)**
 - Fond Otakam, courbes de niveau et leur version hors ligne : 7 jours, une fois par appareil. C'est la personne qui lance l'essai, par un bouton "Essayer 7 jours".
 - Avant l'essai, l'app montre une page d'apercu du fond Otakam (captures et bouton "Essayer 7 jours"), pas le fond lui-meme.
 - Apres l'essai, sans abonnement, il ne reste rien du fond Otakam dans l'app : retour aux fonds libres, les zones hors ligne ne se lisent plus.
-- App montre : 7 jours d'essai avant l'achat. A verifier : ce que permet la boutique de Garmin, sinon l'essai se fait dans l'app montre.
-- Sans essai : la synchronisation (le serveur garde les donnees apres la fin du droit) et l'option Scan 25 (la licence IGN se paie pour chaque utilisateur de l'annee, meme d'un essai). Le Scan 25 en ligne, gratuit, en donne deja l'apercu.
+- App montre : pas d'essai. Garmin Pay n'en propose pas, seulement un remboursement sous 48 heures (forum Garmin, fil 436796, sans reponse officielle). Luc a choisi le 14/12/2026 de vendre par Garmin Pay sans essai, avec une fiche de boutique soignee (captures, description), plutot qu'un essai gere par notre serveur ou KiezelPay.
+- Sans essai : l'app montre (voir plus haut), la synchronisation (le serveur garde les donnees apres la fin du droit) et l'option Scan 25 (la licence IGN se paie pour chaque utilisateur de l'annee, meme d'un essai). Le Scan 25 en ligne, gratuit, en donne deja l'apercu.
 - Le verrou doit tenir face a une app modifiee : tout se decide sur le serveur (TM-22).
 
 **Ce que couvre chaque formule**
@@ -55,5 +55,5 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 **A regler avant de vendre**
 - Controle des droits et acces au fond cote serveur, essai compris (TM-22). Achat dans l'app (TL-33).
 - Licences Scan 25, Google et Mapbox, et serveurs publics Photon, Valhalla, Overpass avec des milliers d'utilisateurs (TL-9, MW-11).
-- Essai de l'app montre dans la boutique de Garmin. Commission Garmin de 15 % non confirmee (MW-18).
+- Commission Garmin de 15 % non confirmee (MW-18).
 - Cotisations BIC ou BNC et CFE a confirmer par un comptable.
