@@ -1220,8 +1220,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         orderedKeys.forEachIndexed { index, key ->
             val (kind, id) = key.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             when (kind) {
-                "provider" -> repo.providers.setSort(id, index)
-                "composite" -> id.toLongOrNull()?.let { repo.composites.setSort(it, index) }
+                "provider" -> repo.providers.setCheckedOrder(id, index + 1)
+                "composite" -> id.toLongOrNull()?.let { repo.composites.setCheckedOrder(it, index + 1) }
             }
         }
     }

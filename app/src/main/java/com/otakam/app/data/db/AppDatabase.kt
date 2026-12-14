@@ -868,6 +868,17 @@ internal object MigrationSql {
         "DROP TABLE satellite_swap",
     )
 
+    /**
+     * 98 -> 99 : la page principale du gestionnaire se range dans l'ordre de cochage (cf. ProviderEntity.checkedOrder).
+     * Les cartes gardent l'ordre qu'elles y avaient : leur rang de cochage part de leur `sortOrder`, qui la rangeait.
+     */
+    val ADD_CHECKED_ORDER: List<String> = listOf("providers", "composites").flatMap { table ->
+        listOf(
+            "ALTER TABLE $table ADD COLUMN checkedOrder INTEGER NOT NULL DEFAULT 0",
+            "UPDATE $table SET checkedOrder = sortOrder",
+        )
+    }
+
     val INSERT_AF3V = """
         INSERT OR IGNORE INTO providers
           (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom,
@@ -1557,10 +1568,14 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        /** Le satellite renomme et range sous OpenStreetMap : cf. [MigrationSql.SATELLITE_UNDER_OSM]. */
+        /**
+         * Le satellite renomme et range sous OpenStreetMap, l'ordre de cochage de la page principale :
+         * cf. [MigrationSql.SATELLITE_UNDER_OSM] et [MigrationSql.ADD_CHECKED_ORDER].
+         */
         internal val MIGRATION_98_99 = object : Migration(98, 99) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 MigrationSql.SATELLITE_UNDER_OSM.forEach(db::execSQL)
+                MigrationSql.ADD_CHECKED_ORDER.forEach(db::execSQL)
             }
         }
 

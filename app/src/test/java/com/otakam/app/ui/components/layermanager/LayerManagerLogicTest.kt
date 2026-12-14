@@ -20,9 +20,33 @@ class LayerManagerLogicTest {
         foregroundProviderId = "dem", sortOrder = 2)
     private val providers = listOf(osm, scan25, waymarked, relief, offline, disabled)
 
-    @Test fun `la page principale montre les cartes activees, sans le relief, dans l'ordre range`() {
+    @Test fun `la page principale montre les cartes activees, sans le relief, a rang de cochage egal dans l'ordre range`() {
         val keys = mainPageItems(providers, listOf(composite, composite.copy(id = 8, enabled = false))).map { it.key }
         assertEquals(listOf("provider:plan_ign", "provider:osm", "composite:7", "provider:wm", "provider:mb_1"), keys)
+    }
+
+    @Test fun `la page principale met Otakam en tete puis suit l'ordre de cochage`() {
+        val otakam = ProviderEntity("otakam", "Otakam", "Monde", "VECTOR", "https://otakam", sortOrder = 0, checkedOrder = 9)
+        val keys = mainPageItems(
+            listOf(osm.copy(checkedOrder = 3), scan25.copy(checkedOrder = 1), otakam, offline.copy(checkedOrder = 2)),
+            listOf(composite.copy(checkedOrder = 4)),
+        ).map { it.key }
+        assertEquals(listOf("provider:otakam", "provider:plan_ign", "provider:mb_1", "provider:osm", "composite:7"), keys)
+    }
+
+    @Test fun `sans Otakam actif, la premiere carte cochee est en tete`() {
+        val otakam = ProviderEntity("otakam", "Otakam", "Monde", "VECTOR", "https://otakam", enabled = false)
+        val keys = mainPageItems(listOf(otakam, osm.copy(checkedOrder = 2), scan25.copy(checkedOrder = 5)), emptyList())
+            .map { it.key }
+        assertEquals(listOf("provider:osm", "provider:plan_ign"), keys)
+    }
+
+    @Test fun `une carte prend un rang de cochage quand on l'active, pas quand on la modifie`() {
+        assertTrue(becomesChecked(wasEnabled = false, isEnabled = true))
+        assertTrue(becomesChecked(wasEnabled = null, isEnabled = true))
+        assertFalse(becomesChecked(wasEnabled = true, isEnabled = true))
+        assertFalse(becomesChecked(wasEnabled = false, isEnabled = false))
+        assertFalse(becomesChecked(wasEnabled = true, isEnabled = false))
     }
 
     @Test fun `a rang egal, un fond passe avant un composite`() {

@@ -1726,6 +1726,16 @@ class MigrationsTest {
         db.close()
     }
 
+    @Test fun `98 vers 99 garde l'ordre de la page principale en rang de cochage`() {
+        val db = freshDb("m9899d")
+        basemapsV93(db, "otakam" to 0, "osm" to 1, "zone" to 1000)
+        db.execSQL("INSERT INTO composites VALUES (1, 2000)")
+        MigrationSql.ADD_CHECKED_ORDER.forEach(db::execSQL)
+        assertEquals("0,1,1000", scalar(db, "SELECT group_concat(checkedOrder) FROM (SELECT checkedOrder FROM providers ORDER BY sortOrder)") { it.getString(0) })
+        assertEquals("2000", scalar(db, "SELECT group_concat(checkedOrder) FROM composites") { it.getString(0) })
+        db.close()
+    }
+
     @Test fun `le semis n a plus de fond a cle personnelle et son composite est sur Otakam`() {
         val seeded = com.otakam.app.data.seed.Providers.defaults()
         assertTrue(seeded.none { it.id in MigrationSql.FREE_BASEMAP_RETIRED_IDS })

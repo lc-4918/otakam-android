@@ -1,5 +1,6 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.ui.components.layermanager.becomesChecked
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.otakam.app.map.AmbientCache
@@ -216,10 +217,15 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun saveProvider(p: ProviderEntity) = viewModelScope.launch {
         // Le drapeau d'une carte d'un pays que l'application ne livre pas, avant qu'elle n'apparaisse.
         repo.downloadMissingFlags(listOf(p))
-        repo.providers.upsert(p)
+        val checked = becomesChecked(repo.providers.byId(p.id)?.enabled, p.enabled)
+        repo.providers.upsert(if (checked) p.copy(checkedOrder = repo.nextCheckedOrder()) else p)
     }
     fun deleteProvider(p: ProviderEntity) = viewModelScope.launch { repo.deleteProvider(p) }
-    fun saveComposite(c: CompositeEntity) = viewModelScope.launch { repo.composites.upsert(c) }
+    fun saveComposite(c: CompositeEntity) = viewModelScope.launch {
+        val stored = if (c.id == 0L) null else repo.composites.byId(c.id)
+        val checked = becomesChecked(stored?.enabled, c.enabled)
+        repo.composites.upsert(if (checked) c.copy(checkedOrder = repo.nextCheckedOrder()) else c)
+    }
     fun deleteComposite(c: CompositeEntity) = viewModelScope.launch { repo.deleteComposite(c) }
 
     /** Import d'un fichier .mbtiles choisi par l'utilisateur. */
@@ -247,9 +253,14 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         LocalePrefs.set(ctx, "fr")
         ThemePrefs.set(ctx, SettingsEntity().theme)
         val seedEnabled = Providers.defaults().associate { it.id to it.enabled }
+        var nextChecked = repo.nextCheckedOrder()
         val toReset = providers.value.mapNotNull { p ->
             val defaultEnabled = seedEnabled[p.id] ?: return@mapNotNull null
-            if (p.enabled != defaultEnabled) p.copy(enabled = defaultEnabled) else null
+            when {
+                p.enabled == defaultEnabled -> null
+                becomesChecked(p.enabled, defaultEnabled) -> p.copy(enabled = true, checkedOrder = nextChecked++)
+                else -> p.copy(enabled = defaultEnabled)
+            }
         }
         if (toReset.isNotEmpty()) repo.providers.upsertAll(toReset)
     }
@@ -262,6 +273,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         val entries = _pendingProvidersImport.value ?: return@launch
         val current = providers.value.associateBy { it.id }
         var nextSort = (current.values.maxOfOrNull { it.sortOrder } ?: -1) + 1
+        var nextChecked = repo.nextCheckedOrder()
         val toUpsert = entries.map { e ->
             val existing = current[e.id]
             ProviderEntity(
@@ -271,6 +283,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 enabled = e.enabled, builtin = e.builtin,
                 sortOrder = existing?.sortOrder ?: nextSort++, folderId = existing?.folderId,
                 countryCode = FlagStore.normalize(e.countryCode) ?: existing?.countryCode,
+                checkedOrder = if (becomesChecked(existing?.enabled, e.enabled)) nextChecked++ else existing?.checkedOrder ?: 0,
             )
         }
         // Les drapeaux d'abord : la carte apparait ainsi avec le sien, plutot qu'avec une pastille vide

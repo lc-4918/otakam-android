@@ -1,5 +1,6 @@
 package com.otakam.app.ui.components.layermanager
 
+import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.map.compositeBasemapId
@@ -56,6 +57,8 @@ internal sealed interface LayerItem {
     val name: String
     val enabled: Boolean
     val sortOrder: Int
+    /** Le rang de cochage, qui range la page principale (cf. ProviderEntity.checkedOrder). */
+    val checkedOrder: Int
     /** L'identifiant que retient SettingsEntity.defaultBasemapId quand la carte est active. */
     val basemapId: String
 
@@ -64,6 +67,7 @@ internal sealed interface LayerItem {
         override val name get() = provider.name
         override val enabled get() = provider.enabled
         override val sortOrder get() = provider.sortOrder
+        override val checkedOrder get() = provider.checkedOrder
         override val basemapId get() = provider.id
     }
 
@@ -72,6 +76,7 @@ internal sealed interface LayerItem {
         override val name get() = composite.name
         override val enabled get() = composite.enabled
         override val sortOrder get() = composite.sortOrder
+        override val checkedOrder get() = composite.checkedOrder
         override val basemapId get() = compositeBasemapId(composite.id)
     }
 }
@@ -84,11 +89,29 @@ private fun LayerItem.typeRank(): Int = if (this is LayerItem.Provider) 0 else 1
 
 private val layerOrder = compareBy<LayerItem>({ it.sortOrder }, { it.typeRank() }, { it.key })
 
-/** La page principale : les cartes activees, relief excepte, dans l'ordre range au doigt. */
+private val LayerItem.isOtakam: Boolean
+    get() = this is LayerItem.Provider && provider.id == OtakamBasemap.PROVIDER_ID
+
+/**
+ * L'ordre de la page principale (choix de Luc, 2026-12-14) : le fond Otakam en tete s'il est actif, puis les
+ * cartes dans l'ordre ou on les a cochees, la premiere cochee en deuxieme. A rang de cochage egal (cartes du
+ * semis jamais recochees), l'ordre des pages de cartes departage.
+ */
+private val mainPageOrder = compareBy<LayerItem>({ !it.isOtakam }, { it.checkedOrder }).then(layerOrder)
+
+/** La page principale : les cartes activees, relief excepte, Otakam en tete puis dans l'ordre de cochage. */
 internal fun mainPageItems(providers: List<ProviderEntity>, composites: List<CompositeEntity>): List<LayerItem> =
     (providers.filter { it.enabled && !it.isRelief }.map { LayerItem.Provider(it) } +
         composites.filter { it.enabled }.map { LayerItem.Composite(it) })
-        .sortedWith(layerOrder)
+        .sortedWith(mainPageOrder)
+
+/**
+ * Une carte enregistree vient-elle d'etre cochee ? Alors elle prend le rang de cochage suivant et passe en
+ * dernier sur la page principale. Une carte deja active garde le sien, quoi qu'on y change d'autre.
+ *
+ * @param wasEnabled l'etat enregistre avant, ou null pour une carte nouvelle.
+ */
+internal fun becomesChecked(wasEnabled: Boolean?, isEnabled: Boolean): Boolean = isEnabled && wasEnabled != true
 
 /** Une carte nationale : celle qui porte un drapeau (cf. flagCodeFor). */
 internal fun isCountryMap(provider: ProviderEntity): Boolean = flagCodeFor(provider) != null

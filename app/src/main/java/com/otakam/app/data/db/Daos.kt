@@ -152,6 +152,10 @@ interface ProviderDao {
     @Delete suspend fun delete(p: ProviderEntity)
     @Query("UPDATE providers SET folderId=:folderId WHERE id=:id") suspend fun move(id: String, folderId: Long?)
     @Query("UPDATE providers SET sortOrder=:o WHERE id=:id") suspend fun setSort(id: String, o: Int)
+    @Query("UPDATE providers SET checkedOrder=:o WHERE id=:id") suspend fun setCheckedOrder(id: String, o: Int)
+    /** Le plus grand rang de cochage, fonds et composites confondus (cf. ProviderEntity.checkedOrder). */
+    @Query("SELECT MAX(m) FROM (SELECT MAX(checkedOrder) AS m FROM providers UNION ALL SELECT MAX(checkedOrder) FROM composites)")
+    suspend fun maxCheckedOrder(): Int?
 }
 
 @Dao
@@ -162,6 +166,8 @@ interface CompositeDao {
     @Delete suspend fun delete(c: CompositeEntity)
     @Query("UPDATE composites SET folderId=:folderId WHERE id=:id") suspend fun move(id: Long, folderId: Long?)
     @Query("UPDATE composites SET sortOrder=:o WHERE id=:id") suspend fun setSort(id: Long, o: Int)
+    @Query("UPDATE composites SET checkedOrder=:o WHERE id=:id") suspend fun setCheckedOrder(id: Long, o: Int)
+    @Query("SELECT * FROM composites WHERE id=:id") suspend fun byId(id: Long): CompositeEntity?
 }
 
 @Dao

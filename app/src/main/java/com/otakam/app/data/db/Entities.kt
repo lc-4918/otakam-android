@@ -138,6 +138,10 @@ data class ProviderEntity(
     // connait pas d'avance - importee d'un fichier de cartes. Null pour les cartes semees : leur drapeau vient
     // de leur identifiant (cf. flagCodeFor). Un drapeau non livre est telecharge (cf. FlagStore).
     val countryCode: String? = null,
+    // Rang de la carte sur la page principale du gestionnaire : l'ordre dans lequel on l'a cochee (choix de Luc,
+    // 2026-12-14). Pris au compteur commun aux fonds et aux composites a chaque activation (cf. nextCheckedOrder),
+    // reecrit par le glisser de la page principale. Le fond Otakam actif passe toujours en tete (cf. mainPageItems).
+    val checkedOrder: Int = 0,
 )
 
 /** Force par defaut de l'ombrage du relief (%). Le bouton de remise a zero de son reglage y revient. */
@@ -166,6 +170,10 @@ data class CompositeEntity(
     val enabled: Boolean = true,
     val sortOrder: Int = 0,
     val folderId: Long? = null,            // dossier dans le Basemap Control (basemap_folders)
+    // Rang de la carte sur la page principale du gestionnaire : l'ordre dans lequel on l'a cochee (choix de Luc,
+    // 2026-12-14). Pris au compteur commun aux fonds et aux composites a chaque activation (cf. nextCheckedOrder),
+    // reecrit par le glisser de la page principale. Le fond Otakam actif passe toujours en tete (cf. ProviderEntity).
+    val checkedOrder: Int = 0,
 )
 
 /** Réglages (une seule ligne, id = 0). */

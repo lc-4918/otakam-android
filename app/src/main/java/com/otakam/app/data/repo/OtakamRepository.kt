@@ -95,6 +95,9 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     /** Les ecritures dans les dossiers et les couches : toutes passent par la (dates et synchronisation). */
     val library = LibraryWrites(db)
     val providers = db.providers()
+
+    /** Le rang de cochage d'une carte qu'on active maintenant : apres toutes les autres (cf. ProviderEntity.checkedOrder). */
+    suspend fun nextCheckedOrder(): Int = (db.providers().maxCheckedOrder() ?: 0) + 1
     val composites = db.composites()
     val basemapFolders = db.basemapFolders()
     val settings = db.settings()
@@ -1055,6 +1058,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
                 transparent = false,
                 builtin = false,
                 sortOrder = MbtilesSortOrder,
+                checkedOrder = nextCheckedOrder(),
             )
             db.providers().upsert(prov)
             prov
@@ -1099,6 +1103,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
                         transparent = false,
                         builtin = false,
                         sortOrder = MbtilesSortOrder,
+                        checkedOrder = nextCheckedOrder(),
                     )
                     db.providers().upsert(prov)
                     // Miniatures (SPEC section 6) : best-effort et bornées, elles n'empêchent jamais le succès
