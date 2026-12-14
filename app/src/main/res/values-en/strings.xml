@@ -1003,4 +1003,19 @@
         <item quantity="one">Trial: %d day</item>
         <item quantity="other">Trial: %d days</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Otakam map offline (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, readable until %2$s</string>
+    <string name="otakam_zone_locked">%1$s, for subscribers only</string>
+    <string name="otakam_zone_delete">Delete</string>
+    <string name="otakam_zone_delete_title">Delete the area %1$s?</string>
+    <string name="otakam_zone_delete_text">This frees %1$s. To get it back, you will have to download it again.</string>
+    <string name="offline_config_otakam_too_large">Over 2 GB</string>
+    <string name="offline_config_otakam_estimate_failed">Unavailable</string>
+    <string name="offline_config_otakam_hint">The Otakam map downloads with all its detail, 2 GB at most per area. The area can be read while the trial or the subscription lasts. After that, it stays on the phone, locked, until you delete it, and opens again if you subscribe.</string>
+    <string name="offline_progress_otakam_success">Area \"%1$s\" downloaded for the Otakam map</string>
+    <string name="offline_progress_otakam_not_entitled">The Otakam map offline is for subscribers only.</string>
+    <string name="offline_progress_otakam_too_large">The area is over 2 GB: choose a smaller one.</string>
+    <string name="offline_progress_otakam_offline">No network: download interrupted.</string>
+    <string name="offline_progress_otakam_failed">Download interrupted.</string>
 </resources>

@@ -1003,4 +1003,19 @@
         <item quantity="one">Prova: %d giorno</item>
         <item quantity="other">Prova: %d giorni</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Mappa Otakam offline (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, leggibile fino al %2$s</string>
+    <string name="otakam_zone_locked">%1$s, riservata agli abbonati</string>
+    <string name="otakam_zone_delete">Elimina</string>
+    <string name="otakam_zone_delete_title">Eliminare la zona %1$s?</string>
+    <string name="otakam_zone_delete_text">Libera %1$s. Per riaverla, bisognerà scaricarla di nuovo.</string>
+    <string name="offline_config_otakam_too_large">Oltre 2 GB</string>
+    <string name="offline_config_otakam_estimate_failed">Non disponibile</string>
+    <string name="offline_config_otakam_hint">La mappa Otakam si scarica con tutto il suo dettaglio, al massimo 2 GB per zona. La zona si legge finché dura la prova o l\'abbonamento. Dopo, resta sul telefono, bloccata, finché non la elimini, e si riapre se ti abboni.</string>
+    <string name="offline_progress_otakam_success">Zona \"%1$s\" scaricata per la mappa Otakam</string>
+    <string name="offline_progress_otakam_not_entitled">La mappa Otakam offline è riservata agli abbonati.</string>
+    <string name="offline_progress_otakam_too_large">La zona supera 2 GB: scegline una più piccola.</string>
+    <string name="offline_progress_otakam_offline">Nessuna rete: download interrotto.</string>
+    <string name="offline_progress_otakam_failed">Download interrotto.</string>
 </resources>

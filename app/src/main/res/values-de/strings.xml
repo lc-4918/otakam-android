@@ -1003,4 +1003,19 @@
         <item quantity="one">Test: %d Tag</item>
         <item quantity="other">Test: %d Tage</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Otakam-Karte offline (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, lesbar bis %2$s</string>
+    <string name="otakam_zone_locked">%1$s, nur für Abonnenten</string>
+    <string name="otakam_zone_delete">Löschen</string>
+    <string name="otakam_zone_delete_title">Gebiet %1$s löschen?</string>
+    <string name="otakam_zone_delete_text">Dadurch werden %1$s frei. Um es wiederzubekommen, müssen Sie es erneut herunterladen.</string>
+    <string name="offline_config_otakam_too_large">Über 2 GB</string>
+    <string name="offline_config_otakam_estimate_failed">Nicht verfügbar</string>
+    <string name="offline_config_otakam_hint">Die Otakam-Karte wird mit allen Details heruntergeladen, höchstens 2 GB pro Gebiet. Das Gebiet ist lesbar, solange die Testphase oder das Abonnement läuft. Danach bleibt es gesperrt auf dem Telefon, bis Sie es löschen, und wird wieder lesbar, wenn Sie ein Abonnement abschließen.</string>
+    <string name="offline_progress_otakam_success">Gebiet \"%1$s\" für die Otakam-Karte heruntergeladen</string>
+    <string name="offline_progress_otakam_not_entitled">Die Otakam-Karte offline ist nur für Abonnenten.</string>
+    <string name="offline_progress_otakam_too_large">Das Gebiet ist größer als 2 GB: Wählen Sie ein kleineres.</string>
+    <string name="offline_progress_otakam_offline">Kein Netz: Download unterbrochen.</string>
+    <string name="offline_progress_otakam_failed">Download unterbrochen.</string>
 </resources>

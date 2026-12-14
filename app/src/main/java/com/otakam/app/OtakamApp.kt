@@ -33,6 +33,11 @@ import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.basemap.PlayIntegrityAttestor
 import com.otakam.app.basemap.PreferencesBasemapAccessStore
 import com.otakam.app.basemap.TileTokenInterceptor
+import com.otakam.app.basemap.offline.AndroidKeystoreVault
+import com.otakam.app.basemap.offline.OfflineTileInterceptor
+import com.otakam.app.basemap.offline.OfflineZoneDownloader
+import com.otakam.app.basemap.offline.OfflineZoneStore
+import com.otakam.app.basemap.offline.PublicFileCache
 import com.otakam.app.data.LocalePrefs
 import com.otakam.app.data.repo.LocalImagePath
 import com.otakam.app.data.repo.OtakamRepository
@@ -135,6 +140,33 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
             deviceId = { DeviceIdentity.of(this) },
             session = { accountSession.currentSession()?.first },
             attestor = PlayIntegrityAttestor(this, BuildConfig.PLAY_INTEGRITY_PROJECT_NUMBER),
+            offlineZones = offlineZones,
+        )
+    }
+
+    /**
+     * Les zones hors ligne du fond Otakam (TL-16) : tuiles chiffrees, cle enveloppee par le Keystore jusqu'a la
+     * fin du droit.
+     */
+    val offlineZones: OfflineZoneStore by lazy {
+        OfflineZoneStore(java.io.File(filesDir, "otakam_offline"), AndroidKeystoreVault())
+    }
+
+    /** Les TileJSON du fond et les polices de la carte, gardes pour le hors ligne. */
+    val mapPublicCopies: PublicFileCache by lazy { PublicFileCache(java.io.File(filesDir, "map_public_copies")) }
+
+    /** Le telechargement des zones du fond Otakam ; les fichiers publics passent par le client de la carte. */
+    val offlineZoneDownloader: OfflineZoneDownloader by lazy {
+        OfflineZoneDownloader(
+            serverUrl = BuildConfig.OTAKAM_SERVER_URL,
+            token = { basemapAccess.currentToken() },
+            zoneGrant = { basemapAccess.zoneGrant(it) },
+            store = offlineZones,
+            prefetch = { url ->
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    mapHttpClient.newCall(okhttp3.Request.Builder().url(url).build()).execute().close()
+                }
+            },
         )
     }
 
@@ -204,18 +236,22 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     /** Init du SDK carte. Separe et ouverte : voir la note de classe. */
     protected open fun initMapEngine() {
         MapLibre.getInstance(this)
-        HttpRequestUtil.setOkHttpClient(mapHttpClient())
+        HttpRequestUtil.setOkHttpClient(mapHttpClient)
     }
 
     /**
-     * Le client HTTP de la carte : celui de MapLibre (vingt requetes au plus par serveur), plus le jeton du fond
-     * Otakam sur ses seules archives de tuiles.
+     * Le client HTTP de la carte : celui de MapLibre (vingt requetes au plus par serveur), plus les zones hors
+     * ligne du fond Otakam et son jeton sur ses seules tuiles.
      */
-    private fun mapHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    private val mapHttpClient: OkHttpClient by lazy { buildMapHttpClient() }
+
+    private fun buildMapHttpClient(): OkHttpClient = OkHttpClient.Builder()
         .dispatcher(Dispatcher().apply { maxRequestsPerHost = 20 })
+        // Avant le jeton : une tuile d'une zone hors ligne ne part pas sur le reseau.
+        .addInterceptor(OfflineTileInterceptor(offlineZones, mapPublicCopies))
         .addInterceptor(
             TileTokenInterceptor(
-                OtakamBasemap.tilesPrefix(BuildConfig.OTAKAM_SERVER_URL),
+                OtakamBasemap.tokenPrefixes(BuildConfig.OTAKAM_SERVER_URL),
                 token = { basemapAccess.currentToken() },
                 onRefused = { basemapAccess.onTileRefused(it) },
             ),

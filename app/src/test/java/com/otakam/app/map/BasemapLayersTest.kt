@@ -79,20 +79,30 @@ class BasemapLayersTest {
         assertEquals("""["==",["get","a"],1]""", basemap.layers.single().filter)
     }
 
-    @Test fun `un relief PMTiles en terrarium devient une liste de tuiles qui garde son encodage`() {
+    @Test fun `le fond Otakam se lit tuile par tuile, le relief garde son encodage`() {
         val style = """{"version":8,"sources":{
-            "terrain":{"type":"raster-dem","url":"pmtiles://https://otakam.com/fond/tiles/terrain.pmtiles","encoding":"terrarium","tileSize":256,"maxzoom":10},
-            "courbes":{"type":"vector","url":"pmtiles://https://otakam.com/fond/tiles/courbes.pmtiles","minzoom":11}},
+            "terrain":{"type":"raster-dem","url":"pmtiles://https://otakam.com/fond/tiles/terrain-europe-20261213.pmtiles","encoding":"terrarium","tileSize":256,"maxzoom":10},
+            "courbes":{"type":"vector","url":"pmtiles://https://otakam.com/fond/tiles/contours-europe-20261214.pmtiles","minzoom":11}},
             "layers":[]}"""
         val sources = BasemapLayers.parse(style).sources.associateBy { it.id }
         val terrain = sources.getValue("terrain")
         assertEquals(null, terrain.url)
-        // L'adresse de l'archive sert de modele : le moteur PMTiles prend les coordonnees a part.
-        assertEquals(listOf("pmtiles://https://otakam.com/fond/tiles/terrain.pmtiles"), terrain.tiles)
+        // Une liste de tuiles : seul moyen de passer l'encodage a MapLibre Android.
+        assertEquals(listOf("https://otakam.com/fond/xyz/terrain-europe-20261213/{z}/{x}/{y}.png"), terrain.tiles)
         assertEquals("terrarium", terrain.encoding)
         assertEquals(256, terrain.tileSize)
         assertEquals(10f, terrain.maxZoom)
-        // Une source vectorielle garde son adresse : son TileJSON vient de l'archive.
-        assertEquals("pmtiles://https://otakam.com/fond/tiles/courbes.pmtiles", sources.getValue("courbes").url)
+        // Une source vectorielle prend le TileJSON de l'archive.
+        assertEquals("https://otakam.com/fond/xyz/contours-europe-20261214.json", sources.getValue("courbes").url)
+        assertEquals(11f, sources.getValue("courbes").minZoom)
+    }
+
+    @Test fun `un autre relief PMTiles garde l'adresse de son archive comme modele`() {
+        val style = """{"version":8,"sources":{
+            "terrain":{"type":"raster-dem","url":"pmtiles://https://example.org/dem.pmtiles","encoding":"terrarium","tileSize":256}},
+            "layers":[]}"""
+        val terrain = BasemapLayers.parse(style).sources.single()
+        assertEquals(listOf("pmtiles://https://example.org/dem.pmtiles"), terrain.tiles)
+        assertEquals(null, terrain.url)
     }
 }

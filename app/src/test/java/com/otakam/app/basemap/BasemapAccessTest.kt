@@ -194,4 +194,43 @@ class BasemapAccessTest {
         assertNull(state.trialDaysLeft(now + 7 * day))
         assertNull(BasemapAccessState(BasemapRight.PREMIUM, null, false).trialDaysLeft(now))
     }
+
+    /** Les zones du telephone, vues du droit : ce qui est demande et ce qui est renouvele. */
+    private class Zones(val ids: MutableList<String>) : OfflineZoneKeys {
+        val renewed = mutableListOf<Pair<Map<String, ByteArray>, Long>>()
+        override fun zoneIds() = ids.toList()
+        override fun renew(keys: Map<String, ByteArray>, validUntilMs: Long) {
+            renewed += keys to validUntilMs
+        }
+    }
+
+    @Test fun `zone keys come with each token and are renewed until the end of the right`() = runBlocking {
+        val zones = Zones(mutableListOf("0f8fad5b-d9cb-469f-a165-70867728950e"))
+        val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 1 })
+        session = "session-1"
+        server.reply = { request ->
+            when {
+                request.url.endsWith("/status") -> grant("PREMIUM", null, true)
+                else -> HttpResponse(200, emptyMap(), """{"access":"PREMIUM","until":"${iso(now + 30 * day)}",""" +
+                    """"trialAvailable":true,"token":"jeton-1","tokenExpiresAt":"${iso(now + 6 * hour)}",""" +
+                    """"zoneKeys":{"0f8fad5b-d9cb-469f-a165-70867728950e":"$key","7c9e6679-7425-40de-944b-e07fc1f90ae7":"$key"}}""")
+            }
+        }
+        val access = BasemapAccess(
+            api = BasemapAccessApi("https://otakam.test", "0.53.0", server), store = store,
+            deviceId = { "3f2a9c41d07be5a8" }, session = { session }, attestor = { integrityToken },
+            offlineZones = zones, nowMs = { clock }, io = Dispatchers.Unconfined,
+        )
+        access.refresh()
+        val tokenRequest = server.requests.last { it.url.endsWith("/token") }
+        assertTrue(tokenRequest.body!!.contains(""""zoneIds":["0f8fad5b-d9cb-469f-a165-70867728950e"]"""))
+        assertEquals(now + 30 * day, zones.renewed.single().second)
+        assertEquals(32, zones.renewed.single().first.getValue("0f8fad5b-d9cb-469f-a165-70867728950e").size)
+
+        // Une zone neuve : sa cle est demandee avec un jeton neuf.
+        val grant = access.zoneGrant("7c9e6679-7425-40de-944b-e07fc1f90ae7")!!
+        assertEquals(32, grant.key.size)
+        assertEquals(now + 30 * day, grant.validUntilMs)
+        assertTrue(server.requests.last().body!!.contains("7c9e6679-7425-40de-944b-e07fc1f90ae7"))
+    }
 }

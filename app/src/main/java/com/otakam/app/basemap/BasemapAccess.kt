@@ -64,6 +64,18 @@ enum class TrialOutcome {
     FAILED,
 }
 
+/**
+ * Les zones hors ligne du fond (TL-16), vues du droit : leurs identifiants, pour en demander les cles avec chaque
+ * jeton, et le renouvellement de ces cles jusqu'a la nouvelle fin du droit.
+ */
+interface OfflineZoneKeys {
+    fun zoneIds(): List<String>
+    fun renew(keys: Map<String, ByteArray>, validUntilMs: Long)
+}
+
+/** La cle d'une zone hors ligne neuve, et jusqu'a quand elle vaut. */
+class ZoneGrant(val key: ByteArray, val validUntilMs: Long)
+
 /** L'attestation de l'application authentique : le jeton de Google pour ce defi, ou null s'il n'a pas pu etre obtenu. */
 fun interface IntegrityAttestor {
     suspend fun attest(nonce: String): String?
@@ -86,6 +98,8 @@ class BasemapAccess(
     /** La session du compte connecte, ou null. */
     private val session: () -> String?,
     private val attestor: IntegrityAttestor,
+    /** Les zones hors ligne ; null sans hors ligne (tests). */
+    private val offlineZones: OfflineZoneKeys? = null,
     private val nowMs: () -> Long = System::currentTimeMillis,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -126,7 +140,7 @@ class BasemapAccess(
                 ApiResult.Offline -> return@withLock TrialOutcome.OFFLINE
                 is ApiResult.Refused -> return@withLock TrialOutcome.FAILED
             }
-            when (val answer = api.startTrial(device, nonce, attestor.attest(nonce), session())) {
+            when (val answer = api.startTrial(device, nonce, attestor.attest(nonce), session(), zoneIds())) {
                 is ApiResult.Success -> {
                     apply(answer.value)
                     TrialOutcome.STARTED
@@ -206,8 +220,24 @@ class BasemapAccess(
         fetchToken()
     }
 
+    /**
+     * La cle d'une zone hors ligne neuve [zoneId], demandee avec un jeton neuf ; null sans droit ou sans reseau.
+     * La zone n'existe pas encore sur le telephone : elle est ajoutee a la demande.
+     */
+    suspend fun zoneGrant(zoneId: String): ZoneGrant? = withContext(io) {
+        mutex.withLock {
+            if (!state.value.entitledAt(nowMs())) return@withLock null
+            var granted: ZoneGrant? = null
+            fetchToken(extraZone = zoneId) { grant ->
+                val key = grant.zoneKeys[zoneId]?.let(::decodeKey) ?: return@fetchToken
+                granted = ZoneGrant(key, zoneValidity(epochMs(grant.until)))
+            }
+            granted
+        }
+    }
+
     /** Vrai si un jeton neuf est arrive. L'essai exige une attestation fraiche ; un compte premium s'en passe. */
-    private suspend fun fetchToken(): Boolean {
+    private suspend fun fetchToken(extraZone: String? = null, onGrant: (AccessGrant) -> Unit = {}): Boolean {
         val device = deviceId()
         var nonce: String? = null
         var integrity: String? = null
@@ -215,9 +245,10 @@ class BasemapAccess(
             nonce = (api.challenge(device) as? ApiResult.Success)?.value ?: return false
             integrity = attestor.attest(nonce)
         }
-        return when (val answer = api.token(device, nonce, integrity, session())) {
+        return when (val answer = api.token(device, nonce, integrity, session(), zoneIds() + listOfNotNull(extraZone))) {
             is ApiResult.Success -> {
                 apply(answer.value)
+                onGrant(answer.value)
                 true
             }
             is ApiResult.Refused -> {
@@ -231,9 +262,24 @@ class BasemapAccess(
         }
     }
 
+    private fun zoneIds(): List<String> = offlineZones?.zoneIds().orEmpty()
+
+    /** Jusqu'a quand une cle de zone vaut : la fin du droit, ou un mois pour un droit sans fin connue. */
+    private fun zoneValidity(untilMs: Long?): Long = untilMs ?: (nowMs() + OPEN_RIGHT_ZONE_MS)
+
+    private fun decodeKey(base64: String): ByteArray? = try {
+        java.util.Base64.getDecoder().decode(base64)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
     private fun apply(grant: AccessGrant) {
         val right = BasemapRight.entries.firstOrNull { it.name == grant.access } ?: BasemapRight.NONE
         mutableState.update { it.copy(right = right, untilMs = epochMs(grant.until), trialAvailable = grant.trialAvailable) }
+        if (right != BasemapRight.NONE && grant.zoneKeys.isNotEmpty()) {
+            val keys = grant.zoneKeys.mapNotNull { (id, key) -> decodeKey(key)?.let { id to it } }.toMap()
+            runCatching { offlineZones?.renew(keys, zoneValidity(epochMs(grant.until))) }
+        }
         if (grant.token != null) {
             token = grant.token
             tokenExpiresAtMs = epochMs(grant.tokenExpiresAt) ?: 0
@@ -265,5 +311,7 @@ class BasemapAccess(
         const val RENEW_BEFORE_MS = 30L * 60 * 1000
         const val CHECK_INTERVAL_MS = 5L * 60 * 1000
         const val REFUSAL_PAUSE_MS = 30_000L
+        /** Un droit sans fin connue (compte premium sans echeance) : une zone se lit un mois sans repasser en ligne. */
+        const val OPEN_RIGHT_ZONE_MS = 30L * 24 * 3600 * 1000
     }
 }

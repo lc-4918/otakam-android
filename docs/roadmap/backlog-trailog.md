@@ -137,6 +137,7 @@ Rappel : l'idee d'un calcul d'itineraire graphique est abandonnee (decision de L
 - Decision de Luc (08/12/2026) : passe apres fevrier, le fond etant reserve aux abonnes. A faire avant TL-33, et avant TI-17 (16/08/2027). 8 h liberees en fevrier avec TM-14.
 - Modele payant (maquette du 08/12/2026) : la version hors ligne du fond Tunturo et des courbes est comprise dans l'abonnement (TL-33).
 - Depend de : TM-8.
+- 2026-12-14, code (serveur non deploye) : zones chiffrees sur le telephone. Decisions de Luc : fond en ligne sur des adresses {z}/{x}/{y} (/fond/xyz/, Caddy pmtiles_proxy), zone de 2 Go au plus avec le poids exact donne par le serveur avant le telechargement, niveaux jusqu'a 14 et agrandis au-dela, a la fin du droit les zones restent verrouillees sur le telephone ("Reserve aux abonnes"), effacables, avec la place occupee. Tuiles chiffrees en AES-GCM, cle de zone derivee par le serveur et gardee par le Keystore Android jusqu'a la fin du droit. A verifier sur appareil apres le deploiement du serveur.
 
 ### TL-17 Envoi du fond Trailmap a la montre
 - Cote Trailog de TM-7 et TM-9 ; story aussi dans le backlog Trailog Montre.

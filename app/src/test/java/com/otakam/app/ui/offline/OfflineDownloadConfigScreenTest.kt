@@ -198,4 +198,42 @@ class OfflineDownloadConfigScreenTest {
         ecran(trace, pois = true)
         compose.onNodeWithText(ctx.getString(R.string.offline_config_label_size)).assertIsDisplayed()
     }
+
+    private fun otakamScreen(result: com.otakam.app.basemap.offline.ZoneResult<com.otakam.app.basemap.offline.ZoneEstimate>,
+                             onDownload: (com.otakam.app.map.offline.OfflineDownloadRequest) -> Unit = {}) =
+        compose.setContent {
+            OfflineDownloadConfigScreen(
+                bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
+                styleJson = null, onDismiss = {}, onDownload = onDownload,
+                corridorPoints = trace, corridorName = "GR 9", overview = { _, _, _, _ -> },
+                otakamEstimate = { result },
+            )
+        }
+
+    /** Le fond Otakam : le poids dit par le serveur, sans curseur de zoom ni largeur de couloir. */
+    @Test fun `the Otakam map shows the server size without zoom or width`() {
+        val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
+        otakamScreen(com.otakam.app.basemap.offline.ZoneResult.Done(
+            com.otakam.app.basemap.offline.ZoneEstimate(tiles = 1200, bytes = 52_428_800, maxBytes = 2L shl 30),
+        )) { requests += it }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        compose.onNodeWithTag("offline_zoom").assertDoesNotExist()
+        compose.onNodeWithTag("offline_width").assertDoesNotExist()
+        compose.onNodeWithText(com.otakam.app.map.offline.TileMath.formatSize(52_428_800)).assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.offline_action_download)).performClick()
+        assertEquals(1, requests.size)
+    }
+
+    @Test fun `an Otakam area over 2 GB cannot be downloaded`() {
+        val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
+        otakamScreen(com.otakam.app.basemap.offline.ZoneResult.Done(
+            com.otakam.app.basemap.offline.ZoneEstimate(tiles = 9_000_000, bytes = 3L shl 30, maxBytes = 2L shl 30),
+        )) { requests += it }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        compose.onNodeWithText(ctx.getString(R.string.offline_config_otakam_too_large)).assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.offline_action_download)).performClick()
+        assertTrue(requests.isEmpty())
+    }
 }

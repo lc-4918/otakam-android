@@ -1,5 +1,6 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.basemap.offline.ZoneFailure
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
 import androidx.compose.foundation.background
@@ -71,7 +72,10 @@ fun OfflineDownloadCard(
                         Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(28.dp))
                     },
-                    message = stringResource(R.string.offline_progress_success, state.name),
+                    message = stringResource(
+                        if (state.otakamZone) R.string.offline_progress_otakam_success else R.string.offline_progress_success,
+                        state.name,
+                    ),
                     // Le sort des points d'interet, quand on a demande a les emporter : leur nombre, ou
                     // l'aveu que le service n'a pas repondu. La carte, elle, est bien la - d'ou une ligne
                     // sous le succes plutot qu'un message d'erreur qui ferait douter de tout.
@@ -86,7 +90,16 @@ fun OfflineDownloadCard(
                         Icon(Icons.Filled.ErrorOutline, null, tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(28.dp))
                     },
-                    message = stringResource(R.string.offline_progress_error, state.failed),
+                    message = if (state.otakamZone) {
+                        stringResource(when (state.otakamFailure) {
+                            ZoneFailure.NOT_ENTITLED -> R.string.offline_progress_otakam_not_entitled
+                            ZoneFailure.TOO_LARGE -> R.string.offline_progress_otakam_too_large
+                            ZoneFailure.OFFLINE -> R.string.offline_progress_otakam_offline
+                            else -> R.string.offline_progress_otakam_failed
+                        })
+                    } else {
+                        stringResource(R.string.offline_progress_error, state.failed)
+                    },
                     onClose = onClose,
                 )
             }

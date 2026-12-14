@@ -1,5 +1,6 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.map.compositeIdFromBasemapId
@@ -8,15 +9,20 @@ import com.otakam.app.map.offline.BulkDownloadPolicy
 /**
  * Le fond par defaut peut-il etre telecharge pour le hors-ligne.
  *
- * Seulement un fond EN LIGNE standard : ni composite, ni MBTiles - deja sur le telephone -, ni relief. Ni
+ * Seulement un fond EN LIGNE standard : ni composite, ni MBTiles - deja sur le telephone -, ni relief. Le fond
+ * Otakam, pendant le droit seulement : ses zones sont chiffrees et lisibles jusqu'a la fin du droit. Ni
  * OpenStreetMap (tile.openstreetmap.org), dont la politique d'usage interdit le telechargement en masse et
  * renvoie des tuiles "access blocked".
  *
  * Partagee par les deux entrees du telechargement : la zone, depuis les reglages, et la trace, depuis son
  * menu dans le menu lateral.
  */
-fun offlineDownloadAvailable(defaultBasemapId: String, providers: List<ProviderEntity>): Boolean =
-    compositeIdFromBasemapId(defaultBasemapId) == null &&
+fun offlineDownloadAvailable(
+    defaultBasemapId: String, providers: List<ProviderEntity>, otakamEntitled: Boolean = false,
+): Boolean =
+    // Le fond Otakam : ses zones chiffrees, pour qui a le droit (TL-16), et non un MBTiles en clair.
+    if (defaultBasemapId == OtakamBasemap.PROVIDER_ID) otakamEntitled
+    else compositeIdFromBasemapId(defaultBasemapId) == null &&
         providers.firstOrNull { it.id == defaultBasemapId }?.let {
             it.type != "MBTILES" && it.type != "DEM" && !BulkDownloadPolicy.forbids(it)
         } == true

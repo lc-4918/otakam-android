@@ -1,5 +1,6 @@
 package com.otakam.app.map
 
+import com.otakam.app.basemap.OtakamTileUrls
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -52,7 +53,7 @@ data class BasemapLayers(
 
         /** L'adresse des polices ne se change plus une fois le style charge : celle d'OpenFreeMap, seul fond
          *  vectoriel livre. Rien n'est telecharge tant qu'aucune couche n'ecrit de texte. */
-        private const val GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
+        const val GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
 
         /**
          * Sans couche de fond, MapLibre laisse son canevas nu, donc NOIR, partout où une tuile manque : hors
@@ -105,11 +106,21 @@ data class BasemapLayers(
             val encoding = json.text("encoding")
             var url = json.text("url")
             var tileUrls = (0 until tiles.length()).map { tiles.getString(it) }
-            // Un relief PMTiles en "terrarium" (celui du fond Otakam) : MapLibre Android ne prend l'encodage qu'avec
-            // une liste de tuiles, pas avec une adresse de TileJSON. Lu par l'adresse, il etait decode comme du
-            // Mapbox, avec des pentes fausses. L'adresse de l'archive sert de modele : le moteur PMTiles prend les
-            // coordonnees de la tuile a part (pas de {z}/{x}/{y}, qui partirait en HTTP simple).
-            if (type == "raster-dem" && encoding != null && url != null && url.startsWith(PMTILES_SCHEME) && tileUrls.isEmpty()) {
+            val otakamArchive = OtakamTileUrls.archiveOf(url)
+            if (otakamArchive != null && tileUrls.isEmpty()) {
+                // Le fond Otakam se lit tuile par tuile (TL-16), pour que ses zones hors ligne repondent a la place
+                // du reseau. Une source vectorielle prend le TileJSON de l'archive (niveaux, emprise, modele). Un
+                // relief garde une liste de tuiles : MapLibre Android ne prend l'encodage "terrarium" qu'avec elle,
+                // lu par un TileJSON il etait decode comme du Mapbox, avec des pentes fausses.
+                if (type == "raster-dem") {
+                    tileUrls = listOf(otakamArchive.tiles(OtakamTileUrls.DEM_EXTENSION))
+                    url = null
+                } else {
+                    url = otakamArchive.tileJson
+                }
+            } else if (type == "raster-dem" && encoding != null && url != null && url.startsWith(PMTILES_SCHEME) && tileUrls.isEmpty()) {
+                // Un autre relief PMTiles en "terrarium" : l'adresse de l'archive sert de modele, le moteur PMTiles
+                // prend les coordonnees de la tuile a part (pas de {z}/{x}/{y}, qui partirait en HTTP simple).
                 tileUrls = listOf(url)
                 url = null
             }

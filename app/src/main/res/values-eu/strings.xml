@@ -1003,4 +1003,19 @@
         <item quantity="one">Proba: egun %d</item>
         <item quantity="other">Proba: %d egun</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Otakam mapa lineaz kanpo (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, irakurgarri %2$s arte</string>
+    <string name="otakam_zone_locked">%1$s, harpidedunentzat soilik</string>
+    <string name="otakam_zone_delete">Ezabatu</string>
+    <string name="otakam_zone_delete_title">%1$s eremua ezabatu?</string>
+    <string name="otakam_zone_delete_text">%1$s askatzen ditu. Berreskuratzeko, berriro deskargatu beharko da.</string>
+    <string name="offline_config_otakam_too_large">2 GB baino gehiago</string>
+    <string name="offline_config_otakam_estimate_failed">Ez dago erabilgarri</string>
+    <string name="offline_config_otakam_hint">Otakam mapa xehetasun guztiekin deskargatzen da, gehienez 2 GB eremu bakoitzeko. Eremua irakur daiteke proba edo harpidetza dirauen bitartean. Gero, telefonoan geratzen da, blokeatuta, ezabatu arte, eta berriro irekitzen da harpidetzen bazara.</string>
+    <string name="offline_progress_otakam_success">\"%1$s\" eremua Otakam maparako deskargatuta</string>
+    <string name="offline_progress_otakam_not_entitled">Otakam mapa lineaz kanpo harpidedunentzat da soilik.</string>
+    <string name="offline_progress_otakam_too_large">Eremuak 2 GB gainditzen ditu: aukeratu txikiago bat.</string>
+    <string name="offline_progress_otakam_offline">Sarerik ez: deskarga eten da.</string>
+    <string name="offline_progress_otakam_failed">Deskarga eten da.</string>
 </resources>

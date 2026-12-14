@@ -19,7 +19,7 @@ class TileTokenInterceptorTest {
     private var token: String? = "jeton-1"
 
     private val client = OkHttpClient.Builder()
-        .addInterceptor(TileTokenInterceptor(OtakamBasemap.tilesPrefix("https://otakam.com"), { token }, { refused += it }))
+        .addInterceptor(TileTokenInterceptor(OtakamBasemap.tokenPrefixes("https://otakam.com"), { token }, { refused += it }))
         // Le "reseau" du test : il note la requete et rend la reponse preparee.
         .addInterceptor { chain ->
             seen += chain.request()
@@ -32,11 +32,13 @@ class TileTokenInterceptorTest {
 
     @Test fun `the token goes only with the basemap tile archives`() {
         get("https://otakam.com/fond/tiles/openmaptiles-france-border-20261213.pmtiles")
+        get("https://otakam.com/fond/xyz/openmaptiles-france-border-20261213/14/8529/5974.mvt")
+        get("https://otakam.com/fond/xyz/openmaptiles-france-border-20261213.json")
         get("https://otakam.com/fond/style/basemap-fr.json")
         get("https://tile.openstreetmap.org/1/0/0.png")
         get("https://evil.example/fond/tiles/x.pmtiles?https://otakam.com/fond/tiles/")
-        assertEquals("Bearer jeton-1", seen[0].header("Authorization"))
-        seen.drop(1).forEach { assertNull(it.url.toString(), it.header("Authorization")) }
+        seen.take(3).forEach { assertEquals("Bearer jeton-1", it.header("Authorization")) }
+        seen.drop(3).forEach { assertNull(it.url.toString(), it.header("Authorization")) }
     }
 
     @Test fun `without a token the request goes as it is`() {

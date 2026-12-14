@@ -29,6 +29,12 @@ object OtakamBasemap {
     /** Le debut de l'adresse des archives de tuiles, sous [serverUrl]. */
     fun tilesPrefix(serverUrl: String): String = "${serverUrl.trimEnd('/')}/fond/tiles/"
 
+    /** Le debut de l'adresse du fond tuile par tuile et de ses TileJSON (TL-16, cf. [OtakamTileUrls]). */
+    fun xyzPrefix(serverUrl: String): String = "${serverUrl.trimEnd('/')}/fond/xyz/"
+
+    /** Les adresses qui recoivent le jeton de tuiles. */
+    fun tokenPrefixes(serverUrl: String): List<String> = listOf(tilesPrefix(serverUrl), xyzPrefix(serverUrl))
+
     /** Les langues dans lesquelles le style est publie (cf. otakam-web, export-style.mjs). */
     private val styleLanguages = setOf("fr", "en", "de", "es", "it")
 

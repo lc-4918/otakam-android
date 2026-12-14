@@ -1006,4 +1006,19 @@
         <item quantity="one">Essai : %d jour</item>
         <item quantity="other">Essai : %d jours</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Fond Otakam hors ligne (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, lisible jusqu\'au %2$s</string>
+    <string name="otakam_zone_locked">%1$s, réservé aux abonnés</string>
+    <string name="otakam_zone_delete">Effacer</string>
+    <string name="otakam_zone_delete_title">Effacer la zone %1$s ?</string>
+    <string name="otakam_zone_delete_text">Elle libère %1$s. Pour la retrouver, il faudra la télécharger de nouveau.</string>
+    <string name="offline_config_otakam_too_large">Plus de 2 Go</string>
+    <string name="offline_config_otakam_estimate_failed">Indisponible</string>
+    <string name="offline_config_otakam_hint">Le fond Otakam se télécharge avec tout son détail, 2 Go au plus par zone. La zone se lit tant que dure l\'essai ou l\'abonnement. Ensuite, elle reste sur le téléphone, verrouillée, jusqu\'à ce que vous l\'effaciez, et se rouvre si vous vous abonnez.</string>
+    <string name="offline_progress_otakam_success">Zone \"%1$s\" téléchargée pour le fond Otakam</string>
+    <string name="offline_progress_otakam_not_entitled">Le fond Otakam hors ligne est réservé aux abonnés.</string>
+    <string name="offline_progress_otakam_too_large">La zone dépasse 2 Go : choisissez-en une plus petite.</string>
+    <string name="offline_progress_otakam_offline">Pas de réseau : téléchargement interrompu.</string>
+    <string name="offline_progress_otakam_failed">Téléchargement interrompu.</string>
 </resources>

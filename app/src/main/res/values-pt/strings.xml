@@ -1003,4 +1003,19 @@
         <item quantity="one">Experiência: %d dia</item>
         <item quantity="other">Experiência: %d dias</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Mapa Otakam offline (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, legível até %2$s</string>
+    <string name="otakam_zone_locked">%1$s, reservado aos assinantes</string>
+    <string name="otakam_zone_delete">Apagar</string>
+    <string name="otakam_zone_delete_title">Apagar a zona %1$s?</string>
+    <string name="otakam_zone_delete_text">Liberta %1$s. Para a recuperar, será preciso descarregá-la de novo.</string>
+    <string name="offline_config_otakam_too_large">Mais de 2 GB</string>
+    <string name="offline_config_otakam_estimate_failed">Indisponível</string>
+    <string name="offline_config_otakam_hint">O mapa Otakam descarrega-se com todo o seu detalhe, 2 GB no máximo por zona. A zona pode ser lida enquanto durar o teste ou a assinatura. Depois, fica no telemóvel, bloqueada, até a apagar, e volta a abrir-se se fizer uma assinatura.</string>
+    <string name="offline_progress_otakam_success">Zona \"%1$s\" descarregada para o mapa Otakam</string>
+    <string name="offline_progress_otakam_not_entitled">O mapa Otakam offline está reservado aos assinantes.</string>
+    <string name="offline_progress_otakam_too_large">A zona ultrapassa 2 GB: escolha uma mais pequena.</string>
+    <string name="offline_progress_otakam_offline">Sem rede: transferência interrompida.</string>
+    <string name="offline_progress_otakam_failed">Transferência interrompida.</string>
 </resources>

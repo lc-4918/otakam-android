@@ -34,10 +34,18 @@ data class OfflineDownloadState(
      * sans se transformer en erreur.
      */
     val pinnedPois: Int? = null,
+    /**
+     * Une zone du fond Otakam (TL-16) : chiffree au fil de l'eau, elle n'a ni ecriture d'un MBTiles ni
+     * miniatures, et ne devient pas une couche.
+     */
+    val otakamZone: Boolean = false,
+    /** Pourquoi une zone du fond Otakam a echoue, pour le dire (null : elle n'a pas echoue). */
+    val otakamFailure: com.otakam.app.basemap.offline.ZoneFailure? = null,
 ) {
     /** Les etapes qui suivent les tuiles, dans l'ordre ou elles s'enchainent. */
     val stagesAfterTiles: List<OfflineStage>
-        get() = listOfNotNull(OfflineStage.WRITING, OfflineStage.THUMBNAILS, OfflineStage.POIS.takeIf { withPois })
+        get() = if (otakamZone) listOfNotNull(OfflineStage.POIS.takeIf { withPois })
+            else listOfNotNull(OfflineStage.WRITING, OfflineStage.THUMBNAILS, OfflineStage.POIS.takeIf { withPois })
 
     /** Tuiles traitées (réussies + échouées) sur le total, en pourcentage borné [0, 100]. */
     val percent: Int get() = if (total <= 0) 0 else ((done + failed) * 100 / total).coerceIn(0, 100)

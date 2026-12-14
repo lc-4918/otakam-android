@@ -1,5 +1,6 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.basemap.OtakamBasemap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,6 +56,7 @@ internal fun BoxScope.OfflineFlowUi(
             styleJson = styleJson,
             poiAvailable = poiAvailable,
             onDismiss = { if (offline.finishConfig()) onReturnToLibrary() },
+            otakamEstimate = if (currentProvider?.id == OtakamBasemap.PROVIDER_ID) vm::estimateOtakamZone else null,
             onDownload = { request ->
                 // Domaine B : lance le moteur, puis revient à la carte ou la popup de progression
                 // (observée via vm.offlineDownload) prend le relais.

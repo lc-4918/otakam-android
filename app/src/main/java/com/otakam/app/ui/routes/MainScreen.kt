@@ -112,6 +112,7 @@ import com.otakam.app.ui.components.BusySpinner
 import com.otakam.app.ui.components.layermanager.LayerManagerActions
 import com.otakam.app.ui.components.layermanager.LayerManagerPanel
 import com.otakam.app.ui.components.layermanager.LayerManagerSettings
+import com.otakam.app.ui.components.layermanager.OtakamZoneItem
 import com.otakam.app.ui.settings.SettingsViewModel
 import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.MapLibreSurface
@@ -201,7 +202,9 @@ fun MainScreen(
     val insets = remember { MapInsetsState() }
     // Le telechargement pour le hors-ligne n'est propose que pour un fond qui s'y prete (cf.
     // offlineDownloadAvailable) : le menu d'une trace n'offre "Telecharger la carte" qu'a cette condition.
-    val offlineButtonVisible = offlineDownloadAvailable(settings.defaultBasemapId, providers)
+    val otakamEntitled = vm.basemapAccessState.collectAsState().value.entitledAt(System.currentTimeMillis())
+    val offlineButtonVisible = offlineDownloadAvailable(settings.defaultBasemapId, providers, otakamEntitled)
+    val otakamZones by vm.otakamZones.collectAsState()
     // Ce qu'on repond quand le fond affiche ne se telecharge pas : on le NOMME, l'utilisateur en ayant
     // souvent plusieurs et venant peut-etre d'en changer.
     val nomFond = basemapLabel(settings.defaultBasemapId, providers, composites)
@@ -277,6 +280,7 @@ fun MainScreen(
                 chromeState.basemapControlOpen = false
                 offline.startDrawing(fromLibrary = true) { vm.closeProfile() }
             },
+            onDeleteOtakamZone = { vm.deleteOtakamZone(it) },
         )
     }
 
@@ -1832,6 +1836,10 @@ fun MainScreen(
                             catalogGrid = settings.layerManagerCatalogGrid,
                             reliefOn = settings.hillshadeOn,
                             basemapCaptions = mapOf(OtakamBasemap.PROVIDER_ID to otakamCaptionText),
+                            otakamEntitled = otakamEntitled,
+                            otakamZones = otakamZones.map { zone ->
+                                OtakamZoneItem(zone.id, zone.name, zone.bytes, vm.isOtakamZoneReadable(zone), zone.validUntilMs)
+                            },
                         ),
                         mbtilesDir = mbtilesDir,
                         actions = layerManagerActions,

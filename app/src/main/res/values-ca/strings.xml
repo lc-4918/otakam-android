@@ -1003,4 +1003,19 @@
         <item quantity="one">Prova: %d dia</item>
         <item quantity="other">Prova: %d dies</item>
     </plurals>
+    <!-- Zones hors ligne du fond Otakam (TL-16). -->
+    <string name="otakam_zones_title">Mapa Otakam fora de línia (%1$s)</string>
+    <string name="otakam_zone_readable_until">%1$s, llegible fins al %2$s</string>
+    <string name="otakam_zone_locked">%1$s, reservat als subscriptors</string>
+    <string name="otakam_zone_delete">Esborra</string>
+    <string name="otakam_zone_delete_title">Vols esborrar la zona %1$s?</string>
+    <string name="otakam_zone_delete_text">Allibera %1$s. Per recuperar-la, caldrà baixar-la de nou.</string>
+    <string name="offline_config_otakam_too_large">Més de 2 GB</string>
+    <string name="offline_config_otakam_estimate_failed">No disponible</string>
+    <string name="offline_config_otakam_hint">El mapa Otakam es baixa amb tot el seu detall, 2 GB com a màxim per zona. La zona es pot llegir mentre duri la prova o la subscripció. Després, es queda al telèfon, bloquejada, fins que l\'esborris, i es torna a obrir si et subscrius.</string>
+    <string name="offline_progress_otakam_success">Zona \"%1$s\" baixada per al mapa Otakam</string>
+    <string name="offline_progress_otakam_not_entitled">El mapa Otakam fora de línia està reservat als subscriptors.</string>
+    <string name="offline_progress_otakam_too_large">La zona supera els 2 GB: tria\'n una de més petita.</string>
+    <string name="offline_progress_otakam_offline">Sense xarxa: baixada interrompuda.</string>
+    <string name="offline_progress_otakam_failed">Baixada interrompuda.</string>
 </resources>

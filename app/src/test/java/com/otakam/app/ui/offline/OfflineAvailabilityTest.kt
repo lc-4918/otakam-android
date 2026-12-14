@@ -49,4 +49,12 @@ class OfflineAvailabilityTest {
         assertEquals("", basemapLabel("disparu", fonds, composites))
         assertEquals("", basemapLabel("composite_99", fonds, composites))
     }
+
+    /** Le fond Otakam se telecharge en zones chiffrees, pendant le droit seulement (TL-16). */
+    @Test fun `the Otakam map downloads only while entitled`() {
+        val withOtakam = fonds + fond("otakam", "Otakam", type = "VECTOR", url = "https://otakam.com/fond/style-{LANG}.json")
+        assertFalse(offlineDownloadAvailable("otakam", withOtakam, otakamEntitled = false))
+        assertTrue(offlineDownloadAvailable("otakam", withOtakam, otakamEntitled = true))
+        assertFalse("the right does not open other maps", offlineDownloadAvailable("osm", withOtakam, otakamEntitled = true))
+    }
 }

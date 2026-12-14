@@ -113,6 +113,8 @@ internal class LayerManagerActions(
     val onDeleteComposite: (CompositeEntity) -> Unit,
     val onImportMbtiles: () -> Unit,
     val onDownloadArea: () -> Unit,
+    /** Efface une zone hors ligne du fond Otakam (TL-16). */
+    val onDeleteOtakamZone: (zoneId: String) -> Unit = {},
 )
 
 /**
@@ -129,6 +131,10 @@ internal data class LayerManagerSettings(
     val reliefOn: Boolean,
     /** Une courte etiquette d'etat par fond (cf. [LayerDrawingContext.captions]). */
     val basemapCaptions: Map<String, String> = emptyMap(),
+    /** Le droit au fond Otakam est en cours : ses zones hors ligne se telechargent. */
+    val otakamEntitled: Boolean = false,
+    /** Les zones hors ligne du fond Otakam, en tete des cartes hors ligne. */
+    val otakamZones: List<OtakamZoneItem> = emptyList(),
 )
 
 /** Les etiquettes de test du panneau. */
@@ -309,7 +315,7 @@ internal fun LayerManagerPanel(
                             onToggleGrid = { actions.onGridChange(false, !settings.catalogGrid) },
                         )
                         val downloadArea = {
-                            if (offlineDownloadAvailable(settings.currentBasemapId, providers)) actions.onDownloadArea()
+                            if (offlineDownloadAvailable(settings.currentBasemapId, providers, settings.otakamEntitled)) actions.onDownloadArea()
                             else downloadRefused = true
                         }
                         val createComposite = { creatingComposite = true }
@@ -320,8 +326,10 @@ internal fun LayerManagerPanel(
                             onCreate = createComposite,
                             onAddOnlineMap = { creatingOnlineMap = true },
                         )
+                        val zonesShown = tab == CatalogTab.OFFLINE && settings.otakamZones.isNotEmpty()
+                        if (zonesShown) OtakamZonesSection(settings.otakamZones, actions.onDeleteOtakamZone)
                         Box(Modifier.weight(1f).fillMaxWidth()) {
-                            if (catalogPageItems.isEmpty() && tab != CatalogTab.ONLINE) {
+                            if (catalogPageItems.isEmpty() && tab != CatalogTab.ONLINE && !zonesShown) {
                                 EmptyCatalogPage(tab, onImport = actions.onImportMbtiles, onDownload = downloadArea,
                                     onCreate = createComposite)
                             } else {

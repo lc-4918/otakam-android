@@ -1,5 +1,8 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.basemap.offline.ZoneEstimate
+import com.otakam.app.basemap.offline.ZoneFailure
+import com.otakam.app.basemap.offline.ZoneResult
 import com.otakam.app.map.offline.CorridorShape
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.filled.Fullscreen
@@ -117,6 +120,12 @@ fun OfflineDownloadConfigScreen(
      */
     overview: @Composable (Bbox, List<Pair<Double, Double>>?, List<Pair<Double, Double>>?, Double) -> Unit =
         { b, t, c, r -> BboxOverview(b, styleJson, t, c, r) },
+    /**
+     * Le fond Otakam (TL-16) : le poids exact d'une zone, dit par le serveur. Ses zones emportent tout le detail
+     * (jusqu'au niveau 14, agrandi au-dela) et couvrent un rectangle : ni curseur de zoom, ni largeur de couloir.
+     * Null pour les autres fonds.
+     */
+    otakamEstimate: (suspend (Bbox) -> ZoneResult<ZoneEstimate>)? = null,
 ) {
     val zoomBounds = providerMinZoom.toFloat()..providerMaxZoom.toFloat().coerceAtLeast(providerMinZoom.toFloat())
     // plage par défaut raisonnable : [min, min+6] bornée à la plage du provider (cf. SPEC section 3, "Détermination des niveaux").
@@ -178,7 +187,26 @@ fun OfflineDownloadConfigScreen(
         }
         calcul = false
     }
-    val sizeLabel = tileCount?.let { TileMath.formatSize(TileMath.estimateSizeBytes(it)) } ?: "..."
+    // Le fond Otakam : le serveur pese la zone, exactement, et refuse au-dela de 2 Go.
+    var otakamResult by remember { mutableStateOf<ZoneResult<ZoneEstimate>?>(null) }
+    var otakamWeighing by remember { mutableStateOf(otakamEstimate != null) }
+    if (otakamEstimate != null) {
+        LaunchedEffect(emprise) {
+            otakamWeighing = true
+            delay(300)
+            otakamResult = otakamEstimate(emprise)
+            otakamWeighing = false
+        }
+    }
+    val otakamTooLarge = (otakamResult as? ZoneResult.Done)?.value?.tooLarge == true ||
+        (otakamResult as? ZoneResult.Failed)?.reason == ZoneFailure.TOO_LARGE
+    val sizeLabel = when {
+        otakamEstimate == null -> tileCount?.let { TileMath.formatSize(TileMath.estimateSizeBytes(it)) } ?: "..."
+        otakamTooLarge -> stringResource(R.string.offline_config_otakam_too_large)
+        otakamResult is ZoneResult.Done -> TileMath.formatSize((otakamResult as ZoneResult.Done<ZoneEstimate>).value.bytes)
+        otakamResult is ZoneResult.Failed -> stringResource(R.string.offline_config_otakam_estimate_failed)
+        else -> "..."
+    }
 
     ProvideSettingsPalette(dark = dark) {
         val p = settingsPalette
@@ -253,16 +281,18 @@ fun OfflineDownloadConfigScreen(
                     // Dans l'ordre ou l'on decide : le zoom, la portion de la trace, la largeur - et le
                     // poids qui en decoule.
                     SettingsCard {
-                        RangeBubbleValueRow(
-                            label = stringResource(R.string.offline_config_zoom_label),
-                            value = "$minZ - $maxZ",
-                            range = zoomRange, bounds = zoomBounds,
-                            onRange = { zoomRange = it },
-                            tag = "offline_zoom",
-                            steps = (providerMaxZoom - providerMinZoom - 1).coerceAtLeast(0),
-                        )
+                        if (otakamEstimate == null) {
+                            RangeBubbleValueRow(
+                                label = stringResource(R.string.offline_config_zoom_label),
+                                value = "$minZ - $maxZ",
+                                range = zoomRange, bounds = zoomBounds,
+                                onRange = { zoomRange = it },
+                                tag = "offline_zoom",
+                                steps = (providerMaxZoom - providerMinZoom - 1).coerceAtLeast(0),
+                            )
+                        }
                         if (corridorPoints != null && totalKm > 0f) {
-                            RowDivider()
+                            if (otakamEstimate == null) RowDivider()
                             RangeBubbleValueRow(
                                 label = stringResource(R.string.offline_config_section_label),
                                 value = stringResource(R.string.offline_config_section_value,
@@ -277,7 +307,7 @@ fun OfflineDownloadConfigScreen(
                                 tag = "offline_section",
                             )
                         }
-                        if (corridorPoints != null) {
+                        if (corridorPoints != null && otakamEstimate == null) {
                             RowDivider()
                             // La largeur est dans la MEME carte que le zoom : les deux commandent le poids
                             // annonce juste dessous, et les separer ferait chercher laquelle agit.
@@ -297,11 +327,14 @@ fun OfflineDownloadConfigScreen(
                                 info = stringResource(R.string.offline_config_width_hint),
                             )
                         }
-                        RowDivider()
+                        if (otakamEstimate == null || (corridorPoints != null && totalKm > 0f)) RowDivider()
                         // L'estimation suit les reglages dans la même carte : c'est leur conséquence, pas
                         // une rubrique de plus. Le poids seul dit ce que ça coûte.
-                        SetRow(stringResource(R.string.offline_config_label_size)) {
-                            if (calcul) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
+                        SetRow(
+                            stringResource(R.string.offline_config_label_size),
+                            info = if (otakamEstimate != null) stringResource(R.string.offline_config_otakam_hint) else null,
+                        ) {
+                            if (if (otakamEstimate != null) otakamWeighing else calcul) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
                                 color = p.accent)
                             else ValueText(sizeLabel)
                         }
@@ -315,7 +348,11 @@ fun OfflineDownloadConfigScreen(
                 }
                 // Action principale, hors du défilement : un bouton plein, arrondi de part en part, comme les
                 // boutons pleins de l'application - c'est la seule action de l'écran.
-                val enabled = name.isNotBlank() && (tileCount ?: 0L) > 0
+                val enabled = name.isNotBlank() && if (otakamEstimate != null) {
+                    !otakamWeighing && !otakamTooLarge && ((otakamResult as? ZoneResult.Done)?.value?.tiles ?: 0L) > 0
+                } else {
+                    (tileCount ?: 0L) > 0
+                }
                 Button(
                     onClick = {
                         onDownload(OfflineDownloadRequest(

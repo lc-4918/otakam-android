@@ -8,6 +8,13 @@ import com.otakam.app.OtakamApp
 import com.otakam.app.basemap.BasemapAccessState
 import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.basemap.TrialOutcome
+import com.otakam.app.basemap.offline.OfflineZone
+import com.otakam.app.basemap.offline.OtakamOfflinePlan
+import com.otakam.app.basemap.offline.ZoneBbox
+import com.otakam.app.basemap.offline.ZoneEstimate
+import com.otakam.app.basemap.offline.ZoneFailure
+import com.otakam.app.basemap.offline.ZoneResult
+import com.otakam.app.map.VectorStyleStore
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.FolderEntity
 import com.otakam.app.data.db.LayerEntity
@@ -103,6 +110,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Le droit au fond Otakam (essai ou compte premium), pour l'ecran : etiquette du gestionnaire, apercu. */
     val basemapAccessState: StateFlow<BasemapAccessState> = basemapAccess.state
+
+    private val offlineZoneStore = (app as OtakamApp).offlineZones
+    private val offlineZoneDownloader = (app as OtakamApp).offlineZoneDownloader
+
+    /** Les zones hors ligne du fond Otakam (TL-16), pour leur liste dans la bibliotheque. */
+    val otakamZones: StateFlow<List<OfflineZone>> = offlineZoneStore.zones
+
+    /** Vrai si la zone se lit maintenant ; fausse apres la fin du droit (verrouillee, gardee). */
+    fun isOtakamZoneReadable(zone: OfflineZone): Boolean = offlineZoneStore.isReadable(zone)
+
+    fun deleteOtakamZone(zoneId: String) = viewModelScope.launch(Dispatchers.IO) { offlineZoneStore.delete(zoneId) }
+
+    /** Ce qu'emporte une zone du fond Otakam : les archives et les fichiers de son style publie. */
+    private suspend fun otakamOfflinePlan(): OtakamOfflinePlan? {
+        val provider = providers.value.firstOrNull { it.id == OtakamBasemap.PROVIDER_ID } ?: return null
+        val style = VectorStyleStore.style(StyleBuilder.resolve(provider.urlTemplate, provider.apiKey)) ?: return null
+        return OtakamOfflinePlan.of(style).takeIf { it.archives.isNotEmpty() }
+    }
+
+    /** Le poids d'une zone du fond Otakam, dit par le serveur (exact, plafond compris). */
+    suspend fun estimateOtakamZone(bbox: com.otakam.app.map.offline.Bbox): ZoneResult<ZoneEstimate> {
+        val plan = otakamOfflinePlan() ?: return ZoneResult.Failed(ZoneFailure.OFFLINE)
+        return offlineZoneDownloader.estimate(plan.archives, ZoneBbox(bbox.west, bbox.south, bbox.east, bbox.north))
+    }
     /**
      * Points d'interet : la garniture d'une zone hors ligne, et le chargement de la carte.
      *
@@ -1229,6 +1260,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun startOfflineDownload(req: OfflineDownloadRequest) {
         val s = settings.value ?: return
         val provider = providers.value.firstOrNull { it.id == s.defaultBasemapId } ?: return
+        if (provider.id == OtakamBasemap.PROVIDER_ID) {
+            startOtakamZoneDownload(req)
+            return
+        }
         // Le meme compte que les tuiles que le moteur va demander : couloir compris (cf. TileMath.tileSequenceFor).
         val total = TileMath.totalTileCount(req).toInt()
         _offlineDownload.value = OfflineDownloadState(name = req.name, total = total, withPois = req.withPois)
@@ -1276,6 +1311,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 throw c   // annulation utilisateur : l'état est déjà remis à null par cancelOfflineDownload()
             } catch (e: Exception) {
                 _offlineDownload.update { it?.copy(phase = OfflinePhase.ERROR, minimized = false) }
+            }
+        }
+    }
+
+    /**
+     * Une zone du fond Otakam (TL-16) : chiffree sur le telephone, lue a la place du reseau par le fond lui-meme.
+     * Elle ne devient pas une carte de plus, et ses points d'interet se garnissent comme ceux d'une autre zone.
+     */
+    private fun startOtakamZoneDownload(req: OfflineDownloadRequest) {
+        val s = settings.value ?: return
+        _offlineDownload.value = OfflineDownloadState(name = req.name, total = 0, withPois = req.withPois, otakamZone = true)
+        fun fail(reason: ZoneFailure) =
+            _offlineDownload.update { it?.copy(phase = OfflinePhase.ERROR, minimized = false, otakamFailure = reason) }
+        offlineJob = viewModelScope.launch {
+            try {
+                val bbox = ZoneBbox(req.bbox.west, req.bbox.south, req.bbox.east, req.bbox.north)
+                val plan = otakamOfflinePlan()
+                val estimate = plan?.let { offlineZoneDownloader.estimate(it.archives, bbox) }
+                if (plan == null || estimate !is ZoneResult.Done) {
+                    fail((estimate as? ZoneResult.Failed)?.reason ?: ZoneFailure.OFFLINE)
+                    return@launch
+                }
+                _offlineDownload.update { it?.copy(total = estimate.value.tiles.toInt().coerceAtLeast(1)) }
+                val result = offlineZoneDownloader.download(req.name, plan, bbox, estimate.value) { done ->
+                    _offlineDownload.update { it?.copy(done = done.toInt()) }
+                }
+                val pois = if (req.withPois && result is ZoneResult.Done) {
+                    _offlineDownload.update { it?.copy(stage = OfflineStage.POIS) }
+                    val filters = PoiFilters.of(s.poiHiddenCategories)
+                    runCatching {
+                        poiRepository.pinArea(
+                            req.bbox, filters.shown.mapTo(mutableSetOf()) { it.group },
+                            osmBase = s.poiOsmUrl.ifBlank { Overpass.DEFAULT_URL },
+                            complement = s.poiOsmComplement,
+                        )
+                    }.getOrNull()
+                } else null
+                when (result) {
+                    is ZoneResult.Done -> _offlineDownload.update {
+                        it?.copy(phase = OfflinePhase.SUCCESS, minimized = false, pinnedPois = pois, done = it.total)
+                    }
+                    is ZoneResult.Failed -> fail(result.reason)
+                }
+            } catch (c: CancellationException) {
+                throw c
+            } catch (e: Exception) {
+                fail(ZoneFailure.FAILED)
             }
         }
     }
