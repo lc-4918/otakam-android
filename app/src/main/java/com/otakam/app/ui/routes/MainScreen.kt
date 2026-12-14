@@ -8,6 +8,9 @@ import com.otakam.app.data.RecordingPrefs
 import com.otakam.app.ui.recording.rememberRecordingControls
 import com.otakam.app.ui.offline.basemapLabel
 import com.otakam.app.ui.offline.offlineDownloadAvailable
+import com.otakam.app.basemap.OtakamBasemap
+import com.otakam.app.ui.basemap.OtakamOfferDialog
+import com.otakam.app.ui.basemap.otakamCaption
 import android.annotation.SuppressLint
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -227,6 +230,14 @@ fun MainScreen(
         }
     }
     // Un fond refuse faute de cle (cf. MainViewModel.selectBasemap) : la carte n'a pas change, on dit pourquoi.
+    // Le fond Otakam : sa page d'apercu (choisi sans droit), et son etat sur sa carte du gestionnaire.
+    val otakamOffer by vm.otakamOffer.collectAsState()
+    val basemapAccessState by vm.basemapAccessState.collectAsState()
+    otakamOffer?.let { offer ->
+        OtakamOfferDialog(offer, basemapAccessState.trialAvailable,
+            onTry = { vm.startOtakamTrial() }, onDismiss = { vm.dismissOtakamOffer() })
+    }
+    val otakamCaptionText = otakamCaption(basemapAccessState, System.currentTimeMillis())
     val basemapKeyNotice by vm.basemapKeyNotice.collectAsState()
     LaunchedEffect(basemapKeyNotice) {
         basemapKeyNotice?.let { notice ->
@@ -1820,6 +1831,7 @@ fun MainScreen(
                             mainGrid = settings.layerManagerMainGrid,
                             catalogGrid = settings.layerManagerCatalogGrid,
                             reliefOn = settings.hillshadeOn,
+                            basemapCaptions = mapOf(OtakamBasemap.PROVIDER_ID to otakamCaptionText),
                         ),
                         mbtilesDir = mbtilesDir,
                         actions = layerManagerActions,

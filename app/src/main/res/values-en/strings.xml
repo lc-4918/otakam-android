@@ -923,7 +923,7 @@
     <string name="profile_sync">Sync</string>
     <string name="sync_active">Active</string>
     <string name="sync_active_until">Active until %1$s</string>
-    <string name="sync_inactive">For subscribers only. Your routes stay on this phone.</string>
+    <string name="sync_inactive">For premium accounts only. Your routes stay on this phone.</string>
     <string name="sync_unknown">Not checked yet: sync to find out.</string>
     <string name="sync_never">Never</string>
     <string name="sync_last">Last sync</string>
@@ -979,4 +979,28 @@
     <string name="profile_error_invalid">The server refused this value.</string>
     <string name="profile_error_too_many">Too many requests. Try again in an hour.</string>
     <string name="profile_error_signed_out">The session has expired: sign in again.</string>
+
+    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
+    <string name="otakam_offer_title">Otakam map</string>
+    <string name="otakam_offer_text">The Otakam base map, drawn for hiking and cycling: trails, tracks, contour lines and relief. France and border regions.</string>
+    <string name="otakam_offer_try">Try for 7 days</string>
+    <string name="otakam_offer_trial_note">Free and without an account, once per phone. After that, the map is for premium accounts only.</string>
+    <string name="otakam_offer_trial_used">This phone\'s trial is over. The Otakam map is for premium accounts only.</string>
+    <string name="otakam_trial_not_genuine">The trial needs the app installed from the Play Store, on an unmodified phone.</string>
+    <string name="otakam_trial_unavailable">The trial cannot start right now. Please try again later.</string>
+    <string name="otakam_trial_offline">Server unreachable. Try again once online.</string>
+    <string name="otakam_trial_failed">The trial could not start. Please try again later.</string>
+    <string name="otakam_caption_premium">Premium</string>
+    <string name="otakam_caption_trial_available">Free trial</string>
+    <string name="otakam_caption_reserved">Premium</string>
+    <string name="profile_basemap">Otakam map</string>
+    <string name="otakam_status_premium">Premium account</string>
+    <string name="otakam_status_premium_until">Premium account until %1$s</string>
+    <string name="otakam_status_trial_until">Trial until %1$s</string>
+    <string name="otakam_status_trial_available">7-day trial available: choose Otakam in the layer manager.</string>
+    <string name="otakam_status_reserved">For premium accounts only.</string>
+    <plurals name="otakam_caption_trial_left">
+        <item quantity="one">Trial: %d day</item>
+        <item quantity="other">Trial: %d days</item>
+    </plurals>
 </resources>

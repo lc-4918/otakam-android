@@ -1,5 +1,6 @@
 package com.otakam.app.data.db
 
+import com.otakam.app.basemap.OtakamBasemap
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
@@ -778,6 +779,22 @@ internal object MigrationSql {
                NULL, NULL, $DefaultDemOpacityPct, NULL
     """.trimIndent()
 
+    /**
+     * Le fond Otakam (TM-22) dans une base deja en place, en tete du gestionnaire : les cartes en ligne reculent d'un
+     * rang, pas les familles rangees a part (.mbtiles et composites, cf. [MbtilesSortOrder]). Rejouee, elle ne change
+     * rien. L'adresse est celle du semis (cf. [OtakamBasemap.STYLE_URL]).
+     */
+    val INSERT_OTAKAM = listOf("providers", "composites").map { table ->
+        "UPDATE $table SET sortOrder = sortOrder + 1 WHERE sortOrder < $MbtilesSortOrder " +
+            "AND NOT EXISTS (SELECT 1 FROM providers WHERE id = '${OtakamBasemap.PROVIDER_ID}')"
+    }.reversed() + """
+        INSERT OR IGNORE INTO providers
+          (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom, tileSize, attribution,
+           transparent, enabled, builtin, sortOrder, folderId, legendAsset, opacityPct, countryCode)
+        VALUES ('${OtakamBasemap.PROVIDER_ID}', 'Otakam', 'Monde', 'VECTOR', '${OtakamBasemap.STYLE_URL}', NULL, NULL,
+                0, 19, 256, NULL, 0, 1, 1, 0, NULL, NULL, $DefaultDemOpacityPct, NULL)
+    """.trimIndent()
+
     val INSERT_AF3V = """
         INSERT OR IGNORE INTO providers
           (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom,
@@ -799,7 +816,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 96
+internal const val DB_VERSION = 97
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1453,7 +1470,14 @@ abstract class AppDatabase : RoomDatabase() {
          * de l'enregistrer ici. Rien ne le signale a la compilation, et Room se rabat alors sur ce qu'il
          * sait faire d'autre (cf. [OLDEST_SUPPORTED]).
          */
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96)
+        /** Le fond Otakam, essai de 7 jours puis comptes premium (TM-22) : cf. [MigrationSql.INSERT_OTAKAM]. */
+        internal val MIGRATION_96_97 = object : Migration(96, 97) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MigrationSql.INSERT_OTAKAM.forEach(db::execSQL)
+            }
+        }
+
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

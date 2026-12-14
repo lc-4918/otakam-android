@@ -1,0 +1,42 @@
+package com.otakam.app.basemap
+
+import com.otakam.app.data.db.CompositeEntity
+import com.otakam.app.map.compositeIdFromBasemapId
+
+/**
+ * Le fond de plan Otakam dans l'application (TM-22) : un fond vectoriel servi par le VPS, ouvert 7 jours a
+ * l'essai par telephone, puis aux comptes premium.
+ *
+ * Le style et ses polices restent publics ; les archives de tuiles (`/fond/tiles/`) recoivent le jeton de
+ * courte duree que l'API delivre a qui a le droit (cf. [BasemapAccess], [TileTokenInterceptor]).
+ */
+object OtakamBasemap {
+    /** L'identifiant du fond dans la table des fonds. */
+    const val PROVIDER_ID = "otakam"
+
+    /** Le style, une version par langue de noms ({LANG}, cf. [styleLanguage]). */
+    const val STYLE_URL = "https://otakam.com/fond/style/basemap-{LANG}.json"
+
+    /** Le debut de l'adresse des archives de tuiles, sous [serverUrl]. */
+    fun tilesPrefix(serverUrl: String): String = "${serverUrl.trimEnd('/')}/fond/tiles/"
+
+    /** Les langues dans lesquelles le style est publie (cf. otakam-web, export-style.mjs). */
+    private val styleLanguages = setOf("fr", "en", "de", "es", "it")
+
+    /**
+     * La langue des noms du style pour la langue de l'application. Catalan et basque prennent l'espagnol (les
+     * noms de lieux y sont plus proches que l'anglais), le reste l'anglais.
+     */
+    fun styleLanguage(appLanguage: String): String = when (appLanguage) {
+        in styleLanguages -> appLanguage
+        "ca", "eu" -> "es"
+        else -> "en"
+    }
+
+    /** Vrai si le fond choisi [basemapId] montre le fond Otakam, seul ou dans un composite. */
+    fun isShownBy(basemapId: String, composites: List<CompositeEntity>): Boolean {
+        val compositeId = compositeIdFromBasemapId(basemapId) ?: return basemapId == PROVIDER_ID
+        val composite = composites.firstOrNull { it.id == compositeId } ?: return false
+        return composite.backgroundProviderId == PROVIDER_ID || composite.foregroundProviderId == PROVIDER_ID
+    }
+}

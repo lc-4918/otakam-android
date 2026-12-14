@@ -1608,4 +1608,25 @@ class MigrationsTest {
             scalar(db, row) { it.getString(0) })
         db.close()
     }
+
+    @Test fun `96 vers 97 pose le fond Otakam en tete, une seule fois`() {
+        val db = freshDb("m9697")
+        basemapsV93(db, "osm" to 0, "ign_fr" to 1, "zone" to 1000)
+        db.execSQL("INSERT INTO composites VALUES (1, 2), (2, 2000)")
+        repeat(2) { MigrationSql.INSERT_OTAKAM.forEach(db::execSQL) }
+        assertEquals(listOf("otakam" to 0, "osm" to 1, "ign_fr" to 2, "zone" to 1000), basemapOrder(db))
+        assertEquals("3,2000", scalar(db, "SELECT group_concat(sortOrder) FROM (SELECT sortOrder FROM composites ORDER BY id)") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `96 vers 97 pose le meme fond Otakam que le semis`() {
+        val db = freshDb("m9697b")
+        basemapsV93(db, "osm" to 0)
+        MigrationSql.INSERT_OTAKAM.forEach(db::execSQL)
+        val seeded = com.otakam.app.data.seed.Providers.defaults().first { it.id == "otakam" }
+        val row = "SELECT name || '|' || groupName || '|' || type || '|' || urlTemplate || '|' || maxZoom || '|' || enabled FROM providers WHERE id = 'otakam'"
+        assertEquals(listOf(seeded.name, seeded.groupName, seeded.type, seeded.urlTemplate, seeded.maxZoom, 1).joinToString("|"),
+            scalar(db, row) { it.getString(0) })
+        db.close()
+    }
 }

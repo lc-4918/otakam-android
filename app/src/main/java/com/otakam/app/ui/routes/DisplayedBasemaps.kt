@@ -72,3 +72,18 @@ internal fun keyedProvidersOf(
 data class BasemapKeyNotice(val mapName: String, val reason: Reason) {
     enum class Reason { MISSING, REFUSED }
 }
+
+/**
+ * Les fonds que la carte peut montrer : tous, sauf le fond Otakam sans droit ([otakamOpen] faux). Un fond
+ * choisi qui n'y est plus laisse place au fond par defaut (cf. MainViewModel.buildStyle).
+ */
+internal fun usableProviders(providers: List<ProviderEntity>, otakamOpen: Boolean): List<ProviderEntity> =
+    if (otakamOpen) providers else providers.filterNot { it.id == com.otakam.app.basemap.OtakamBasemap.PROVIDER_ID }
+
+/**
+ * La page d'apercu du fond Otakam.
+ *
+ * @param busy l'essai est en train de se lancer
+ * @param outcome l'issue d'un essai qui n'a pas abouti, a dire a la personne
+ */
+data class OtakamOffer(val busy: Boolean = false, val outcome: com.otakam.app.basemap.TrialOutcome? = null)

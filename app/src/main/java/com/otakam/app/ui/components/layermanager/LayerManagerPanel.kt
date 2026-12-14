@@ -127,6 +127,8 @@ internal data class LayerManagerSettings(
     val mainGrid: Boolean,
     val catalogGrid: Boolean,
     val reliefOn: Boolean,
+    /** Une courte etiquette d'etat par fond (cf. [LayerDrawingContext.captions]). */
+    val basemapCaptions: Map<String, String> = emptyMap(),
 )
 
 /** Les etiquettes de test du panneau. */
@@ -257,8 +259,8 @@ internal fun LayerManagerPanel(
 
     // Memorises : a l'appui sur « + », seul catalogOpen change, et les deux pages, deja composees, n'ont
     // alors rien a recomposer (une nouvelle liste ou un nouveau contexte les recomposerait en entier).
-    val drawing = remember(providers, mbtilesDir, settings.currentBasemapId) {
-        LayerDrawingContext(providers, mbtilesDir, settings.currentBasemapId)
+    val drawing = remember(providers, mbtilesDir, settings.currentBasemapId, settings.basemapCaptions) {
+        LayerDrawingContext(providers, mbtilesDir, settings.currentBasemapId, settings.basemapCaptions)
     }
     val mainItems = remember(providers, composites) { mainPageItems(providers, composites) }
     val catalogPageItems = remember(tab, scope, providers, composites) { catalogItems(tab, scope, providers, composites) }

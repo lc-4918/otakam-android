@@ -5,6 +5,9 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.otakam.app.OtakamApp
+import com.otakam.app.basemap.BasemapAccessState
+import com.otakam.app.basemap.OtakamBasemap
+import com.otakam.app.basemap.TrialOutcome
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.FolderEntity
 import com.otakam.app.data.db.LayerEntity
@@ -96,6 +99,10 @@ internal fun sameStyleSettings(a: SettingsEntity?, b: SettingsEntity?): Boolean 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as OtakamApp).repository
+    private val basemapAccess = (app as OtakamApp).basemapAccess
+
+    /** Le droit au fond Otakam (essai ou compte premium), pour l'ecran : etiquette du gestionnaire, apercu. */
+    val basemapAccessState: StateFlow<BasemapAccessState> = basemapAccess.state
     /**
      * Points d'interet : la garniture d'une zone hors ligne, et le chargement de la carte.
      *
@@ -1091,6 +1098,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun selectBasemap(id: String) = viewModelScope.launch {
         val s = repo.settings.get() ?: return@launch
+        // Le fond Otakam sans droit : sa page d'apercu, et le bouton "Essayer 7 jours" s'il est encore libre.
+        if (OtakamBasemap.isShownBy(id, composites.value) &&
+            !basemapAccess.state.value.entitledAt(System.currentTimeMillis())
+        ) {
+            _otakamOffer.value = OtakamOffer()
+            return@launch
+        }
         // Une cle deja verifiee cette session ne se redemande pas : la requete retardait d'autant le
         // changement de fond, a chaque fois.
         val problem = keyedProvidersOf(id, providers.value, composites.value)
@@ -1103,6 +1117,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // Verifiee a l'instant : le style qui va se construire n'a pas a la redemander.
         keyedProvidersOf(id, providers.value, composites.value).forEach { checkedBasemapKeys += "${it.id}|${it.apiKey.orEmpty()}" }
         repo.settings.upsert(s.copy(defaultBasemapId = id))
+    }
+
+    /** La page d'apercu du fond Otakam, ouverte par [selectBasemap] ; null fermee. */
+    private val _otakamOffer = MutableStateFlow<OtakamOffer?>(null)
+    val otakamOffer: StateFlow<OtakamOffer?> = _otakamOffer.asStateFlow()
+
+    fun dismissOtakamOffer() { _otakamOffer.value = null }
+
+    /** "Essayer 7 jours" : l'essai lance, la carte passe sur le fond Otakam et l'apercu se ferme. */
+    fun startOtakamTrial() = viewModelScope.launch {
+        if (_otakamOffer.value?.busy == true) return@launch
+        _otakamOffer.update { it?.copy(busy = true, outcome = null) }
+        val outcome = basemapAccess.startTrial()
+        if (outcome == TrialOutcome.STARTED) {
+            _otakamOffer.value = null
+            repo.settings.get()?.let { repo.settings.upsert(it.copy(defaultBasemapId = OtakamBasemap.PROVIDER_ID)) }
+        } else {
+            _otakamOffer.update { it?.copy(busy = false, outcome = outcome) }
+        }
     }
 
     /** Le message a donner sur la cle d'un fond (cf. [selectBasemap]), une fois lu par l'ecran. */
@@ -1275,13 +1308,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             val styleRelevantSettings = settings.distinctUntilChanged(::sameStyleSettings)
-            combine(styleRelevantSettings, providers, composites) { s, p, c -> Triple(s, p, c) }.collectLatest { (s, provs, comps) ->
-                _mapStyle.value = s?.let { buildStyle(it, provs, comps) }
-                _activeLegends.value = s?.let { displayedProviders(it, provs, comps).mapNotNull { p -> p.legendAsset } }
-                    ?: emptyList()
+            // Le droit au fond Otakam entre dans le style : il s'ouvre ou se ferme, et un jeton refuse puis
+            // remplace redemande les tuiles (cf. BasemapAccessState.tokenRevision).
+            val otakamAccess = basemapAccess.state
+                .map { it.entitledAt(System.currentTimeMillis()) to it.tokenRevision }.distinctUntilChanged()
+            combine(styleRelevantSettings, providers, composites, otakamAccess) { s, p, c, a -> StyleInputs(s, p, c, a.first) }
+                .collectLatest { (s, provs, comps, otakamOpen) ->
+                    val usable = usableProviders(provs, otakamOpen)
+                    _mapStyle.value = s?.let { buildStyle(it, usable, comps) }
+                    _activeLegends.value = s?.let { displayedProviders(it, usable, comps).mapNotNull { p -> p.legendAsset } }
+                        ?: emptyList()
+                }
+        }
+        // Le droit fini (essai termine, compte premium perdu ou deconnecte) : la carte revient sur un fond libre,
+        // et le gestionnaire le montre choisi. Rien d'autre ne change.
+        viewModelScope.launch {
+            basemapAccess.state.map { it.entitledAt(System.currentTimeMillis()) }.distinctUntilChanged().collect { open ->
+                if (open) return@collect
+                val s = repo.settings.get() ?: return@collect
+                if (OtakamBasemap.isShownBy(s.defaultBasemapId, composites.value)) {
+                    repo.settings.upsert(s.copy(defaultBasemapId = SettingsEntity().defaultBasemapId))
+                }
             }
         }
     }
+
+    private data class StyleInputs(
+        val settings: SettingsEntity?, val providers: List<ProviderEntity>, val composites: List<CompositeEntity>,
+        val otakamOpen: Boolean,
+    )
 
     /** Composite désigné par le fond actif, s'il en est un et qu'il est activé ; null sinon (fond simple). */
 
@@ -1323,6 +1378,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         val choisi = provs.firstOrNull { it.id == s.defaultBasemapId && it.type != "DEM" }
+            ?: provs.firstOrNull { it.id == SettingsEntity().defaultBasemapId }
             ?: provs.firstOrNull { it.type != "DEM" } ?: return null
         announceKeyProblem(choisi)
         return StyleBuilder.build(choisi, emptyList(), toggledDem, repo.mbtilesDir(s))

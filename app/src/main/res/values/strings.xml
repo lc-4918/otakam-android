@@ -926,7 +926,7 @@
     <string name="profile_sync">Synchronisation</string>
     <string name="sync_active">Active</string>
     <string name="sync_active_until">Active jusqu\'au %1$s</string>
-    <string name="sync_inactive">Réservée aux abonnés. Vos parcours restent sur ce téléphone.</string>
+    <string name="sync_inactive">Réservée aux comptes premium. Vos parcours restent sur ce téléphone.</string>
     <string name="sync_unknown">Pas encore vérifiée : synchronisez pour le savoir.</string>
     <string name="sync_never">Jamais</string>
     <string name="sync_last">Dernière synchronisation</string>
@@ -982,4 +982,28 @@
     <string name="profile_error_invalid">Le serveur a refusé cette valeur.</string>
     <string name="profile_error_too_many">Trop de demandes. Réessayez dans une heure.</string>
     <string name="profile_error_signed_out">La session a expiré : reconnectez-vous.</string>
+
+    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
+    <string name="otakam_offer_title">Fond Otakam</string>
+    <string name="otakam_offer_text">Le fond de plan d\'Otakam, dessiné pour la randonnée et le vélo : sentiers, pistes, courbes de niveau et relief. France et régions frontalières.</string>
+    <string name="otakam_offer_try">Essayer 7 jours</string>
+    <string name="otakam_offer_trial_note">Gratuit et sans compte, une fois par téléphone. Ensuite, le fond est réservé aux comptes premium.</string>
+    <string name="otakam_offer_trial_used">L\'essai de ce téléphone est terminé. Le fond Otakam est réservé aux comptes premium.</string>
+    <string name="otakam_trial_not_genuine">L\'essai demande l\'application installée depuis le Play Store, sur un téléphone non modifié.</string>
+    <string name="otakam_trial_unavailable">L\'essai ne peut pas démarrer pour le moment. Réessayez plus tard.</string>
+    <string name="otakam_trial_offline">Serveur injoignable. Réessayez une fois connecté.</string>
+    <string name="otakam_trial_failed">L\'essai n\'a pas pu démarrer. Réessayez plus tard.</string>
+    <string name="otakam_caption_premium">Premium</string>
+    <string name="otakam_caption_trial_available">Essai gratuit</string>
+    <string name="otakam_caption_reserved">Premium</string>
+    <string name="profile_basemap">Fond Otakam</string>
+    <string name="otakam_status_premium">Compte premium</string>
+    <string name="otakam_status_premium_until">Compte premium jusqu\'au %1$s</string>
+    <string name="otakam_status_trial_until">Essai jusqu\'au %1$s</string>
+    <string name="otakam_status_trial_available">Essai de 7 jours disponible : choisissez Otakam dans le gestionnaire de couches.</string>
+    <string name="otakam_status_reserved">Réservé aux comptes premium.</string>
+    <plurals name="otakam_caption_trial_left">
+        <item quantity="one">Essai : %d jour</item>
+        <item quantity="other">Essai : %d jours</item>
+    </plurals>
 </resources>

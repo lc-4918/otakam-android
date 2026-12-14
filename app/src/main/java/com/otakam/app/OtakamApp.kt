@@ -24,14 +24,25 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.svg.SvgDecoder
 import com.otakam.app.account.AccountApi
 import com.otakam.app.account.AccountSession
+import com.otakam.app.account.AccountState
 import com.otakam.app.account.AccountStore
+import com.otakam.app.basemap.BasemapAccess
+import com.otakam.app.basemap.BasemapAccessApi
+import com.otakam.app.basemap.DeviceIdentity
+import com.otakam.app.basemap.OtakamBasemap
+import com.otakam.app.basemap.PlayIntegrityAttestor
+import com.otakam.app.basemap.PreferencesBasemapAccessStore
+import com.otakam.app.basemap.TileTokenInterceptor
 import com.otakam.app.data.LocalePrefs
 import com.otakam.app.data.repo.LocalImagePath
 import com.otakam.app.data.repo.OtakamRepository
 import com.otakam.app.location.RecordingSession
 import com.otakam.app.location.TrackRecorder
 import com.otakam.app.map.offline.TileHttp
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import kotlinx.coroutines.flow.map
+import org.maplibre.android.module.http.HttpRequestUtil
 import com.otakam.app.update.UpdateManager
 import com.otakam.app.watch.WatchExportService
 import com.otakam.app.watch.WatchExportSession
@@ -114,6 +125,20 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
+     * Le droit au fond Otakam (essai de 7 jours par telephone, puis comptes premium) et le jeton que la carte
+     * joint a ses tuiles (cf. basemap/BasemapAccess, TM-22).
+     */
+    val basemapAccess: BasemapAccess by lazy {
+        BasemapAccess(
+            api = BasemapAccessApi(BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-')),
+            store = PreferencesBasemapAccessStore(this),
+            deviceId = { DeviceIdentity.of(this) },
+            session = { accountSession.currentSession()?.first },
+            attestor = PlayIntegrityAttestor(this, BuildConfig.PLAY_INTEGRITY_PROJECT_NUMBER),
+        )
+    }
+
+    /**
      * Le retour du navigateur apres Google ou Apple. Dans la portee de l'application et non de l'activite :
      * une rotation pendant l'echange ne doit pas l'interrompre, le code ne sert qu'une fois.
      */
@@ -160,6 +185,8 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         scope.launch { runCatching { accountSession.refresh() } }
         // Les declencheurs de la synchronisation des parcours : connexion, demarrage, modifications.
         syncCoordinator.start(scope)
+        // Le droit au fond Otakam, relu au lancement et a chaque connexion ou deconnexion du compte.
+        basemapAccess.start(scope, accountSession.state.map { (it as? AccountState.SignedIn)?.account?.id })
         // Un telechargement de donnees d'itineraire interrompu par l'arret de l'application reprend au
         // lancement suivant (cf. BrouterDownloadService). Sous garde dans le service : un demarrage refuse
         // en arriere-plan ne fait que remettre la reprise a plus tard.
@@ -177,7 +204,23 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     /** Init du SDK carte. Separe et ouverte : voir la note de classe. */
     protected open fun initMapEngine() {
         MapLibre.getInstance(this)
+        HttpRequestUtil.setOkHttpClient(mapHttpClient())
     }
+
+    /**
+     * Le client HTTP de la carte : celui de MapLibre (vingt requetes au plus par serveur), plus le jeton du fond
+     * Otakam sur ses seules archives de tuiles.
+     */
+    private fun mapHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = 20 })
+        .addInterceptor(
+            TileTokenInterceptor(
+                OtakamBasemap.tilesPrefix(BuildConfig.OTAKAM_SERVER_URL),
+                token = { basemapAccess.currentToken() },
+                onRefused = { basemapAccess.onTileRefused(it) },
+            ),
+        )
+        .build()
 
     /** Wikimedia refuse (403) le nom par defaut d'OkHttp : on s'y presente comme aux serveurs de tuiles. */
     private fun imageHttpClient() = OkHttpClient.Builder().addInterceptor { chain ->

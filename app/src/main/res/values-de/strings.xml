@@ -923,7 +923,7 @@
     <string name="profile_sync">Synchronisierung</string>
     <string name="sync_active">Aktiv</string>
     <string name="sync_active_until">Aktiv bis %1$s</string>
-    <string name="sync_inactive">Nur für Abonnenten. Ihre Touren bleiben auf diesem Telefon.</string>
+    <string name="sync_inactive">Nur für Premium-Konten. Ihre Touren bleiben auf diesem Telefon.</string>
     <string name="sync_unknown">Noch nicht geprüft: synchronisieren Sie, um es zu erfahren.</string>
     <string name="sync_never">Nie</string>
     <string name="sync_last">Letzte Synchronisierung</string>
@@ -979,4 +979,28 @@
     <string name="profile_error_invalid">Der Server hat diesen Wert abgelehnt.</string>
     <string name="profile_error_too_many">Zu viele Anfragen. Versuchen Sie es in einer Stunde erneut.</string>
     <string name="profile_error_signed_out">Die Sitzung ist abgelaufen: Melden Sie sich erneut an.</string>
+
+    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
+    <string name="otakam_offer_title">Otakam-Karte</string>
+    <string name="otakam_offer_text">Die Grundkarte von Otakam, gezeichnet für Wandern und Radfahren: Pfade, Wege, Höhenlinien und Relief. Frankreich und Grenzregionen.</string>
+    <string name="otakam_offer_try">7 Tage testen</string>
+    <string name="otakam_offer_trial_note">Kostenlos und ohne Konto, einmal pro Telefon. Danach ist die Karte Premium-Konten vorbehalten.</string>
+    <string name="otakam_offer_trial_used">Der Test auf diesem Telefon ist beendet. Die Otakam-Karte ist Premium-Konten vorbehalten.</string>
+    <string name="otakam_trial_not_genuine">Der Test erfordert die aus dem Play Store installierte App auf einem unveränderten Telefon.</string>
+    <string name="otakam_trial_unavailable">Der Test kann gerade nicht starten. Bitte versuchen Sie es später erneut.</string>
+    <string name="otakam_trial_offline">Server nicht erreichbar. Versuchen Sie es mit Verbindung erneut.</string>
+    <string name="otakam_trial_failed">Der Test konnte nicht starten. Bitte versuchen Sie es später erneut.</string>
+    <string name="otakam_caption_premium">Premium</string>
+    <string name="otakam_caption_trial_available">Gratis testen</string>
+    <string name="otakam_caption_reserved">Premium</string>
+    <string name="profile_basemap">Otakam-Karte</string>
+    <string name="otakam_status_premium">Premium-Konto</string>
+    <string name="otakam_status_premium_until">Premium-Konto bis %1$s</string>
+    <string name="otakam_status_trial_until">Test bis %1$s</string>
+    <string name="otakam_status_trial_available">7-Tage-Test verfügbar: Wählen Sie Otakam in der Ebenenverwaltung.</string>
+    <string name="otakam_status_reserved">Premium-Konten vorbehalten.</string>
+    <plurals name="otakam_caption_trial_left">
+        <item quantity="one">Test: %d Tag</item>
+        <item quantity="other">Test: %d Tage</item>
+    </plurals>
 </resources>

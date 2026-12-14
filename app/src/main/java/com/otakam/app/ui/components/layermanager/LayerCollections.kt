@@ -130,6 +130,8 @@ internal class LayerDrawingContext(
     val providers: List<ProviderEntity>,
     val mbtilesDir: File,
     val currentBasemapId: String,
+    /** Une courte etiquette d'etat par fond (le fond Otakam : jours d'essai, premium), par identifiant de fond. */
+    val captions: Map<String, String> = emptyMap(),
 )
 
 /** La taille du fichier d'une carte hors ligne, ou null si ce n'en est pas une ou s'il est introuvable. */
@@ -347,6 +349,7 @@ private fun MainTile(item: LayerItem, drawing: LayerDrawingContext, modifier: Mo
             .testTag("layer_tile_${item.key}"),
     ) {
         LayerThumbnail(item, drawing.providers, drawing.mbtilesDir, Modifier.fillMaxSize(), cornerRadius = 0.dp, showKindBadge = true)
+        drawing.captions[item.basemapId]?.let { TileCaption(it, Modifier.align(Alignment.TopEnd)) }
         OverlayTitle(item.name, Modifier.align(Alignment.BottomStart), MainOverlayTitleFontSize)
         // Le contour est dessine par-dessus l'image, sinon elle le recouvrirait.
         if (active) Box(Modifier.matchParentSize().border(3.dp, MaterialTheme.colorScheme.primary, TileShape))
@@ -368,8 +371,29 @@ private fun MainRow(item: LayerItem, drawing: LayerDrawingContext, modifier: Mod
     ) {
         LayerThumbnail(item, drawing.providers, drawing.mbtilesDir, size = ListThumbnailSize, showKindBadge = true,
             modifier = Modifier.thumbnailShadow(LocalLayerPanelLook.current.thumbnailShadow, ListThumbnailCornerRadius))
-        RowName(item.name, Modifier.weight(1f))
+        val caption = drawing.captions[item.basemapId]
+        if (caption == null) {
+            RowName(item.name, Modifier.weight(1f))
+        } else {
+            Column(Modifier.weight(1f)) {
+                RowName(item.name)
+                HaloText(caption, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("layer_caption_${item.key}"))
+            }
+        }
     }
+}
+
+/** L'etiquette d'etat d'une carte en mosaique, dans un coin, sur fond plein pour rester lisible sur l'image. */
+@Composable
+private fun TileCaption(text: String, modifier: Modifier) {
+    Text(
+        text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary,
+        modifier = modifier.padding(5.dp).clip(RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.primary).padding(horizontal = 5.dp, vertical = 1.dp)
+            .testTag("layer_tile_caption"),
+    )
 }
 
 /* ------------------------------------------------------------------------------------------------ */

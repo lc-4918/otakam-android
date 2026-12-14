@@ -923,7 +923,7 @@
     <string name="profile_sync">Sincronització</string>
     <string name="sync_active">Activa</string>
     <string name="sync_active_until">Activa fins al %1$s</string>
-    <string name="sync_inactive">Només per a subscriptors. Les teves rutes es queden en aquest telèfon.</string>
+    <string name="sync_inactive">Només per a comptes prèmium. Les teves rutes es queden en aquest telèfon.</string>
     <string name="sync_unknown">Encara no comprovada: sincronitza per saber-ho.</string>
     <string name="sync_never">Mai</string>
     <string name="sync_last">Darrera sincronització</string>
@@ -979,4 +979,28 @@
     <string name="profile_error_invalid">El servidor ha rebutjat aquest valor.</string>
     <string name="profile_error_too_many">Massa sol·licituds. Torna-ho a provar d\'aquí a una hora.</string>
     <string name="profile_error_signed_out">La sessió ha caducat: torna a iniciar-la.</string>
+
+    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
+    <string name="otakam_offer_title">Mapa Otakam</string>
+    <string name="otakam_offer_text">El mapa de base d\'Otakam, dibuixat per a l\'excursionisme i la bicicleta: corriols, pistes, corbes de nivell i relleu. França i regions frontereres.</string>
+    <string name="otakam_offer_try">Provar 7 dies</string>
+    <string name="otakam_offer_trial_note">Gratuït i sense compte, una vegada per telèfon. Després, el mapa queda reservat als comptes prèmium.</string>
+    <string name="otakam_offer_trial_used">La prova d\'aquest telèfon s\'ha acabat. El mapa Otakam està reservat als comptes prèmium.</string>
+    <string name="otakam_trial_not_genuine">La prova requereix l\'aplicació instal·lada des de Play Store, en un telèfon no modificat.</string>
+    <string name="otakam_trial_unavailable">La prova no pot començar ara. Torna-ho a provar més tard.</string>
+    <string name="otakam_trial_offline">Servidor inaccessible. Torna-ho a provar amb connexió.</string>
+    <string name="otakam_trial_failed">La prova no ha pogut començar. Torna-ho a provar més tard.</string>
+    <string name="otakam_caption_premium">Prèmium</string>
+    <string name="otakam_caption_trial_available">Prova gratuïta</string>
+    <string name="otakam_caption_reserved">Prèmium</string>
+    <string name="profile_basemap">Mapa Otakam</string>
+    <string name="otakam_status_premium">Compte prèmium</string>
+    <string name="otakam_status_premium_until">Compte prèmium fins al %1$s</string>
+    <string name="otakam_status_trial_until">Prova fins al %1$s</string>
+    <string name="otakam_status_trial_available">Prova de 7 dies disponible: tria Otakam al gestor de capes.</string>
+    <string name="otakam_status_reserved">Reservat als comptes prèmium.</string>
+    <plurals name="otakam_caption_trial_left">
+        <item quantity="one">Prova: %d dia</item>
+        <item quantity="other">Prova: %d dies</item>
+    </plurals>
 </resources>

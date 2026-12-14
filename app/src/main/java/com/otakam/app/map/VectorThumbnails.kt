@@ -39,7 +39,7 @@ object VectorThumbnails {
     fun cameraZoom(rasterZoom: Int): Double = rasterZoom - 1.0 + kotlin.math.log2(SizeDp / 256.0)
 
     /** L'adresse du style, cle comprise : celle que la carte charge. */
-    fun styleUrl(provider: ProviderEntity): String = provider.urlTemplate.replace("{KEY}", provider.apiKey ?: "")
+    fun styleUrl(provider: ProviderEntity): String = StyleBuilder.resolve(provider.urlTemplate, provider.apiKey)
 
     /** Le nom du fichier de la miniature : l'identifiant du fond et une empreinte de son style. */
     fun fileName(provider: ProviderEntity): String {

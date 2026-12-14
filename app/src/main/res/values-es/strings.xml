@@ -923,7 +923,7 @@
     <string name="profile_sync">Sincronización</string>
     <string name="sync_active">Activa</string>
     <string name="sync_active_until">Activa hasta el %1$s</string>
-    <string name="sync_inactive">Solo para suscriptores. Tus rutas se quedan en este teléfono.</string>
+    <string name="sync_inactive">Solo para cuentas premium. Tus rutas se quedan en este teléfono.</string>
     <string name="sync_unknown">Aún no comprobada: sincroniza para saberlo.</string>
     <string name="sync_never">Nunca</string>
     <string name="sync_last">Última sincronización</string>
@@ -979,4 +979,28 @@
     <string name="profile_error_invalid">El servidor ha rechazado este valor.</string>
     <string name="profile_error_too_many">Demasiadas solicitudes. Vuelve a intentarlo dentro de una hora.</string>
     <string name="profile_error_signed_out">La sesión ha caducado: vuelve a iniciarla.</string>
+
+    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
+    <string name="otakam_offer_title">Mapa Otakam</string>
+    <string name="otakam_offer_text">El mapa base de Otakam, dibujado para el senderismo y la bicicleta: senderos, pistas, curvas de nivel y relieve. Francia y regiones fronterizas.</string>
+    <string name="otakam_offer_try">Probar 7 días</string>
+    <string name="otakam_offer_trial_note">Gratis y sin cuenta, una vez por teléfono. Después, el mapa queda reservado a las cuentas premium.</string>
+    <string name="otakam_offer_trial_used">La prueba de este teléfono ha terminado. El mapa Otakam está reservado a las cuentas premium.</string>
+    <string name="otakam_trial_not_genuine">La prueba requiere la aplicación instalada desde Play Store, en un teléfono sin modificar.</string>
+    <string name="otakam_trial_unavailable">La prueba no puede empezar ahora. Inténtalo más tarde.</string>
+    <string name="otakam_trial_offline">Servidor inaccesible. Inténtalo de nuevo con conexión.</string>
+    <string name="otakam_trial_failed">La prueba no ha podido empezar. Inténtalo más tarde.</string>
+    <string name="otakam_caption_premium">Premium</string>
+    <string name="otakam_caption_trial_available">Prueba gratis</string>
+    <string name="otakam_caption_reserved">Premium</string>
+    <string name="profile_basemap">Mapa Otakam</string>
+    <string name="otakam_status_premium">Cuenta premium</string>
+    <string name="otakam_status_premium_until">Cuenta premium hasta el %1$s</string>
+    <string name="otakam_status_trial_until">Prueba hasta el %1$s</string>
+    <string name="otakam_status_trial_available">Prueba de 7 días disponible: elige Otakam en el gestor de capas.</string>
+    <string name="otakam_status_reserved">Reservado a las cuentas premium.</string>
+    <plurals name="otakam_caption_trial_left">
+        <item quantity="one">Prueba: %d día</item>
+        <item quantity="other">Prueba: %d días</item>
+    </plurals>
 </resources>

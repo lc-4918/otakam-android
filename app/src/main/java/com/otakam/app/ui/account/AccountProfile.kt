@@ -99,6 +99,7 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
                 onClick = { editing = AccountEdit.PASSWORD })
         }
         if (syncCoordinator != null) SettingsCard { SyncRows(syncCoordinator) }
+        rememberBasemapAccess()?.let { access -> SettingsCard { OtakamBasemapRow(access) } }
         SettingsCard {
             SetRow(stringResource(R.string.profile_export),
                 sub = exportMessage?.let { stringResource(it) } ?: stringResource(R.string.profile_export_sub),

@@ -141,6 +141,6 @@ class LibrarySyncMigrationTest {
         val migration = AppDatabase.ALL_MIGRATIONS.single { it.startVersion == 94 }
         assertEquals(95, migration.endVersion)
         assertEquals(96, AppDatabase.ALL_MIGRATIONS.single { it.startVersion == 95 }.endVersion)
-        assertNull(AppDatabase.ALL_MIGRATIONS.firstOrNull { it.startVersion == 96 })
+        assertEquals(97, AppDatabase.ALL_MIGRATIONS.single { it.startVersion == 96 }.endVersion)
     }
 }

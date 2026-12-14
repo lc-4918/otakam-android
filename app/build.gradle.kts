@@ -48,6 +48,11 @@ android {
         // network_security_config le temps de l'essai).
         val serverUrl = (project.findProperty("otakamServerUrl") as String?) ?: "https://otakam.com"
         buildConfigField("String", "OTAKAM_SERVER_URL", "\"$serverUrl\"")
+        // Le numero du projet Google Cloud lie a la Play Console, pour Play Integrity (cf. basemap/PlayIntegrityAttestor).
+        // 0 tant qu'il n'existe pas : l'attestation est alors demandee sans, ce que Google accepte pour une
+        // application installee depuis le Play Store.
+        val playIntegrityProject = (project.findProperty("playIntegrityProjectNumber") as String?) ?: "0"
+        buildConfigField("long", "PLAY_INTEGRITY_PROJECT_NUMBER", "${playIntegrityProject}L")
     }
 
     // Signature du build release pilotée par variables d'environnement (CI uniquement).
@@ -194,6 +199,8 @@ dependencies {
     // Carte. Backend Vulkan par défaut. En cas de souci d'émulateur, remplacer par :
     // implementation("org.maplibre.gl:android-sdk-opengl:11.11.0")
     implementation(libs.maplibre)
+    // L'attestation de l'application authentique, exigee par le serveur pour l'essai du fond Otakam (TM-22).
+    implementation(libs.play.integrity)
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 

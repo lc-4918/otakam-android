@@ -13,6 +13,7 @@ maplibre = "11.11.0"
 coil = "3.1.0"
 splashscreen = "1.0.1"
 work = "2.10.1"
+playIntegrity = "1.4.0"
 # Tests
 junit = "4.13.2"
 robolectric = "4.14.1"
@@ -47,6 +48,7 @@ room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 maplibre = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
+play-integrity = { module = "com.google.android.play:integrity", version.ref = "playIntegrity" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coil" }

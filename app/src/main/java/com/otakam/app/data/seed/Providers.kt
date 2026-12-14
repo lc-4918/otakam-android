@@ -1,5 +1,6 @@
 package com.otakam.app.data.seed
 
+import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.data.db.ProviderEntity
 
 /**
@@ -22,7 +23,7 @@ const val DATATOURISME_API_KEY = "e9db2b7f-a884-4c5d-9d84-eb7b1cc0bbe8"
  * Les fonds d'un pays portent le nom de leur couche d'origine, sans le pays devant : le drapeau le dit
  * déjà, et le repeter volait la moitie de la ligne du gestionnaire ("France - IGN Scan").
  *
- * Seuls neuf sont cochés d'entrée (OSM, Mapbox Outdoors, les trois Google, Scan 25, Plan IGN, IGN MTN, relief) : le Basemap Control
+ * Seuls dix sont cochés d'entrée (Otakam, OSM, Mapbox Outdoors, les trois Google, Scan 25, Plan IGN, IGN MTN, relief) : le Basemap Control
  * ne montre que les fonds activés, une liste de trente entrées y serait illisible. Les autres restent
  * semés, donc activables d'un toggle dans les réglages, sans avoir à ressaisir leur URL. Ce choix pilote
  * aussi la remise à zéro des réglages (cf. SettingsViewModel.resetAllSettings).
@@ -36,6 +37,8 @@ object Providers {
         fun n() = o++
         return listOf(
             // --- Monde ---
+            // Le fond d'Otakam, en tete : 7 jours d'essai par telephone, puis comptes premium (cf. basemap/BasemapAccess).
+            ProviderEntity(OtakamBasemap.PROVIDER_ID, "Otakam", "Monde", "VECTOR", OtakamBasemap.STYLE_URL, sortOrder = n()),
             ProviderEntity("osm", "OpenStreetMap", "Monde", "XYZ",
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 maxZoom = 19, attribution = "", sortOrder = n()),

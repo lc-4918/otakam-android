@@ -14,7 +14,7 @@ import java.io.File
  *   du premier fond vectoriel rencontré sont adoptés pour tout le style (limite : un seul jeu par style).
  * Le relief (hillshade) suit désormais uniquement l'activation du fond DEM lui-même (géré comme un fond
  * de plan standard) : passer `dem = null` pour le désactiver, un DEM non-null l'active.
- * {KEY} -> apiKey ; {s} -> étendu selon subdomains ; MBTILES -> mbtiles:///chemin.
+ * {KEY} -> apiKey ; {LANG} -> langue des noms ; {s} -> étendu selon subdomains ; MBTILES -> mbtiles:///chemin.
  */
 object StyleBuilder {
 
@@ -140,6 +140,7 @@ object StyleBuilder {
         else subs.map { base.replace("{s}", it) }
     }
 
-    private fun resolve(url: String, key: String?): String =
-        url.replace("{KEY}", key ?: "")
+    /** {LANG} : la langue des noms d'un style publie par langue (le fond Otakam), d'apres celle de l'application. */
+    internal fun resolve(url: String, key: String?, appLanguage: String = java.util.Locale.getDefault().language): String =
+        url.replace("{KEY}", key ?: "").replace("{LANG}", com.otakam.app.basemap.OtakamBasemap.styleLanguage(appLanguage))
 }
