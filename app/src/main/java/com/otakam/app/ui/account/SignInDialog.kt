@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.otakam.app.OtakamApp
 import com.otakam.app.R
@@ -82,6 +81,7 @@ fun SignInDialog(session: AccountSession, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    var passwordShown by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
     var providers by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -130,7 +130,8 @@ fun SignInDialog(session: AccountSession, onDismiss: () -> Unit) {
                     value = password, onValueChange = { password = it; error = null },
                     label = { Text(stringResource(R.string.account_password_label)) },
                     singleLine = true, enabled = !busy,
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = passwordTransformation(passwordShown),
+                    trailingIcon = { PasswordRevealButton(passwordShown, "sign_in_password") { passwordShown = !passwordShown } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }),
                     modifier = Modifier.fillMaxWidth().testTag("sign_in_password"),

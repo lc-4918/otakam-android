@@ -29,6 +29,32 @@ enum class SignInOutcome {
     FAILED,
 }
 
+/** L'issue d'un changement du compte (pseudonyme, adresse, mot de passe, export). */
+enum class AccountChangeOutcome {
+    DONE,
+    USERNAME_TAKEN,
+    WRONG_PASSWORD,
+    PASSWORD_TOO_SHORT,
+
+    /** Refuse par la validation du serveur (pseudonyme, adresse ou mot de passe mal forme). */
+    INVALID,
+
+    /** Trop de demandes dans l'heure. */
+    TOO_MANY_REQUESTS,
+
+    /** La session a expire : le telephone est deconnecte. */
+    SIGNED_OUT,
+    OFFLINE,
+    UPDATE_REQUIRED,
+    FAILED,
+}
+
+/** L'archive des donnees, ou pourquoi elle n'est pas venue. */
+sealed interface DataExport {
+    class Ready(val bytes: ByteArray) : DataExport
+    data class Failed(val outcome: AccountChangeOutcome) : DataExport
+}
+
 /** L'issue d'une suppression de compte. */
 enum class DeletionOutcome { DELETED, WRONG_PASSWORD, RECENT_SIGN_IN_REQUIRED, OFFLINE, FAILED }
 
@@ -135,6 +161,71 @@ class AccountSession(
                 }
             }
             ApiResult.Offline -> DeletionOutcome.OFFLINE
+        }
+    }
+
+    /** Le nouveau pseudonyme, pris tout de suite : le compte se met a jour sur le telephone. */
+    suspend fun changeUsername(username: String): AccountChangeOutcome = withToken { token ->
+        when (val result = api.changeUsername(token, username.trim())) {
+            is ApiResult.Success -> {
+                store.saveAccount(result.value)
+                mutableState.value = AccountState.SignedIn(result.value)
+                AccountChangeOutcome.DONE
+            }
+            else -> failure(result)
+        }
+    }
+
+    /** DONE : le lien de confirmation est parti vers la nouvelle adresse, qui ne remplace l'ancienne qu'a son clic. */
+    suspend fun changeEmail(email: String): AccountChangeOutcome = withToken { token ->
+        settleChange(api.changeEmail(token, email.trim()))
+    }
+
+    suspend fun changePassword(currentPassword: String, newPassword: String): AccountChangeOutcome =
+        withToken { token -> settleChange(api.changePassword(token, currentPassword, newPassword)) }
+
+    /**
+     * Pour un compte cree par Google ou Apple, qui n'a pas de mot de passe : le lien pour en choisir un,
+     * envoye a l'adresse du compte.
+     */
+    suspend fun sendPasswordLink(): AccountChangeOutcome = withContext(io) {
+        val account = store.session()?.second ?: return@withContext AccountChangeOutcome.SIGNED_OUT
+        settleChange(api.requestPasswordReset(account.email))
+    }
+
+    /** Les donnees du compte en archive ZIP. */
+    suspend fun exportData(): DataExport = withContext(io) {
+        val token = store.session()?.first ?: return@withContext DataExport.Failed(AccountChangeOutcome.SIGNED_OUT)
+        when (val result = api.exportData(token)) {
+            is ApiResult.Success -> DataExport.Ready(result.value)
+            else -> DataExport.Failed(failure(result))
+        }
+    }
+
+    private suspend fun withToken(block: (String) -> AccountChangeOutcome): AccountChangeOutcome = withContext(io) {
+        val token = store.session()?.first ?: return@withContext AccountChangeOutcome.SIGNED_OUT
+        block(token)
+    }
+
+    private fun settleChange(result: ApiResult<Unit>): AccountChangeOutcome =
+        if (result is ApiResult.Success) AccountChangeOutcome.DONE else failure(result)
+
+    /** Ce que dit un refus. Une session expiree deconnecte le telephone. */
+    private fun failure(result: ApiResult<*>): AccountChangeOutcome = when (result) {
+        is ApiResult.Success -> AccountChangeOutcome.DONE
+        ApiResult.Offline -> AccountChangeOutcome.OFFLINE
+        is ApiResult.Refused -> when {
+            result.code == "username_taken" -> AccountChangeOutcome.USERNAME_TAKEN
+            result.code == "bad_credentials" -> AccountChangeOutcome.WRONG_PASSWORD
+            result.code == "password_too_short" -> AccountChangeOutcome.PASSWORD_TOO_SHORT
+            result.code == "too_many_requests" || result.status == 429 -> AccountChangeOutcome.TOO_MANY_REQUESTS
+            result.status == 401 -> {
+                forget()
+                AccountChangeOutcome.SIGNED_OUT
+            }
+            result.status == 426 -> AccountChangeOutcome.UPDATE_REQUIRED
+            result.status == 400 -> AccountChangeOutcome.INVALID
+            else -> AccountChangeOutcome.FAILED
         }
     }
 

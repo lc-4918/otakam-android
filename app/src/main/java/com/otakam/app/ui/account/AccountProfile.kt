@@ -1,10 +1,16 @@
 package com.otakam.app.ui.account
 
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -25,13 +31,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
 import com.otakam.app.account.Account
 import com.otakam.app.account.AccountSession
 import com.otakam.app.account.DeletionOutcome
-import com.otakam.app.account.ExternalBrowser
+import com.otakam.app.account.AccountApi
+import com.otakam.app.account.DataExport
 import com.otakam.app.data.sync.SyncCoordinator
 import com.otakam.app.ui.settings.RowDivider
 import com.otakam.app.ui.settings.SetRow
@@ -40,6 +46,8 @@ import com.otakam.app.ui.settings.ValueText
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /** L'initiale affichee dans le bouton du compte une fois connecte. */
@@ -47,37 +55,86 @@ internal fun accountInitial(account: Account): String =
     account.username.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"
 
 /**
- * Le contenu de l'onglet Profil des reglages : qui est connecte, et les gestes du compte.
+ * Le contenu de l'onglet Profil des reglages : qui est connecte, et tous les gestes du compte.
  *
- * Le pseudonyme, l'adresse et le mot de passe se changent sur le site, qui demande deja les verifications
- * voulues (mot de passe actuel, courriel de confirmation). La synchronisation des parcours se regle ici.
+ * Tout se fait ici, sans passer par le site (decision du 2026-12-14) : le navigateur n'a pas la session
+ * de l'application, il redemandait les identifiants et montrait le compte hors de l'application. Seuls
+ * les liens recus par courriel (confirmer une adresse, choisir un mot de passe) ouvrent encore le site.
  */
 @Composable
 fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: SyncCoordinator? = rememberSyncCoordinator()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var deleting by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<AccountEdit?>(null) }
     var choosingSignOut by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
+    var exportMessage by remember { mutableStateOf<Int?>(null) }
     val signOut = rememberSignOut(session, syncCoordinator, scope, onDone = {}) { choosingSignOut = true }
+    // L'endroit d'abord, l'archive ensuite : le serveur n'en donne qu'une par heure, un abandon au choix
+    // du dossier ne doit pas la gaspiller.
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        exporting = true
+        exportMessage = null
+        scope.launch {
+            exportMessage = when (val export = session.exportData()) {
+                is DataExport.Ready -> if (writeArchive(context, uri, export.bytes)) R.string.profile_export_done
+                    else R.string.profile_export_write_failed
+                is DataExport.Failed -> changeErrorText(export.outcome)
+            }
+            exporting = false
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsCard {
-            SetRow(stringResource(R.string.profile_username)) { ValueText(account.username) }
+            SetRow(stringResource(R.string.profile_username), onClick = { editing = AccountEdit.USERNAME }) {
+                ValueText(account.username)
+            }
             RowDivider()
-            SetRow(stringResource(R.string.profile_email), sub = account.email)
+            SetRow(stringResource(R.string.profile_email), sub = account.email, onClick = { editing = AccountEdit.EMAIL })
+            RowDivider()
+            SetRow(stringResource(R.string.profile_password),
+                sub = stringResource(if (account.hasPassword) R.string.profile_password_change_sub else R.string.profile_password_none_sub),
+                onClick = { editing = AccountEdit.PASSWORD })
         }
         if (syncCoordinator != null) SettingsCard { SyncRows(syncCoordinator) }
         SettingsCard {
-            SetRow(stringResource(R.string.account_manage_on_site),
-                onClick = { ExternalBrowser.open(context, session.sitePage("/account")) })
+            SetRow(stringResource(R.string.profile_export),
+                sub = exportMessage?.let { stringResource(it) } ?: stringResource(R.string.profile_export_sub),
+                onClick = { if (!exporting) exportLauncher.launch(AccountApi.ARCHIVE_NAME) }) {
+                if (exporting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            }
             RowDivider()
             SetRow(stringResource(R.string.account_sign_out), onClick = { signOut() })
             RowDivider()
-            SetRow(stringResource(R.string.profile_delete), onClick = { deleting = true })
+            SetRow(stringResource(R.string.profile_delete), onClick = { editing = AccountEdit.DELETE })
         }
     }
-    if (deleting) DeleteAccountDialog(session, account, onDismiss = { deleting = false })
+    when (editing) {
+        AccountEdit.USERNAME -> UsernameDialog(session, account, onDismiss = { editing = null })
+        AccountEdit.EMAIL -> EmailDialog(session, account, onDismiss = { editing = null })
+        AccountEdit.PASSWORD ->
+            if (account.hasPassword) PasswordDialog(session, onDismiss = { editing = null })
+            else PasswordLinkDialog(session, account, onDismiss = { editing = null })
+        AccountEdit.DELETE -> DeleteAccountDialog(session, account, onDismiss = { editing = null })
+        null -> Unit
+    }
     if (choosingSignOut && syncCoordinator != null) SignOutDialog(syncCoordinator, onDismiss = { choosingSignOut = false })
+}
+
+/** La fenetre ouverte depuis le profil. */
+private enum class AccountEdit { USERNAME, EMAIL, PASSWORD, DELETE }
+
+/** Ecrit l'archive a l'endroit choisi ; faux si le fichier n'a pas pu s'ecrire. */
+private suspend fun writeArchive(context: Context, uri: Uri, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+    try {
+        context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
+    } catch (_: java.io.IOException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
 }
 
 /**
@@ -99,46 +156,15 @@ private fun rememberSignOut(
     }
 }
 
-/** Le compte connecte, pour qui n'a pas d'onglet Profil (l'administrateur) : de quoi se deconnecter. */
-@Composable
-fun SignedInDialog(session: AccountSession, account: Account, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val syncCoordinator = rememberSyncCoordinator()
-    var choosingSignOut by remember { mutableStateOf(false) }
-    val signOut = rememberSignOut(session, syncCoordinator, scope, onDone = onDismiss) { choosingSignOut = true }
-    if (choosingSignOut && syncCoordinator != null) {
-        SignOutDialog(syncCoordinator, onDismiss = { choosingSignOut = false; onDismiss() })
-        return
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("signed_in_dialog"),
-        title = { Text(stringResource(R.string.account_signed_in_as, account.username)) },
-        text = { Text(account.email) },
-        confirmButton = {
-            Button(onClick = signOut,
-                modifier = Modifier.testTag("signed_in_sign_out")) {
-                Text(stringResource(R.string.account_sign_out))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = { ExternalBrowser.open(context, session.sitePage("/account")); onDismiss() },
-                colors = secondaryButtonColors(), border = secondaryButtonBorder()) {
-                Text(stringResource(R.string.account_manage_short))
-            }
-        },
-    )
-}
-
 /**
  * La suppression du compte, exigee par Google Play. Avec le mot de passe, ou, pour un compte cree par
  * Google ou Apple, une connexion de moins de dix minutes (le serveur le verifie).
  */
 @Composable
-private fun DeleteAccountDialog(session: AccountSession, account: Account, onDismiss: () -> Unit) {
+internal fun DeleteAccountDialog(session: AccountSession, account: Account, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var password by remember { mutableStateOf("") }
+    var passwordShown by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
     AlertDialog(
@@ -154,7 +180,8 @@ private fun DeleteAccountDialog(session: AccountSession, account: Account, onDis
                         value = password, onValueChange = { password = it; error = null },
                         label = { Text(stringResource(R.string.account_password_label)) },
                         singleLine = true, enabled = !busy,
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = passwordTransformation(passwordShown),
+                        trailingIcon = { PasswordRevealButton(passwordShown, "delete_account_password") { passwordShown = !passwordShown } },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth().testTag("delete_account_password"),
                     )

@@ -1,6 +1,9 @@
 package com.otakam.app.ui.account
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -130,6 +133,102 @@ class AccountUiTest {
         compose.onNodeWithText(context.getString(R.string.profile_delete)).performClick()
         compose.onNodeWithText(context.getString(R.string.profile_delete_no_password)).assertIsDisplayed()
         compose.onNodeWithTag("delete_account_confirm").assertIsEnabled()
+    }
+
+    private fun signedInSession(account: Account): AccountSession {
+        store.saveSession("token", account)
+        return AccountSession(AccountApi("https://otakam.test", "0.52.0", server), store,
+            "com.otakam.app.debug:/oauth", Dispatchers.Unconfined)
+    }
+
+    @Test fun `the username is changed in the app and shows at once`() {
+        val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)
+        val signedIn = signedInSession(jeanne)
+        server.reply = { HttpResponse(200, emptyMap(), jeanneJson.replace("\"jeanne\"", "\"jeanne.r\"")) }
+        compose.setContent { AccountProfile(signedIn, jeanne, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_username)).performClick()
+        compose.onNodeWithTag("username_dialog_confirm").assertIsNotEnabled()
+        compose.onNodeWithTag("username_field").performTextInput(".r")
+        compose.onNodeWithTag("username_dialog_confirm").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("username_dialog").assertDoesNotExist()
+        assertEquals("jeanne.r", (signedIn.state.value as AccountState.SignedIn).account.username)
+    }
+
+    @Test fun `a new password must be typed twice the same`() {
+        val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)
+        val signedIn = signedInSession(jeanne)
+        server.reply = { HttpResponse(204, emptyMap(), "") }
+        compose.setContent { AccountProfile(signedIn, jeanne, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_password)).performClick()
+        compose.onNodeWithTag("password_current").performTextInput("old password")
+        compose.onNodeWithTag("password_new").performTextInput("a new long one")
+        compose.onNodeWithTag("password_confirmation").performTextInput("a new long two")
+        compose.onNodeWithText(context.getString(R.string.profile_password_mismatch)).assertExists()
+        compose.onNodeWithTag("password_dialog_confirm").assertIsNotEnabled()
+    }
+
+    @Test fun `a new password is confirmed in the dialog`() {
+        val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)
+        val signedIn = signedInSession(jeanne)
+        server.reply = { HttpResponse(204, emptyMap(), "") }
+        compose.setContent { AccountProfile(signedIn, jeanne, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_password)).performClick()
+        compose.onNodeWithTag("password_current").performTextInput("old password")
+        compose.onNodeWithTag("password_new").performTextInput("a new long one")
+        compose.onNodeWithTag("password_confirmation").performTextInput("a new long one")
+        compose.onNodeWithTag("password_dialog_confirm").performClick()
+        compose.onNodeWithText(context.getString(R.string.profile_password_changed)).assertIsDisplayed()
+    }
+
+    @Test fun `a new address says where the confirmation link went`() {
+        val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)
+        val signedIn = signedInSession(jeanne)
+        server.reply = { HttpResponse(202, emptyMap(), "") }
+        compose.setContent { AccountProfile(signedIn, jeanne, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_email)).performClick()
+        compose.onNodeWithTag("email_field").performTextInput("new@example.org")
+        compose.onNodeWithTag("email_dialog_confirm").performClick()
+        compose.onNodeWithText(context.getString(R.string.profile_email_sent, "new@example.org")).assertIsDisplayed()
+    }
+
+    @Test fun `an account without password is offered the link to choose one`() {
+        val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = false)
+        val signedIn = signedInSession(jeanne)
+        server.reply = { HttpResponse(202, emptyMap(), "") }
+        compose.setContent { AccountProfile(signedIn, jeanne, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_password_none_sub)).performClick()
+        compose.onNodeWithTag("password_link_dialog_confirm").performClick()
+        compose.onNodeWithText(context.getString(R.string.profile_password_link_sent, "jeanne@example.org")).assertIsDisplayed()
+    }
+
+    @Test fun `the profile no longer sends to the site`() {
+        val admin = Account(1, "admin", "admin@otakam.com", role = "ADMIN")
+        compose.setContent { AccountProfile(signedInSession(admin), admin, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_export)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.profile_username)).assertIsDisplayed()
+    }
+
+    @Test fun `a password is hidden until the eye is touched`() {
+        val password = SemanticsMatcher.keyIsDefined(SemanticsProperties.Password)
+        compose.setContent { SignInDialog(session, onDismiss = {}) }
+        compose.onNodeWithTag("sign_in_password").performTextInput("secret")
+        compose.onNodeWithTag("sign_in_password").assert(password)
+        compose.onNodeWithTag("sign_in_password_reveal").performClick()
+        compose.onNodeWithTag("sign_in_password").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Password))
+        compose.onNodeWithTag("sign_in_password_reveal").performClick()
+        compose.onNodeWithTag("sign_in_password").assert(password)
+    }
+
+    @Test fun `every password field of the profile has its eye`() {
+        val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)
+        compose.setContent { AccountProfile(signedInSession(jeanne), jeanne, syncCoordinator = null) }
+        compose.onNodeWithText(context.getString(R.string.profile_password)).performClick()
+        for (tag in listOf("password_current", "password_new", "password_confirmation")) {
+            compose.onNodeWithTag(tag).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+            compose.onNodeWithTag("${tag}_reveal").performClick()
+            compose.onNodeWithTag(tag).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Password))
+        }
     }
 
     @Test fun `the initial is the first letter or digit of the username`() {

@@ -73,10 +73,11 @@ class SettingsLogicTest {
         assertFalse(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(user)))
     }
 
-    @Test fun `the administrator sees Routes and never Profile`() {
+    @Test fun `the administrator sees Profile, and Routes in expert mode`() {
         val admin = Account(1, "admin", "admin@otakam.com", role = "ADMIN")
         assertTrue(SettingsAccess.isAdmin(admin))
-        assertFalse(SettingsAccess.profileTabVisible(admin))
+        assertTrue(SettingsAccess.profileTabVisible(admin))
+        assertTrue(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(admin)))
     }
 
     // ---------- Placement d'une bulle ----------

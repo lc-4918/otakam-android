@@ -304,7 +304,7 @@ fun SettingsScreen(
      * et Systeme. Parcours ne porte que des reglages experts : hors mode expert, il n'est pas montre, et
      * qui s'y trouvait au moment d'eteindre le mode expert revient a la carte.
      */
-    // Le compte connecte : l'onglet Profil pour un compte ordinaire, Parcours pour l'administrateur.
+    // Le compte connecte : l'onglet Profil pour tout compte, Parcours en plus pour l'administrateur.
     val accountSession = rememberAccountSession()
     val accountState by (accountSession?.state ?: remember { MutableStateFlow(AccountState.SignedOut) }).collectAsState()
     val signedInAccount = (accountState as? AccountState.SignedIn)?.account

@@ -1,5 +1,7 @@
 package com.otakam.app.account
 
+import com.otakam.app.data.sync.BinaryTransport
+import com.otakam.app.data.sync.UrlConnectionBinaryTransport
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -56,6 +58,8 @@ class AccountApi(
     private val baseUrl: String,
     private val appVersion: String,
     private val transport: HttpTransport = UrlConnectionTransport,
+    /** Pour l'archive des donnees, qui n'est pas du texte. */
+    private val binaryTransport: BinaryTransport = UrlConnectionBinaryTransport,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -84,6 +88,38 @@ class AccountApi(
     fun deleteAccount(token: String, password: String?): ApiResult<Unit> {
         val body = if (password == null) "{}" else """{"password":${quote(password)}}"""
         return call("DELETE", "/api/v1/me", token, body = body.toByteArray()) { }
+    }
+
+    fun changeUsername(token: String, username: String): ApiResult<Account> =
+        call("PUT", "/api/v1/me/username", token, """{"username":${quote(username)}}""".toByteArray(), parse = ::parseAccount)
+
+    /** Demande le changement : l'adresse ne change qu'au clic sur le lien envoye a la nouvelle. */
+    fun changeEmail(token: String, email: String): ApiResult<Unit> =
+        call("PUT", "/api/v1/me/email", token, """{"email":${quote(email)}}""".toByteArray()) { }
+
+    /** Les autres sessions du compte se ferment, celle-ci reste ouverte. */
+    fun changePassword(token: String, currentPassword: String, newPassword: String): ApiResult<Unit> {
+        val body = """{"currentPassword":${quote(currentPassword)},"newPassword":${quote(newPassword)}}"""
+        return call("POST", "/api/v1/me/password", token, body.toByteArray()) { }
+    }
+
+    /** Le lien pour choisir un mot de passe, envoye a [email] si c'est l'adresse d'un compte. */
+    fun requestPasswordReset(email: String): ApiResult<Unit> =
+        call("POST", "/api/v1/auth/forgot-password", token = null, body = """{"email":${quote(email)}}""".toByteArray()) { }
+
+    /** Les donnees du compte en archive ZIP. */
+    fun exportData(token: String): ApiResult<ByteArray> {
+        val headers = mapOf(VERSION_HEADER to appVersion, "Accept" to "application/zip, application/json",
+            SESSION_HEADER to token)
+        val response = try {
+            binaryTransport.send("GET", "$baseUrl/api/v1/me/export", headers, null)
+        } catch (_: IOException) {
+            return ApiResult.Offline
+        }
+        if (response.status !in 200..299) {
+            return ApiResult.Refused(response.status, problemCode(response.body.toString(Charsets.UTF_8)))
+        }
+        return ApiResult.Success(response.body)
     }
 
     /** L'adresse a ouvrir dans le navigateur pour se connecter par [provider]. */
@@ -128,6 +164,9 @@ class AccountApi(
     companion object {
         const val SESSION_HEADER = "X-Auth-Token"
         const val VERSION_HEADER = "X-Otakam-App-Version"
+
+        /** Le nom que le serveur donne a l'archive, propose a l'enregistrement. */
+        const val ARCHIVE_NAME = "otakam-export.zip"
 
         private fun encode(text: String) = URLEncoder.encode(text, "UTF-8")
         private fun quote(text: String) = Json.encodeToString(String.serializer(), text)

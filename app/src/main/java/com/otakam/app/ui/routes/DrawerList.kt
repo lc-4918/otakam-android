@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.runtime.collectAsState
 import com.otakam.app.account.AccountState
 import com.otakam.app.ui.account.SignInDialog
-import com.otakam.app.ui.account.SignedInDialog
 import com.otakam.app.ui.account.accountInitial
 import com.otakam.app.ui.account.rememberAccountSession
 import androidx.compose.material3.Icon
@@ -209,8 +208,7 @@ private fun rememberIconPainter(icon: androidx.compose.ui.graphics.vector.ImageV
 
 /**
  * Le bouton du compte : un buste tant qu'on n'est pas connecte (il ouvre la fenetre de connexion), puis
- * l'initiale du pseudonyme. Connecte, un compte ordinaire va a son onglet Profil ; l'administrateur, qui
- * n'en a pas, a une petite fenetre pour se deconnecter.
+ * l'initiale du pseudonyme. Connecte, il mene a l'onglet Profil, administrateur compris.
  */
 @Composable
 private fun AccountBarButton(onProfile: () -> Unit) {
@@ -220,7 +218,7 @@ private fun AccountBarButton(onProfile: () -> Unit) {
     val account = (state as? AccountState.SignedIn)?.account
     val label = stringResource(R.string.account_button)
     val scheme = MaterialTheme.colorScheme
-    val onClick = { if (account != null && !account.isAdmin) onProfile() else dialogOpen = true }
+    val onClick = { if (account != null) onProfile() else dialogOpen = true }
     if (account == null) {
         BarSquareButton(rememberIconPainter(Icons.Outlined.Person), label, "drawer_account", onClick)
     } else {
@@ -239,10 +237,7 @@ private fun AccountBarButton(onProfile: () -> Unit) {
             }
         }
     }
-    if (dialogOpen) {
-        if (account == null) SignInDialog(session, onDismiss = { dialogOpen = false })
-        else SignedInDialog(session, account, onDismiss = { dialogOpen = false })
-    }
+    if (dialogOpen && account == null) SignInDialog(session, onDismiss = { dialogOpen = false })
 }
 
 /** Bouton carre a contour de la barre du bas : 42 dp au dessin, 48 dp de cible. */

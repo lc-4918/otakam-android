@@ -44,8 +44,9 @@ internal object ToggleAccordion {
 /**
  * Qui voit quoi dans les reglages.
  *
- * L'onglet Parcours est reserve au mode expert du compte administrateur, l'onglet Profil aux comptes
- * ordinaires : les deux ne se montrent jamais ensemble (decision du 2026-11-18).
+ * L'onglet Parcours est reserve au mode expert du compte administrateur. L'onglet Profil se montre a
+ * tout compte connecte, administrateur compris (decision du 2026-12-14) : le compte se gere entierement
+ * dans l'application, sans passer par le site.
  *
  * **Pas connecte, le telephone reste administrateur**, comme avant les comptes : l'application est alors
  * entierement locale, et l'onglet Parcours ne sert qu'a ses reglages.
@@ -54,7 +55,7 @@ internal object SettingsAccess {
 
     fun isAdmin(account: Account?): Boolean = account == null || account.isAdmin
 
-    fun profileTabVisible(account: Account?): Boolean = account != null && !account.isAdmin
+    fun profileTabVisible(account: Account?): Boolean = account != null
 
     fun routesTabVisible(settings: SettingsEntity, isAdmin: Boolean): Boolean =
         isAdmin && settings.expertMode
