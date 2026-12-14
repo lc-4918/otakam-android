@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -218,12 +221,7 @@ fun OfflineDownloadConfigScreen(
     val estimateBytes: Long? = if (otakamEstimate != null) (otakamResult as? ZoneResult.Done)?.value?.bytes
         else tileCount?.let { TileMath.estimateSizeBytes(it) }
     val overQuota = quotaRead && estimateBytes != null && !OfflineQuota.fits(estimateBytes, remaining)
-    val quotaText = remaining?.let { left ->
-        val leftLabel = TileMath.formatSize(left).takeIf { left > 0 } ?: "0 Mo"
-        val limitLabel = TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES)
-        if (overQuota) stringResource(R.string.offline_quota_exceeded, leftLabel, limitLabel)
-        else stringResource(R.string.offline_quota_left, leftLabel, limitLabel)
-    }
+    val quotaGaugeShown = quotaRead && OfflineQuota.gaugeShown(remaining, estimateBytes)
     val sizeLabel = when {
         otakamEstimate == null -> tileCount?.let { TileMath.formatSize(TileMath.estimateSizeBytes(it)) } ?: "..."
         otakamTooLarge -> stringResource(R.string.offline_config_otakam_too_large)
@@ -356,12 +354,20 @@ fun OfflineDownloadConfigScreen(
                         // une rubrique de plus. Le poids seul dit ce que ça coûte.
                         SetRow(
                             stringResource(R.string.offline_config_label_size),
-                            sub = quotaText,
                             info = if (otakamEstimate != null) stringResource(R.string.offline_config_otakam_hint) else null,
                         ) {
                             if (if (otakamEstimate != null) otakamWeighing else calcul) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
                                 color = p.accent)
                             else ValueText(sizeLabel)
+                        }
+                        // La limite hors premium, en jauge et seulement passe 100 Mo (ou quand la zone ne
+                        // tient plus) : la phrase qui la rappelait a chaque telechargement etait trop bavarde.
+                        if (quotaGaugeShown) {
+                            QuotaGauge(
+                                usedBytes = OfflineQuota.FREE_LIMIT_BYTES - (remaining ?: 0L),
+                                estimateBytes = estimateBytes ?: 0L,
+                                over = overQuota,
+                            )
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -401,6 +407,45 @@ fun OfflineDownloadConfigScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * La jauge de la limite hors premium : ce qui est deja telecharge, puis, plus clair, ce que la zone reglee y
+ * ajouterait. Quand la zone ne tient pas, ce surplus et le chiffre passent en rouge, et le bouton se ferme.
+ */
+@Composable
+private fun QuotaGauge(usedBytes: Long, estimateBytes: Long, over: Boolean) {
+    val p = settingsPalette
+    val limit = OfflineQuota.FREE_LIMIT_BYTES.toFloat()
+    val usedFraction = (usedBytes / limit).coerceIn(0f, 1f)
+    val addedFraction = (estimateBytes / limit).coerceIn(0f, 1f - usedFraction)
+    val danger = MaterialTheme.colorScheme.error
+    val usedLabel = TileMath.formatSize(usedBytes.coerceAtLeast(0L)).takeIf { usedBytes > 0 } ?: "0 Mo"
+    val limitLabel = TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES)
+    val description = stringResource(R.string.offline_quota_desc, usedLabel, limitLabel)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag("offline_quota_gauge")
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.offline_quota_label), style = MaterialTheme.typography.bodySmall, color = p.subtle)
+        Spacer(Modifier.width(10.dp))
+        Row(Modifier.weight(1f).height(6.dp).clip(MaterialTheme.shapes.small).background(p.track)) {
+            if (usedFraction > 0f) Box(Modifier.fillMaxHeight().weight(usedFraction).background(p.accent))
+            if (addedFraction > 0f) {
+                Box(Modifier.fillMaxHeight().weight(addedFraction)
+                    .background(if (over) danger else p.accent.copy(alpha = 0.4f)))
+            }
+            val rest = 1f - usedFraction - addedFraction
+            if (rest > 0f) Spacer(Modifier.weight(rest))
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(R.string.offline_quota_value, usedLabel, limitLabel),
+            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
+            color = if (over) danger else p.label,
+        )
     }
 }
 

@@ -140,7 +140,7 @@ data class ProviderEntity(
     val countryCode: String? = null,
     // Rang de la carte sur la page principale du gestionnaire : l'ordre dans lequel on l'a cochee (choix de Luc,
     // 2026-12-14). Pris au compteur commun aux fonds et aux composites a chaque activation (cf. nextCheckedOrder),
-    // reecrit par le glisser de la page principale. Le fond Otakam actif passe toujours en tete (cf. mainPageItems).
+    // reecrit par le glisser de la page principale. Le fond Otakam y est en tete a l'installation, sans y etre fixe (cf. mainPageItems).
     val checkedOrder: Int = 0,
 )
 
@@ -172,7 +172,7 @@ data class CompositeEntity(
     val folderId: Long? = null,            // dossier dans le Basemap Control (basemap_folders)
     // Rang de la carte sur la page principale du gestionnaire : l'ordre dans lequel on l'a cochee (choix de Luc,
     // 2026-12-14). Pris au compteur commun aux fonds et aux composites a chaque activation (cf. nextCheckedOrder),
-    // reecrit par le glisser de la page principale. Le fond Otakam actif passe toujours en tete (cf. ProviderEntity).
+    // reecrit par le glisser de la page principale. Le fond Otakam y est en tete a l'installation, sans y etre fixe (cf. ProviderEntity).
     val checkedOrder: Int = 0,
 )
 

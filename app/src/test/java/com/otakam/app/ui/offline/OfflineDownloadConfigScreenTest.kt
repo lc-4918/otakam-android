@@ -253,33 +253,36 @@ class OfflineDownloadConfigScreenTest {
             androidx.compose.ui.test.hasClickAction(),
     )
 
-    /** Sans compte premium, ce qui reste de la limite de 1 Go se lit sous la taille, et le bouton reste ouvert. */
-    @Test fun `without premium, what is left of the limit is shown`() {
-        ecranAvecLimite(900_000_000L)
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("Il reste", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText(ctx.getString(R.string.offline_quota_left, "%.1f Mo".format(900.0), "%.1f Go".format(1.0)))
-            .assertIsDisplayed()
+    private fun gauge() = compose.onNodeWithTag("offline_quota_gauge", useUnmergedTree = true)
+
+    /** Sans compte premium, la jauge apparait passe 100 Mo telecharges, et le bouton reste ouvert. */
+    @Test fun `without premium, the gauge shows past 100 MB`() {
+        ecranAvecLimite(700_000_000L)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("offline_quota_gauge").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(ctx.getString(R.string.offline_quota_value, "%.1f Mo".format(300.0), "%.1f Go".format(1.0)),
+            useUnmergedTree = true).assertExists()
         // Ouvert une fois la taille calculee.
         compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
     }
 
-    /** Un telechargement qui passerait la limite : le message le dit, et le bouton se ferme. */
+    /** Sous 100 Mo telecharges, et la zone tient : pas de jauge. */
+    @Test fun `under 100 MB used, no gauge`() {
+        ecranAvecLimite(950_000_000L)
+        compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
+        gauge().assertDoesNotExist()
+    }
+
+    /** Un telechargement qui passerait la limite : la jauge le montre, et le bouton se ferme. */
     @Test fun `a download past the limit is refused`() {
         ecranAvecLimite(1_000L)
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("Trop lourd", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("offline_quota_gauge").fetchSemanticsNodes().isNotEmpty() }
         downloadButton().assertIsNotEnabled()
     }
 
-    /** Un compte premium : ni message ni limite. */
+    /** Un compte premium : ni jauge ni limite. */
     @Test fun `a premium account has no limit`() {
         ecranAvecLimite(null)
-        compose.waitForIdle()
-        compose.onNodeWithText("Il reste", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Trop lourd", substring = true).assertDoesNotExist()
         compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
+        gauge().assertDoesNotExist()
     }
 }

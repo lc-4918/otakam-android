@@ -36,6 +36,23 @@ object OfflineQuota {
     fun remainingBytes(usedBytes: Long, premium: Boolean): Long? =
         if (premium) null else (FREE_LIMIT_BYTES - usedBytes).coerceAtLeast(0)
 
+    /**
+     * En dessous, la jauge de la limite ne se montre pas : quelques petites zones ne regardent personne, et le
+     * rappel d'une limite encore lointaine encombrait l'ecran (demande de Luc du 14/12/2026).
+     */
+    const val GAUGE_THRESHOLD_BYTES = 100_000_000L
+
+    /**
+     * La jauge se montre-t-elle ? Sans compte premium ([remainingBytes] non null), des que les cartes deja
+     * telechargees passent [GAUGE_THRESHOLD_BYTES], ou quand le telechargement regle ne tient plus : le bouton se
+     * ferme alors, et la jauge dit pourquoi.
+     */
+    fun gaugeShown(remainingBytes: Long?, estimateBytes: Long?): Boolean {
+        if (remainingBytes == null) return false
+        val used = FREE_LIMIT_BYTES - remainingBytes
+        return used > GAUGE_THRESHOLD_BYTES || (estimateBytes != null && !fits(estimateBytes, remainingBytes))
+    }
+
     /** Un telechargement de [estimateBytes] tient-il dans ce qui reste ([remainingBytes]) ? */
     fun fits(estimateBytes: Long, remainingBytes: Long?): Boolean = remainingBytes == null || estimateBytes <= remainingBytes
 }

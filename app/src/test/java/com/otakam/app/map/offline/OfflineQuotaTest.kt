@@ -47,4 +47,18 @@ class OfflineQuotaTest {
         assertTrue(OfflineQuota.fits(5_000_000_000L, null))
         assertEquals("1.0 Go", TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES).replace(',', '.'))
     }
+
+    @Test fun `the gauge shows past 100 MB used or when the download does not fit`() {
+        // 50 Mo utilises, petite zone : rien.
+        assertFalse(OfflineQuota.gaugeShown(950_000_000L, 10_000_000L))
+        // 150 Mo utilises : la jauge.
+        assertTrue(OfflineQuota.gaugeShown(850_000_000L, 10_000_000L))
+        assertTrue(OfflineQuota.gaugeShown(850_000_000L, null))
+        // Peu utilise mais la zone ne tient pas : la jauge dit pourquoi le bouton se ferme.
+        assertTrue(OfflineQuota.gaugeShown(950_000_000L, 960_000_000L))
+        // Pile au seuil : pas encore.
+        assertFalse(OfflineQuota.gaugeShown(900_000_000L, 0L))
+        // Compte premium : jamais.
+        assertFalse(OfflineQuota.gaugeShown(null, 5_000_000_000L))
+    }
 }

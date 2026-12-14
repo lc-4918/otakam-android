@@ -25,13 +25,21 @@ class LayerManagerLogicTest {
         assertEquals(listOf("provider:plan_ign", "provider:osm", "composite:7", "provider:wm", "provider:mb_1"), keys)
     }
 
-    @Test fun `la page principale met Otakam en tete puis suit l'ordre de cochage`() {
-        val otakam = ProviderEntity("otakam", "Otakam", "Monde", "VECTOR", "https://otakam", sortOrder = 0, checkedOrder = 9)
+    @Test fun `la page principale suit l'ordre de cochage, Otakam compris`() {
+        // Otakam glisse en 3e place garde cette place : il n'est plus fixe en tete.
+        val otakam = ProviderEntity("otakam", "Otakam", "Monde", "VECTOR", "https://otakam", sortOrder = 0, checkedOrder = 3)
         val keys = mainPageItems(
-            listOf(osm.copy(checkedOrder = 3), scan25.copy(checkedOrder = 1), otakam, offline.copy(checkedOrder = 2)),
-            listOf(composite.copy(checkedOrder = 4)),
+            listOf(osm.copy(checkedOrder = 4), scan25.copy(checkedOrder = 1), otakam, offline.copy(checkedOrder = 2)),
+            listOf(composite.copy(checkedOrder = 5)),
         ).map { it.key }
-        assertEquals(listOf("provider:otakam", "provider:plan_ign", "provider:mb_1", "provider:osm", "composite:7"), keys)
+        assertEquals(listOf("provider:plan_ign", "provider:mb_1", "provider:otakam", "provider:osm", "composite:7"), keys)
+    }
+
+    @Test fun `apres l'installation, Otakam est en tete`() {
+        // Le semis : rang de cochage 0 partout, Otakam premier des pages de cartes.
+        val seeded = com.otakam.app.data.seed.Providers.defaults()
+        val first = mainPageItems(seeded, emptyList()).first().key
+        assertEquals("provider:otakam", first)
     }
 
     @Test fun `sans Otakam actif, la premiere carte cochee est en tete`() {

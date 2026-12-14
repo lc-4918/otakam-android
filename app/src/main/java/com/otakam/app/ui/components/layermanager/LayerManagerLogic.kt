@@ -1,6 +1,5 @@
 package com.otakam.app.ui.components.layermanager
 
-import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.map.compositeBasemapId
@@ -89,17 +88,15 @@ private fun LayerItem.typeRank(): Int = if (this is LayerItem.Provider) 0 else 1
 
 private val layerOrder = compareBy<LayerItem>({ it.sortOrder }, { it.typeRank() }, { it.key })
 
-private val LayerItem.isOtakam: Boolean
-    get() = this is LayerItem.Provider && provider.id == OtakamBasemap.PROVIDER_ID
-
 /**
- * L'ordre de la page principale (choix de Luc, 2026-12-14) : le fond Otakam en tete s'il est actif, puis les
- * cartes dans l'ordre ou on les a cochees, la premiere cochee en deuxieme. A rang de cochage egal (cartes du
- * semis jamais recochees), l'ordre des pages de cartes departage.
+ * L'ordre de la page principale : les cartes dans l'ordre ou on les a cochees (ou rangees au doigt), la premiere
+ * cochee en tete. A rang de cochage egal (cartes du semis jamais recochees), l'ordre des pages de cartes
+ * departage : c'est ce qui met le fond Otakam en tete apres l'installation, sans l'y fixer (choix de Luc du
+ * 2026-12-14, qui revient sur le "toujours en tete" du meme jour : il se deplace comme les autres).
  */
-private val mainPageOrder = compareBy<LayerItem>({ !it.isOtakam }, { it.checkedOrder }).then(layerOrder)
+private val mainPageOrder = compareBy<LayerItem> { it.checkedOrder }.then(layerOrder)
 
-/** La page principale : les cartes activees, relief excepte, Otakam en tete puis dans l'ordre de cochage. */
+/** La page principale : les cartes activees, relief excepte, dans l'ordre de cochage. */
 internal fun mainPageItems(providers: List<ProviderEntity>, composites: List<CompositeEntity>): List<LayerItem> =
     (providers.filter { it.enabled && !it.isRelief }.map { LayerItem.Provider(it) } +
         composites.filter { it.enabled }.map { LayerItem.Composite(it) })

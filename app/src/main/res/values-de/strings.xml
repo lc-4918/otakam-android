@@ -983,8 +983,8 @@
     <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
     <string name="profile_basemap">Offline-Karten</string>
     <string name="otakam_status_free">Otakam-Karte kostenlos. Heruntergeladene Karten: insgesamt %1$s ohne Premium-Konto.</string>
-    <string name="offline_quota_left">Noch %1$s von %2$s für heruntergeladene Karten ohne Premium-Konto.</string>
-    <string name="offline_quota_exceeded">Zu groß: noch %1$s von %2$s für heruntergeladene Karten ohne Premium-Konto. Verkleinern Sie den Bereich oder löschen Sie Offline-Karten.</string>
+    <string name="offline_quota_label">Gratis-Limit</string>
+    <string name="offline_quota_desc">%1$s von %2$s für heruntergeladene Karten ohne Premium-Konto belegt</string>
     <string name="otakam_status_premium">Premium-Konto</string>
     <string name="otakam_status_premium_until">Premium-Konto bis %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
