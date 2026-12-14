@@ -309,23 +309,25 @@ internal fun LayerManagerPanel(
             Box(Modifier.fillMaxSize().statusBarsPadding()) {
                 if (catalogComposed || catalogOpen) {
                     Column(Modifier.fillMaxSize().shownPage(catalogOpen, catalogPageConstraints)) {
-                        CatalogHeader(
-                            grid = settings.catalogGrid,
-                            onBack = { catalogOpen = false },
-                            onToggleGrid = { actions.onGridChange(false, !settings.catalogGrid) },
-                        )
                         val downloadArea = {
                             if (offlineDownloadAvailable(settings.currentBasemapId, providers, settings.otakamEntitled)) actions.onDownloadArea()
                             else downloadRefused = true
                         }
                         val createComposite = { creatingComposite = true }
-                        CatalogActionRow(
-                            tab = tab, scope = scope, onScope = { scope = it },
-                            onImport = actions.onImportMbtiles,
-                            onDownload = downloadArea,
-                            onCreate = createComposite,
-                            onAddOnlineMap = { creatingOnlineMap = true },
-                        )
+                        CatalogHeader(
+                            grid = settings.catalogGrid,
+                            onBack = { catalogOpen = false },
+                            onToggleGrid = { actions.onGridChange(false, !settings.catalogGrid) },
+                        ) {
+                            CatalogActions(
+                                tab = tab,
+                                onImport = actions.onImportMbtiles,
+                                onDownload = downloadArea,
+                                onCreate = createComposite,
+                                onAddOnlineMap = { creatingOnlineMap = true },
+                            )
+                        }
+                        if (tab == CatalogTab.ONLINE) ScopeRow(scope) { scope = it }
                         val zonesShown = tab == CatalogTab.OFFLINE && settings.otakamZones.isNotEmpty()
                         if (zonesShown) OtakamZonesSection(settings.otakamZones, actions.onDeleteOtakamZone)
                         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -577,11 +579,17 @@ private fun MainHeader(
     }
 }
 
+/**
+ * L'en-tete d'une page de cartes : le retour a gauche ; a droite, les actions de la page ([actions] : Importer,
+ * le « + ») juste avant la bascule mosaique / liste (demande de Luc, 2026-12-14 : elles tenaient une ligne a
+ * elles seules sous l'en-tete).
+ */
 @Composable
-private fun CatalogHeader(grid: Boolean, onBack: () -> Unit, onToggleGrid: () -> Unit) {
+private fun CatalogHeader(grid: Boolean, onBack: () -> Unit, onToggleGrid: () -> Unit, actions: @Composable () -> Unit) {
     HeaderRow {
         HeaderIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), LayerManagerTags.Back, onClick = onBack)
         Spacer(Modifier.weight(1f))
+        actions()
         ViewToggle(grid, onToggleGrid)
     }
 }
@@ -611,47 +619,42 @@ private fun ReliefToggle(on: Boolean, onToggle: () -> Unit) {
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * Sous l'en-tete : les puces Monde / Pays des cartes en ligne, le bouton Importer des cartes hors ligne, et,
- * tout a droite sur chaque page, un « + » : nouvelle carte en ligne, telechargement d'une zone, nouveau
- * composite.
+ * Les actions d'une page de cartes, dans l'en-tete : sur chaque page un « + » (nouvelle carte en ligne,
+ * telechargement d'une zone, nouveau composite), precede d'Importer sur la page des cartes hors ligne.
  */
 @Composable
-private fun CatalogActionRow(
-    tab: CatalogTab, scope: OnlineScope, onScope: (OnlineScope) -> Unit,
-    onImport: () -> Unit, onDownload: () -> Unit, onCreate: () -> Unit, onAddOnlineMap: () -> Unit,
+private fun CatalogActions(
+    tab: CatalogTab, onImport: () -> Unit, onDownload: () -> Unit, onCreate: () -> Unit, onAddOnlineMap: () -> Unit,
 ) {
+    when (tab) {
+        CatalogTab.ONLINE -> HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_add_online_map),
+            LayerManagerTags.ActionAddOnline, onClick = onAddOnlineMap)
+        CatalogTab.OFFLINE -> {
+            // "Importer" : une icone seule, comme le « + » qui la suit ; son nom reste lu par la lecture d'ecran.
+            HeaderIcon(Icons.Outlined.FileUpload, stringResource(R.string.action_import), LayerManagerTags.ActionImport,
+                onClick = onImport)
+            HeaderIcon(Icons.Filled.Add, stringResource(R.string.offline_action_download), LayerManagerTags.ActionDownload,
+                onClick = onDownload)
+        }
+        CatalogTab.COMPOSITES -> HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_action_create_composite),
+            LayerManagerTags.ActionCreate, onClick = onCreate)
+    }
+}
+
+/** Sous l'en-tete des cartes en ligne : les puces Monde / Pays. Les autres pages n'ont pas cette ligne. */
+@Composable
+private fun ScopeRow(scope: OnlineScope, onScope: (OnlineScope) -> Unit) {
     Row(
         Modifier.fillMaxWidth().height(48.dp).padding(start = 10.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        when (tab) {
-            CatalogTab.ONLINE -> {
-                OnlineScope.entries.forEach { option ->
-                    LayerChip(
-                        label = stringResource(if (option == OnlineScope.WORLD) R.string.layer_scope_world else R.string.layer_scope_country),
-                        selected = scope == option, role = Role.Tab, onClick = { onScope(option) },
-                        modifier = Modifier.testTag(LayerManagerTags.scope(option)),
-                    )
-                }
-                // Tout a droite : la creation d'une carte en ligne, sur la page Monde comme sur la page Pays.
-                Spacer(Modifier.weight(1f))
-                HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_add_online_map), LayerManagerTags.ActionAddOnline,
-                    onClick = onAddOnlineMap)
-            }
-            CatalogTab.OFFLINE -> {
-                Spacer(Modifier.weight(1f))
-                // "Importer" : une icone seule, comme le « + » qui la suit ; son nom reste lu par la lecture d'ecran.
-                HeaderIcon(Icons.Outlined.FileUpload, stringResource(R.string.action_import), LayerManagerTags.ActionImport,
-                    onClick = onImport)
-                // Le « + » de chaque page, tout a droite : ici, le telechargement d'une zone.
-                HeaderIcon(Icons.Filled.Add, stringResource(R.string.offline_action_download), LayerManagerTags.ActionDownload, onClick = onDownload)
-            }
-            CatalogTab.COMPOSITES -> {
-                Spacer(Modifier.weight(1f))
-                HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_action_create_composite), LayerManagerTags.ActionCreate,
-                    onClick = onCreate)
-            }
+        OnlineScope.entries.forEach { option ->
+            LayerChip(
+                label = stringResource(if (option == OnlineScope.WORLD) R.string.layer_scope_world else R.string.layer_scope_country),
+                selected = scope == option, role = Role.Tab, onClick = { onScope(option) },
+                modifier = Modifier.testTag(LayerManagerTags.scope(option)),
+            )
         }
     }
 }

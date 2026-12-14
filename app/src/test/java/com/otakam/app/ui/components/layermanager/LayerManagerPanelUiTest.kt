@@ -561,7 +561,7 @@ class LayerManagerPanelUiTest {
         compose.onNodeWithTag(LayerManagerTags.scope(OnlineScope.WORLD)).assertIsNotSelected()
     }
 
-    @Test fun `chaque page de cartes a son plus tout a droite, et Importer juste avant hors ligne`() {
+    @Test fun `chaque page de cartes a son plus dans l'en-tete avant la bascule, et Importer juste avant hors ligne`() {
         panel()
         openCatalog()
         val panelBounds = compose.onNodeWithTag(LayerManagerTags.Panel).fetchSemanticsNode().boundsInRoot
@@ -586,6 +586,23 @@ class LayerManagerPanelUiTest {
         assertTrue("a droite", import.center.x > panelBounds.center.x)
         val gapDp = with(compose.density) { (download.left - import.right).toDp().value }
         assertTrue("juste avant le plus : $gapDp dp", gapDp in 0f..12f)
+        // Dans la 1re ligne, celle de l'en-tete : a la hauteur du retour, juste a gauche de la bascule d'affichage.
+        val back = compose.onNodeWithTag(LayerManagerTags.Back).fetchSemanticsNode().boundsInRoot
+        val viewToggle = compose.onNodeWithTag(LayerManagerTags.ViewToggle).fetchSemanticsNode().boundsInRoot
+        assertEquals("meme ligne que le retour", back.center.y, import.center.y, 0.5f)
+        assertEquals(back.center.y, download.center.y, 0.5f)
+        val toggleGapDp = with(compose.density) { (viewToggle.left - download.right).toDp().value }
+        assertTrue("juste avant la bascule : $toggleGapDp dp", toggleGapDp in 0f..12f)
+    }
+
+    /** Hors des cartes en ligne, pas de 2e ligne : les actions sont montees dans l'en-tete. */
+    @Test fun `les puces Monde et Pays ne sont que sur les cartes en ligne`() {
+        panel()
+        openCatalog()
+        compose.onNodeWithTag(LayerManagerTags.scope(OnlineScope.WORLD)).assertIsDisplayed()
+        compose.onNodeWithTag(LayerManagerTags.tab(CatalogTab.OFFLINE)).performClick()
+        compose.waitForIdle()
+        assertTrue(compose.onAllNodesWithTag(LayerManagerTags.scope(OnlineScope.WORLD)).fetchSemanticsNodes().isEmpty())
     }
 
     @Test fun `le plus des composites ouvre l'editeur d'un nouveau composite`() {
