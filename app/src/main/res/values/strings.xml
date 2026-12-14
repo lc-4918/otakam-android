@@ -901,4 +901,35 @@
     <string name="dialog_delete_layer_text">%1$s sera supprimé de la bibliothèque.</string>
     <string name="settings_group_library">Bibliothèque</string>
     <string name="settings_section_drawer_track_stats">Statistiques de trace</string>
+    <!-- Compte Otakam : connexion, Profil (etape 5 du compte). -->
+    <string name="account_button">Compte</string>
+    <string name="account_sign_in_title">Se connecter</string>
+    <string name="account_login_label">Pseudonyme ou adresse e-mail</string>
+    <string name="account_password_label">Mot de passe</string>
+    <string name="account_sign_in_action">Se connecter</string>
+    <string name="account_continue_with">Continuer avec %1$s</string>
+    <string name="account_forgot_password">Mot de passe oublié</string>
+    <string name="account_create">Créer un compte</string>
+    <string name="account_error_refused">Identifiant ou mot de passe incorrect. Si votre adresse n\'est pas encore vérifiée, un nouveau lien vient de vous être envoyé.</string>
+    <string name="account_error_external">La connexion n\'a pas abouti. Réessayez, ou utilisez votre mot de passe.</string>
+    <string name="account_error_offline">Pas de connexion à Internet.</string>
+    <string name="account_error_update">Cette version d\'Otakam est trop ancienne : mettez-la à jour pour vous connecter.</string>
+    <string name="account_error_failed">Le serveur n\'a pas répondu comme prévu. Réessayez plus tard.</string>
+    <string name="account_error_no_browser">Aucun navigateur n\'est installé.</string>
+    <string name="account_signed_in_as">Connecté : %1$s</string>
+    <string name="account_sign_out">Se déconnecter</string>
+    <string name="account_manage_on_site">Gérer mon compte sur le site</string>
+    <string name="account_manage_short">Mon compte</string>
+    <string name="settings_tab_profile">Profil</string>
+    <string name="profile_username">Pseudonyme</string>
+    <string name="profile_email">Adresse e-mail</string>
+    <string name="profile_sync">Synchronisation</string>
+    <string name="profile_sync_soon">Vos parcours se synchroniseront avec le site dans une prochaine version.</string>
+    <string name="profile_delete">Supprimer mon compte</string>
+    <string name="profile_delete_title">Supprimer le compte ?</string>
+    <string name="profile_delete_text">Le compte et tout ce qu\'il contient sur le serveur sont effacés tout de suite. Les traces de ce téléphone restent.</string>
+    <string name="profile_delete_no_password">Ce compte n\'a pas de mot de passe : il faut vous être connecté il y a moins de 10 minutes.</string>
+    <string name="profile_delete_confirm">Supprimer</string>
+    <string name="profile_delete_wrong_password">Mot de passe incorrect.</string>
+    <string name="profile_delete_reconnect">Déconnectez-vous, reconnectez-vous avec Google ou Apple, puis recommencez dans les 10 minutes.</string>
 </resources>

@@ -35,9 +35,11 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Pas apres une rotation : le code de connexion ne sert qu'une fois.
+        val accountReturn = savedInstanceState == null && takeAccountReturn(intent)
         // Fichier ouvert depuis ailleurs (cf. les filtres du manifeste et [ImportInbox]) : il attend dans
         // la boite, l'ecran lui demandera son dossier des qu'il sera compose.
-        ImportInbox.offer(ImportInbox.urisOf(intent))
+        if (!accountReturn && !isAccountReturn(intent)) ImportInbox.offer(ImportInbox.urisOf(intent))
         answerOffTrackAlert(intent)
         resumeUpdateIfAsked(intent)
         // Pas apres une rotation : l'intention est la meme, et les reglages se rouvriraient d'eux-memes.
@@ -75,6 +77,23 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    private fun isAccountReturn(intent: Intent?): Boolean {
+        val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString ?: return false
+        return (application as OtakamApp).accountSession.isExternalReturn(uri)
+    }
+
+    /**
+     * Le navigateur rend la main apres Google ou Apple ([com.otakam.app.account.AccountSession]) : le code
+     * recu s'echange contre la session. Vrai si l'intention etait ce retour, qui n'est donc pas un fichier
+     * a importer.
+     */
+    private fun takeAccountReturn(intent: Intent?): Boolean {
+        if (!isAccountReturn(intent)) return false
+        val uri = intent!!.dataString!!
+        (application as OtakamApp).handleAccountReturn(uri)
+        return true
+    }
+
     /** "Installer" dans la notification "mise a jour telechargee" : le telechargement fini passe a l'installation. */
     private fun resumeUpdateIfAsked(intent: Intent?) {
         if (intent?.action == UpdateDone.ACTION_INSTALL_UPDATE) UpdateInstaller.resumeInstall(this)
@@ -88,7 +107,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        ImportInbox.offer(ImportInbox.urisOf(intent))
+        if (!takeAccountReturn(intent)) ImportInbox.offer(ImportInbox.urisOf(intent))
         answerOffTrackAlert(intent)
         resumeUpdateIfAsked(intent)
         openZonesIfAsked(intent)

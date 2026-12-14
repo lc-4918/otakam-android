@@ -163,6 +163,8 @@ import com.otakam.app.ui.poi.PoiState
 @Composable
 fun MainScreen(
     onSettings: () -> Unit,
+    /** Le bouton du compte d'un compte ordinaire connecte : les reglages sur l'onglet Profil. */
+    onProfile: () -> Unit = onSettings,
     settingsOpen: Boolean = false,
     vm: MainViewModel = viewModel(),
     // La carte, en parametre pour qu'un test puisse composer l'ecran sans les natifs de MapLibre (cf.
@@ -1079,6 +1081,7 @@ fun MainScreen(
                     folders = folders, layers = layers, settings = settings, vm = vm,
                     open = drawerState.isOpen,
                     onSettings = { scope.launch { drawerState.snapTo(DrawerValue.Closed) }; onSettings() },
+                    onProfile = { scope.launch { drawerState.snapTo(DrawerValue.Closed) }; onProfile() },
                     onClose = { scope.launch { drawerState.close() } },
                     onImport = { importFlow.askDestination() },
                     // Le long d'une trace, depuis son menu : on part directement sur la configuration, la trace

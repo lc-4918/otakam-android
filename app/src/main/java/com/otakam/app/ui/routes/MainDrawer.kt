@@ -597,6 +597,8 @@ internal fun DrawerContent(
     // qu'il a disparu de l'ecran, et garde l'etat dans lequel on l'a laisse.
     open: Boolean,
     onSettings: () -> Unit, onClose: () -> Unit, onImport: () -> Unit,
+    /** Le bouton du compte, une fois connecte avec un compte ordinaire : l'onglet Profil des reglages. */
+    onProfile: () -> Unit = onSettings,
     /** "Telecharger la carte" le long d'une trace, depuis son menu ; null quand le fond affiche ne se
      *  telecharge pas (cf. offlineDownloadAvailable) - l'entree n'apparait pas. */
     onDownloadMap: ((LayerEntity) -> Unit)?,
@@ -828,7 +830,8 @@ internal fun DrawerContent(
                         }
                     },
             )
-            DrawerActionBar(onImport = onImport, onNewFolder = { openNewFolder(null) }, onSettings = onSettings)
+            DrawerActionBar(onImport = onImport, onNewFolder = { openNewFolder(null) }, onSettings = onSettings,
+                onProfile = onProfile)
         }
     }
 

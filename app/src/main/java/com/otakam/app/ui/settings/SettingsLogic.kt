@@ -1,5 +1,7 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.account.Account
+
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.map.flagCodeFor
@@ -42,16 +44,19 @@ internal object ToggleAccordion {
 /**
  * Qui voit quoi dans les reglages.
  *
- * **Les comptes n'existent pas encore.** L'onglet Parcours est reserve au mode expert du compte
- * administrateur ; tant qu'il n'y a qu'un compte, celui du telephone, il est administrateur. Le jour ou les
- * comptes arrivent, c'est [CurrentAccountIsAdmin] qu'on remplace, et rien d'autre.
+ * L'onglet Parcours est reserve au mode expert du compte administrateur, l'onglet Profil aux comptes
+ * ordinaires : les deux ne se montrent jamais ensemble (decision du 2026-11-18).
+ *
+ * **Pas connecte, le telephone reste administrateur**, comme avant les comptes : l'application est alors
+ * entierement locale, et l'onglet Parcours ne sert qu'a ses reglages.
  */
 internal object SettingsAccess {
 
-    /** Le compte en cours est-il administrateur ? Toujours, faute de comptes. */
-    const val CurrentAccountIsAdmin = true
+    fun isAdmin(account: Account?): Boolean = account == null || account.isAdmin
 
-    fun routesTabVisible(settings: SettingsEntity, isAdmin: Boolean = CurrentAccountIsAdmin): Boolean =
+    fun profileTabVisible(account: Account?): Boolean = account != null && !account.isAdmin
+
+    fun routesTabVisible(settings: SettingsEntity, isAdmin: Boolean): Boolean =
         isAdmin && settings.expertMode
 }
 

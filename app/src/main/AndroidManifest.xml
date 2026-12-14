@@ -135,6 +135,22 @@
             </intent-filter>
 
             <!--
+                Le retour du navigateur apres une connexion par Google ou Apple :
+                <applicationId>:/oauth?code=... (cf. account/AccountSession). Un schema propre a
+                l'application (RFC 8252) plutot qu'un lien https : une redirection dans un onglet de
+                navigateur ne rend pas toujours la main a l'application pour un lien https. Le code
+                ne sert a rien sans le secret garde par l'application (PKCE).
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Le schema seul : sans hote, Android ignore un chemin. Le chemin /oauth est verifie par
+                     AccountSession.isExternalReturn. -->
+                <data android:scheme="${applicationId}" />
+            </intent-filter>
+
+            <!--
                 Ouvrir un fichier de trace depuis ailleurs : gestionnaire de fichiers, courriel, navigateur,
                 ou "Partager vers" d'une autre application. Le sens sortant existait deja (partage d'une
                 trace en GPX) ; sans ces filtres, l'entrant passait obligatoirement par le bouton Importer.

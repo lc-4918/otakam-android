@@ -45,6 +45,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Person
+import com.otakam.app.account.AccountState
+import com.otakam.app.ui.account.AccountProfile
+import com.otakam.app.ui.account.rememberAccountSession
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material3.AlertDialog
@@ -119,6 +124,9 @@ internal fun groupeEnTete(etat: LazyListState, starts: List<Pair<Int, String>>, 
 const val SETTINGS_TAB_MAP = 0
 const val SETTINGS_TAB_ROUTES = 1
 const val SETTINGS_TAB_SYSTEM = 2
+
+/** L'onglet du compte connecte, entre Carte et Systeme (cf. SettingsAccess) : il ne cotoie jamais Parcours. */
+const val SETTINGS_TAB_PROFILE = 3
 
 /** L'onglet ou sont les zones de l'itineraire hors ligne : sous le calcul d'itineraire, onglet Carte. */
 const val SETTINGS_TAB_ZONES = SETTINGS_TAB_MAP
@@ -296,15 +304,24 @@ fun SettingsScreen(
      * et Systeme. Parcours ne porte que des reglages experts : hors mode expert, il n'est pas montre, et
      * qui s'y trouvait au moment d'eteindre le mode expert revient a la carte.
      */
+    // Le compte connecte : l'onglet Profil pour un compte ordinaire, Parcours pour l'administrateur.
+    val accountSession = rememberAccountSession()
+    val accountState by (accountSession?.state ?: remember { MutableStateFlow(AccountState.SignedOut) }).collectAsState()
+    val signedInAccount = (accountState as? AccountState.SignedIn)?.account
+    val profileVisible = SettingsAccess.profileTabVisible(signedInAccount)
     // L'onglet Parcours : mode expert du compte administrateur (cf. SettingsAccess).
-    val routesVisible = SettingsAccess.routesTabVisible(cur)
+    val routesVisible = SettingsAccess.routesTabVisible(cur, SettingsAccess.isAdmin(signedInAccount))
     val tabs = buildList {
         add(Triple(SETTINGS_TAB_MAP, stringResource(R.string.settings_tab_map), Icons.Filled.Map))
         if (routesVisible) add(Triple(SETTINGS_TAB_ROUTES, stringResource(R.string.settings_tab_routes), Icons.Outlined.Directions))
+        if (profileVisible) add(Triple(SETTINGS_TAB_PROFILE, stringResource(R.string.settings_tab_profile), Icons.Filled.Person))
         add(Triple(SETTINGS_TAB_SYSTEM, stringResource(R.string.settings_tab_general), Icons.Filled.Tune))
     }
-    LaunchedEffect(routesVisible, tab) {
+    // Le sens du glissement suit la place des onglets a l'ecran, pas leurs identifiants.
+    val tabOrder = tabs.map { it.first }
+    LaunchedEffect(routesVisible, profileVisible, tab) {
         if (!routesVisible && tab == SETTINGS_TAB_ROUTES) tab = SETTINGS_TAB_MAP
+        if (!profileVisible && tab == SETTINGS_TAB_PROFILE) tab = SETTINGS_TAB_MAP
     }
     // La liste de cartes d'une sauvegarde « Cartes » attend confirmation avant de remplacer les fonds.
     ProvidersImportDialog(vm)
@@ -459,7 +476,7 @@ fun SettingsScreen(
             AnimatedContent(
                 targetState = tab,
                 transitionSpec = {
-                    val dir = if (targetState > initialState) 1 else -1
+                    val dir = if (tabOrder.indexOf(targetState) > tabOrder.indexOf(initialState)) 1 else -1
                     (slideInHorizontally(tween(250)) { dir * it } + fadeIn(tween(250))) togetherWith
                         (slideOutHorizontally(tween(250)) { -dir * it } + fadeOut(tween(200)))
                 },
@@ -494,6 +511,11 @@ fun SettingsScreen(
                             // Les deux autres onglets restent d'une piece pour l'instant : un seul
                             // element de liste, donc composes en entier comme avant.
                             SETTINGS_TAB_ROUTES -> item { RoutesTab(cur, vm) }
+                            SETTINGS_TAB_PROFILE -> item {
+                                if (accountSession != null && signedInAccount != null) {
+                                    AccountProfile(accountSession, signedInAccount)
+                                }
+                            }
                             else -> item {
                                 SystemTab(cur, vm,
                                     onPickImportDir = { importDirPicker.launch(null) },

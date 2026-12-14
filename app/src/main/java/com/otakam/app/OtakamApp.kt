@@ -14,6 +14,9 @@ import coil3.SingletonImageLoader
 import coil3.gif.GifDecoder
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.svg.SvgDecoder
+import com.otakam.app.account.AccountApi
+import com.otakam.app.account.AccountSession
+import com.otakam.app.account.AccountStore
 import com.otakam.app.data.LocalePrefs
 import com.otakam.app.data.repo.LocalImagePath
 import com.otakam.app.data.repo.OtakamRepository
@@ -74,6 +77,26 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
      */
     val recordingSession: RecordingSession by lazy { RecordingSession(this, repository, scope) }
 
+    /**
+     * Le compte Otakam. Pas connecte, l'application reste entierement locale (cf. AccountSession). La
+     * version envoyee au serveur est celle du tag, sans le suffixe "-debug" qu'il ne saurait pas lire.
+     */
+    val accountSession: AccountSession by lazy {
+        AccountSession(
+            AccountApi(BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-')),
+            AccountStore(this),
+            redirectUri = "${BuildConfig.APPLICATION_ID}:/oauth",
+        )
+    }
+
+    /**
+     * Le retour du navigateur apres Google ou Apple. Dans la portee de l'application et non de l'activite :
+     * une rotation pendant l'echange ne doit pas l'interrompre, le code ne sert qu'une fois.
+     */
+    fun handleAccountReturn(uri: String) {
+        scope.launch { accountSession.handleExternalReturn(uri) }
+    }
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocalePrefs.wrap(base))
     }
@@ -109,6 +132,8 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         // et non après l'installation : à ce moment-là l'installateur système lit encore le fichier, et
         // l'application est de toute façon remplacée puis relancée (cf. UpdateManager.sweepDownloads).
         scope.launch { UpdateManager.sweepDownloads(this@OtakamApp) }
+        // Le compte relu au lancement : pseudonyme ou adresse changes sur le site, session expiree.
+        scope.launch { runCatching { accountSession.refresh() } }
         // Un telechargement de donnees d'itineraire interrompu par l'arret de l'application reprend au
         // lancement suivant (cf. BrouterDownloadService). Sous garde dans le service : un demarrage refuse
         // en arriere-plan ne fait que remettre la reprise a plus tard.

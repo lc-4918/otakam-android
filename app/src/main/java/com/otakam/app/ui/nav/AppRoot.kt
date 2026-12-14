@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import com.otakam.app.ui.routes.MainScreen
 import com.otakam.app.routing.offline.ZoneUpdateNotice
+import com.otakam.app.ui.settings.SETTINGS_TAB_PROFILE
 import com.otakam.app.ui.settings.SETTINGS_TAB_ZONES
 import com.otakam.app.ui.settings.SettingsScreen
 import com.otakam.app.update.ReleaseInfo
@@ -38,7 +39,11 @@ fun AppRoot(autoCheckUpdates: Boolean) {
         }
     }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-        MainScreen(onSettings = { showSettings = true }, settingsOpen = showSettings)
+        MainScreen(
+            onSettings = { showSettings = true },
+            onProfile = { requestedSettingsTab = SETTINGS_TAB_PROFILE; showSettings = true },
+            settingsOpen = showSettings,
+        )
         if (showSettings) {
             BackHandler { showSettings = false }
             SettingsScreen(

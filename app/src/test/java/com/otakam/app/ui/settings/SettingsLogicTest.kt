@@ -1,5 +1,7 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.account.Account
+
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.data.db.withDefaultRoutePrefs
@@ -57,7 +59,24 @@ class SettingsLogicTest {
         assertTrue(SettingsAccess.routesTabVisible(expert, isAdmin = true))
         assertFalse(SettingsAccess.routesTabVisible(expert, isAdmin = false))
         assertFalse(SettingsAccess.routesTabVisible(simple, isAdmin = true))
-        assertTrue("faute de comptes, le telephone est administrateur", SettingsAccess.routesTabVisible(expert))
+    }
+
+    @Test fun `not signed in the phone stays administrator and has no profile tab`() {
+        assertTrue(SettingsAccess.isAdmin(null))
+        assertFalse(SettingsAccess.profileTabVisible(null))
+    }
+
+    @Test fun `an ordinary account sees Profile and never Routes`() {
+        val user = Account(7, "jeanne", "jeanne@example.org", role = "USER")
+        assertFalse(SettingsAccess.isAdmin(user))
+        assertTrue(SettingsAccess.profileTabVisible(user))
+        assertFalse(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(user)))
+    }
+
+    @Test fun `the administrator sees Routes and never Profile`() {
+        val admin = Account(1, "admin", "admin@otakam.com", role = "ADMIN")
+        assertTrue(SettingsAccess.isAdmin(admin))
+        assertFalse(SettingsAccess.profileTabVisible(admin))
     }
 
     // ---------- Placement d'une bulle ----------

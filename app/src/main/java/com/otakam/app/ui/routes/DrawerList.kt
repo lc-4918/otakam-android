@@ -23,6 +23,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.runtime.collectAsState
+import com.otakam.app.account.AccountState
+import com.otakam.app.ui.account.SignInDialog
+import com.otakam.app.ui.account.SignedInDialog
+import com.otakam.app.ui.account.accountInitial
+import com.otakam.app.ui.account.rememberAccountSession
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -176,7 +183,9 @@ internal fun DrawerSearchField(query: String, focus: FocusRequester, onQuery: (S
  * Son ombre, vers le haut, la detache de la liste qui defile.
  */
 @Composable
-internal fun DrawerActionBar(onImport: () -> Unit, onNewFolder: () -> Unit, onSettings: () -> Unit) {
+internal fun DrawerActionBar(
+    onImport: () -> Unit, onNewFolder: () -> Unit, onSettings: () -> Unit, onProfile: () -> Unit = onSettings,
+) {
     val scheme = MaterialTheme.colorScheme
     Surface(color = scheme.surfaceContainerLow, shadowElevation = 8.dp) {
         Row(
@@ -187,6 +196,7 @@ internal fun DrawerActionBar(onImport: () -> Unit, onNewFolder: () -> Unit, onSe
             ImportButton(onImport, Modifier.weight(1f).testTag("drawer_import"))
             BarSquareButton(rememberIconPainter(Icons.Outlined.CreateNewFolder), stringResource(R.string.label_new_folder),
                 "drawer_new_folder", onNewFolder)
+            AccountBarButton(onProfile)
             BarSquareButton(painterResource(R.drawable.ic_settings_gear), stringResource(R.string.settings_title),
                 "drawer_settings", onSettings)
         }
@@ -196,6 +206,44 @@ internal fun DrawerActionBar(onImport: () -> Unit, onNewFolder: () -> Unit, onSe
 @Composable
 private fun rememberIconPainter(icon: androidx.compose.ui.graphics.vector.ImageVector): Painter =
     androidx.compose.ui.graphics.vector.rememberVectorPainter(icon)
+
+/**
+ * Le bouton du compte : un buste tant qu'on n'est pas connecte (il ouvre la fenetre de connexion), puis
+ * l'initiale du pseudonyme. Connecte, un compte ordinaire va a son onglet Profil ; l'administrateur, qui
+ * n'en a pas, a une petite fenetre pour se deconnecter.
+ */
+@Composable
+private fun AccountBarButton(onProfile: () -> Unit) {
+    val session = rememberAccountSession() ?: return
+    val state by session.state.collectAsState()
+    var dialogOpen by remember { mutableStateOf(false) }
+    val account = (state as? AccountState.SignedIn)?.account
+    val label = stringResource(R.string.account_button)
+    val scheme = MaterialTheme.colorScheme
+    val onClick = { if (account != null && !account.isAdmin) onProfile() else dialogOpen = true }
+    if (account == null) {
+        BarSquareButton(rememberIconPainter(Icons.Outlined.Person), label, "drawer_account", onClick)
+    } else {
+        Box(
+            Modifier.minimumInteractiveComponentSize().size(DrawerControlHeight)
+                .clip(DrawerControlShape)
+                .border(1.5.dp, scheme.outlineVariant, DrawerControlShape)
+                .clickable(onClickLabel = label, onClick = onClick)
+                .semantics { contentDescription = label }
+                .testTag("drawer_account"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(DrawerIconSize + 4.dp).clip(CircleShape).background(scheme.primary),
+                contentAlignment = Alignment.Center) {
+                Text(accountInitial(account), color = scheme.onPrimary, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+    if (dialogOpen) {
+        if (account == null) SignInDialog(session, onDismiss = { dialogOpen = false })
+        else SignedInDialog(session, account, onDismiss = { dialogOpen = false })
+    }
+}
 
 /** Bouton carre a contour de la barre du bas : 42 dp au dessin, 48 dp de cible. */
 @Composable

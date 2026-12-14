@@ -43,6 +43,11 @@ android {
         versionCode = appVersionCode.coerceAtLeast(1)
         versionName = appVersionName
         vectorDrawables { useSupportLibrary = true }
+        // Le serveur des comptes (cf. account/AccountApi). Pour essayer un serveur local :
+        // ./gradlew installDebug -PotakamServerUrl=http://10.0.2.2:8080 (et autoriser le http dans
+        // network_security_config le temps de l'essai).
+        val serverUrl = (project.findProperty("otakamServerUrl") as String?) ?: "https://otakam.com"
+        buildConfigField("String", "OTAKAM_SERVER_URL", "\"$serverUrl\"")
     }
 
     // Signature du build release pilotée par variables d'environnement (CI uniquement).
