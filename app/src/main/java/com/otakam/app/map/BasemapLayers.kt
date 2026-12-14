@@ -48,6 +48,7 @@ data class BasemapLayers(
         /** Le gris clair pose sous le fond : c'est au-dessus de lui que chaque fond vient se placer. */
         const val NO_TILE_BACKGROUND = "no-tile-background"
         private const val NO_TILE_COLOR = "#E8E8E8"
+        private const val PMTILES_SCHEME = "pmtiles://"
 
         /** L'adresse des polices ne se change plus une fois le style charge : celle d'OpenFreeMap, seul fond
          *  vectoriel livre. Rien n'est telecharge tant qu'aucune couche n'ecrit de texte. */
@@ -73,22 +74,51 @@ data class BasemapLayers(
             val root = JSONObject(styleJson)
             val sources = root.optJSONObject("sources") ?: JSONObject()
             val layers = root.optJSONArray("layers") ?: JSONArray()
+            // Les reliefs PMTiles sont ceux des styles ecrits pour le navigateur (le fond Otakam) : leur ombrage est
+            // renforce, pas celui du relief propre de l'application, regle a l'oeil sur le telephone.
+            val browserDem = sources.keys().asSequence().filter { id ->
+                val source = sources.getJSONObject(id)
+                source.optString("type") == "raster-dem" && source.optString("url").startsWith(PMTILES_SCHEME)
+            }.toSet()
             return BasemapLayers(
                 sources = sources.keys().asSequence().map { source(it, sources.getJSONObject(it)) }.toList(),
-                layers = (0 until layers.length()).map { layer(layers.getJSONObject(it)) }
+                layers = (0 until layers.length()).map { layer(withBrowserHillshade(layers.getJSONObject(it), browserDem)) }
                     .filter { it.id != NO_TILE_BACKGROUND },
                 spriteUrl = root.text("sprite"),
             )
         }
 
+        private fun withBrowserHillshade(layer: JSONObject, browserDem: Set<String>): JSONObject {
+            if (layer.optString("type") != "hillshade" || layer.optString("source") !in browserDem) return layer
+            val paint = layer.optJSONObject("paint") ?: JSONObject()
+            // Sans valeur, le style vaut 0,5 (la valeur par defaut de la specification).
+            val boosted = BrowserHillshade.boosted(if (paint.has(BrowserHillshade.EXAGGERATION)) paint.get(BrowserHillshade.EXAGGERATION) else 0.5)
+                ?: return layer
+            return JSONObject(layer.toString()).apply {
+                put("paint", JSONObject(paint.toString()).put(BrowserHillshade.EXAGGERATION, boosted))
+            }
+        }
+
         private fun source(id: String, json: JSONObject): BasemapSource {
             val tiles = json.optJSONArray("tiles") ?: JSONArray()
+            val type = json.getString("type")
+            val encoding = json.text("encoding")
+            var url = json.text("url")
+            var tileUrls = (0 until tiles.length()).map { tiles.getString(it) }
+            // Un relief PMTiles en "terrarium" (celui du fond Otakam) : MapLibre Android ne prend l'encodage qu'avec
+            // une liste de tuiles, pas avec une adresse de TileJSON. Lu par l'adresse, il etait decode comme du
+            // Mapbox, avec des pentes fausses. L'adresse de l'archive sert de modele : le moteur PMTiles prend les
+            // coordonnees de la tuile a part (pas de {z}/{x}/{y}, qui partirait en HTTP simple).
+            if (type == "raster-dem" && encoding != null && url != null && url.startsWith(PMTILES_SCHEME) && tileUrls.isEmpty()) {
+                tileUrls = listOf(url)
+                url = null
+            }
             return BasemapSource(
-                id = id, type = json.getString("type"), url = json.text("url"),
-                tiles = (0 until tiles.length()).map { tiles.getString(it) },
+                id = id, type = type, url = url,
+                tiles = tileUrls,
                 tileSize = json.optInt("tileSize", 512),
                 minZoom = json.number("minzoom"), maxZoom = json.number("maxzoom"),
-                encoding = json.text("encoding"), scheme = json.text("scheme"), attribution = json.text("attribution"),
+                encoding = encoding, scheme = json.text("scheme"), attribution = json.text("attribution"),
             )
         }
 

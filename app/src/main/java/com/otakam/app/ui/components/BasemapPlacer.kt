@@ -103,6 +103,15 @@ internal class BasemapPlacer {
         }
     }
 
+    private fun acceptedFilter(layer: Layer): Expression? = when (layer) {
+        is FillLayer -> layer.filter
+        is LineLayer -> layer.filter
+        is SymbolLayer -> layer.filter
+        is CircleLayer -> layer.filter
+        is FillExtrusionLayer -> layer.filter
+        else -> null
+    }
+
     private fun createLayer(id: String, layer: BasemapLayer): Layer? {
         val sourceId = layer.sourceId?.let { placedId(it) }.orEmpty()
         val filter = layer.filter?.let { Expression.raw(it) }
@@ -131,6 +140,12 @@ internal class BasemapPlacer {
                 filter?.let { setFilter(it) }
             }
             else -> return null
+        }
+        if (filter != null && acceptedFilter(created) == null) {
+            // MapLibre refuse un filtre sans lever d'erreur : il l'ecrit au journal et garde la couche SANS filtre.
+            // Posee ainsi, une couche de pont d'autoroute peignait toutes les voies du fond Otakam en orange.
+            Log.w("BasemapPlacer", "filtre refuse, couche du fond ecartee : ${layer.id}")
+            return null
         }
         layer.minZoom?.let { created.minZoom = it }
         layer.maxZoom?.let { created.maxZoom = it }

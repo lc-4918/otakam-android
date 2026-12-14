@@ -78,4 +78,21 @@ class BasemapLayersTest {
         assertArrayEquals(arrayOf<Any?>(2f, 1.5f), basemap.layers.single().paint["line-dasharray"] as Array<*>)
         assertEquals("""["==",["get","a"],1]""", basemap.layers.single().filter)
     }
+
+    @Test fun `un relief PMTiles en terrarium devient une liste de tuiles qui garde son encodage`() {
+        val style = """{"version":8,"sources":{
+            "terrain":{"type":"raster-dem","url":"pmtiles://https://otakam.com/fond/tiles/terrain.pmtiles","encoding":"terrarium","tileSize":256,"maxzoom":10},
+            "courbes":{"type":"vector","url":"pmtiles://https://otakam.com/fond/tiles/courbes.pmtiles","minzoom":11}},
+            "layers":[]}"""
+        val sources = BasemapLayers.parse(style).sources.associateBy { it.id }
+        val terrain = sources.getValue("terrain")
+        assertEquals(null, terrain.url)
+        // L'adresse de l'archive sert de modele : le moteur PMTiles prend les coordonnees a part.
+        assertEquals(listOf("pmtiles://https://otakam.com/fond/tiles/terrain.pmtiles"), terrain.tiles)
+        assertEquals("terrarium", terrain.encoding)
+        assertEquals(256, terrain.tileSize)
+        assertEquals(10f, terrain.maxZoom)
+        // Une source vectorielle garde son adresse : son TileJSON vient de l'archive.
+        assertEquals("pmtiles://https://otakam.com/fond/tiles/courbes.pmtiles", sources.getValue("courbes").url)
+    }
 }
