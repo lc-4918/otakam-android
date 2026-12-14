@@ -9,7 +9,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlinx.coroutines.flow.toList
 import java.time.Instant
 
 /** Un stockage en memoire. */
@@ -222,18 +221,60 @@ class BasemapAccessTest {
         assertEquals(3, tokens())
     }
 
-    /** Le cache de la carte se vide a chaque fin du droit, jamais au lancement, ni a la fin d'un compte premium. */
-    @Test fun `the end of the right is seen once per end`() = runBlocking {
-        val states = kotlinx.coroutines.flow.flowOf(
-            BasemapAccessState(BasemapRight.NONE, null),
-            BasemapAccessState(BasemapRight.FREE, null),
-            BasemapAccessState(BasemapRight.PREMIUM, now + 7 * day),
-            BasemapAccessState(BasemapRight.FREE, null),
-            BasemapAccessState(BasemapRight.NONE, null),
-            BasemapAccessState(BasemapRight.NONE, null),
-            BasemapAccessState(BasemapRight.PREMIUM, null),
-            BasemapAccessState(BasemapRight.NONE, null),
-        )
-        assertEquals(2, states.rightEnds().toList().size)
+    /**
+     * Les fins du droit, signalees au moment du passage. Le scope d'essai n'avance jamais : start n'y fait
+     * qu'enregistrer l'appel, et les demandes au serveur se font ici a la main.
+     */
+    private fun BasemapAccess.countingEnds(): () -> Int {
+        var ends = 0
+        start(kotlinx.coroutines.test.TestScope(), kotlinx.coroutines.flow.emptyFlow()) { ends++ }
+        return { ends }
+    }
+
+    /** Le cache de la carte se vide a chaque fin du droit : un refus du serveur, signale une fois. */
+    @Test fun `a refusal from the server ends the right once`() = runBlocking {
+        store.saved = BasemapAccessStore.Saved(BasemapRight.FREE, null, null, null)
+        server.reply = { request ->
+            if (request.url.endsWith("/status")) grant("FREE", null)
+            else HttpResponse(401, emptyMap(), """{"code":"basemap_not_entitled"}""")
+        }
+        val access = access()
+        val ends = access.countingEnds()
+        access.refresh()
+        assertEquals(BasemapRight.NONE, access.state.value.right)
+        assertEquals(1, ends())
+        // Deja sans droit : un serveur qui le redit n'annonce pas une nouvelle fin.
+        server.reply = { grant("NONE", null) }
+        access.refresh()
+        assertEquals(1, ends())
+    }
+
+    /** Le statut qui dit "aucun droit" est aussi une fin. */
+    @Test fun `a status without right ends the right`() = runBlocking {
+        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, null, "jeton-1", now + 5 * hour)
+        server.reply = { grant("NONE", null) }
+        val access = access()
+        val ends = access.countingEnds()
+        access.refresh()
+        assertEquals(1, ends())
+    }
+
+    /** L'etat lu au lancement n'est pas une fin, ni le retour d'un compte premium au fond gratuit. */
+    @Test fun `neither the saved state nor the end of a premium account is an end of the right`() = runBlocking {
+        store.saved = BasemapAccessStore.Saved(BasemapRight.NONE, null, null, null)
+        server.reply = { grant("NONE", null) }
+        val withoutRight = access()
+        val noEnds = withoutRight.countingEnds()
+        withoutRight.refresh()
+        assertEquals(0, noEnds())
+
+        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, now + hour, "jeton-1", now + hour)
+        server.offline = true
+        val premium = access()
+        val premiumEnds = premium.countingEnds()
+        clock = now + hour + 1
+        premium.renewIfDue()
+        assertEquals(BasemapRight.FREE, premium.state.value.right)
+        assertEquals(0, premiumEnds())
     }
 }

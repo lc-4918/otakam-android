@@ -89,13 +89,25 @@ class WatchExportSessionTest {
         assertTrue(finalState.complete)
     }
 
+    /**
+     * Le port est choisi HORS de la plage ephemere (cf. [freePortOutsideEphemeralRange]). Avec un port choisi par
+     * le systeme (port 0), dans les passes completes, un autre processus de test qui ouvre lui aussi un serveur
+     * sur le port 0 pouvait reprendre le port a peine libere : la connexion d'apres l'arret aboutissait, et le
+     * test echouait sans que le serveur de l'envoi soit en cause.
+     */
     @Test fun `stopping closes the server`() {
         writeMbtiles()
-        assertTrue(session.start("Tour", tiles, provider, mbtilesFile, detail = WatchTiles.Detail.FINE))
-        val port = session.boundPort
-        session.stop()
-        assertNull(session.state.value)
-        assertFalse(runCatching { get("/watch/manifest", port).responseCode }.isSuccess)
+        val port = freePortOutsideEphemeralRange()
+        val fixedPortSession = WatchExportSession(scope, onStarted = {}, port = port)
+        try {
+            assertTrue(fixedPortSession.start("Tour", tiles, provider, mbtilesFile, detail = WatchTiles.Detail.FINE))
+            assertEquals(200, get("/watch/manifest", port).responseCode)
+            fixedPortSession.stop()
+            assertNull(fixedPortSession.state.value)
+            assertFalse(runCatching { get("/watch/manifest", port).responseCode }.isSuccess)
+        } finally {
+            fixedPortSession.stop()
+        }
     }
 
     @Test fun `the export closes itself after a long silence from the watch`() {

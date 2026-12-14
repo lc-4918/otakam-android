@@ -28,20 +28,6 @@ import java.time.format.DateTimeParseException
 enum class BasemapRight { PREMIUM, FREE, NONE }
 
 /**
- * Les fins du droit au fond Otakam : chaque passage d'un droit a aucun (refus du serveur). L'etat de depart ne
- * compte pas comme une fin.
- */
-fun kotlinx.coroutines.flow.Flow<BasemapAccessState>.rightEnds(): kotlinx.coroutines.flow.Flow<Unit> =
-    kotlinx.coroutines.flow.flow {
-        var hadRight: Boolean? = null
-        collect { state ->
-            val hasRight = state.right != BasemapRight.NONE
-            if (hadRight == true && !hasRight) emit(Unit)
-            hadRight = hasRight
-        }
-    }
-
-/**
  * Le droit au fond Otakam tel que l'application le connait.
  *
  * Gratuit d'office : le fond s'affiche des le premier lancement, avant toute reponse du serveur.
@@ -105,6 +91,21 @@ class BasemapAccess(
     @Volatile private var token: String? = saved?.token
     @Volatile private var tokenExpiresAtMs: Long? = saved?.tokenExpiresAtMs
     private val mutex = Mutex()
+    /** Appelee a chaque fin du droit (cf. [start]). */
+    @Volatile private var onRightEnded: () -> Unit = {}
+
+    /**
+     * Change l'etat, et signale une fin du droit (un droit qui passe a aucun) au moment meme ou elle arrive. Un
+     * observateur de [state] ne suffisait pas : lance apres la premiere demande au serveur, il ne voyait que
+     * l'etat final quand la reponse arrivait avant lui, et la fin passait inapercue (vu sur le telephone le
+     * 2026-12-14 : le cache de la carte n'etait pas vide).
+     */
+    private fun updateState(transform: (BasemapAccessState) -> BasemapAccessState) {
+        var ended = false
+        mutableState.update { old -> transform(old).also { ended = old.right != BasemapRight.NONE && it.right == BasemapRight.NONE } }
+        if (ended) onRightEnded()
+    }
+
     private val refusals = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** Le jeton a joindre aux tuiles, s'il est encore valable et le droit en cours ; null sinon. */
@@ -131,7 +132,7 @@ class BasemapAccess(
     suspend fun renewIfDue() = withContext(io) {
         mutex.withLock {
             if (state.value.right == BasemapRight.PREMIUM && !state.value.entitledAt(nowMs())) {
-                mutableState.update { it.copy(right = BasemapRight.FREE, untilMs = null) }
+                updateState { it.copy(right = BasemapRight.FREE, untilMs = null) }
                 save()
             }
             if (state.value.entitledAt(nowMs())) fetchTokenIfDue()
@@ -148,9 +149,11 @@ class BasemapAccess(
 
     /**
      * Les declencheurs : chaque changement de compte (et le lancement), un controle regulier du jeton, et les
-     * refus de tuiles.
+     * refus de tuiles. [onRightEnded] est appelee a chaque fin du droit, sur le fil qui l'a constatee : l'etat de
+     * depart, lu du stockage, n'en est pas une.
      */
-    fun start(scope: CoroutineScope, accountChanges: Flow<Any?>) {
+    fun start(scope: CoroutineScope, accountChanges: Flow<Any?>, onRightEnded: () -> Unit = {}) {
+        this.onRightEnded = onRightEnded
         scope.launch { accountChanges.distinctUntilChanged().collect { runCatching { refresh() } } }
         scope.launch {
             while (isActive) {
@@ -172,7 +175,7 @@ class BasemapAccess(
             if (refused != token) return@withLock
             tokenExpiresAtMs = 0
             if (state.value.entitledAt(nowMs()) && fetchToken()) {
-                mutableState.update { it.copy(tokenRevision = it.tokenRevision + 1) }
+                updateState { it.copy(tokenRevision = it.tokenRevision + 1) }
             }
         }
     }
@@ -217,7 +220,7 @@ class BasemapAccess(
             }
             is ApiResult.Refused -> {
                 if (answer.code == "basemap_not_entitled") {
-                    mutableState.update { it.copy(right = BasemapRight.NONE, untilMs = null) }
+                    updateState { it.copy(right = BasemapRight.NONE, untilMs = null) }
                     dropToken()
                 }
                 false
@@ -242,7 +245,7 @@ class BasemapAccess(
 
     private fun apply(grant: AccessGrant) {
         val right = BasemapRight.entries.firstOrNull { it.name == grant.access } ?: BasemapRight.NONE
-        mutableState.update { it.copy(right = right, untilMs = epochMs(grant.until)) }
+        updateState { it.copy(right = right, untilMs = epochMs(grant.until)) }
         if (right != BasemapRight.NONE && grant.zoneKeys.isNotEmpty()) {
             val keys = grant.zoneKeys.mapNotNull { (id, key) -> decodeKey(key)?.let { id to it } }.toMap()
             runCatching { offlineZones?.renew(keys, zoneValidity()) }
@@ -250,7 +253,7 @@ class BasemapAccess(
         if (grant.token != null) {
             // Le premier jeton (premier lancement, ou apres un refus du serveur) : les tuiles lues sans lui ont
             // ete refusees, la carte se redessine pour les redemander.
-            if (token == null) mutableState.update { it.copy(tokenRevision = it.tokenRevision + 1) }
+            if (token == null) updateState { it.copy(tokenRevision = it.tokenRevision + 1) }
             token = grant.token
             tokenExpiresAtMs = epochMs(grant.tokenExpiresAt) ?: 0
         }

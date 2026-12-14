@@ -35,7 +35,6 @@ import com.otakam.app.basemap.TileTokenInterceptor
 import com.otakam.app.basemap.offline.AndroidKeystoreVault
 import com.otakam.app.basemap.offline.OfflineTileInterceptor
 import com.otakam.app.basemap.offline.OfflineZoneDownloader
-import com.otakam.app.basemap.rightEnds
 import com.otakam.app.map.AmbientCache
 import com.otakam.app.basemap.offline.OfflineZoneStore
 import com.otakam.app.basemap.offline.PublicFileCache
@@ -220,13 +219,12 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         scope.launch { runCatching { accountSession.refresh() } }
         // Les declencheurs de la synchronisation des parcours : connexion, demarrage, modifications.
         syncCoordinator.start(scope)
-        // Le droit au fond Otakam, relu au lancement et a chaque connexion ou deconnexion du compte.
-        basemapAccess.start(scope, accountSession.state.map { (it as? AccountState.SignedIn)?.account?.id })
-        // A la fin du droit, le cache de tuiles de MapLibre est vide : il garde en clair ce qu'il a affiche du
-        // fond Otakam (en ligne ou depuis une zone), que la carte montrerait encore hors ligne. Les autres fonds
-        // y passent aussi et s'y remettent a l'usage (choix de Luc, 2026-12-14).
-        scope.launch(Dispatchers.Main) {
-            basemapAccess.state.rightEnds().collect { AmbientCache.clear(this@OtakamApp) {} }
+        // Le droit au fond Otakam, relu au lancement et a chaque connexion ou deconnexion du compte. A la fin du
+        // droit, le cache de tuiles de MapLibre est vide : il garde en clair ce qu'il a affiche du fond Otakam (en
+        // ligne ou depuis une zone), que la carte montrerait encore hors ligne. Les autres fonds y passent aussi et
+        // s'y remettent a l'usage (choix de Luc, 2026-12-14). Le vidage passe par le fil principal (MapLibre).
+        basemapAccess.start(scope, accountSession.state.map { (it as? AccountState.SignedIn)?.account?.id }) {
+            scope.launch(Dispatchers.Main) { AmbientCache.clear(this@OtakamApp) {} }
         }
         // Un telechargement de donnees d'itineraire interrompu par l'arret de l'application reprend au
         // lancement suivant (cf. BrouterDownloadService). Sous garde dans le service : un demarrage refuse
