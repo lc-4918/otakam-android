@@ -158,15 +158,17 @@ Source : cahier des charges de Luc et proposition validee le 18/11/2026 (https:/
 
 ### TM-22 Abonnement : controle du droit et acces au fond de plan, cote serveur
 - Le serveur verifie l'abonnement aupres de Google Play, puis d'Apple avec TI-20. Le code de l'app est public (GPLv3), un verrou place dans l'app peut etre retire.
-- Services concernes : synchronisation du compte, fond de plan Tunturo dans l'app, courbes de niveau, leur version hors ligne. Sauvegarde en ligne des parcours et photos plus tard.
+- Services concernes : synchronisation du compte, fond de plan Otakam dans l'app, courbes de niveau, leur version hors ligne, option Scan 25 hors ligne. Sauvegarde en ligne des parcours et photos plus tard.
 - Acces au fond separe entre le site (gratuit pour tous) et l'app (abonnes, et envoi a la montre inclus dans son achat).
 - A definir : lien entre l'achat et le compte Tunturo, duree de validite hors ligne, fin d'abonnement sans perte des donnees locales.
 - Maquette : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 - Depend de : TM-6, TM-9, TM-18.
 - 2026-12-14 : TM-20 pose la table entitlement (droit SYNC accorde a la main par l'administration) ; TM-22 y branchera la verification des achats.
-- Decisions de Luc (14/12/2026), qui remplacent "fond reserve aux abonnes sans essai" : le fond Otakam dans l'app est gratuit 7 jours a compter de son premier affichage, hors ligne compris. Apres, abonnement. Le verrou doit tenir face a une app modifiee (y compris par une IA) : rien ne se decide dans l'app seule. Le modele freemium reste a affiner (palier gratuit apres l'essai ou non, synchro dans l'essai ou non).
+- Decisions de Luc (14/12/2026), qui remplacent "fond reserve aux abonnes sans essai" : le fond Otakam dans l'app (courbes et hors ligne compris) s'essaie 7 jours, une fois par appareil. L'essai est LANCE PAR LA PERSONNE (bouton "Essayer 7 jours"), pas au premier affichage. Avant, une page d'apercu (captures et bouton). Apres, sans abonnement, rien ne reste du fond Otakam dans l'app. Le verrou doit tenir face a une app modifiee (y compris par une IA) : rien ne se decide dans l'app seule.
+- Formules (14/12/2026, cf. docs/roadmap/modele-payant.md) : abonnement a l'annee (9,99 EUR) ou au mois, sans essai pour la synchronisation. Option Scan 25 hors ligne a part, sans essai : sans elle, le serveur ne delivre pas le Scan 25 en cache ni en telechargement. App montre en achat unique apres 7 jours d'essai.
+- Droits a gerer dans la table entitlement : BASEMAP (essai ou abonnement), SYNC (abonnement), SCAN25_OFFLINE (option).
 - Plan valide par Luc le 14/12/2026 :
-  - Essai par appareil, sans compte : ANDROID_ID (stable apres reinstallation, change a la reinitialisation du telephone) accepte seulement avec une attestation Play Integrity. Un compte se recree en 30 s, un appareil non. Droit BASEMAP dans la table entitlement, source TRIAL, 7 jours, une fois par appareil.
+  - Essai par appareil, sans compte : ANDROID_ID (stable apres reinstallation, change a la reinitialisation du telephone) accepte seulement avec une attestation Play Integrity. Un compte se recree en 30 s, un appareil non. Droit BASEMAP dans la table entitlement, source TRIAL, 7 jours, une fois par appareil, cree quand la personne lance l'essai.
   - Fond en ligne dans l'app : jetons de tuiles de courte duree delivres par l'API au seul client atteste et dans son droit.
   - Hors ligne : zones telechargees par l'API apres controle, fichier chiffre, cle delivree par le serveur avec une date de fin et rangee dans le Keystore. Sans renouvellement apres la fin du droit, la zone ne se lit plus.
   - Site (gratuit, sans compte) : jetons de tuiles de courte duree lies a l'origine otakam.com, et limite de debit pour empecher l'aspiration.

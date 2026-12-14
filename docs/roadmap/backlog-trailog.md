@@ -179,11 +179,13 @@ Source : cahier des charges de Luc et proposition validee le 18/11/2026 (https:/
 - Depend de : TL-30, TM-6, TM-13.
 
 ### TL-33 Abonnement dans l'app
-- Decision de Luc : Android gratuite pour l'essentiel, un seul abonnement annuel vendu dans l'app, aucune fonctionnalite payante sur le site.
-- Compris : synchronisation du compte entre l'app et le site, fond de plan Tunturo, courbes de niveau, leur version hors ligne. Sauvegarde en ligne plus tard.
-- Restent gratuits : import, suivi, alerte, enregistrement, calcul d'itineraire, fonds libres, index de lieux et de photos.
+- Decision de Luc : Android gratuite pour l'essentiel, aucune fonctionnalite payante sur le site.
+- Formules (14/12/2026, cf. docs/roadmap/modele-payant.md) : abonnement a l'annee (9,99 EUR) ou au mois. Option Scan 25 hors ligne a part, sans essai.
+- Compris dans l'abonnement : synchronisation du compte entre l'app et le site (sans essai), fond de plan Otakam, courbes de niveau, leur version hors ligne. Sauvegarde en ligne plus tard.
+- Essai du fond : 7 jours une fois par appareil, lance par la personne. Avant, une page d'apercu du fond Otakam (captures et bouton "Essayer 7 jours"). Apres, sans abonnement, retour aux fonds libres.
+- Restent gratuits : import, suivi, alerte, enregistrement, calcul d'itineraire, fonds libres, Scan 25 en ligne sans cache, index de lieux et de photos.
 - Ecran d'abonnement (Google Play Billing), restauration de l'achat, etat de l'abonnement, textes dans les 8 langues, tests.
-- Hypotheses de calcul, a valider : 9,99 EUR par an (5,43 EUR nets), 3 % des utilisateurs abonnes. Equilibre a 130 abonnes, 1 000 EUR de benefice par an a 314 (64 et 248 avant iOS).
+- Hypotheses de calcul, a valider : mensuel a 1,49 EUR, option Scan 25 a 14,99 EUR, 3,2 % des utilisateurs abonnes (40 % lancent l'essai, 8 % des essais convertis). En moyenne 5,12 EUR nets par abonne et par an. Equilibre a 140 abonnes, 1 000 EUR de benefice par an a 335.
 - Avant de vendre : statut d'entreprise (TL-23, numero reserve), cotisations et CFE a confirmer par un comptable, licence du Scan 25 hors ligne (7,20 EUR TTC par utilisateur et par an selon le bareme IGN de 2021, a confirmer pour 2026).
 - Maquette : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 - Depend de : TL-13, TL-19, TM-22.
