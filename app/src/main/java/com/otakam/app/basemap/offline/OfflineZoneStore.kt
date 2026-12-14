@@ -73,6 +73,8 @@ class OfflineZoneStore(
 
     override fun renew(keys: Map<String, ByteArray>, validUntilMs: Long) = renewKeys(keys, validUntilMs)
 
+    override fun hasLockedZones(): Boolean = zones.value.any { !isReadable(it) }
+
     /** Vrai si la zone se lit maintenant. */
     fun isReadable(zone: OfflineZone): Boolean = cipherOf(zone) != null
 
@@ -106,6 +108,8 @@ class OfflineZoneStore(
     fun commit(zone: OfflineZone, key: ByteArray) {
         val partial = partialFile(zone.id)
         check(partial.renameTo(zoneFile(zone.id))) { "zone ${zone.id} non rangee" }
+        // Le journal vide que SQLite laisse derriere l'ecriture du fichier temporaire.
+        File(directory, "${zone.id}.db.part-journal").delete()
         val stored = zone.copy(wrappedKey = vault.wrap(zone.id, key, zone.validUntilMs))
         saveRegistry(mutableZones.value.filter { it.id != zone.id } + stored)
     }
@@ -145,6 +149,8 @@ class OfflineZoneStore(
         databases.remove(zoneId)?.close()
         vault.forget(zoneId)
         zoneFile(zoneId).delete()
+        File(directory, "$zoneId.db-journal").delete()
+        File(directory, "$zoneId.db.part-journal").delete()
         saveRegistry(mutableZones.value.filter { it.id != zoneId })
     }
 
@@ -291,5 +297,11 @@ class OfflineZoneStore(
         /** Un decalage d'horloge ordinaire (fuseau, synchronisation) ne verrouille rien. */
         const val CLOCK_TOLERANCE_MS = 2L * 3600 * 1000
         private const val LAST_SEEN_SAVE_INTERVAL_MS = 10L * 60 * 1000
+
+        /**
+         * Ce que MapLibre doit croire du reseau : connecte tant qu'une zone existe (sinon, hors reseau, il ne
+         * demande plus de tuiles et la zone ne s'affiche pas), son propre constat sinon (null).
+         */
+        fun mapConnectivityOverride(zones: List<OfflineZone>): Boolean? = if (zones.isNotEmpty()) true else null
     }
 }

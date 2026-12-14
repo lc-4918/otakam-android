@@ -40,6 +40,7 @@ class OfflineZoneStoreTest {
             writer.put("openmaptiles", 2, 2, 1, byteArrayOf(9))
         }
         store.commit(zone(validUntil), key)
+        assertEquals(listOf("$zoneId.db"), directory.list()!!.filter { it.startsWith(zoneId) })
     }
 
     private fun zone(validUntil: Long) = OfflineZone(
@@ -102,7 +103,8 @@ class OfflineZoneStoreTest {
         download(store)
         store.delete(zoneId)
         assertTrue(store.zones.value.isEmpty())
-        assertFalse(File(directory, "$zoneId.db").exists())
+        // Plus que le registre et le dernier instant vu : ni la zone, ni un journal laisse par SQLite.
+        assertEquals(emptyList<String>(), directory.list()!!.filter { it.startsWith(zoneId) })
         assertNull(store.tile("openmaptiles", 14, 8529, 5974))
     }
 
@@ -145,5 +147,13 @@ class OfflineZoneStoreTest {
             throw AssertionError("un flux tronque doit etre refuse")
         } catch (_: IOException) {
         }
+    }
+
+    /** Hors reseau, MapLibre ne demande plus rien : une zone presente le fait se croire connecte. */
+    @Test fun `the map keeps asking for tiles while a zone exists`() {
+        assertEquals(null, OfflineZoneStore.mapConnectivityOverride(emptyList()))
+        val zone = OfflineZone(id = "z", name = "Zone", west = 0.0, south = 0.0, east = 1.0, north = 1.0,
+            createdAtMs = 0, bytes = 1, tiles = 1, archives = listOf("a"), validUntilMs = 1, wrappedKey = null)
+        assertEquals(true, OfflineZoneStore.mapConnectivityOverride(listOf(zone)))
     }
 }

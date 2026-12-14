@@ -237,6 +237,11 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     protected open fun initMapEngine() {
         MapLibre.getInstance(this)
         HttpRequestUtil.setOkHttpClient(mapHttpClient)
+        // Hors reseau, MapLibre ne lance plus aucune lecture : les tuiles d'une zone du fond Otakam, servies par
+        // OfflineTileInterceptor, ne lui parviendraient jamais. Tant qu'une zone existe, il se croit connecte.
+        scope.launch(Dispatchers.Main) {
+            offlineZones.zones.collect { MapLibre.setConnected(OfflineZoneStore.mapConnectivityOverride(it)) }
+        }
     }
 
     /**

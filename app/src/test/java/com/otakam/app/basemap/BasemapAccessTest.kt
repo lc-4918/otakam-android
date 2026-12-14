@@ -196,9 +196,10 @@ class BasemapAccessTest {
     }
 
     /** Les zones du telephone, vues du droit : ce qui est demande et ce qui est renouvele. */
-    private class Zones(val ids: MutableList<String>) : OfflineZoneKeys {
+    private class Zones(val ids: MutableList<String>, var locked: Boolean = false) : OfflineZoneKeys {
         val renewed = mutableListOf<Pair<Map<String, ByteArray>, Long>>()
         override fun zoneIds() = ids.toList()
+        override fun hasLockedZones() = locked
         override fun renew(keys: Map<String, ByteArray>, validUntilMs: Long) {
             renewed += keys to validUntilMs
         }
@@ -232,5 +233,47 @@ class BasemapAccessTest {
         assertEquals(32, grant.key.size)
         assertEquals(now + 30 * day, grant.validUntilMs)
         assertTrue(server.requests.last().body!!.contains("7c9e6679-7425-40de-944b-e07fc1f90ae7"))
+    }
+
+    /** Le droit revenu, une zone verrouillee se rouvre au controle suivant, sans attendre la fin du jeton. */
+    @Test fun `a locked zone asks for its key without waiting for the token to end`() = runBlocking {
+        val zones = Zones(mutableListOf("0f8fad5b-d9cb-469f-a165-70867728950e"))
+        val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 1 })
+        session = "session-1"
+        server.reply = { request ->
+            when {
+                request.url.endsWith("/status") -> grant("PREMIUM", null, true)
+                else -> HttpResponse(200, emptyMap(), """{"access":"PREMIUM","until":null,"trialAvailable":true,""" +
+                    """"token":"jeton-1","tokenExpiresAt":"${iso(clock + 6 * hour)}",""" +
+                    """"zoneKeys":{"0f8fad5b-d9cb-469f-a165-70867728950e":"$key"}}""")
+            }
+        }
+        val access = BasemapAccess(
+            api = BasemapAccessApi("https://otakam.test", "0.53.0", server), store = store,
+            deviceId = { "3f2a9c41d07be5a8" }, session = { session }, attestor = { integrityToken },
+            offlineZones = zones, nowMs = { clock }, io = Dispatchers.Unconfined,
+        )
+        access.refresh()
+        val tokens = { server.requests.count { it.url.endsWith("/token") } }
+        assertEquals(1, tokens())
+
+        // Jeton encore frais, rien de verrouille : rien ne part.
+        clock += hour
+        access.renewIfDue()
+        assertEquals(1, tokens())
+
+        // Une zone verrouillee : un jeton neuf, avec sa cle.
+        zones.locked = true
+        access.renewIfDue()
+        assertEquals(2, tokens())
+        assertEquals(2, zones.renewed.size)
+
+        // Toujours verrouillee (le serveur n'a pas pu la rouvrir) : pas avant un quart d'heure.
+        clock += 5 * 60_000
+        access.renewIfDue()
+        assertEquals(2, tokens())
+        clock += 10 * 60_000
+        access.renewIfDue()
+        assertEquals(3, tokens())
     }
 }

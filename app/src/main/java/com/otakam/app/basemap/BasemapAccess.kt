@@ -71,6 +71,8 @@ enum class TrialOutcome {
 interface OfflineZoneKeys {
     fun zoneIds(): List<String>
     fun renew(keys: Map<String, ByteArray>, validUntilMs: Long)
+    /** Une zone est-elle verrouillee (cle echue, ou horloge reculee) : un jeton neuf la rouvre si le droit est revenu. */
+    fun hasLockedZones(): Boolean = false
 }
 
 /** La cle d'une zone hors ligne neuve, et jusqu'a quand elle vaut. */
@@ -215,10 +217,18 @@ class BasemapAccess(
     }
 
     private suspend fun fetchTokenIfDue() {
+        val now = nowMs()
         val expiresAt = tokenExpiresAtMs
-        if (token != null && expiresAt != null && expiresAt - nowMs() > RENEW_BEFORE_MS) return
+        val tokenFresh = token != null && expiresAt != null && expiresAt - now > RENEW_BEFORE_MS
+        // Une zone verrouillee alors que le droit est en cours (droit revenu, horloge reculee) : ses cles viennent
+        // avec un jeton neuf, sans attendre la fin de l'actuel, jusqu'a 6 h. Au plus une fois par quart d'heure.
+        val lockedZoneDue = offlineZones?.hasLockedZones() == true && now - lastLockedZoneRenewalMs >= LOCKED_ZONE_RETRY_MS
+        if (tokenFresh && !lockedZoneDue) return
+        if (lockedZoneDue) lastLockedZoneRenewalMs = now
         fetchToken()
     }
+
+    @Volatile private var lastLockedZoneRenewalMs = Long.MIN_VALUE / 2
 
     /**
      * La cle d'une zone hors ligne neuve [zoneId], demandee avec un jeton neuf ; null sans droit ou sans reseau.
@@ -310,6 +320,7 @@ class BasemapAccess(
         /** Un jeton qui finit dans moins d'une demi-heure se renouvelle. */
         const val RENEW_BEFORE_MS = 30L * 60 * 1000
         const val CHECK_INTERVAL_MS = 5L * 60 * 1000
+        const val LOCKED_ZONE_RETRY_MS = 15L * 60 * 1000
         const val REFUSAL_PAUSE_MS = 30_000L
         /** Un droit sans fin connue (compte premium sans echeance) : une zone se lit un mois sans repasser en ligne. */
         const val OPEN_RIGHT_ZONE_MS = 30L * 24 * 3600 * 1000
