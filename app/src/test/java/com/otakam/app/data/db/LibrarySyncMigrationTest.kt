@@ -122,6 +122,7 @@ class LibrarySyncMigrationTest {
     @Test fun `migrated tables match the tables Room creates`() {
         val migrated = database("schema") { createVersion94(it) }
         LibrarySyncMigration.migrate(migrated, now = 1L)
+        MigrationSql.ADD_LAYER_GEOMETRY_SYNC.forEach(migrated::execSQL)
         val fresh = AppDatabase.get(context).openHelper.writableDatabase
         for (table in listOf("folders", "layers")) {
             val describe = { db: SupportSQLiteDatabase ->
@@ -139,6 +140,7 @@ class LibrarySyncMigrationTest {
     @Test fun `migration 94 to 95 is declared`() {
         val migration = AppDatabase.ALL_MIGRATIONS.single { it.startVersion == 94 }
         assertEquals(95, migration.endVersion)
-        assertNull(AppDatabase.ALL_MIGRATIONS.firstOrNull { it.startVersion == 95 })
+        assertEquals(96, AppDatabase.ALL_MIGRATIONS.single { it.startVersion == 95 }.endVersion)
+        assertNull(AppDatabase.ALL_MIGRATIONS.firstOrNull { it.startVersion == 96 })
     }
 }

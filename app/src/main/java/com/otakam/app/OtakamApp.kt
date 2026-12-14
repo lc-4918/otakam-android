@@ -1,5 +1,13 @@
 package com.otakam.app
 
+import com.otakam.app.data.db.AppDatabase
+import com.otakam.app.data.sync.AndroidPhotoCompressor
+import com.otakam.app.data.sync.SyncApi
+import com.otakam.app.data.sync.SyncCoordinator
+import com.otakam.app.data.sync.SyncEngine
+import com.otakam.app.data.sync.SyncPhotos
+import com.otakam.app.data.sync.SyncScheduler
+import com.otakam.app.data.sync.SyncStore
 import com.otakam.app.routing.BrouterLocal
 import com.otakam.app.routing.offline.BrouterDownloadService
 import com.otakam.app.routing.offline.BrouterDownloads
@@ -90,6 +98,22 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
+     * La synchronisation des parcours avec le compte (cf. SyncCoordinator) : rien ne part sans connexion ni
+     * abonnement.
+     */
+    val syncCoordinator: SyncCoordinator by lazy {
+        val store = SyncStore(this)
+        val engine = SyncEngine(
+            database = AppDatabase.get(this),
+            api = SyncApi(BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-')),
+            store = store,
+            files = repository,
+            photos = SyncPhotos(java.io.File(filesDir, "images"), store, AndroidPhotoCompressor),
+        )
+        SyncCoordinator(AppDatabase.get(this), engine, store, accountSession, SyncScheduler(this))
+    }
+
+    /**
      * Le retour du navigateur apres Google ou Apple. Dans la portee de l'application et non de l'activite :
      * une rotation pendant l'echange ne doit pas l'interrompre, le code ne sert qu'une fois.
      */
@@ -134,6 +158,8 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         scope.launch { UpdateManager.sweepDownloads(this@OtakamApp) }
         // Le compte relu au lancement : pseudonyme ou adresse changes sur le site, session expiree.
         scope.launch { runCatching { accountSession.refresh() } }
+        // Les declencheurs de la synchronisation des parcours : connexion, demarrage, modifications.
+        syncCoordinator.start(scope)
         // Un telechargement de donnees d'itineraire interrompu par l'arret de l'application reprend au
         // lancement suivant (cf. BrouterDownloadService). Sous garde dans le service : un demarrage refuse
         // en arriere-plan ne fait que remettre la reprise a plus tard.

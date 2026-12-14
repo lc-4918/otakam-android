@@ -67,7 +67,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
-class OtakamRepository(private val ctx: Context) {
+class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.SyncLayerFiles {
     /**
      * **Le seul endroit qui ouvre la base.** Room rend un singleton, si bien qu'ouvrir ailleurs ne
      * dupliquait rien et ne cassait rien - mais trois classes de l'interface le faisaient, dont un
@@ -136,7 +136,7 @@ class OtakamRepository(private val ctx: Context) {
     private val layersDir: File by lazy { File(ctx.filesDir, "layers").apply { mkdirs() } }
     private val imagesDir: File by lazy { File(ctx.filesDir, "images").apply { mkdirs() } }
 
-    private companion object {
+    internal companion object {
         const val MAP_SUFFIX = ".map"     // fichier GeoJSON prêt-pour-carte précalculé
         const val PROF_SUFFIX = ".prof"   // profil (samples décimés + stats) précalculé par segment
         const val WAYS_SUFFIX = ".ways"   // voies empruntées, retrouvées par recalage (cf. LayerWays)
@@ -825,10 +825,24 @@ class OtakamRepository(private val ctx: Context) {
     /** Supprime la couche (ligne en base + fichier géométrie + .map précalculé). */
     suspend fun deleteLayer(layer: LayerEntity) = withContext(Dispatchers.IO) {
         library.deleteLayerRow(layer)
-        File(layersDir, layer.geometryFile).delete()
-        File(layersDir, layer.geometryFile + MAP_SUFFIX).delete()
-        File(layersDir, layer.geometryFile + PROF_SUFFIX).delete()
-        File(layersDir, layer.geometryFile + WAYS_SUFFIX).delete()
+        deleteLayerFiles(layer.geometryFile)
+    }
+
+    // ---------- la synchronisation des parcours (cf. data/sync/SyncEngine) ----------
+
+    override suspend fun deleteLayerFiles(geometryFile: String) = withContext(Dispatchers.IO) {
+        listOf("", MAP_SUFFIX, PROF_SUFFIX, WAYS_SUFFIX).forEach { File(layersDir, geometryFile + it).delete() }
+    }
+
+    override suspend fun readLayerGeoJson(layer: LayerEntity): String? = withContext(Dispatchers.IO) {
+        File(layersDir, layer.geometryFile).takeIf { it.isFile }?.readText()
+    }
+
+    /** Par le meme chemin que l'import (cf. [writeGeometry]) : un trace recu est decrit comme un trace importe. */
+    override suspend fun writeReceivedGeometry(layer: LayerEntity, geoJson: String): LayerEntity {
+        val parsed = withContext(Dispatchers.Default) { LayerGeoJson.parse(geoJson) }
+        val written = writeGeometry(parsed.points, parsed.lines, "layer_sync_${java.util.UUID.randomUUID()}.geojson")
+        return layer.describedBy(written)
     }
 
     /** Les voies de la couche, si elles ont deja ete retrouvees (cf. [saveWays]) ; null sinon. */

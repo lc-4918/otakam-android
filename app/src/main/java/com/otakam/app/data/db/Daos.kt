@@ -38,6 +38,29 @@ interface FolderDao {
     /** Les tombstones deja envoyees, plus vieilles que [before] : le serveur les a purgees aussi. */
     @Query("DELETE FROM folders WHERE deletedAt IS NOT NULL AND deletedAt < :before AND pendingSync=0")
     suspend fun purgeSentTombstones(before: Long)
+
+    // ---------- la synchronisation (cf. data/sync/SyncEngine) ----------
+
+    @Query("SELECT * FROM folders") suspend fun everything(): List<FolderEntity>
+    @Query("SELECT * FROM folders WHERE uuid=:uuid") suspend fun byUuid(uuid: String): FolderEntity?
+    @Query("SELECT * FROM folders WHERE pendingSync=1 AND localOnly=0") suspend fun pending(): List<FolderEntity>
+
+    /** Ecrit une ligne recue du serveur, telle quelle : aucune date n'avance, rien n'est a renvoyer. */
+    @Update suspend fun update(f: FolderEntity)
+
+    /** Le serveur connait le dossier : ses prochains envois seront des modifications. */
+    @Query("UPDATE folders SET serverRevision=COALESCE(serverRevision, 0) WHERE id=:id")
+    suspend fun markKnown(id: Long)
+
+    /** Le serveur a pris l'envoi en compte : plus rien a envoyer, sauf si la ligne a change entre-temps. */
+    @Query("UPDATE folders SET pendingSync=0 WHERE id=:id AND updatedAt=:updatedAt")
+    suspend fun markSent(id: Long, updatedAt: Long)
+
+    /** Inconnu du serveur (purge, autre compte) : a renvoyer en entier. */
+    @Query("UPDATE folders SET serverRevision=NULL, pendingSync=(localOnly=0) WHERE id=:id")
+    suspend fun forgetServer(id: Long)
+
+    @Query("UPDATE folders SET uuid=:uuid WHERE id=:id") suspend fun changeUuid(id: Long, uuid: String)
 }
 
 /** Les couches. Memes regles que [FolderDao]. `visible` et `slopeColored` restent locaux : sans date. */
@@ -82,6 +105,41 @@ interface LayerDao {
     @Query("UPDATE layers SET localOnly=1, pendingSync=0 WHERE id=:id") suspend fun markLocalOnly(id: Long)
     @Query("DELETE FROM layers WHERE deletedAt IS NOT NULL AND deletedAt < :before AND pendingSync=0")
     suspend fun purgeSentTombstones(before: Long)
+
+    // ---------- la synchronisation (cf. data/sync/SyncEngine) ----------
+
+    @Query("SELECT * FROM layers") suspend fun everything(): List<LayerEntity>
+    @Query("SELECT * FROM layers WHERE uuid=:uuid") suspend fun byUuid(uuid: String): LayerEntity?
+    @Query("SELECT * FROM layers WHERE pendingSync=1 AND localOnly=0 AND source!='bundled'")
+    suspend fun pending(): List<LayerEntity>
+
+    /**
+     * La derniere modification a envoyer, dossiers et couches confondus ; null quand rien n'attend. Change a
+     * chaque retouche : de quoi lancer une synchronisation peu apres (cf. SyncCoordinator).
+     */
+    @Query("SELECT MAX(updatedAt) FROM (SELECT updatedAt FROM folders WHERE pendingSync=1 AND localOnly=0 " +
+        "UNION ALL SELECT updatedAt FROM layers WHERE pendingSync=1 AND localOnly=0 AND source!='bundled')")
+    fun lastPendingChange(): Flow<Long?>
+
+    @Query("SELECT (SELECT COUNT(*) FROM folders WHERE pendingSync=1 AND localOnly=0) + " +
+        "(SELECT COUNT(*) FROM layers WHERE pendingSync=1 AND localOnly=0 AND source!='bundled')")
+    suspend fun pendingCount(): Int
+
+    /**
+     * Le serveur connait la couche, et [geometryVersion] / [geometrySyncedAt] decrivent le trace qu'il a. Vrai
+     * meme si la ligne a change pendant l'envoi : le prochain envoi partira de cette version.
+     */
+    @Query("UPDATE layers SET serverRevision=COALESCE(serverRevision, 0), geometryVersion=:geometryVersion, geometrySyncedAt=:geometrySyncedAt WHERE id=:id")
+    suspend fun markKnown(id: Long, geometryVersion: Int?, geometrySyncedAt: Long?)
+
+    /** Le serveur a pris l'envoi en compte : plus rien a envoyer, sauf si la ligne a change entre-temps. */
+    @Query("UPDATE layers SET pendingSync=0 WHERE id=:id AND updatedAt=:updatedAt")
+    suspend fun markSent(id: Long, updatedAt: Long)
+
+    @Query("UPDATE layers SET serverRevision=NULL, geometryVersion=NULL, geometrySyncedAt=NULL, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
+    suspend fun forgetServer(id: Long)
+
+    @Query("UPDATE layers SET uuid=:uuid WHERE id=:id") suspend fun changeUuid(id: Long, uuid: String)
 }
 
 @Dao

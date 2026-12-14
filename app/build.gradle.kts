@@ -162,6 +162,8 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     // L'application au premier plan ou non (ProcessLifecycleOwner) : le suivi "ecran seul" s'arrete en arriere-plan.
     implementation(libs.lifecycle.process)
+    // La synchronisation des parcours en tache de fond (cf. data/sync/SyncWorker).
+    implementation(libs.work.runtime.ktx)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.activity.compose)
 

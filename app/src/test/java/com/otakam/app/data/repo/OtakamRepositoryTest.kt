@@ -320,4 +320,29 @@ class OtakamRepositoryTest {
         assertFalse(db.layers().byId(ownLayer)!!.localOnly)
         assertTrue(db.layers().byId(ownLayer)!!.pendingSync)
     }
+
+    // ---------- la synchronisation des parcours ----------
+
+    /** Un trace recu du compte s'ecrit comme un import : trois fichiers neufs, et des mesures qui le decrivent. */
+    @Test fun `a received trace is written under a new file and measured like an import`() = runTest {
+        val geoJson = """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},""" +
+            """"geometry":{"type":"LineString","coordinates":[[2.0,45.0,100.0],[2.01,45.01,150.0]]}},""" +
+            """{"type":"Feature","properties":{"name":"Col"},"geometry":{"type":"Point","coordinates":[2.0,45.0]}}]}"""
+        val draft = LayerEntity(name = "Recue", folderId = null, geometryFile = "")
+        val described = repo.writeReceivedGeometry(draft, geoJson)
+        assertTrue(described.geometryFile.startsWith("layer_sync_"))
+        assertTrue(described.hasLine)
+        assertTrue(described.hasPoints)
+        assertTrue(described.distance > 1000.0)
+        assertTrue(described.ascent > 0.0)
+        assertTrue(repo.readLayerGeoJson(described)!!.contains("Col"))
+        repo.deleteLayerFiles(described.geometryFile)
+        assertEquals(null, repo.readLayerGeoJson(described))
+    }
+
+    @Test fun `an unreadable received trace is refused`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repo.writeReceivedGeometry(LayerEntity(name = "x", folderId = null, geometryFile = ""), "pas du json") }
+        }
+    }
 }

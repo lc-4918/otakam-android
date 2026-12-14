@@ -51,6 +51,9 @@ class AccountSession(
         store.session()?.let { (_, account) -> AccountState.SignedIn(account) } ?: AccountState.SignedOut)
     val state: StateFlow<AccountState> = mutableState.asStateFlow()
 
+    /** La session en cours : le jeton et le compte, pour la synchronisation des parcours ; null deconnecte. */
+    fun currentSession(): Pair<String, Account>? = store.session()
+
     suspend fun providers(): List<String> = withContext(io) {
         (api.providers() as? ApiResult.Success)?.value.orEmpty()
     }

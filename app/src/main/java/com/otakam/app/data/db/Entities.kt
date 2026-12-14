@@ -92,6 +92,10 @@ data class LayerEntity(
     val pendingSync: Boolean = source != "bundled",
     val deletedAt: Long? = null,
     val localOnly: Boolean = false,
+    /** La version du trace sur le serveur que le fichier local reproduit ; null : jamais recue ni envoyee. */
+    val geometryVersion: Int? = null,
+    /** La date de trace ([geometryUpdatedAt]) que le serveur a deja : differente, le trace est a renvoyer. */
+    val geometrySyncedAt: Long? = null,
 )
 
 /** Dossier de l'arborescence du gestionnaire de fonds de plan (Basemap Control), distinct de `folders`. */

@@ -148,6 +148,7 @@ Source : cahier des charges de Luc et proposition validee le 18/11/2026 (https:/
 
 ### TM-20 Compte : synchronisation cote serveur
 - GET/POST /sync, geometries versionnees, conflits champ par champ, copie en conflit, cycles, purge des tombstones a 90 j.
+- 2026-12-14 : code, teste et pousse (otakam-web 7d0f081), non deploye. Photos des points synchronisees, synchro payante sans essai. Plan : ~/.claude/plans/compte-otakam-etape-6-synchro.md.
 - Modele payant (maquette du 08/12/2026) : la synchronisation entre l'app et le site est comprise dans l'abonnement. Le serveur controle le droit de l'app (TM-22). Le compte et tout le site restent gratuits.
 - Depend de : TM-19.
 
@@ -162,6 +163,13 @@ Source : cahier des charges de Luc et proposition validee le 18/11/2026 (https:/
 - A definir : lien entre l'achat et le compte Tunturo, duree de validite hors ligne, fin d'abonnement sans perte des donnees locales.
 - Maquette : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 - Depend de : TM-6, TM-9, TM-18.
+- 2026-12-14 : TM-20 pose la table entitlement (droit SYNC accorde a la main par l'administration) ; TM-22 y branchera la verification des achats.
+
+### TM-24 Compte : export ZIP avec les photos des points
+- L'export du compte (GET /api/me/export) doit contenir les photos des points envoyees par la synchronisation (/opt/otakam/photos, 2 Go par compte) : donnees personnelles, portabilite RGPD.
+- Pourquoi elles n'y sont pas : l'export est construit en memoire (byte[]), 2 Go de photos satureraient l'API (-Xmx2g). A refaire en flux (StreamingResponseBody), photos/<sha256>.jpg, attributs des points et lien des parcours.
+- Estimation : 1 j. Apres fevrier 2027.
+- Depend de : TM-20.
 
 ## Estimations
 A faire apres validation des quatre backlogs, avec les heures disponibles par semaine.

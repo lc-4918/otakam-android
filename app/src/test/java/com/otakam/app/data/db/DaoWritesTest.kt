@@ -12,15 +12,37 @@ import java.io.File
  */
 class DaoWritesTest {
 
-    private val localOnlyColumns = setOf("visible", "slopeColored", "localOnly", "pendingSync")
+    /** Les champs purement locaux, et la tenue de la synchronisation, qui n'est pas une modification. */
+    private val localOnlyColumns = setOf(
+        "visible", "slopeColored", "localOnly", "pendingSync",
+        "serverRevision", "geometryVersion", "geometrySyncedAt", "uuid",
+    )
 
     private fun updateQueries(): List<String> {
         val source = File("src/main/java/com/otakam/app/data/db/Daos.kt").readText()
         return Regex("\"(UPDATE (folders|layers) SET [^\"]*)\"").findAll(source).map { it.groupValues[1] }.toList()
     }
 
-    private fun assignedColumns(query: String): List<String> =
-        query.substringAfter(" SET ").substringBefore(" WHERE ").split(",").map { it.substringBefore("=").trim() }
+    /** Les colonnes affectees, en coupant aux virgules hors parentheses (`COALESCE(a, 0)` reste entier). */
+    private fun assignedColumns(query: String): List<String> {
+        val assignments = mutableListOf<String>()
+        var depth = 0
+        val current = StringBuilder()
+        for (character in query.substringAfter(" SET ").substringBefore(" WHERE ")) {
+            when {
+                character == '(' -> depth++
+                character == ')' -> depth--
+                character == ',' && depth == 0 -> {
+                    assignments += current.toString()
+                    current.clear()
+                    continue
+                }
+            }
+            current.append(character)
+        }
+        assignments += current.toString()
+        return assignments.map { it.substringBefore("=").trim() }
+    }
 
     @Test fun `the DAO source has update queries to check`() {
         assertTrue(updateQueries().size >= 8)

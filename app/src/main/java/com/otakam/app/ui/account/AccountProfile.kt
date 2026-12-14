@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,12 +32,14 @@ import com.otakam.app.account.Account
 import com.otakam.app.account.AccountSession
 import com.otakam.app.account.DeletionOutcome
 import com.otakam.app.account.ExternalBrowser
+import com.otakam.app.data.sync.SyncCoordinator
 import com.otakam.app.ui.settings.RowDivider
 import com.otakam.app.ui.settings.SetRow
 import com.otakam.app.ui.settings.SettingsCard
 import com.otakam.app.ui.settings.ValueText
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** L'initiale affichee dans le bouton du compte une fois connecte. */
@@ -47,32 +50,53 @@ internal fun accountInitial(account: Account): String =
  * Le contenu de l'onglet Profil des reglages : qui est connecte, et les gestes du compte.
  *
  * Le pseudonyme, l'adresse et le mot de passe se changent sur le site, qui demande deja les verifications
- * voulues (mot de passe actuel, courriel de confirmation). La synchronisation des parcours viendra ici.
+ * voulues (mot de passe actuel, courriel de confirmation). La synchronisation des parcours se regle ici.
  */
 @Composable
-fun AccountProfile(session: AccountSession, account: Account) {
+fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: SyncCoordinator? = rememberSyncCoordinator()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var deleting by remember { mutableStateOf(false) }
+    var choosingSignOut by remember { mutableStateOf(false) }
+    val signOut = rememberSignOut(session, syncCoordinator, scope, onDone = {}) { choosingSignOut = true }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsCard {
             SetRow(stringResource(R.string.profile_username)) { ValueText(account.username) }
             RowDivider()
             SetRow(stringResource(R.string.profile_email), sub = account.email)
-            RowDivider()
-            SetRow(stringResource(R.string.profile_sync), sub = stringResource(R.string.profile_sync_soon))
         }
+        if (syncCoordinator != null) SettingsCard { SyncRows(syncCoordinator) }
         SettingsCard {
             SetRow(stringResource(R.string.account_manage_on_site),
                 onClick = { ExternalBrowser.open(context, session.sitePage("/account")) })
             RowDivider()
-            SetRow(stringResource(R.string.account_sign_out), onClick = { scope.launch { session.signOut() } })
+            SetRow(stringResource(R.string.account_sign_out), onClick = { signOut() })
             RowDivider()
             SetRow(stringResource(R.string.profile_delete), onClick = { deleting = true })
         }
     }
     if (deleting) DeleteAccountDialog(session, account, onDismiss = { deleting = false })
+    if (choosingSignOut && syncCoordinator != null) SignOutDialog(syncCoordinator, onDismiss = { choosingSignOut = false })
+}
+
+/**
+ * Le geste "Se deconnecter" : la fenetre du choix ([onChoice]) si la bibliotheque a deja suivi le compte,
+ * sinon la deconnexion tout de suite, les parcours gardes, puis [onDone].
+ */
+@Composable
+private fun rememberSignOut(
+    session: AccountSession, coordinator: SyncCoordinator?, scope: CoroutineScope, onDone: () -> Unit,
+    onChoice: () -> Unit,
+): () -> Unit {
+    val state = coordinator?.state?.collectAsState()
+    return {
+        when {
+            coordinator == null -> scope.launch { session.signOut(); onDone() }
+            state != null && needsSignOutChoice(state.value) -> onChoice()
+            else -> scope.launch { coordinator.signOut(keep = true); onDone() }
+        }
+    }
 }
 
 /** Le compte connecte, pour qui n'a pas d'onglet Profil (l'administrateur) : de quoi se deconnecter. */
@@ -80,13 +104,20 @@ fun AccountProfile(session: AccountSession, account: Account) {
 fun SignedInDialog(session: AccountSession, account: Account, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val syncCoordinator = rememberSyncCoordinator()
+    var choosingSignOut by remember { mutableStateOf(false) }
+    val signOut = rememberSignOut(session, syncCoordinator, scope, onDone = onDismiss) { choosingSignOut = true }
+    if (choosingSignOut && syncCoordinator != null) {
+        SignOutDialog(syncCoordinator, onDismiss = { choosingSignOut = false; onDismiss() })
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("signed_in_dialog"),
         title = { Text(stringResource(R.string.account_signed_in_as, account.username)) },
         text = { Text(account.email) },
         confirmButton = {
-            Button(onClick = { scope.launch { session.signOut(); onDismiss() } },
+            Button(onClick = signOut,
                 modifier = Modifier.testTag("signed_in_sign_out")) {
                 Text(stringResource(R.string.account_sign_out))
             }
