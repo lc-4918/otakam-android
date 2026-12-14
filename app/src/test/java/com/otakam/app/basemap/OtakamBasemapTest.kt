@@ -43,4 +43,9 @@ class OtakamBasemapTest {
         assertTrue(BulkDownloadPolicy.forbids(otakam))
         assertEquals("https://otakam.com/fond/tiles/", OtakamBasemap.tilesPrefix("https://otakam.com/"))
     }
+
+    @Test fun `its thumbnail is a fixed picture, which needs no token`() {
+        assertEquals(com.otakam.app.R.drawable.otakam_preview_mountain, OtakamBasemap.fixedThumbnail(OtakamBasemap.PROVIDER_ID))
+        assertEquals(null, OtakamBasemap.fixedThumbnail("osm"))
+    }
 }

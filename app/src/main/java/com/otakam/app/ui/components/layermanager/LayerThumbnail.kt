@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.otakam.app.basemap.OtakamBasemap
 import coil3.compose.AsyncImagePainter
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
@@ -112,6 +113,7 @@ internal sealed interface ProviderModel {
 @Composable
 internal fun rememberProviderModel(provider: ProviderEntity, mbtilesDir: File): ProviderModel {
     val context = LocalContext.current
+    OtakamBasemap.fixedThumbnail(provider.id)?.let { return ProviderModel.Ready(it) }
     if (VectorThumbnails.handles(provider)) {
         // Un style vectoriel n'a pas de tuile image : une petite carte dessinee de son style, gardee en cache.
         val model by produceState<ProviderModel>(ProviderModel.Pending, provider.id, provider.urlTemplate, provider.apiKey) {

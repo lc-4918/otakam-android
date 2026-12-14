@@ -1,5 +1,7 @@
 package com.otakam.app.basemap
 
+import com.otakam.app.R
+
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.map.compositeIdFromBasemapId
 
@@ -13,6 +15,13 @@ import com.otakam.app.map.compositeIdFromBasemapId
 object OtakamBasemap {
     /** L'identifiant du fond dans la table des fonds. */
     const val PROVIDER_ID = "otakam"
+
+    /**
+     * La miniature du fond dans le gestionnaire de couches : une capture fixe (celle de la page d'apercu), pas
+     * une carte dessinee. Les tuiles du fond exigent un jeton : sans droit, la miniature dessinee resterait vide.
+     */
+    fun fixedThumbnail(providerId: String): Int? =
+        if (providerId == PROVIDER_ID) R.drawable.otakam_preview_mountain else null
 
     /** Le style, une version par langue de noms ({LANG}, cf. [styleLanguage]). */
     const val STYLE_URL = "https://otakam.com/fond/style/basemap-{LANG}.json"
