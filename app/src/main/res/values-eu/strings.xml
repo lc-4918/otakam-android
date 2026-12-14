@@ -980,41 +980,25 @@
     <string name="profile_error_too_many">Eskaera gehiegi. Saiatu berriro ordubete barru.</string>
     <string name="profile_error_signed_out">Saioa iraungi da: hasi saioa berriro.</string>
 
-    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
-    <string name="otakam_offer_title">Otakam mapa</string>
-    <string name="otakam_offer_text">Otakamen oinarrizko mapa, mendi-ibilaldietarako eta bizikletarako marraztua: bidezidorrak, pistak, sestra-kurbak eta erliebea. Frantzia eta mugako eskualdeak.</string>
-    <string name="otakam_offer_try">Probatu 7 egunez</string>
-    <string name="otakam_offer_trial_note">Doan eta konturik gabe, behin telefono bakoitzeko. Ondoren, mapa premium kontuentzat da soilik.</string>
-    <string name="otakam_offer_trial_used">Telefono honen proba amaitu da. Otakam mapa premium kontuentzat da soilik.</string>
-    <string name="otakam_trial_not_genuine">Probak Play Storetik instalatutako aplikazioa behar du, aldatu gabeko telefono batean.</string>
-    <string name="otakam_trial_unavailable">Proba ezin da orain hasi. Saiatu berriro geroago.</string>
-    <string name="otakam_trial_offline">Zerbitzaria ez dago eskuragarri. Saiatu berriro konexioarekin.</string>
-    <string name="otakam_trial_failed">Proba ezin izan da hasi. Saiatu berriro geroago.</string>
-    <string name="otakam_caption_premium">Premium</string>
-    <string name="otakam_caption_trial_available">Doako proba</string>
-    <string name="otakam_caption_reserved">Premium</string>
-    <string name="profile_basemap">Otakam mapa</string>
+    <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
+    <string name="profile_basemap">Lineaz kanpoko mapak</string>
+    <string name="otakam_status_free">Otakam mapa doan. Deskargatutako mapak: %1$s guztira premium konturik gabe.</string>
+    <string name="offline_quota_left">%1$s geratzen dira %2$s-etik, deskargatutako mapentzat premium konturik gabe.</string>
+    <string name="offline_quota_exceeded">Handiegia: %1$s geratzen dira %2$s-etik, deskargatutako mapentzat premium konturik gabe. Txikitu eremua edo ezabatu lineaz kanpoko mapak.</string>
     <string name="otakam_status_premium">Premium kontua</string>
     <string name="otakam_status_premium_until">Premium kontua %1$s arte</string>
-    <string name="otakam_status_trial_until">Proba %1$s arte</string>
-    <string name="otakam_status_trial_available">7 eguneko proba eskuragarri: aukeratu Otakam geruzen kudeatzailean.</string>
-    <string name="otakam_status_reserved">Premium kontuentzat soilik.</string>
-    <plurals name="otakam_caption_trial_left">
-        <item quantity="one">Proba: egun %d</item>
-        <item quantity="other">Proba: %d egun</item>
-    </plurals>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
     <string name="otakam_zones_title">Otakam mapa lineaz kanpo (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, irakurgarri %2$s arte</string>
-    <string name="otakam_zone_locked">%1$s, harpidedunentzat soilik</string>
+    <string name="otakam_zone_locked">%1$s, linean berriro ireki behar da</string>
     <string name="otakam_zone_delete">Ezabatu</string>
     <string name="otakam_zone_delete_title">%1$s eremua ezabatu?</string>
     <string name="otakam_zone_delete_text">%1$s askatzen ditu. Berreskuratzeko, berriro deskargatu beharko da.</string>
     <string name="offline_config_otakam_too_large">2 GB baino gehiago</string>
     <string name="offline_config_otakam_estimate_failed">Ez dago erabilgarri</string>
-    <string name="offline_config_otakam_hint">Otakam mapa xehetasun guztiekin deskargatzen da, gehienez 2 GB eremu bakoitzeko. Eremua irakur daiteke proba edo harpidetza dirauen bitartean. Gero, telefonoan geratzen da, blokeatuta, ezabatu arte, eta berriro irekitzen da harpidetzen bazara.</string>
+    <string name="offline_config_otakam_hint">Otakam mapa xehetasun guztiekin deskargatzen da, gehienez 2 GB eremu bakoitzeko. Eremu bat hilabetez irakur daiteke sarerik gabe, eta telefonoa linean dagoenean berriro irekitzen da.</string>
     <string name="offline_progress_otakam_success">\"%1$s\" eremua Otakam maparako deskargatuta</string>
-    <string name="offline_progress_otakam_not_entitled">Otakam mapa lineaz kanpo harpidedunentzat da soilik.</string>
+    <string name="offline_progress_otakam_not_entitled">Zerbitzariak lineaz kanpoko Otakam mapa ukatu du. Saiatu berriro geroago.</string>
     <string name="offline_progress_otakam_too_large">Eremuak 2 GB gainditzen ditu: aukeratu txikiago bat.</string>
     <string name="offline_progress_otakam_offline">Sarerik ez: deskarga eten da.</string>
     <string name="offline_progress_otakam_failed">Deskarga eten da.</string>

@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.otakam.app.OtakamApp
 import com.otakam.app.basemap.BasemapAccessState
 import com.otakam.app.basemap.OtakamBasemap
-import com.otakam.app.basemap.TrialOutcome
+import com.otakam.app.map.offline.OfflineQuota
 import com.otakam.app.basemap.offline.OfflineZone
 import com.otakam.app.basemap.offline.OtakamOfflinePlan
 import com.otakam.app.basemap.offline.ZoneBbox
@@ -108,7 +108,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as OtakamApp).repository
     private val basemapAccess = (app as OtakamApp).basemapAccess
 
-    /** Le droit au fond Otakam (essai ou compte premium), pour l'ecran : etiquette du gestionnaire, apercu. */
+    /** Le droit au fond Otakam (gratuit, ou compte premium), pour l'ecran : zones, limite des cartes telechargees. */
     val basemapAccessState: StateFlow<BasemapAccessState> = basemapAccess.state
 
     private val offlineZoneStore = (app as OtakamApp).offlineZones
@@ -127,6 +127,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val provider = providers.value.firstOrNull { it.id == OtakamBasemap.PROVIDER_ID } ?: return null
         val style = VectorStyleStore.style(StyleBuilder.resolve(provider.urlTemplate, provider.apiKey)) ?: return null
         return OtakamOfflinePlan.of(style).takeIf { it.archives.isNotEmpty() }
+    }
+
+    /**
+     * Ce qui reste de la limite des cartes telechargees sans compte premium : zones du fond Otakam et cartes
+     * telechargees ensemble (cf. OfflineQuota) ; null avec un compte premium.
+     */
+    suspend fun offlineRemainingBytes(): Long? {
+        if (basemapAccess.state.value.premiumAt(System.currentTimeMillis())) return null
+        val s = settings.value ?: repo.settings.get() ?: return OfflineQuota.FREE_LIMIT_BYTES
+        return withContext(Dispatchers.IO) {
+            val used = offlineZoneStore.usedBytes() + OfflineQuota.downloadedBytes(providers.value, repo.mbtilesDir(s))
+            OfflineQuota.remainingBytes(used, premium = false)
+        }
     }
 
     /** Le poids d'une zone du fond Otakam, dit par le serveur (exact, plafond compris). */
@@ -1129,13 +1142,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun selectBasemap(id: String) = viewModelScope.launch {
         val s = repo.settings.get() ?: return@launch
-        // Le fond Otakam sans droit : sa page d'apercu, et le bouton "Essayer 7 jours" s'il est encore libre.
-        if (OtakamBasemap.isShownBy(id, composites.value) &&
-            !basemapAccess.state.value.entitledAt(System.currentTimeMillis())
-        ) {
-            _otakamOffer.value = OtakamOffer()
-            return@launch
-        }
         // Une cle deja verifiee cette session ne se redemande pas : la requete retardait d'autant le
         // changement de fond, a chaque fois.
         val problem = keyedProvidersOf(id, providers.value, composites.value)
@@ -1148,25 +1154,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // Verifiee a l'instant : le style qui va se construire n'a pas a la redemander.
         keyedProvidersOf(id, providers.value, composites.value).forEach { checkedBasemapKeys += "${it.id}|${it.apiKey.orEmpty()}" }
         repo.settings.upsert(s.copy(defaultBasemapId = id))
-    }
-
-    /** La page d'apercu du fond Otakam, ouverte par [selectBasemap] ; null fermee. */
-    private val _otakamOffer = MutableStateFlow<OtakamOffer?>(null)
-    val otakamOffer: StateFlow<OtakamOffer?> = _otakamOffer.asStateFlow()
-
-    fun dismissOtakamOffer() { _otakamOffer.value = null }
-
-    /** "Essayer 7 jours" : l'essai lance, la carte passe sur le fond Otakam et l'apercu se ferme. */
-    fun startOtakamTrial() = viewModelScope.launch {
-        if (_otakamOffer.value?.busy == true) return@launch
-        _otakamOffer.update { it?.copy(busy = true, outcome = null) }
-        val outcome = basemapAccess.startTrial()
-        if (outcome == TrialOutcome.STARTED) {
-            _otakamOffer.value = null
-            repo.settings.get()?.let { repo.settings.upsert(it.copy(defaultBasemapId = OtakamBasemap.PROVIDER_ID)) }
-        } else {
-            _otakamOffer.update { it?.copy(busy = false, outcome = outcome) }
-        }
     }
 
     /** Le message a donner sur la cle d'un fond (cf. [selectBasemap]), une fois lu par l'ecran. */
@@ -1402,14 +1389,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         ?: emptyList()
                 }
         }
-        // Le droit fini (essai termine, compte premium perdu ou deconnecte) : la carte revient sur un fond libre,
-        // et le gestionnaire le montre choisi. Rien d'autre ne change.
+        // Le droit refuse par le serveur (le fond est gratuit : cela ne devrait plus arriver) : la carte revient sur
+        // un fond libre, et le gestionnaire le montre choisi. Rien d'autre ne change.
         viewModelScope.launch {
             basemapAccess.state.map { it.entitledAt(System.currentTimeMillis()) }.distinctUntilChanged().collect { open ->
                 if (open) return@collect
                 val s = repo.settings.get() ?: return@collect
                 if (OtakamBasemap.isShownBy(s.defaultBasemapId, composites.value)) {
-                    repo.settings.upsert(s.copy(defaultBasemapId = SettingsEntity().defaultBasemapId))
+                    repo.settings.upsert(s.copy(defaultBasemapId = OtakamBasemap.REFUSED_FALLBACK_ID))
                 }
             }
         }

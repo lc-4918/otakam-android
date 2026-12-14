@@ -980,41 +980,25 @@
     <string name="profile_error_too_many">Massa sol·licituds. Torna-ho a provar d\'aquí a una hora.</string>
     <string name="profile_error_signed_out">La sessió ha caducat: torna a iniciar-la.</string>
 
-    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
-    <string name="otakam_offer_title">Mapa Otakam</string>
-    <string name="otakam_offer_text">El mapa de base d\'Otakam, dibuixat per a l\'excursionisme i la bicicleta: corriols, pistes, corbes de nivell i relleu. França i regions frontereres.</string>
-    <string name="otakam_offer_try">Provar 7 dies</string>
-    <string name="otakam_offer_trial_note">Gratuït i sense compte, una vegada per telèfon. Després, el mapa queda reservat als comptes prèmium.</string>
-    <string name="otakam_offer_trial_used">La prova d\'aquest telèfon s\'ha acabat. El mapa Otakam està reservat als comptes prèmium.</string>
-    <string name="otakam_trial_not_genuine">La prova requereix l\'aplicació instal·lada des de Play Store, en un telèfon no modificat.</string>
-    <string name="otakam_trial_unavailable">La prova no pot començar ara. Torna-ho a provar més tard.</string>
-    <string name="otakam_trial_offline">Servidor inaccessible. Torna-ho a provar amb connexió.</string>
-    <string name="otakam_trial_failed">La prova no ha pogut començar. Torna-ho a provar més tard.</string>
-    <string name="otakam_caption_premium">Prèmium</string>
-    <string name="otakam_caption_trial_available">Prova gratuïta</string>
-    <string name="otakam_caption_reserved">Prèmium</string>
-    <string name="profile_basemap">Mapa Otakam</string>
+    <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
+    <string name="profile_basemap">Mapes fora de línia</string>
+    <string name="otakam_status_free">Mapa Otakam gratuït. Mapes descarregats: %1$s en total sense compte prèmium.</string>
+    <string name="offline_quota_left">Queden %1$s de %2$s de mapes descarregats sense compte prèmium.</string>
+    <string name="offline_quota_exceeded">Massa gran: queden %1$s de %2$s de mapes descarregats sense compte prèmium. Redueix la zona o esborra mapes fora de línia.</string>
     <string name="otakam_status_premium">Compte prèmium</string>
     <string name="otakam_status_premium_until">Compte prèmium fins al %1$s</string>
-    <string name="otakam_status_trial_until">Prova fins al %1$s</string>
-    <string name="otakam_status_trial_available">Prova de 7 dies disponible: tria Otakam al gestor de capes.</string>
-    <string name="otakam_status_reserved">Reservat als comptes prèmium.</string>
-    <plurals name="otakam_caption_trial_left">
-        <item quantity="one">Prova: %d dia</item>
-        <item quantity="other">Prova: %d dies</item>
-    </plurals>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
     <string name="otakam_zones_title">Mapa Otakam fora de línia (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, llegible fins al %2$s</string>
-    <string name="otakam_zone_locked">%1$s, reservat als subscriptors</string>
+    <string name="otakam_zone_locked">%1$s, cal tornar-lo a obrir en línia</string>
     <string name="otakam_zone_delete">Esborra</string>
     <string name="otakam_zone_delete_title">Vols esborrar la zona %1$s?</string>
     <string name="otakam_zone_delete_text">Allibera %1$s. Per recuperar-la, caldrà baixar-la de nou.</string>
     <string name="offline_config_otakam_too_large">Més de 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">No disponible</string>
-    <string name="offline_config_otakam_hint">El mapa Otakam es baixa amb tot el seu detall, 2 GB com a màxim per zona. La zona es pot llegir mentre duri la prova o la subscripció. Després, es queda al telèfon, bloquejada, fins que l\'esborris, i es torna a obrir si et subscrius.</string>
+    <string name="offline_config_otakam_hint">El mapa Otakam es descarrega amb tot el detall, 2 GB com a màxim per zona. Una zona es pot llegir un mes sense xarxa i es torna a obrir quan el telèfon torna a estar en línia.</string>
     <string name="offline_progress_otakam_success">Zona \"%1$s\" baixada per al mapa Otakam</string>
-    <string name="offline_progress_otakam_not_entitled">El mapa Otakam fora de línia està reservat als subscriptors.</string>
+    <string name="offline_progress_otakam_not_entitled">El servidor ha refusat el mapa Otakam fora de línia. Torna-ho a provar més tard.</string>
     <string name="offline_progress_otakam_too_large">La zona supera els 2 GB: tria\'n una de més petita.</string>
     <string name="offline_progress_otakam_offline">Sense xarxa: baixada interrompuda.</string>
     <string name="offline_progress_otakam_failed">Baixada interrompuda.</string>

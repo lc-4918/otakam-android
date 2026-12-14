@@ -546,9 +546,11 @@ private fun EmptyActionCard(icon: ImageVector, text: String, tag: String, onClic
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        HaloIcon(rememberVectorPainter(icon), null, Modifier.size(EmptyActionIconSize))
+        // Sans halo : la carte a son propre fond, et le halo clair y dessinait une auree autour des lettres.
+        val content = LocalLayerPanelPalette.current.content
+        Icon(rememberVectorPainter(icon), null, Modifier.size(EmptyActionIconSize), tint = content)
         Spacer(Modifier.width(12.dp))
-        HaloText(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = content, modifier = Modifier.weight(1f))
     }
 }
 

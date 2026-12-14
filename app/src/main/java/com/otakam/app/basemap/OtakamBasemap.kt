@@ -6,8 +6,8 @@ import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.map.compositeIdFromBasemapId
 
 /**
- * Le fond de plan Otakam dans l'application (TM-22) : un fond vectoriel servi par le VPS, ouvert 7 jours a
- * l'essai par telephone, puis aux comptes premium.
+ * Le fond de plan Otakam dans l'application (TM-22) : un fond vectoriel servi par le VPS, gratuit pour tous et
+ * fond par defaut depuis le 14/12/2026.
  *
  * Le style et ses polices restent publics ; les archives de tuiles (`/fond/tiles/`) recoivent le jeton de
  * courte duree que l'API delivre a qui a le droit (cf. [BasemapAccess], [TileTokenInterceptor]).
@@ -15,6 +15,12 @@ import com.otakam.app.map.compositeIdFromBasemapId
 object OtakamBasemap {
     /** L'identifiant du fond dans la table des fonds. */
     const val PROVIDER_ID = "otakam"
+
+    /**
+     * Le fond libre ou revient la carte si le serveur refuse le fond Otakam : pas le fond par defaut, qui est
+     * Otakam lui-meme.
+     */
+    const val REFUSED_FALLBACK_ID = "openfreemap"
 
     /**
      * La miniature du fond dans le gestionnaire de couches : une capture fixe (celle de la page d'apercu), pas

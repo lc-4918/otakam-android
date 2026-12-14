@@ -40,8 +40,8 @@ class CountryBoundsTest {
     @Test fun `une carte de pays creee par l'utilisateur recadre sur l'emprise de son pays`() {
         val andorra = ProviderEntity("user_1", "Andorre", "Pays", "XYZ", "https://x", builtin = false, countryCode = "ad")
         assertEquals(CountryBounds.of("ad"), CoverageBounds.of(andorra))
-        val seeded = ProviderEntity("ign_fr", "Scan 25", "Pays", "WMTS", "https://x")
-        assertEquals(CoverageBounds.of("ign_fr"), CoverageBounds.of(seeded))
+        val seeded = ProviderEntity("plan_ign", "Scan 25", "Pays", "WMTS", "https://x")
+        assertEquals(CoverageBounds.of("plan_ign"), CoverageBounds.of(seeded))
         assertNull(CoverageBounds.of(ProviderEntity("user_2", "Monde", "Monde", "XYZ", "https://x", builtin = false)))
     }
 }

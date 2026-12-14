@@ -980,41 +980,25 @@
     <string name="profile_error_too_many">Troppe richieste. Riprova tra un\'ora.</string>
     <string name="profile_error_signed_out">La sessione è scaduta: accedi di nuovo.</string>
 
-    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
-    <string name="otakam_offer_title">Mappa Otakam</string>
-    <string name="otakam_offer_text">La mappa di base di Otakam, disegnata per escursionismo e bicicletta: sentieri, piste, curve di livello e rilievo. Francia e regioni di confine.</string>
-    <string name="otakam_offer_try">Prova per 7 giorni</string>
-    <string name="otakam_offer_trial_note">Gratis e senza account, una volta per telefono. Dopo, la mappa è riservata agli account premium.</string>
-    <string name="otakam_offer_trial_used">La prova di questo telefono è terminata. La mappa Otakam è riservata agli account premium.</string>
-    <string name="otakam_trial_not_genuine">La prova richiede l\'app installata dal Play Store, su un telefono non modificato.</string>
-    <string name="otakam_trial_unavailable">La prova non può iniziare ora. Riprova più tardi.</string>
-    <string name="otakam_trial_offline">Server non raggiungibile. Riprova quando sei connesso.</string>
-    <string name="otakam_trial_failed">La prova non è potuta iniziare. Riprova più tardi.</string>
-    <string name="otakam_caption_premium">Premium</string>
-    <string name="otakam_caption_trial_available">Prova gratis</string>
-    <string name="otakam_caption_reserved">Premium</string>
-    <string name="profile_basemap">Mappa Otakam</string>
+    <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
+    <string name="profile_basemap">Mappe offline</string>
+    <string name="otakam_status_free">Mappa Otakam gratuita. Mappe scaricate: %1$s in totale senza account premium.</string>
+    <string name="offline_quota_left">Restano %1$s su %2$s di mappe scaricate senza account premium.</string>
+    <string name="offline_quota_exceeded">Troppo grande: restano %1$s su %2$s di mappe scaricate senza account premium. Riduci la zona o elimina mappe offline.</string>
     <string name="otakam_status_premium">Account premium</string>
     <string name="otakam_status_premium_until">Account premium fino al %1$s</string>
-    <string name="otakam_status_trial_until">Prova fino al %1$s</string>
-    <string name="otakam_status_trial_available">Prova di 7 giorni disponibile: scegli Otakam nel gestore dei livelli.</string>
-    <string name="otakam_status_reserved">Riservato agli account premium.</string>
-    <plurals name="otakam_caption_trial_left">
-        <item quantity="one">Prova: %d giorno</item>
-        <item quantity="other">Prova: %d giorni</item>
-    </plurals>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
     <string name="otakam_zones_title">Mappa Otakam offline (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, leggibile fino al %2$s</string>
-    <string name="otakam_zone_locked">%1$s, riservata agli abbonati</string>
+    <string name="otakam_zone_locked">%1$s, da riaprire online</string>
     <string name="otakam_zone_delete">Elimina</string>
     <string name="otakam_zone_delete_title">Eliminare la zona %1$s?</string>
     <string name="otakam_zone_delete_text">Libera %1$s. Per riaverla, bisognerà scaricarla di nuovo.</string>
     <string name="offline_config_otakam_too_large">Oltre 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">Non disponibile</string>
-    <string name="offline_config_otakam_hint">La mappa Otakam si scarica con tutto il suo dettaglio, al massimo 2 GB per zona. La zona si legge finché dura la prova o l\'abbonamento. Dopo, resta sul telefono, bloccata, finché non la elimini, e si riapre se ti abboni.</string>
+    <string name="offline_config_otakam_hint">La mappa Otakam si scarica con tutti i dettagli, al massimo 2 GB per zona. Una zona si legge per un mese senza rete, poi si riapre appena il telefono torna online.</string>
     <string name="offline_progress_otakam_success">Zona \"%1$s\" scaricata per la mappa Otakam</string>
-    <string name="offline_progress_otakam_not_entitled">La mappa Otakam offline è riservata agli abbonati.</string>
+    <string name="offline_progress_otakam_not_entitled">Il server ha rifiutato la mappa Otakam offline. Riprova più tardi.</string>
     <string name="offline_progress_otakam_too_large">La zona supera 2 GB: scegline una più piccola.</string>
     <string name="offline_progress_otakam_offline">Nessuna rete: download interrotto.</string>
     <string name="offline_progress_otakam_failed">Download interrotto.</string>

@@ -1,6 +1,7 @@
 package com.otakam.app.ui.offline
 
 import com.otakam.app.basemap.offline.ZoneEstimate
+import com.otakam.app.map.offline.OfflineQuota
 import com.otakam.app.basemap.offline.ZoneFailure
 import com.otakam.app.basemap.offline.ZoneResult
 import com.otakam.app.map.offline.CorridorShape
@@ -126,6 +127,11 @@ fun OfflineDownloadConfigScreen(
      * Null pour les autres fonds.
      */
     otakamEstimate: (suspend (Bbox) -> ZoneResult<ZoneEstimate>)? = null,
+    /**
+     * Ce qui reste de la limite des cartes telechargees sans compte premium (cf. OfflineQuota), null sans limite.
+     * La fonction elle-meme nulle : pas de limite (tests d'ecran).
+     */
+    remainingBytes: (suspend () -> Long?)? = null,
 ) {
     val zoomBounds = providerMinZoom.toFloat()..providerMaxZoom.toFloat().coerceAtLeast(providerMinZoom.toFloat())
     // plage par défaut raisonnable : [min, min+6] bornée à la plage du provider (cf. SPEC section 3, "Détermination des niveaux").
@@ -200,6 +206,24 @@ fun OfflineDownloadConfigScreen(
     }
     val otakamTooLarge = (otakamResult as? ZoneResult.Done)?.value?.tooLarge == true ||
         (otakamResult as? ZoneResult.Failed)?.reason == ZoneFailure.TOO_LARGE
+    // La limite hors premium : lue une fois a l'ouverture ; tant qu'elle ne l'est pas, le bouton attend.
+    var remaining by remember { mutableStateOf<Long?>(null) }
+    var quotaRead by remember { mutableStateOf(remainingBytes == null) }
+    if (remainingBytes != null) {
+        LaunchedEffect(Unit) {
+            remaining = remainingBytes()
+            quotaRead = true
+        }
+    }
+    val estimateBytes: Long? = if (otakamEstimate != null) (otakamResult as? ZoneResult.Done)?.value?.bytes
+        else tileCount?.let { TileMath.estimateSizeBytes(it) }
+    val overQuota = quotaRead && estimateBytes != null && !OfflineQuota.fits(estimateBytes, remaining)
+    val quotaText = remaining?.let { left ->
+        val leftLabel = TileMath.formatSize(left).takeIf { left > 0 } ?: "0 Mo"
+        val limitLabel = TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES)
+        if (overQuota) stringResource(R.string.offline_quota_exceeded, leftLabel, limitLabel)
+        else stringResource(R.string.offline_quota_left, leftLabel, limitLabel)
+    }
     val sizeLabel = when {
         otakamEstimate == null -> tileCount?.let { TileMath.formatSize(TileMath.estimateSizeBytes(it)) } ?: "..."
         otakamTooLarge -> stringResource(R.string.offline_config_otakam_too_large)
@@ -332,6 +356,7 @@ fun OfflineDownloadConfigScreen(
                         // une rubrique de plus. Le poids seul dit ce que ça coûte.
                         SetRow(
                             stringResource(R.string.offline_config_label_size),
+                            sub = quotaText,
                             info = if (otakamEstimate != null) stringResource(R.string.offline_config_otakam_hint) else null,
                         ) {
                             if (if (otakamEstimate != null) otakamWeighing else calcul) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
@@ -348,7 +373,7 @@ fun OfflineDownloadConfigScreen(
                 }
                 // Action principale, hors du défilement : un bouton plein, arrondi de part en part, comme les
                 // boutons pleins de l'application - c'est la seule action de l'écran.
-                val enabled = name.isNotBlank() && if (otakamEstimate != null) {
+                val enabled = name.isNotBlank() && quotaRead && !overQuota && if (otakamEstimate != null) {
                     !otakamWeighing && !otakamTooLarge && ((otakamResult as? ZoneResult.Done)?.value?.tiles ?: 0L) > 0
                 } else {
                     (tileCount ?: 0L) > 0

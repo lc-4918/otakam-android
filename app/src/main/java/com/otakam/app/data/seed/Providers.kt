@@ -23,7 +23,7 @@ const val DATATOURISME_API_KEY = "e9db2b7f-a884-4c5d-9d84-eb7b1cc0bbe8"
  * Les fonds d'un pays portent le nom de leur couche d'origine, sans le pays devant : le drapeau le dit
  * déjà, et le repeter volait la moitie de la ligne du gestionnaire ("France - IGN Scan").
  *
- * Seuls dix sont cochés d'entrée (Otakam, OSM, Mapbox Outdoors, les trois Google, Scan 25, Plan IGN, IGN MTN, relief) : le Basemap Control
+ * Seuls quelques-uns sont cochés d'entrée (Otakam, Sentinel-2, OSM, Plan IGN, photos aériennes IGN, IGN MTN, relief) : le Basemap Control
  * ne montre que les fonds activés, une liste de trente entrées y serait illisible. Les autres restent
  * semés, donc activables d'un toggle dans les réglages, sans avoir à ressaisir leur URL. Ce choix pilote
  * aussi la remise à zéro des réglages (cf. SettingsViewModel.resetAllSettings).
@@ -32,28 +32,34 @@ const val DATATOURISME_API_KEY = "e9db2b7f-a884-4c5d-9d84-eb7b1cc0bbe8"
  * (cf. MainViewModel.buildStyle).
  */
 object Providers {
+    const val SENTINEL2_ID = "s2cloudless"
+    const val SENTINEL2_URL = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"
+    const val SENTINEL2_ATTRIBUTION = "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH " +
+        "(Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0"
+    const val IGN_ORTHO_ID = "ign_ortho"
+    const val IGN_ORTHO_URL = "https://data.geopf.fr/wmts?LAYER=ORTHOIMAGERY.ORTHOPHOTOS&EXCEPTIONS=text/xml" +
+        "&FORMAT=image/jpeg&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM" +
+        "&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}"
+    const val IGN_ORTHO_ATTRIBUTION = "IGN, BD ORTHO, Licence Ouverte Etalab"
+
+
     fun defaults(): List<ProviderEntity> {
         var o = 0
         fun n() = o++
         return listOf(
             // --- Monde ---
-            // Le fond d'Otakam, en tete : 7 jours d'essai par telephone, puis comptes premium (cf. basemap/BasemapAccess).
+            // Le fond d'Otakam, en tete et par defaut : gratuit pour tous (cf. basemap/BasemapAccess).
             ProviderEntity(OtakamBasemap.PROVIDER_ID, "Otakam", "Monde", "VECTOR", OtakamBasemap.STYLE_URL, sortOrder = n()),
+            // L'image satellite du monde entier, sans cle : Sentinel-2 sans nuages d'EOX, 10 m par pixel. Seule la
+            // couche 2016 est libre (CC BY 4.0) pour une application, sur leurs serveurs publics et avec un trafic
+            // raisonnable : 2018 et apres sont en licence non commerciale, 2017 n'est pas couvert par leur page de
+            // licence (verifie le 2026-12-14). Affichage seul : pas de telechargement hors ligne (cf.
+            // BulkDownloadPolicy). Agrandie au-dela du 15.
+            ProviderEntity(SENTINEL2_ID, "Sentinel-2 satellite", "Monde", "XYZ", SENTINEL2_URL,
+                maxZoom = 15, attribution = SENTINEL2_ATTRIBUTION, sortOrder = n()),
             ProviderEntity("osm", "OpenStreetMap", "Monde", "XYZ",
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 maxZoom = 19, attribution = "", sortOrder = n()),
-            ProviderEntity("mapbox_outdoors", "Mapbox Outdoors", "Monde", "XYZ",
-                "https://api.mapbox.com/styles/v1/mapbox/outdoors-v10/tiles/256/{z}/{x}/{y}@2x?access_token={KEY}",
-                apiKey = "pk.eyJ1IjoiZHVuY2FuZ3JhaGFtIiwiYSI6IlJJcWdFczQifQ.9HUpTV1es8IjaGAf_s64VQ", maxZoom = 21, sortOrder = n()),
-            ProviderEntity("google_street", "Google Street", "Monde", "XYZ",
-                "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
-                subdomains = "0,1,2,3", maxZoom = 20, sortOrder = n()),
-            ProviderEntity("google_sat", "Google Satellite", "Monde", "XYZ",
-                "https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
-                subdomains = "0,1,2,3", maxZoom = 20, sortOrder = n()),
-            ProviderEntity("google_relief", "Google Relief", "Monde", "XYZ",
-                "https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}",
-                subdomains = "0,1,2,3", maxZoom = 20, sortOrder = n()),
             // OSM Cycle et Outdoors (Thunderforest) retires le 2026-11-29 : livres sans cle, ils ne
             // s'affichaient pas (cf. migration 85 -> 86).
             ProviderEntity("openfreemap", "OpenFreeMap Liberty", "Monde", "VECTOR",
@@ -97,13 +103,13 @@ object Providers {
                 tileSize = 256, maxZoom = 15, sortOrder = n()),
 
             // --- Pays ---
-            ProviderEntity("ign_fr", "Scan 25", "Pays", "WMTS",
-                "https://data.geopf.fr/private/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.MAPS&apikey={KEY}&EXCEPTIONS=text/xml&FORMAT=image/jpeg&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}",
-                apiKey = "ign_scan_ws", maxZoom = 17, sortOrder = n()),
-            // Public et sans cle, en licence ouverte (Etalab), contrairement au Scan 25. Le service s'arrete au zoom 19.
+            // Public et sans cle, en licence ouverte (Etalab). Le service s'arrete au zoom 19.
             ProviderEntity("plan_ign", "Plan IGN", "Pays", "WMTS",
                 "https://data.geopf.fr/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&EXCEPTIONS=text/xml&FORMAT=image/png&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}",
                 maxZoom = 19, sortOrder = n()),
+            // Les photographies aeriennes de l'IGN (BD ORTHO, 20 cm), publiques et sans cle, en licence ouverte.
+            ProviderEntity(IGN_ORTHO_ID, "Photos aériennes IGN", "Pays", "WMTS", IGN_ORTHO_URL,
+                maxZoom = 19, attribution = IGN_ORTHO_ATTRIBUTION, sortOrder = n()),
             ProviderEntity("ign_es", "MTN Raster", "Pays", "WMS",
                 "https://www.ign.es/wms-inspire/mapa-raster?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=mtn_rasterizado&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
                 maxZoom = 20, sortOrder = n()),
@@ -138,9 +144,6 @@ object Providers {
             // en EPSG:3067, projection que MapLibre ne sait pas afficher. La clé est obligatoire, le service
             // répond 401 sans elle. Autres couches au même endroit : taustakartta (fond atténué),
             // selkokartta (simplifiée), ortokuva (orthophoto, en .jpg).
-            ProviderEntity("fi", "Maastokartta", "Pays", "WMTS",
-                "https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/maastokartta/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.png?api-key={KEY}",
-                apiKey = "5af3ad22-4ac1-4f7d-a6ef-a63baa971bc5", maxZoom = 18, enabled = false, sortOrder = n()),
             // En WMS et non en WMTS : le WMTS de GURS (gwc-si-gurs-dts) ne publie ses matrices qu'en
             // EPSG:3794 (D96/TM slovène), que MapLibre ne sait pas afficher. Le WMS, lui, annonce
             // EPSG:3857 et reprojette à la volée. maxZoom 16 : au-delà, cette carte au 1:50 000 n'a plus
@@ -161,9 +164,6 @@ object Providers {
             // British National Grid, que MapLibre ne sait pas afficher, et sans facade WMS pour reprojeter.
             // minZoom 7 : la matrice 3857 d'OS commence la, en dessous le service repond 400.
             // maxZoom 16 : au-dela les tuiles sont en donnees Premium et le plan gratuit repond 403.
-            ProviderEntity("gb", "Outdoor", "Pays", "XYZ",
-                "https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/{z}/{x}/{y}.png?key={KEY}",
-                apiKey = "ZNN49wJ1i2aDTmjZzzNys65O2OF5hWHW", minZoom = 7, maxZoom = 16, enabled = false, sortOrder = n()),
             // Ce WMS ne declare que les CRS polonais et le 4326 dans son GetCapabilities, mais son moteur
             // ArcGIS accepte et reprojette quand meme le 3857 : verifie sur le Palais de la Culture, qui
             // tombe bien au centre d'une bbox centree dessus. Les WMTS du geoportail (TOPO, BDOT10k) sont

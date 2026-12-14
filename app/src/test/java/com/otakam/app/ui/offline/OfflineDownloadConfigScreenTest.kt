@@ -6,6 +6,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -235,5 +238,48 @@ class OfflineDownloadConfigScreenTest {
         compose.onNodeWithText(ctx.getString(R.string.offline_config_otakam_too_large)).assertIsDisplayed()
         compose.onNodeWithText(ctx.getString(R.string.offline_action_download)).performClick()
         assertTrue(requests.isEmpty())
+    }
+
+    private fun ecranAvecLimite(remaining: Long?) = compose.setContent {
+        OfflineDownloadConfigScreen(
+            bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
+            styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = null, corridorName = "Vallee",
+            overview = { _, _, _, _ -> }, remainingBytes = { remaining },
+        )
+    }
+
+    private fun downloadButton() = compose.onNode(
+        androidx.compose.ui.test.hasText(ctx.getString(R.string.offline_action_download)) and
+            androidx.compose.ui.test.hasClickAction(),
+    )
+
+    /** Sans compte premium, ce qui reste de la limite de 1 Go se lit sous la taille, et le bouton reste ouvert. */
+    @Test fun `without premium, what is left of the limit is shown`() {
+        ecranAvecLimite(900_000_000L)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Il reste", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(ctx.getString(R.string.offline_quota_left, "%.1f Mo".format(900.0), "%.1f Go".format(1.0)))
+            .assertIsDisplayed()
+        // Ouvert une fois la taille calculee.
+        compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
+    }
+
+    /** Un telechargement qui passerait la limite : le message le dit, et le bouton se ferme. */
+    @Test fun `a download past the limit is refused`() {
+        ecranAvecLimite(1_000L)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Trop lourd", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        downloadButton().assertIsNotEnabled()
+    }
+
+    /** Un compte premium : ni message ni limite. */
+    @Test fun `a premium account has no limit`() {
+        ecranAvecLimite(null)
+        compose.waitForIdle()
+        compose.onNodeWithText("Il reste", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Trop lourd", substring = true).assertDoesNotExist()
+        compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
     }
 }

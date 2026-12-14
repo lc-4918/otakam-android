@@ -768,10 +768,6 @@ class MigrationsTest {
         db.execSQL(MigrationSql.DEFAULT_BASEMAP_TO_MAPBOX)
         assertEquals("mapbox_outdoors",
             scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
-        // Le SQL et le defaut Kotlin doivent dire la meme chose : sinon une base migree et une
-        // installation neuve s'ouvriraient sur deux fonds differents.
-        assertEquals(SettingsEntity().defaultBasemapId,
-            scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
         db.close()
     }
 
@@ -1154,7 +1150,8 @@ class MigrationsTest {
         db.execSQL("INSERT INTO settings VALUES (0, 'pt')")
         MigrationSql.RETIRED_BASEMAPS_REMOVED.forEach(db::execSQL)
         assertEquals("es", scalar(db, "SELECT group_concat(id) FROM providers") { it.getString(0) })
-        assertEquals(SettingsEntity().defaultBasemapId, scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        // Le fond par defaut de l'epoque ; la migration 97 -> 98 le fait ensuite passer a Otakam.
+        assertEquals("mapbox_outdoors", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
         db.close()
     }
 
@@ -1166,7 +1163,8 @@ class MigrationsTest {
         db.execSQL("INSERT INTO settings VALUES (0, 'thunder_outdoors')")
         MigrationSql.RETIRED_BASEMAPS_REMOVED.forEach(db::execSQL)
         assertEquals("openfreemap", scalar(db, "SELECT group_concat(id) FROM providers") { it.getString(0) })
-        assertEquals(SettingsEntity().defaultBasemapId, scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        // Le fond par defaut de l'epoque ; la migration 97 -> 98 le fait ensuite passer a Otakam.
+        assertEquals("mapbox_outdoors", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
         db.close()
     }
 
@@ -1179,7 +1177,8 @@ class MigrationsTest {
         MigrationSql.RETIRED_BASEMAPS_REMOVED.forEach(db::execSQL)
         assertEquals(0, scalar(db, "SELECT COUNT(*) FROM providers WHERE id = 'se'") { it.getInt(0) })
         assertEquals(2, scalar(db, "SELECT COUNT(*) FROM providers") { it.getInt(0) })
-        assertEquals(SettingsEntity().defaultBasemapId, scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        // Le fond par defaut de l'epoque ; la migration 97 -> 98 le fait ensuite passer a Otakam.
+        assertEquals("mapbox_outdoors", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
         db.close()
     }
 
@@ -1217,7 +1216,8 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ADD_PROVIDER_COUNTRY_CODE)
         MigrationSql.RETIRED_BASEMAPS_REMOVED.forEach(db::execSQL)
         assertEquals("ign_fr", scalar(db, "SELECT group_concat(id) FROM providers") { it.getString(0) })
-        assertEquals(SettingsEntity().defaultBasemapId, scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        // Le fond par defaut de l'epoque ; la migration 97 -> 98 le fait ensuite passer a Otakam.
+        assertEquals("mapbox_outdoors", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
         db.close()
     }
 
@@ -1628,5 +1628,82 @@ class MigrationsTest {
         assertEquals(listOf(seeded.name, seeded.groupName, seeded.type, seeded.urlTemplate, seeded.maxZoom, 1).joinToString("|"),
             scalar(db, row) { it.getString(0) })
         db.close()
+    }
+
+    /** Les tables que touche la migration 97 -> 98, avec un fournisseur par id. */
+    private fun basemapsV97(db: SQLiteDatabase, defaultBasemapId: String, vararg rows: Pair<String, Int>) {
+        basemapsV93(db, *rows)
+        db.execSQL("DROP TABLE composites")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY NOT NULL, name TEXT NOT NULL, " +
+            "backgroundProviderId TEXT NOT NULL, foregroundProviderId TEXT NOT NULL, foregroundOpacity REAL NOT NULL, " +
+            "enabled INTEGER NOT NULL, sortOrder INTEGER NOT NULL, folderId INTEGER)")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY NOT NULL, defaultBasemapId TEXT NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (0, '$defaultBasemapId')")
+    }
+
+    private fun composites(db: SQLiteDatabase) =
+        db.rawQuery("SELECT id, name, backgroundProviderId, foregroundProviderId FROM composites ORDER BY id", null).use { cursor ->
+            generateSequence {
+                if (cursor.moveToNext()) "${cursor.getLong(0)}|${cursor.getString(1)}|${cursor.getString(2)}|${cursor.getString(3)}" else null
+            }.toList()
+        }
+
+    @Test fun `97 vers 98 retire les fonds a cle et pose le satellite, une seule fois`() {
+        val db = freshDb("m9798")
+        basemapsV97(db, "google_sat", "otakam" to 0, "osm" to 1, "mapbox_outdoors" to 2, "google_sat" to 3,
+            "dem_terrarium" to 4, "ign_fr" to 5, "plan_ign" to 6, "fi" to 7, "gb" to 8, "zone" to 1000)
+        // Un fond retire, mais ajoute a la main : il reste.
+        db.execSQL("UPDATE providers SET builtin = 0 WHERE id = 'gb'")
+        repeat(2) { MigrationSql.FREE_BASEMAP_AND_SATELLITE.forEach(db::execSQL) }
+        assertEquals(listOf("otakam" to 0, "s2cloudless" to 1, "osm" to 2, "dem_terrarium" to 5, "plan_ign" to 7,
+            "ign_ortho" to 8, "gb" to 10, "zone" to 1000), basemapOrder(db))
+        assertEquals("otakam", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `97 vers 98 passe le composite livre sur Otakam et retire ceux qui perdent un fond`() {
+        val db = freshDb("m9798b")
+        basemapsV97(db, "composite_2", "otakam" to 0, "mapbox_outdoors" to 1, "google_sat" to 2, "osm" to 3, "af3v" to 4)
+        db.execSQL("INSERT INTO composites VALUES (1, 'Mapbox Outdoors + Af3v', 'mapbox_outdoors', 'af3v', 1.0, 1, 2000, NULL)")
+        db.execSQL("INSERT INTO composites VALUES (2, 'Satellite et OSM', 'google_sat', 'osm', 0.5, 1, 2001, NULL)")
+        db.execSQL("INSERT INTO composites VALUES (3, 'OSM et AF3V', 'osm', 'af3v', 0.5, 1, 2002, NULL)")
+        MigrationSql.FREE_BASEMAP_AND_SATELLITE.forEach(db::execSQL)
+        assertEquals(listOf("1|Otakam + Af3v|otakam|af3v", "3|OSM et AF3V|osm|af3v"), composites(db))
+        assertEquals("otakam", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `97 vers 98 garde un fond par defaut qui reste, composite livre compris`() {
+        val db = freshDb("m9798c")
+        basemapsV97(db, "composite_1", "otakam" to 0, "mapbox_outdoors" to 1, "af3v" to 2)
+        db.execSQL("INSERT INTO composites VALUES (1, 'Mon hybride', 'mapbox_outdoors', 'af3v', 1.0, 1, 2000, NULL)")
+        MigrationSql.FREE_BASEMAP_AND_SATELLITE.forEach(db::execSQL)
+        // Renomme a la main : le nom reste, le fond passe sur Otakam.
+        assertEquals(listOf("1|Mon hybride|otakam|af3v"), composites(db))
+        assertEquals("composite_1", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        db.close()
+    }
+
+    @Test fun `97 vers 98 pose les memes images satellite que le semis`() {
+        val db = freshDb("m9798d")
+        basemapsV97(db, "otakam", "otakam" to 0, "plan_ign" to 1)
+        MigrationSql.FREE_BASEMAP_AND_SATELLITE.forEach(db::execSQL)
+        for (id in listOf("s2cloudless", "ign_ortho")) {
+            val seeded = com.otakam.app.data.seed.Providers.defaults().first { it.id == id }
+            val row = "SELECT name || '|' || groupName || '|' || type || '|' || urlTemplate || '|' || maxZoom || '|' || " +
+                "attribution || '|' || enabled FROM providers WHERE id = '$id'"
+            assertEquals(listOf(seeded.name, seeded.groupName, seeded.type, seeded.urlTemplate, seeded.maxZoom,
+                seeded.attribution, 1).joinToString("|"), scalar(db, row) { it.getString(0) })
+        }
+        db.close()
+    }
+
+    @Test fun `le semis n a plus de fond a cle personnelle et son composite est sur Otakam`() {
+        val seeded = com.otakam.app.data.seed.Providers.defaults()
+        assertTrue(seeded.none { it.id in MigrationSql.FREE_BASEMAP_RETIRED_IDS })
+        assertTrue(seeded.none { !it.apiKey.isNullOrBlank() })
+        assertEquals("otakam", SettingsEntity().defaultBasemapId)
+        val composite = com.otakam.app.data.seed.Composites.defaults().single()
+        assertEquals("otakam" to "af3v", composite.backgroundProviderId to composite.foregroundProviderId)
     }
 }

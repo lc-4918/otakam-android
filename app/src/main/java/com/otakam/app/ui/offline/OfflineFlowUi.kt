@@ -57,6 +57,7 @@ internal fun BoxScope.OfflineFlowUi(
             poiAvailable = poiAvailable,
             onDismiss = { if (offline.finishConfig()) onReturnToLibrary() },
             otakamEstimate = if (currentProvider?.id == OtakamBasemap.PROVIDER_ID) vm::estimateOtakamZone else null,
+            remainingBytes = vm::offlineRemainingBytes,
             onDownload = { request ->
                 // Domaine B : lance le moteur, puis revient à la carte ou la popup de progression
                 // (observée via vm.offlineDownload) prend le relais.

@@ -14,7 +14,6 @@ import com.otakam.app.watch.vector.WatchVectorSource
 object WatchBasemaps {
     /** Le Plan IGN de la carte du telephone (cf. Providers). */
     const val PLAN_IGN_ID = "plan_ign"
-    private const val SCAN25_ID = "ign_fr"
 
     /** Les fonds actives qui peuvent s'envoyer, puis les deux fonds dessines pour la montre. */
     fun sendable(providers: List<ProviderEntity>, planIgnName: String, osmName: String): List<ProviderEntity> =
@@ -23,6 +22,6 @@ object WatchBasemaps {
 
     /** Le fond retenu a l'ouverture : celui de la carte, ou le Plan IGN quand la carte montre un fond de l'IGN. */
     fun initialId(displayedBasemapId: String): String =
-        if (displayedBasemapId == PLAN_IGN_ID || displayedBasemapId == SCAN25_ID) WatchVectorSource.PROVIDER_ID
+        if (displayedBasemapId == PLAN_IGN_ID) WatchVectorSource.PROVIDER_ID
         else displayedBasemapId
 }

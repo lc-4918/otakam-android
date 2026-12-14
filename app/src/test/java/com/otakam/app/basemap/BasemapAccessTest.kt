@@ -19,8 +19,8 @@ class MemoryBasemapAccessStore(var saved: BasemapAccessStore.Saved? = null) : Ba
 }
 
 /**
- * Le droit au fond Otakam cote application : l'essai lance avec l'attestation, le compte premium sans, le jeton
- * renouvele avant sa fin ou apres un refus, et la fin du droit qui retire tout.
+ * Le droit au fond Otakam cote application : gratuit pour tout telephone, le compte premium reconnu, le jeton
+ * renouvele avant sa fin ou apres un refus, et la fin d'un compte premium qui ramene au fond gratuit.
  */
 class BasemapAccessTest {
 
@@ -29,15 +29,13 @@ class BasemapAccessTest {
     private val server = ScriptedServer()
     private val store = MemoryBasemapAccessStore()
     private var session: String? = null
-    private val attested = mutableListOf<String>()
-    private var integrityToken: String? = "from-google"
 
-    private fun access() = BasemapAccess(
+    private fun access(zones: OfflineZoneKeys? = null) = BasemapAccess(
         api = BasemapAccessApi("https://otakam.test", "0.53.0", server),
         store = store,
         deviceId = { "3f2a9c41d07be5a8" },
         session = { session },
-        attestor = { nonce -> attested += nonce; integrityToken },
+        offlineZones = zones,
         nowMs = { clock },
         io = Dispatchers.Unconfined,
     )
@@ -46,117 +44,80 @@ class BasemapAccessTest {
     private val hour = 3600_000L
     private val day = 24 * hour
 
-    private fun grant(access: String, until: Long?, trialAvailable: Boolean, token: String? = null, tokenEnd: Long? = null) =
+    private fun grant(access: String, until: Long?, token: String? = null, tokenEnd: Long? = null) =
         HttpResponse(200, emptyMap(), """{"access":"$access","until":${until?.let { "\"${iso(it)}\"" } ?: "null"},""" +
-            """"trialAvailable":$trialAvailable,"token":${token?.let { "\"$it\"" } ?: "null"},""" +
+            """"trialAvailable":false,"token":${token?.let { "\"$it\"" } ?: "null"},""" +
             """"tokenExpiresAt":${tokenEnd?.let { "\"${iso(it)}\"" } ?: "null"}}""")
-
-    private fun problem(status: Int, code: String) = HttpResponse(status, emptyMap(), """{"status":$status,"code":"$code"}""")
-
-    private val challenge = HttpResponse(200, emptyMap(), """{"nonce":"defi-1"}""")
 
     private fun paths() = server.requests.map { it.url.substringAfter("/api/v1/basemap") }
 
-    @Test fun `a new phone has no right and its trial is available`() = runBlocking {
-        server.reply = { grant("NONE", null, trialAvailable = true) }
-        val access = access()
-        access.refresh()
-        assertEquals(BasemapRight.NONE, access.state.value.right)
-        assertTrue(access.state.value.trialAvailable)
-        assertNull(access.currentToken())
-        assertEquals(listOf("/status"), paths())
-        // L'identifiant de l'appareil voyage dans le corps, avec la version de l'application.
-        val request = server.requests.single()
-        assertTrue(request.body!!.contains("3f2a9c41d07be5a8"))
-        assertEquals("0.53.0", request.headers["X-Otakam-App-Version"])
-    }
-
-    @Test fun `starting the trial sends the attestation of the server challenge`() = runBlocking {
+    @Test fun `a new phone has the free basemap at once and gets its token without attestation`() = runBlocking {
         server.reply = { request ->
-            when {
-                request.url.endsWith("/challenge") -> challenge
-                else -> grant("TRIAL", now + 7 * day, false, token = "jeton-1", tokenEnd = now + 6 * hour)
-            }
+            if (request.url.endsWith("/status")) grant("FREE", null)
+            else grant("FREE", null, token = "jeton-1", tokenEnd = now + 6 * hour)
         }
         val access = access()
-        assertEquals(TrialOutcome.STARTED, access.startTrial())
-        assertEquals(listOf("/challenge", "/trial"), paths())
-        assertEquals(listOf("defi-1"), attested)
-        assertTrue(server.requests.last().body!!.contains("\"nonce\":\"defi-1\""))
-        assertTrue(server.requests.last().body!!.contains("\"integrityToken\":\"from-google\""))
+        // Avant toute reponse : le fond s'affiche deja.
+        assertTrue(access.state.value.entitledAt(clock))
+        assertFalse(access.state.value.premiumAt(clock))
 
-        assertEquals(BasemapRight.TRIAL, access.state.value.right)
-        assertEquals(7, access.state.value.trialDaysLeft(clock))
-        assertEquals("jeton-1", access.currentToken())
-        // Garde pour le lancement suivant.
-        assertEquals("jeton-1", store.saved?.token)
-        assertEquals(BasemapRight.TRIAL, access().state.value.right)
-    }
-
-    @Test fun `a refused trial says why`() = runBlocking {
-        val cases = mapOf(
-            problem(409, "trial_used") to TrialOutcome.ALREADY_USED,
-            problem(403, "device_not_genuine") to TrialOutcome.NOT_GENUINE,
-            problem(503, "integrity_unavailable") to TrialOutcome.UNAVAILABLE,
-            problem(500, "boom") to TrialOutcome.FAILED,
-        )
-        for ((answer, outcome) in cases) {
-            server.reply = { request -> if (request.url.endsWith("/challenge")) challenge else answer }
-            val access = access()
-            assertEquals(outcome, access.startTrial())
-            assertNull(access.currentToken())
-        }
-        assertFalse(access().state.value.trialAvailable)
-        server.offline = true
-        assertEquals(TrialOutcome.OFFLINE, access().startTrial())
-    }
-
-    @Test fun `a premium account gets its token without attestation`() = runBlocking {
-        session = "session-1"
-        server.reply = { request ->
-            if (request.url.endsWith("/status")) grant("PREMIUM", null, true)
-            else grant("PREMIUM", null, true, token = "jeton-p", tokenEnd = now + 6 * hour)
-        }
-        val access = access()
         access.refresh()
         assertEquals(listOf("/status", "/token"), paths())
-        assertTrue(attested.isEmpty())
-        assertEquals("session-1", server.requests.last().headers["X-Auth-Token"])
-        assertEquals("jeton-p", access.currentToken())
-        assertTrue(access.state.value.entitledAt(clock))
-        assertNull(access.state.value.trialDaysLeft(clock))
+        assertEquals(BasemapRight.FREE, access.state.value.right)
+        assertEquals("jeton-1", access.currentToken())
+        // Le premier jeton redessine la carte, dont les tuiles avaient ete lues sans lui.
+        assertEquals(1, access.state.value.tokenRevision)
+        // L'identifiant de l'appareil voyage dans le corps, avec la version de l'application ; ni defi ni attestation.
+        val tokenRequest = server.requests.last()
+        assertTrue(tokenRequest.body!!.contains("3f2a9c41d07be5a8"))
+        assertFalse(tokenRequest.body!!.contains("nonce"))
+        assertEquals("0.53.0", tokenRequest.headers["X-Otakam-App-Version"])
+        // Garde pour le lancement suivant.
+        assertEquals("jeton-1", store.saved?.token)
+        assertEquals(BasemapRight.FREE, access().state.value.right)
     }
 
-    @Test fun `the token is renewed before its end, with a fresh attestation during the trial`() = runBlocking {
-        store.saved = BasemapAccessStore.Saved(BasemapRight.TRIAL, now + 3 * day, false, "jeton-1", now + 2 * hour)
+    @Test fun `a premium account is recognised with its session`() = runBlocking {
+        session = "session-1"
         server.reply = { request ->
-            if (request.url.endsWith("/challenge")) challenge
-            else grant("TRIAL", now + 3 * day, false, token = "jeton-2", tokenEnd = now + 8 * hour)
+            if (request.url.endsWith("/status")) grant("PREMIUM", null)
+            else grant("PREMIUM", null, token = "jeton-p", tokenEnd = now + 6 * hour)
         }
+        val access = access()
+        access.refresh()
+        assertEquals("session-1", server.requests.last().headers["X-Auth-Token"])
+        assertEquals("jeton-p", access.currentToken())
+        assertTrue(access.state.value.premiumAt(clock))
+    }
+
+    @Test fun `the token is renewed before its end`() = runBlocking {
+        store.saved = BasemapAccessStore.Saved(BasemapRight.FREE, null, "jeton-1", now + 2 * hour)
+        server.reply = { grant("FREE", null, token = "jeton-2", tokenEnd = now + 8 * hour) }
         val access = access()
         access.renewIfDue()
         assertTrue("encore deux heures : rien a faire", server.requests.isEmpty())
 
         clock = now + 2 * hour - 10 * 60_000
         access.renewIfDue()
-        assertEquals(listOf("/challenge", "/token"), paths())
+        assertEquals(listOf("/token"), paths())
         assertEquals("jeton-2", access.currentToken())
     }
 
-    @Test fun `a trial that ends closes the right even offline`() = runBlocking {
-        store.saved = BasemapAccessStore.Saved(BasemapRight.TRIAL, now + hour, false, "jeton-1", now + hour)
+    @Test fun `a premium account that ends goes back to the free basemap even offline`() = runBlocking {
+        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, now + hour, "jeton-1", now + hour)
         server.offline = true
         val access = access()
-        assertEquals("jeton-1", access.currentToken())
+        assertTrue(access.state.value.premiumAt(clock))
         clock = now + hour + 1
-        assertNull("le jeton ne sert plus apres la fin du droit", access.currentToken())
         access.renewIfDue()
-        assertEquals(BasemapRight.NONE, access.state.value.right)
-        assertNull(store.saved?.token)
+        assertEquals(BasemapRight.FREE, access.state.value.right)
+        assertTrue(access.state.value.entitledAt(clock))
+        assertFalse(access.state.value.premiumAt(clock))
+        assertEquals(BasemapRight.FREE, store.saved?.right)
     }
 
     @Test fun `offline, the last known right stays`() = runBlocking {
-        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, null, true, "jeton-p", now + 5 * hour)
+        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, null, "jeton-p", now + 5 * hour)
         server.offline = true
         val access = access()
         access.refresh()
@@ -165,8 +126,8 @@ class BasemapAccessTest {
     }
 
     @Test fun `a server that says no right removes the token`() = runBlocking {
-        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, null, false, "jeton-p", now + 5 * hour)
-        server.reply = { grant("NONE", null, false) }
+        store.saved = BasemapAccessStore.Saved(BasemapRight.FREE, null, "jeton-1", now + 5 * hour)
+        server.reply = { grant("NONE", null) }
         val access = access()
         access.refresh()
         assertEquals(BasemapRight.NONE, access.state.value.right)
@@ -175,9 +136,8 @@ class BasemapAccessTest {
     }
 
     @Test fun `a refused tile replaces the token once and asks the map to redraw`() = runBlocking {
-        store.saved = BasemapAccessStore.Saved(BasemapRight.PREMIUM, null, false, "jeton-1", now + 5 * hour)
-        session = "session-1"
-        server.reply = { grant("PREMIUM", null, false, token = "jeton-2", tokenEnd = now + 6 * hour) }
+        store.saved = BasemapAccessStore.Saved(BasemapRight.FREE, null, "jeton-1", now + 5 * hour)
+        server.reply = { grant("FREE", null, token = "jeton-2", tokenEnd = now + 6 * hour) }
         val access = access()
         access.replaceRefused("jeton-1")
         assertEquals("jeton-2", access.currentToken())
@@ -186,14 +146,6 @@ class BasemapAccessTest {
         access.replaceRefused("jeton-1")
         assertEquals(1, server.requests.size)
         assertEquals(1, access.state.value.tokenRevision)
-    }
-
-    @Test fun `days left count a started day`() {
-        val state = BasemapAccessState(BasemapRight.TRIAL, now + 6 * day + hour, false)
-        assertEquals(7, state.trialDaysLeft(now))
-        assertEquals(1, state.trialDaysLeft(now + 6 * day))
-        assertNull(state.trialDaysLeft(now + 7 * day))
-        assertNull(BasemapAccessState(BasemapRight.PREMIUM, null, false).trialDaysLeft(now))
     }
 
     /** Les zones du telephone, vues du droit : ce qui est demande et ce qui est renouvele. */
@@ -206,23 +158,19 @@ class BasemapAccessTest {
         }
     }
 
-    @Test fun `zone keys come with each token and are renewed until the end of the right`() = runBlocking {
+    @Test fun `zone keys come with each token and are valid for a month, whatever the end of the premium account`() = runBlocking {
         val zones = Zones(mutableListOf("0f8fad5b-d9cb-469f-a165-70867728950e"))
         val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 1 })
         session = "session-1"
         server.reply = { request ->
             when {
-                request.url.endsWith("/status") -> grant("PREMIUM", null, true)
-                else -> HttpResponse(200, emptyMap(), """{"access":"PREMIUM","until":"${iso(now + 30 * day)}",""" +
-                    """"trialAvailable":true,"token":"jeton-1","tokenExpiresAt":"${iso(now + 6 * hour)}",""" +
+                request.url.endsWith("/status") -> grant("PREMIUM", now + 3 * day)
+                else -> HttpResponse(200, emptyMap(), """{"access":"PREMIUM","until":"${iso(now + 3 * day)}",""" +
+                    """"token":"jeton-1","tokenExpiresAt":"${iso(now + 6 * hour)}",""" +
                     """"zoneKeys":{"0f8fad5b-d9cb-469f-a165-70867728950e":"$key","7c9e6679-7425-40de-944b-e07fc1f90ae7":"$key"}}""")
             }
         }
-        val access = BasemapAccess(
-            api = BasemapAccessApi("https://otakam.test", "0.53.0", server), store = store,
-            deviceId = { "3f2a9c41d07be5a8" }, session = { session }, attestor = { integrityToken },
-            offlineZones = zones, nowMs = { clock }, io = Dispatchers.Unconfined,
-        )
+        val access = access(zones)
         access.refresh()
         val tokenRequest = server.requests.last { it.url.endsWith("/token") }
         assertTrue(tokenRequest.body!!.contains(""""zoneIds":["0f8fad5b-d9cb-469f-a165-70867728950e"]"""))
@@ -236,24 +184,20 @@ class BasemapAccessTest {
         assertTrue(server.requests.last().body!!.contains("7c9e6679-7425-40de-944b-e07fc1f90ae7"))
     }
 
-    /** Le droit revenu, une zone verrouillee se rouvre au controle suivant, sans attendre la fin du jeton. */
+    /** Une zone verrouillee (cle echue, horloge reculee) se rouvre au controle suivant, sans attendre la fin du jeton. */
     @Test fun `a locked zone asks for its key without waiting for the token to end`() = runBlocking {
         val zones = Zones(mutableListOf("0f8fad5b-d9cb-469f-a165-70867728950e"))
         val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 1 })
         session = "session-1"
         server.reply = { request ->
             when {
-                request.url.endsWith("/status") -> grant("PREMIUM", null, true)
-                else -> HttpResponse(200, emptyMap(), """{"access":"PREMIUM","until":null,"trialAvailable":true,""" +
+                request.url.endsWith("/status") -> grant("FREE", null)
+                else -> HttpResponse(200, emptyMap(), """{"access":"FREE","until":null,""" +
                     """"token":"jeton-1","tokenExpiresAt":"${iso(clock + 6 * hour)}",""" +
                     """"zoneKeys":{"0f8fad5b-d9cb-469f-a165-70867728950e":"$key"}}""")
             }
         }
-        val access = BasemapAccess(
-            api = BasemapAccessApi("https://otakam.test", "0.53.0", server), store = store,
-            deviceId = { "3f2a9c41d07be5a8" }, session = { session }, attestor = { integrityToken },
-            offlineZones = zones, nowMs = { clock }, io = Dispatchers.Unconfined,
-        )
+        val access = access(zones)
         access.refresh()
         val tokens = { server.requests.count { it.url.endsWith("/token") } }
         assertEquals(1, tokens())
@@ -278,16 +222,17 @@ class BasemapAccessTest {
         assertEquals(3, tokens())
     }
 
-    /** Le cache de la carte se vide a chaque fin du droit, jamais au lancement ni quand le droit arrive. */
+    /** Le cache de la carte se vide a chaque fin du droit, jamais au lancement, ni a la fin d'un compte premium. */
     @Test fun `the end of the right is seen once per end`() = runBlocking {
         val states = kotlinx.coroutines.flow.flowOf(
-            BasemapAccessState(BasemapRight.NONE, null, true),
-            BasemapAccessState(BasemapRight.TRIAL, now + 7 * day, false),
-            BasemapAccessState(BasemapRight.PREMIUM, null, false),
-            BasemapAccessState(BasemapRight.NONE, null, false),
-            BasemapAccessState(BasemapRight.NONE, null, false),
-            BasemapAccessState(BasemapRight.PREMIUM, null, false),
-            BasemapAccessState(BasemapRight.NONE, null, false),
+            BasemapAccessState(BasemapRight.NONE, null),
+            BasemapAccessState(BasemapRight.FREE, null),
+            BasemapAccessState(BasemapRight.PREMIUM, now + 7 * day),
+            BasemapAccessState(BasemapRight.FREE, null),
+            BasemapAccessState(BasemapRight.NONE, null),
+            BasemapAccessState(BasemapRight.NONE, null),
+            BasemapAccessState(BasemapRight.PREMIUM, null),
+            BasemapAccessState(BasemapRight.NONE, null),
         )
         assertEquals(2, states.rightEnds().toList().size)
     }

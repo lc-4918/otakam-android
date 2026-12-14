@@ -65,20 +65,24 @@ prise ailleurs - une faute qu'aucune erreur ne signale.
 
 ## Le catalogue livré
 
-Une trentaine de fonds sont semés. **Neuf seulement sont cochés d'entrée** : le gestionnaire ne montre que
+Une vingtaine de fonds sont semés. **Quelques-uns seulement sont cochés d'entrée** : le gestionnaire ne montre que
 les fonds activés, et une liste de trente entrées y serait illisible. Les autres attendent un interrupteur
 dans les réglages, sans qu'il faille ressaisir leur URL.
 
 | Rubrique | Fonds | Coché d'entrée |
 |---|---|---|
-| Monde | OpenStreetMap (défaut), Mapbox Outdoors, Google Street / Satellite / Relief | oui |
-| Monde | Thunderforest Cycle et Outdoors, OpenFreeMap Liberty, MapTiler Outdoor, Freemap Outdoor | non |
+| Monde | Otakam (défaut, gratuit), Sentinel-2 satellite (EOX, 2016, CC BY 4.0, affichage seul), OpenStreetMap | oui |
+| Monde | OpenFreeMap Liberty, Freemap Outdoor | non |
 | Overlays | Waymarked Trails VTT et Cycle, AF3V voies cyclables | non |
 | Relief | DEM terrarium | oui (listé ; son ombrage, lui, est éteint) |
-| Pays | France (Scan 25, Plan IGN), Espagne (IGN MTN) | oui |
-| Pays | Hongrie, Slovaquie, Autriche, Norvège, Belgique, Suède, Croatie, Suisse, Allemagne, Finlande, Slovénie, Tchéquie, Royaume-Uni, Pologne, Portugal | non |
+| Pays | France (Plan IGN, photos aériennes IGN), Espagne (IGN MTN) | oui |
+| Pays | Hongrie, Slovaquie, Autriche, Norvège, Belgique, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
 
-Cinq demandent une **clé** : Mapbox, Thunderforest (à fournir), IGN, Finlande, Royaume-Uni.
+Aucun ne demande de clé. Mapbox Outdoors, les trois fonds Google, le Scan 25, la Finlande et le Royaume-Uni ont
+été retirés le 14/12/2026 (migration 97 vers 98) : clé liée à un compte personnel, ou service qui ne l'autorise
+pas ici. Sentinel-2 cloudless n'est pris que pour 2016, seule année que la page de licence d'EOX donne en CC BY 4.0
+pour une application (2018 et après : licence non commerciale). Ses tuiles ne se téléchargent pas pour le hors
+ligne : EOX ne le permet qu'avec sa licence payante, et demande d'éviter les rafales de requêtes.
 
 ## Pourquoi tel service et pas tel autre
 
@@ -109,7 +113,7 @@ le fond posé dessous.
 ## Composites
 
 Un **composite** est un fond opaque plus une surcouche transparente, avec son opacité, présenté comme un
-choix de fond à part entière. Un seul est semé : les voies cyclables de l'AF3V sur Mapbox Outdoors.
+choix de fond à part entière. Un seul est semé : les voies cyclables de l'AF3V sur le fond Otakam.
 
 Un composite affiche ses deux couches sans regarder leur interrupteur : la surcouche d'un composite n'a
 pas à encombrer la liste des fonds pour être visible dans celui-ci.

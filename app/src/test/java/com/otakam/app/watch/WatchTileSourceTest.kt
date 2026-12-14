@@ -109,8 +109,8 @@ class WatchTileSourceTest {
 
     /** La licence grand public du Scan 25 fait payer toute mise en cache ; l'adresse decide, meme pour un fond ajoute a la main. */
     @Test fun `the Scan 25 cannot be sent to the watch`() {
-        val seeded = com.otakam.app.data.seed.Providers.defaults().first { it.id == "ign_fr" }
-        assertFalse(WatchTileSource.supports(seeded))
+        assertFalse(WatchTileSource.supports(provider("WMTS",
+            url = "https://data.geopf.fr/private/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.MAPS&apikey=x&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}")))
         assertFalse(WatchTileSource.supports(provider("WMS", url = "https://data.geopf.fr/private/wms-r?LAYERS=SCAN25TOUR_PYR-JPEG_WLD_WM")))
     }
 

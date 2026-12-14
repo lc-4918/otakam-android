@@ -38,6 +38,11 @@ class TrackDisplaySettingsUiTest {
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 
+
+    // L'onglet Parcours n'existe que pour un administrateur connecte (cf. SettingsAccess).
+
+    init { app.signInAsAdministrator() }
+
     // Par morceau : un libelle porteur d'un "i" se termine par l'espace insecable qui l'y lie (cf. TextWithInfo).
     private fun present(texte: String) = compose.onAllNodesWithText(texte, substring = true).fetchSemanticsNodes().isNotEmpty()
 

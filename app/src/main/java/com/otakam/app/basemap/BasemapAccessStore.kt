@@ -14,7 +14,6 @@ interface BasemapAccessStore {
     data class Saved(
         val right: BasemapRight,
         val untilMs: Long?,
-        val trialAvailable: Boolean,
         val token: String?,
         val tokenExpiresAtMs: Long?,
     )
@@ -26,11 +25,13 @@ class PreferencesBasemapAccessStore(context: Context) : BasemapAccessStore {
 
     override fun load(): BasemapAccessStore.Saved? {
         val right = preferences.getString(RIGHT, null)?.let { name -> BasemapRight.entries.firstOrNull { it.name == name } }
+            // NONE vient des versions de l'essai (essai fini ou jamais pris) : le fond est gratuit depuis, l'etat
+            // de depart vaut mieux que lui. TRIAL, disparu, ne se lit plus et revient aussi au depart.
+            ?.takeIf { it != BasemapRight.NONE }
             ?: return null
         return BasemapAccessStore.Saved(
             right = right,
             untilMs = preferences.getLong(UNTIL, -1).takeIf { it >= 0 },
-            trialAvailable = preferences.getBoolean(TRIAL_AVAILABLE, true),
             token = preferences.getString(TOKEN, null),
             tokenExpiresAtMs = preferences.getLong(TOKEN_EXPIRES_AT, -1).takeIf { it >= 0 },
         )
@@ -40,7 +41,7 @@ class PreferencesBasemapAccessStore(context: Context) : BasemapAccessStore {
         preferences.edit {
             putString(RIGHT, saved.right.name)
             putLong(UNTIL, saved.untilMs ?: -1)
-            putBoolean(TRIAL_AVAILABLE, saved.trialAvailable)
+            remove(OLD_TRIAL_AVAILABLE)
             putString(TOKEN, saved.token)
             putLong(TOKEN_EXPIRES_AT, saved.tokenExpiresAtMs ?: -1)
         }
@@ -49,7 +50,8 @@ class PreferencesBasemapAccessStore(context: Context) : BasemapAccessStore {
     private companion object {
         const val RIGHT = "right"
         const val UNTIL = "until"
-        const val TRIAL_AVAILABLE = "trial_available"
+        /** L'essai de 7 jours, retire le 14/12/2026 : la cle s'efface a la premiere sauvegarde. */
+        const val OLD_TRIAL_AVAILABLE = "trial_available"
         const val TOKEN = "token"
         const val TOKEN_EXPIRES_AT = "token_expires_at"
     }

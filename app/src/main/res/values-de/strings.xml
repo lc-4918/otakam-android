@@ -980,41 +980,25 @@
     <string name="profile_error_too_many">Zu viele Anfragen. Versuchen Sie es in einer Stunde erneut.</string>
     <string name="profile_error_signed_out">Die Sitzung ist abgelaufen: Melden Sie sich erneut an.</string>
 
-    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
-    <string name="otakam_offer_title">Otakam-Karte</string>
-    <string name="otakam_offer_text">Die Grundkarte von Otakam, gezeichnet für Wandern und Radfahren: Pfade, Wege, Höhenlinien und Relief. Frankreich und Grenzregionen.</string>
-    <string name="otakam_offer_try">7 Tage testen</string>
-    <string name="otakam_offer_trial_note">Kostenlos und ohne Konto, einmal pro Telefon. Danach ist die Karte Premium-Konten vorbehalten.</string>
-    <string name="otakam_offer_trial_used">Der Test auf diesem Telefon ist beendet. Die Otakam-Karte ist Premium-Konten vorbehalten.</string>
-    <string name="otakam_trial_not_genuine">Der Test erfordert die aus dem Play Store installierte App auf einem unveränderten Telefon.</string>
-    <string name="otakam_trial_unavailable">Der Test kann gerade nicht starten. Bitte versuchen Sie es später erneut.</string>
-    <string name="otakam_trial_offline">Server nicht erreichbar. Versuchen Sie es mit Verbindung erneut.</string>
-    <string name="otakam_trial_failed">Der Test konnte nicht starten. Bitte versuchen Sie es später erneut.</string>
-    <string name="otakam_caption_premium">Premium</string>
-    <string name="otakam_caption_trial_available">Gratis testen</string>
-    <string name="otakam_caption_reserved">Premium</string>
-    <string name="profile_basemap">Otakam-Karte</string>
+    <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
+    <string name="profile_basemap">Offline-Karten</string>
+    <string name="otakam_status_free">Otakam-Karte kostenlos. Heruntergeladene Karten: insgesamt %1$s ohne Premium-Konto.</string>
+    <string name="offline_quota_left">Noch %1$s von %2$s für heruntergeladene Karten ohne Premium-Konto.</string>
+    <string name="offline_quota_exceeded">Zu groß: noch %1$s von %2$s für heruntergeladene Karten ohne Premium-Konto. Verkleinern Sie den Bereich oder löschen Sie Offline-Karten.</string>
     <string name="otakam_status_premium">Premium-Konto</string>
     <string name="otakam_status_premium_until">Premium-Konto bis %1$s</string>
-    <string name="otakam_status_trial_until">Test bis %1$s</string>
-    <string name="otakam_status_trial_available">7-Tage-Test verfügbar: Wählen Sie Otakam in der Ebenenverwaltung.</string>
-    <string name="otakam_status_reserved">Premium-Konten vorbehalten.</string>
-    <plurals name="otakam_caption_trial_left">
-        <item quantity="one">Test: %d Tag</item>
-        <item quantity="other">Test: %d Tage</item>
-    </plurals>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
     <string name="otakam_zones_title">Otakam-Karte offline (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, lesbar bis %2$s</string>
-    <string name="otakam_zone_locked">%1$s, nur für Abonnenten</string>
+    <string name="otakam_zone_locked">%1$s, online wieder öffnen</string>
     <string name="otakam_zone_delete">Löschen</string>
     <string name="otakam_zone_delete_title">Gebiet %1$s löschen?</string>
     <string name="otakam_zone_delete_text">Dadurch werden %1$s frei. Um es wiederzubekommen, müssen Sie es erneut herunterladen.</string>
     <string name="offline_config_otakam_too_large">Über 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">Nicht verfügbar</string>
-    <string name="offline_config_otakam_hint">Die Otakam-Karte wird mit allen Details heruntergeladen, höchstens 2 GB pro Gebiet. Das Gebiet ist lesbar, solange die Testphase oder das Abonnement läuft. Danach bleibt es gesperrt auf dem Telefon, bis Sie es löschen, und wird wieder lesbar, wenn Sie ein Abonnement abschließen.</string>
+    <string name="offline_config_otakam_hint">Die Otakam-Karte wird mit allen Details heruntergeladen, höchstens 2 GB pro Bereich. Ein Bereich ist einen Monat ohne Netz lesbar und öffnet sich wieder, sobald das Telefon online ist.</string>
     <string name="offline_progress_otakam_success">Gebiet \"%1$s\" für die Otakam-Karte heruntergeladen</string>
-    <string name="offline_progress_otakam_not_entitled">Die Otakam-Karte offline ist nur für Abonnenten.</string>
+    <string name="offline_progress_otakam_not_entitled">Der Server hat die Offline-Otakam-Karte abgelehnt. Versuchen Sie es später erneut.</string>
     <string name="offline_progress_otakam_too_large">Das Gebiet ist größer als 2 GB: Wählen Sie ein kleineres.</string>
     <string name="offline_progress_otakam_offline">Kein Netz: Download unterbrochen.</string>
     <string name="offline_progress_otakam_failed">Download unterbrochen.</string>

@@ -111,12 +111,11 @@ class ProvidersTest {
 
     /** Le Basemap Control ne liste que les fonds actifs : la liste ci-dessous est ce que voit un nouvel
      *  utilisateur. Un "enabled = false" oublie sur un fond ajoute la rallongerait sans qu'on le remarque. */
-    @Test fun `seuls dix fonds sont actifs d entree`() {
+    @Test fun `seuls sept fonds sont actifs d entree`() {
         assertEquals(
-            // Le fond Otakam en tete (essai puis comptes premium). Le relief se pose entre les fonds mondiaux et
-            // les fonds nationaux, d'ou sa place ici.
-            listOf("otakam", "osm", "mapbox_outdoors", "google_street", "google_sat", "google_relief",
-                "dem_terrarium", "ign_fr", "plan_ign", "ign_es"),
+            // Le fond Otakam en tete, gratuit, puis le satellite du monde. Le relief se pose entre les fonds mondiaux
+            // et les fonds nationaux, d'ou sa place ici.
+            listOf("otakam", "s2cloudless", "osm", "dem_terrarium", "plan_ign", "ign_ortho", "ign_es"),
             all.filter { it.enabled }.map { it.id },
         )
     }

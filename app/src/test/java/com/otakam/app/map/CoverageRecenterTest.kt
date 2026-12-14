@@ -19,7 +19,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoverageRecenterTest {
 
-    private val franceBounds = CoverageBounds.of("ign_fr")!!
+    private val franceBounds = CoverageBounds.of("plan_ign")!!
 
     /** Madrid au zoom 18 : une vue minuscule, loin de la France. */
     private val madridZoom18 = Bbox(-3.704, 40.415, -3.702, 40.417)

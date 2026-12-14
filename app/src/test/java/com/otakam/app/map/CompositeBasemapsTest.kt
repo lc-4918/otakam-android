@@ -14,7 +14,7 @@ class CompositeBasemapsTest {
     }
 
     @Test fun `un id de provider n'est pas pris pour un composite`() {
-        listOf("osm", "ign_fr", "af3v", "", "composite", "12").forEach {
+        listOf("osm", "plan_ign", "af3v", "", "composite", "12").forEach {
             assertNull(it, compositeIdFromBasemapId(it))
         }
     }

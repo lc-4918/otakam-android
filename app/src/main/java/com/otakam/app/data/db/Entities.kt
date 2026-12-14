@@ -193,10 +193,9 @@ data class SettingsEntity(
     // gestionnaire au tap qui l'eteignait, sans plus aucun moyen de le rallumer.
     val hillshadeOn: Boolean = false,
     val ambientCacheMb: Int = 200,
-    // Fond affiche au demarrage. Mapbox Outdoors plutot qu'OSM : c'est un fond de RANDONNEE - relief
-    // ombre, sentiers, courbes de niveau - la ou la tuile OSM standard est une carte de ville. Le premier
-    // ecran d'une application de trace doit montrer le terrain.
-    val defaultBasemapId: String = "mapbox_outdoors",
+    // Fond affiche au demarrage : le fond Otakam, gratuit, dessine pour la randonnee et le velo - relief
+    // ombre, sentiers, courbes de niveau. Le premier ecran d'une application de trace doit montrer le terrain.
+    val defaultBasemapId: String = "otakam",
     val mbtilesDir: String = "",           // chemin réel ; vide = dossier privé de l'app
     // Clair par defaut, et non celui de l'appareil : la carte se lit sur le terrain, en plein jour, et un
     // telephone regle en sombre la posait sous des bandeaux noirs.

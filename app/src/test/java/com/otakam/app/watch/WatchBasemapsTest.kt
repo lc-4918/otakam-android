@@ -15,9 +15,8 @@ class WatchBasemapsTest {
         assertEquals(listOf("plan_ign_vector"), sendable().filter { it.name == "Plan IGN" }.map { it.id })
     }
 
-    @Test fun `the Scan 25 is not offered`() {
-        assertTrue(Providers.defaults().any { it.id == "ign_fr" && it.enabled })
-        assertFalse(sendable().any { it.id == "ign_fr" })
+    @Test fun `the IGN aerial photos are offered as they are`() {
+        assertTrue(sendable().any { it.id == "ign_ortho" })
     }
 
     @Test fun `a disabled basemap is not offered and the two watch basemaps always are`() {
@@ -26,8 +25,7 @@ class WatchBasemapsTest {
     }
 
     @Test fun `an ign map on the phone opens the dialog on the plan ign`() {
-        assertEquals("plan_ign_vector", WatchBasemaps.initialId("ign_fr"))
         assertEquals("plan_ign_vector", WatchBasemaps.initialId("plan_ign"))
-        assertEquals("mapbox_outdoors", WatchBasemaps.initialId("mapbox_outdoors"))
+        assertEquals("ign_ortho", WatchBasemaps.initialId("ign_ortho"))
     }
 }

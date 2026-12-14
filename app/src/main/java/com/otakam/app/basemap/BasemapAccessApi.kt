@@ -14,8 +14,8 @@ import java.io.IOException
 /**
  * Ce que le serveur dit du droit au fond Otakam.
  *
- * @param access PREMIUM, TRIAL ou NONE
- * @param until la fin du droit (ISO 8601) ; nulle sans fin, ou sans droit
+ * @param access PREMIUM ou FREE (NONE pour un serveur qui refuserait)
+ * @param until la fin du compte premium (ISO 8601) ; nulle sans fin, et pour le fond gratuit
  * @param token le jeton de tuiles ; nul pour une simple question d'etat
  * @param zoneKeys la cle (base64) de chaque zone hors ligne demandee, avec le jeton seulement (TL-16)
  */
@@ -23,18 +23,14 @@ import java.io.IOException
 data class AccessGrant(
     val access: String = "NONE",
     val until: String? = null,
-    val trialAvailable: Boolean = false,
     val token: String? = null,
     val tokenExpiresAt: String? = null,
     val zoneKeys: Map<String, String> = emptyMap(),
 )
 
-@Serializable
-private data class ChallengeAnswer(val nonce: String)
-
 /**
  * L'API du fond Otakam, `/api/v1/basemap`. Sans compte : l'identifiant de l'appareil voyage dans le corps.
- * Une session jointe (compte connecte) compte pour le compte premium.
+ * Une session jointe (compte connecte) dit si le compte est premium.
  */
 class BasemapAccessApi(
     private val baseUrl: String,
@@ -46,30 +42,11 @@ class BasemapAccessApi(
     fun status(deviceId: String, session: String?): ApiResult<AccessGrant> =
         call("/status", """{"deviceId":${quote(deviceId)}}""", session) { json.decodeFromString(it) }
 
-    /** Un defi a faire signer par Google (Play Integrity). */
-    fun challenge(deviceId: String): ApiResult<String> =
-        call("/challenge", """{"deviceId":${quote(deviceId)}}""", session = null) {
-            json.decodeFromString<ChallengeAnswer>(it).nonce
+    /** Un jeton de tuiles neuf, et les cles des zones hors ligne [zoneIds]. */
+    fun token(deviceId: String, session: String?, zoneIds: List<String> = emptyList()): ApiResult<AccessGrant> =
+        call("/token", """{"deviceId":${quote(deviceId)},"zoneIds":[${zoneIds.joinToString(",") { quote(it) }}]}""", session) {
+            json.decodeFromString(it)
         }
-
-    fun startTrial(
-        deviceId: String, nonce: String, integrityToken: String?, session: String?, zoneIds: List<String> = emptyList(),
-    ): ApiResult<AccessGrant> =
-        call("/trial", attested(deviceId, nonce, integrityToken, zoneIds), session) { json.decodeFromString(it) }
-
-    /**
-     * Un jeton de tuiles neuf ; [nonce] et [integrityToken] nuls pour un compte premium connecte. Les cles des
-     * zones hors ligne [zoneIds] viennent avec lui.
-     */
-    fun token(
-        deviceId: String, nonce: String?, integrityToken: String?, session: String?, zoneIds: List<String> = emptyList(),
-    ): ApiResult<AccessGrant> =
-        call("/token", attested(deviceId, nonce, integrityToken, zoneIds), session) { json.decodeFromString(it) }
-
-    private fun attested(deviceId: String, nonce: String?, integrityToken: String?, zoneIds: List<String>): String =
-        """{"deviceId":${quote(deviceId)},"nonce":${nonce?.let(::quote) ?: "null"},""" +
-            """"integrityToken":${integrityToken?.let(::quote) ?: "null"},""" +
-            """"zoneIds":[${zoneIds.joinToString(",") { quote(it) }}]}"""
 
     private fun <T> call(path: String, body: String, session: String?, parse: (String) -> T): ApiResult<T> {
         val headers = buildMap {

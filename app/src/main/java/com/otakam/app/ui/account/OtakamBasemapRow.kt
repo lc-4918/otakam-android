@@ -10,7 +10,8 @@ import com.otakam.app.OtakamApp
 import com.otakam.app.R
 import com.otakam.app.basemap.BasemapAccess
 import com.otakam.app.basemap.BasemapAccessState
-import com.otakam.app.basemap.BasemapRight
+import com.otakam.app.map.offline.OfflineQuota
+import com.otakam.app.map.offline.TileMath
 import com.otakam.app.ui.settings.ColumnScopeMarker
 import com.otakam.app.ui.settings.SetRow
 import java.text.DateFormat
@@ -23,21 +24,22 @@ fun rememberBasemapAccess(): BasemapAccess? {
     return remember(context) { (context.applicationContext as? OtakamApp)?.basemapAccess }
 }
 
-/** Ce que dit la ligne du fond Otakam : compte premium, essai en cours, essai a prendre, ou reserve. */
+/**
+ * Ce que dit la ligne des cartes hors ligne : le fond Otakam est gratuit pour tous, un compte premium leve la
+ * limite de taille des cartes telechargees (cf. OfflineQuota).
+ */
 @Composable
 internal fun otakamStatusText(state: BasemapAccessState, nowMs: Long): String {
-    fun date(ms: Long) = DateFormat.getDateInstance(DateFormat.LONG).format(Date(ms))
     val until = state.untilMs
     return when {
-        !state.entitledAt(nowMs) ->
-            stringResource(if (state.trialAvailable) R.string.otakam_status_trial_available else R.string.otakam_status_reserved)
-        state.right == BasemapRight.TRIAL && until != null -> stringResource(R.string.otakam_status_trial_until, date(until))
-        until != null -> stringResource(R.string.otakam_status_premium_until, date(until))
+        !state.premiumAt(nowMs) -> stringResource(R.string.otakam_status_free, TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES))
+        until != null -> stringResource(R.string.otakam_status_premium_until,
+            DateFormat.getDateInstance(DateFormat.LONG).format(Date(until)))
         else -> stringResource(R.string.otakam_status_premium)
     }
 }
 
-/** La ligne du fond Otakam dans l'onglet Profil. */
+/** La ligne des cartes hors ligne dans l'onglet Profil. */
 @Composable
 fun ColumnScopeMarker.OtakamBasemapRow(access: BasemapAccess) {
     val state by access.state.collectAsState()

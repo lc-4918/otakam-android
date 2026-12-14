@@ -46,6 +46,11 @@ class SettingsRedesignUiTest {
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 
+
+    // L'onglet Parcours n'existe que pour un administrateur connecte (cf. SettingsAccess).
+
+    init { app.signInAsAdministrator() }
+
     private fun settings() = runBlocking { app.repository.settings.get() ?: SettingsEntity() }
 
     private fun present(res: Int) =

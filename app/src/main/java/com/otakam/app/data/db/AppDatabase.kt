@@ -1,6 +1,8 @@
 package com.otakam.app.data.db
 
 import com.otakam.app.basemap.OtakamBasemap
+import com.otakam.app.data.seed.Composites
+import com.otakam.app.data.seed.Providers
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
@@ -795,6 +797,59 @@ internal object MigrationSql {
                 0, 19, 256, NULL, 0, 1, 1, 0, NULL, NULL, $DefaultDemOpacityPct, NULL)
     """.trimIndent()
 
+    /**
+     * 97 -> 98 : le fond Otakam devient gratuit et le fond par defaut (choix de Luc, 2026-12-14). Sont retires les
+     * fonds livres qui demandent une cle liee a un compte personnel ou que leur service n'autorise pas ici : Mapbox
+     * Outdoors, les trois Google, le Scan 25 de l'IGN (WMTS prive), Maastokartta (Finlande) et OS Outdoor
+     * (Grande-Bretagne). Les remplacent deux images satellite sans cle : Sentinel-2 (monde) apres Otakam, les photos
+     * aeriennes de l'IGN apres le Plan IGN.
+     *
+     * Le composite livre "Mapbox Outdoors + Af3v" passe sur Otakam ; un autre composite qui utilise un fond retire
+     * disparait avec lui. Un fond par defaut retire (fond seul ou composite) devient Otakam. Une carte ajoutee a la
+     * main (builtin = 0) reste. Rejouee, elle ne change rien.
+     */
+    val FREE_BASEMAP_RETIRED_IDS = listOf("mapbox_outdoors", "google_street", "google_sat", "google_relief", "ign_fr", "fi", "gb")
+
+    val FREE_BASEMAP_AND_SATELLITE: List<String> = run {
+        val retired = FREE_BASEMAP_RETIRED_IDS.joinToString(", ") { "'$it'" }
+        val retiredBuiltins = "SELECT id FROM providers WHERE id IN ($retired) AND builtin = 1"
+        val otakam = OtakamBasemap.PROVIDER_ID
+        fun insertAfter(anchor: String, id: String, name: String, group: String, type: String, url: String,
+                        maxZoom: Int, attribution: String): List<String> =
+            listOf("providers", "composites").map { table ->
+                "UPDATE $table SET sortOrder = sortOrder + 1 WHERE sortOrder < $MbtilesSortOrder " +
+                    "AND sortOrder > (SELECT sortOrder FROM providers WHERE id = '$anchor') " +
+                    "AND NOT EXISTS (SELECT 1 FROM providers WHERE id = '$id')"
+            }.reversed() + """
+                INSERT OR IGNORE INTO providers
+                  (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom, tileSize, attribution,
+                   transparent, enabled, builtin, sortOrder, folderId, legendAsset, opacityPct, countryCode)
+                SELECT '$id', '${name.replace("'", "''")}', '$group', '$type', '$url', NULL, NULL, 0, $maxZoom, 256,
+                       '${attribution.replace("'", "''")}', 0, 1, 1,
+                       COALESCE((SELECT sortOrder + 1 FROM providers WHERE id = '$anchor'),
+                                (SELECT MAX(sortOrder) + 1 FROM providers WHERE sortOrder < $MbtilesSortOrder), 0),
+                       NULL, NULL, $DefaultDemOpacityPct, NULL
+            """.trimIndent()
+        listOf(
+            // Le composite livre, reconnu a ses deux couches : il garde sa place et l'AF3V, sur Otakam.
+            "UPDATE composites SET name = '${Composites.DEFAULT_NAME}' " +
+                "WHERE backgroundProviderId = 'mapbox_outdoors' AND foregroundProviderId = 'af3v' " +
+                "AND name = 'Mapbox Outdoors + Af3v'",
+            "UPDATE composites SET backgroundProviderId = '$otakam' " +
+                "WHERE backgroundProviderId = 'mapbox_outdoors' AND foregroundProviderId = 'af3v' " +
+                "AND 'mapbox_outdoors' IN ($retiredBuiltins)",
+            "UPDATE settings SET defaultBasemapId = '$otakam' WHERE defaultBasemapId IN ($retiredBuiltins) " +
+                "OR defaultBasemapId IN (SELECT 'composite_' || id FROM composites " + // cf. compositeBasemapId
+                "WHERE backgroundProviderId IN ($retiredBuiltins) OR foregroundProviderId IN ($retiredBuiltins))",
+            "DELETE FROM composites WHERE backgroundProviderId IN ($retiredBuiltins) " +
+                "OR foregroundProviderId IN ($retiredBuiltins)",
+            "DELETE FROM providers WHERE id IN ($retired) AND builtin = 1",
+        ) + insertAfter(otakam, Providers.SENTINEL2_ID, "Sentinel-2 satellite", "Monde", "XYZ",
+            Providers.SENTINEL2_URL, 15, Providers.SENTINEL2_ATTRIBUTION) +
+            insertAfter("plan_ign", Providers.IGN_ORTHO_ID, "Photos aériennes IGN", "Pays", "WMTS",
+                Providers.IGN_ORTHO_URL, 19, Providers.IGN_ORTHO_ATTRIBUTION)
+    }
+
     val INSERT_AF3V = """
         INSERT OR IGNORE INTO providers
           (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom,
@@ -816,7 +871,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 97
+internal const val DB_VERSION = 98
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1470,14 +1525,21 @@ abstract class AppDatabase : RoomDatabase() {
          * de l'enregistrer ici. Rien ne le signale a la compilation, et Room se rabat alors sur ce qu'il
          * sait faire d'autre (cf. [OLDEST_SUPPORTED]).
          */
-        /** Le fond Otakam, essai de 7 jours puis comptes premium (TM-22) : cf. [MigrationSql.INSERT_OTAKAM]. */
+        /** Le fond Otakam (TM-22) : cf. [MigrationSql.INSERT_OTAKAM]. */
         internal val MIGRATION_96_97 = object : Migration(96, 97) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 MigrationSql.INSERT_OTAKAM.forEach(db::execSQL)
             }
         }
 
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97)
+        /** Le fond Otakam gratuit et par defaut, les fonds a cle retires, le satellite : cf. [MigrationSql.FREE_BASEMAP_AND_SATELLITE]. */
+        internal val MIGRATION_97_98 = object : Migration(97, 98) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MigrationSql.FREE_BASEMAP_AND_SATELLITE.forEach(db::execSQL)
+            }
+        }
+
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

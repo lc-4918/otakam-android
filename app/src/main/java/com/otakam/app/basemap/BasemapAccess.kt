@@ -21,12 +21,15 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.format.DateTimeParseException
 
-/** D'ou vient le droit au fond Otakam. */
-enum class BasemapRight { PREMIUM, TRIAL, NONE }
+/**
+ * D'ou vient le droit au fond Otakam : gratuit pour tous (FREE), ou un compte premium connecte, qui leve en plus
+ * la limite de taille des cartes telechargees. NONE ne vient plus que d'un refus du serveur.
+ */
+enum class BasemapRight { PREMIUM, FREE, NONE }
 
 /**
- * Les fins du droit au fond Otakam : chaque passage d'un droit (essai ou premium) a aucun, fin d'essai,
- * d'abonnement ou deconnexion du compte. L'etat de depart ne compte pas comme une fin.
+ * Les fins du droit au fond Otakam : chaque passage d'un droit a aucun (refus du serveur). L'etat de depart ne
+ * compte pas comme une fin.
  */
 fun kotlinx.coroutines.flow.Flow<BasemapAccessState>.rightEnds(): kotlinx.coroutines.flow.Flow<Unit> =
     kotlinx.coroutines.flow.flow {
@@ -41,41 +44,21 @@ fun kotlinx.coroutines.flow.Flow<BasemapAccessState>.rightEnds(): kotlinx.corout
 /**
  * Le droit au fond Otakam tel que l'application le connait.
  *
- * @param untilMs la fin du droit ; nulle sans fin, ou sans droit
- * @param trialAvailable vrai si ce telephone n'a jamais lance son essai
- * @param tokenRevision augmente quand un jeton refuse par le serveur est remplace : la carte se redessine
- *   pour redemander les tuiles refusees
+ * Gratuit d'office : le fond s'affiche des le premier lancement, avant toute reponse du serveur.
+ *
+ * @param untilMs la fin du compte premium ; nulle sans fin, et pour le fond gratuit
+ * @param tokenRevision augmente quand un jeton arrive a la place d'un jeton refuse ou absent : la carte se
+ *   redessine pour redemander les tuiles lues sans lui
  */
 data class BasemapAccessState(
-    val right: BasemapRight = BasemapRight.NONE,
+    val right: BasemapRight = BasemapRight.FREE,
     val untilMs: Long? = null,
-    val trialAvailable: Boolean = true,
     val tokenRevision: Int = 0,
 ) {
     fun entitledAt(nowMs: Long): Boolean = right != BasemapRight.NONE && (untilMs == null || untilMs > nowMs)
 
-    /** Les jours d'essai qui restent, entames compris ; null hors essai. */
-    fun trialDaysLeft(nowMs: Long): Int? {
-        if (right != BasemapRight.TRIAL || untilMs == null || untilMs <= nowMs) return null
-        return ((untilMs - nowMs + DAY_MS - 1) / DAY_MS).toInt()
-    }
-
-    private companion object {
-        const val DAY_MS = 24L * 3600 * 1000
-    }
-}
-
-/** L'issue du bouton "Essayer 7 jours". */
-enum class TrialOutcome {
-    STARTED,
-    /** L'essai de ce telephone a deja servi. */
-    ALREADY_USED,
-    /** L'application n'est pas reconnue comme authentique (installee hors du Play Store, telephone modifie). */
-    NOT_GENUINE,
-    /** Le serveur ne peut pas verifier l'application pour le moment. */
-    UNAVAILABLE,
-    OFFLINE,
-    FAILED,
+    /** Un compte premium en cours : les cartes telechargees n'ont pas de limite de taille. */
+    fun premiumAt(nowMs: Long): Boolean = right == BasemapRight.PREMIUM && entitledAt(nowMs)
 }
 
 /**
@@ -92,17 +75,12 @@ interface OfflineZoneKeys {
 /** La cle d'une zone hors ligne neuve, et jusqu'a quand elle vaut. */
 class ZoneGrant(val key: ByteArray, val validUntilMs: Long)
 
-/** L'attestation de l'application authentique : le jeton de Google pour ce defi, ou null s'il n'a pas pu etre obtenu. */
-fun interface IntegrityAttestor {
-    suspend fun attest(nonce: String): String?
-}
-
 /**
  * Le droit au fond Otakam et le jeton de tuiles qui va avec (TM-22).
  *
- * Rien ne se decide ici : le serveur dit le droit, et c'est son jeton qui ouvre les tuiles. Ce qui est garde
- * sur le telephone ne sert qu'a afficher la carte avant sa reponse. Une application modifiee peut changer
- * l'affichage, pas obtenir de jeton : l'essai exige l'attestation de Google, un compte premium sa session.
+ * Le fond est gratuit pour tous (decision du 14/12/2026) : le serveur donne un jeton a tout appareil, et dit
+ * si le compte connecte est premium. Ce qui est garde sur le telephone ne sert qu'a afficher la carte avant sa
+ * reponse.
  *
  * Le jeton dure quelques heures ; il se renouvelle avant sa fin (cf. [start]), et aussitot si une tuile est
  * refusee.
@@ -113,7 +91,6 @@ class BasemapAccess(
     private val deviceId: () -> String,
     /** La session du compte connecte, ou null. */
     private val session: () -> String?,
-    private val attestor: IntegrityAttestor,
     /** Les zones hors ligne ; null sans hors ligne (tests). */
     private val offlineZones: OfflineZoneKeys? = null,
     private val nowMs: () -> Long = System::currentTimeMillis,
@@ -121,7 +98,7 @@ class BasemapAccess(
 ) {
     private val saved = store.load()
     private val mutableState = MutableStateFlow(
-        saved?.let { BasemapAccessState(it.right, it.untilMs, it.trialAvailable) } ?: BasemapAccessState(),
+        saved?.let { BasemapAccessState(it.right, it.untilMs) } ?: BasemapAccessState(),
     )
     val state: StateFlow<BasemapAccessState> = mutableState.asStateFlow()
 
@@ -147,47 +124,17 @@ class BasemapAccess(
         }
     }
 
-    /** Lance l'essai de 7 jours de ce telephone (bouton "Essayer 7 jours"). */
-    suspend fun startTrial(): TrialOutcome = withContext(io) {
-        mutex.withLock {
-            val device = deviceId()
-            val nonce = when (val challenge = api.challenge(device)) {
-                is ApiResult.Success -> challenge.value
-                ApiResult.Offline -> return@withLock TrialOutcome.OFFLINE
-                is ApiResult.Refused -> return@withLock TrialOutcome.FAILED
-            }
-            when (val answer = api.startTrial(device, nonce, attestor.attest(nonce), session(), zoneIds())) {
-                is ApiResult.Success -> {
-                    apply(answer.value)
-                    TrialOutcome.STARTED
-                }
-                ApiResult.Offline -> TrialOutcome.OFFLINE
-                is ApiResult.Refused -> when (answer.code) {
-                    "trial_used" -> {
-                        mutableState.update { it.copy(trialAvailable = false) }
-                        save()
-                        TrialOutcome.ALREADY_USED
-                    }
-                    "device_not_genuine", "invalid_challenge" -> TrialOutcome.NOT_GENUINE
-                    "integrity_unavailable" -> TrialOutcome.UNAVAILABLE
-                    else -> TrialOutcome.FAILED
-                }
-            }
-        }
-    }
-
     /**
-     * Renouvelle le jeton s'il manque ou finit bientot. Un droit arrive a sa fin, meme hors ligne, se ferme ici :
-     * la carte quitte le fond Otakam sans attendre le serveur.
+     * Renouvelle le jeton s'il manque ou finit bientot. Un compte premium arrive a sa fin, meme hors ligne, revient
+     * ici au fond gratuit, sans attendre le serveur.
      */
     suspend fun renewIfDue() = withContext(io) {
         mutex.withLock {
-            if (state.value.entitledAt(nowMs())) {
-                fetchTokenIfDue()
-            } else if (state.value.right != BasemapRight.NONE) {
-                mutableState.update { it.copy(right = BasemapRight.NONE, untilMs = null) }
-                dropToken()
+            if (state.value.right == BasemapRight.PREMIUM && !state.value.entitledAt(nowMs())) {
+                mutableState.update { it.copy(right = BasemapRight.FREE, untilMs = null) }
+                save()
             }
+            if (state.value.entitledAt(nowMs())) fetchTokenIfDue()
         }
     }
 
@@ -214,7 +161,7 @@ class BasemapAccess(
         scope.launch {
             refusals.collect { refused ->
                 runCatching { replaceRefused(refused) }
-                // Une rafale de tuiles refusees ne relance pas l'attestation a chaque fois.
+                // Une rafale de tuiles refusees ne redemande pas un jeton a chaque fois.
                 delay(REFUSAL_PAUSE_MS)
             }
         }
@@ -254,22 +201,15 @@ class BasemapAccess(
             var granted: ZoneGrant? = null
             fetchToken(extraZone = zoneId) { grant ->
                 val key = grant.zoneKeys[zoneId]?.let(::decodeKey) ?: return@fetchToken
-                granted = ZoneGrant(key, zoneValidity(epochMs(grant.until)))
+                granted = ZoneGrant(key, zoneValidity())
             }
             granted
         }
     }
 
-    /** Vrai si un jeton neuf est arrive. L'essai exige une attestation fraiche ; un compte premium s'en passe. */
+    /** Vrai si un jeton neuf est arrive. */
     private suspend fun fetchToken(extraZone: String? = null, onGrant: (AccessGrant) -> Unit = {}): Boolean {
-        val device = deviceId()
-        var nonce: String? = null
-        var integrity: String? = null
-        if (state.value.right != BasemapRight.PREMIUM) {
-            nonce = (api.challenge(device) as? ApiResult.Success)?.value ?: return false
-            integrity = attestor.attest(nonce)
-        }
-        return when (val answer = api.token(device, nonce, integrity, session(), zoneIds() + listOfNotNull(extraZone))) {
+        return when (val answer = api.token(deviceId(), session(), zoneIds() + listOfNotNull(extraZone))) {
             is ApiResult.Success -> {
                 apply(answer.value)
                 onGrant(answer.value)
@@ -288,8 +228,11 @@ class BasemapAccess(
 
     private fun zoneIds(): List<String> = offlineZones?.zoneIds().orEmpty()
 
-    /** Jusqu'a quand une cle de zone vaut : la fin du droit, ou un mois pour un droit sans fin connue. */
-    private fun zoneValidity(untilMs: Long?): Long = untilMs ?: (nowMs() + OPEN_RIGHT_ZONE_MS)
+    /**
+     * Jusqu'a quand une cle de zone vaut : un mois. Le fond est gratuit, la fin d'un compte premium ne ferme rien ;
+     * la cle ne fait que demander de repasser en ligne de temps en temps.
+     */
+    private fun zoneValidity(): Long = nowMs() + ZONE_KEY_VALIDITY_MS
 
     private fun decodeKey(base64: String): ByteArray? = try {
         java.util.Base64.getDecoder().decode(base64)
@@ -299,12 +242,15 @@ class BasemapAccess(
 
     private fun apply(grant: AccessGrant) {
         val right = BasemapRight.entries.firstOrNull { it.name == grant.access } ?: BasemapRight.NONE
-        mutableState.update { it.copy(right = right, untilMs = epochMs(grant.until), trialAvailable = grant.trialAvailable) }
+        mutableState.update { it.copy(right = right, untilMs = epochMs(grant.until)) }
         if (right != BasemapRight.NONE && grant.zoneKeys.isNotEmpty()) {
             val keys = grant.zoneKeys.mapNotNull { (id, key) -> decodeKey(key)?.let { id to it } }.toMap()
-            runCatching { offlineZones?.renew(keys, zoneValidity(epochMs(grant.until))) }
+            runCatching { offlineZones?.renew(keys, zoneValidity()) }
         }
         if (grant.token != null) {
+            // Le premier jeton (premier lancement, ou apres un refus du serveur) : les tuiles lues sans lui ont
+            // ete refusees, la carte se redessine pour les redemander.
+            if (token == null) mutableState.update { it.copy(tokenRevision = it.tokenRevision + 1) }
             token = grant.token
             tokenExpiresAtMs = epochMs(grant.tokenExpiresAt) ?: 0
         }
@@ -319,7 +265,7 @@ class BasemapAccess(
 
     private fun save() {
         val current = state.value
-        store.save(BasemapAccessStore.Saved(current.right, current.untilMs, current.trialAvailable, token, tokenExpiresAtMs))
+        store.save(BasemapAccessStore.Saved(current.right, current.untilMs, token, tokenExpiresAtMs))
     }
 
     private fun epochMs(iso: String?): Long? = iso?.let {
@@ -336,7 +282,7 @@ class BasemapAccess(
         const val CHECK_INTERVAL_MS = 5L * 60 * 1000
         const val LOCKED_ZONE_RETRY_MS = 15L * 60 * 1000
         const val REFUSAL_PAUSE_MS = 30_000L
-        /** Un droit sans fin connue (compte premium sans echeance) : une zone se lit un mois sans repasser en ligne. */
-        const val OPEN_RIGHT_ZONE_MS = 30L * 24 * 3600 * 1000
+        /** Une zone se lit un mois sans repasser en ligne. */
+        const val ZONE_KEY_VALIDITY_MS = 30L * 24 * 3600 * 1000
     }
 }

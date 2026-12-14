@@ -11,18 +11,18 @@ import org.junit.Test
 class LayerManagerLogicTest {
 
     private val osm = ProviderEntity("osm", "OpenStreetMap", "Monde", "XYZ", "https://tile/{z}/{x}/{y}.png", sortOrder = 2)
-    private val scan25 = ProviderEntity("ign_fr", "Scan 25", "Pays", "WMTS", "https://ign", sortOrder = 1)
+    private val scan25 = ProviderEntity("plan_ign", "Scan 25", "Pays", "WMTS", "https://ign", sortOrder = 1)
     private val waymarked = ProviderEntity("wm", "Waymarked", "Overlays", "XYZ", "https://wm", transparent = true, sortOrder = 3)
     private val relief = ProviderEntity("dem", "Relief", "Relief", "DEM", "https://dem", sortOrder = 0)
     private val offline = ProviderEntity("mb_1", "Vallee", "Local", "MBTILES", "vallee.mbtiles", sortOrder = 1000, builtin = false)
     private val disabled = ProviderEntity("off", "Eteinte", "Monde", "XYZ", "https://off", enabled = false, sortOrder = 0)
-    private val composite = CompositeEntity(id = 7, name = "Relief + Scan", backgroundProviderId = "ign_fr",
+    private val composite = CompositeEntity(id = 7, name = "Relief + Scan", backgroundProviderId = "plan_ign",
         foregroundProviderId = "dem", sortOrder = 2)
     private val providers = listOf(osm, scan25, waymarked, relief, offline, disabled)
 
     @Test fun `la page principale montre les cartes activees, sans le relief, dans l'ordre range`() {
         val keys = mainPageItems(providers, listOf(composite, composite.copy(id = 8, enabled = false))).map { it.key }
-        assertEquals(listOf("provider:ign_fr", "provider:osm", "composite:7", "provider:wm", "provider:mb_1"), keys)
+        assertEquals(listOf("provider:plan_ign", "provider:osm", "composite:7", "provider:wm", "provider:mb_1"), keys)
     }
 
     @Test fun `a rang egal, un fond passe avant un composite`() {
@@ -34,7 +34,7 @@ class LayerManagerLogicTest {
         val world = catalogItems(CatalogTab.ONLINE, OnlineScope.WORLD, providers, listOf(composite)).map { it.key }
         val country = catalogItems(CatalogTab.ONLINE, OnlineScope.COUNTRY, providers, listOf(composite)).map { it.key }
         assertEquals(listOf("provider:dem", "provider:off", "provider:osm", "provider:wm"), world)
-        assertEquals(listOf("provider:ign_fr"), country)
+        assertEquals(listOf("provider:plan_ign"), country)
     }
 
     @Test fun `les pages hors ligne et composites montrent aussi les cartes desactivees`() {
@@ -115,9 +115,9 @@ class LayerManagerLogicTest {
         val shuffled = com.otakam.app.data.seed.Providers.defaults().shuffled(java.util.Random(7))
         val codes = catalogItems(CatalogTab.ONLINE, OnlineScope.COUNTRY, shuffled, emptyList())
             .map { com.otakam.app.map.flagCodeFor((it as LayerItem.Provider).provider) }
-        // La France a deux cartes, qui se suivent : Scan 25 et Plan IGN.
+        // La France a deux cartes, qui se suivent : Plan IGN et photos aeriennes.
         assertEquals(listOf("fr", "fr", "es", "be", "ch"), codes.take(5))
-        assertEquals(CountryPageOrder, codes.distinct())
+        assertEquals(CountryPageOrder.filter { it in codes }, codes.distinct())
     }
 
     @Test fun `les cartes retirees ne font plus partie des cartes livrees`() {

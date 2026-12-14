@@ -30,7 +30,6 @@ import com.otakam.app.basemap.BasemapAccess
 import com.otakam.app.basemap.BasemapAccessApi
 import com.otakam.app.basemap.DeviceIdentity
 import com.otakam.app.basemap.OtakamBasemap
-import com.otakam.app.basemap.PlayIntegrityAttestor
 import com.otakam.app.basemap.PreferencesBasemapAccessStore
 import com.otakam.app.basemap.TileTokenInterceptor
 import com.otakam.app.basemap.offline.AndroidKeystoreVault
@@ -110,10 +109,13 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     val accountSession: AccountSession by lazy {
         AccountSession(
             AccountApi(BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-')),
-            AccountStore(this),
+            accountStore(),
             redirectUri = "${BuildConfig.APPLICATION_ID}:/oauth",
         )
     }
+
+    /** Le stockage de la session ; les tests JVM, sans Keystore, en donnent un autre chiffrement. */
+    protected open fun accountStore(): AccountStore = AccountStore(this)
 
     /**
      * La synchronisation des parcours avec le compte (cf. SyncCoordinator) : rien ne part sans connexion ni
@@ -132,8 +134,8 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * Le droit au fond Otakam (essai de 7 jours par telephone, puis comptes premium) et le jeton que la carte
-     * joint a ses tuiles (cf. basemap/BasemapAccess, TM-22).
+     * Le droit au fond Otakam (gratuit pour tous, compte premium reconnu) et le jeton que la carte joint a ses
+     * tuiles (cf. basemap/BasemapAccess, TM-22).
      */
     val basemapAccess: BasemapAccess by lazy {
         BasemapAccess(
@@ -141,7 +143,6 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
             store = PreferencesBasemapAccessStore(this),
             deviceId = { DeviceIdentity.of(this) },
             session = { accountSession.currentSession()?.first },
-            attestor = PlayIntegrityAttestor(this, BuildConfig.PLAY_INTEGRITY_PROJECT_NUMBER),
             offlineZones = offlineZones,
         )
     }

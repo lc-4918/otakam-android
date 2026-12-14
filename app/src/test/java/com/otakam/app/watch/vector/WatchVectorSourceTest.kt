@@ -37,7 +37,7 @@ class WatchVectorSourceTest {
         val provider = WatchVectorSource.provider("Plan IGN")
         assertEquals("Plan IGN", provider.name)
         assertTrue(WatchVectorSource.isVector(provider))
-        assertFalse(WatchVectorSource.isVector(provider.copy(id = "ign_fr")))
+        assertFalse(WatchVectorSource.isVector(provider.copy(id = "plan_ign")))
         assertNotNull(provider.urlTemplate)
     }
 }

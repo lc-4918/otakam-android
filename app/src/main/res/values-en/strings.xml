@@ -980,41 +980,25 @@
     <string name="profile_error_too_many">Too many requests. Try again in an hour.</string>
     <string name="profile_error_signed_out">The session has expired: sign in again.</string>
 
-    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
-    <string name="otakam_offer_title">Otakam map</string>
-    <string name="otakam_offer_text">The Otakam base map, drawn for hiking and cycling: trails, tracks, contour lines and relief. France and border regions.</string>
-    <string name="otakam_offer_try">Try for 7 days</string>
-    <string name="otakam_offer_trial_note">Free and without an account, once per phone. After that, the map is for premium accounts only.</string>
-    <string name="otakam_offer_trial_used">This phone\'s trial is over. The Otakam map is for premium accounts only.</string>
-    <string name="otakam_trial_not_genuine">The trial needs the app installed from the Play Store, on an unmodified phone.</string>
-    <string name="otakam_trial_unavailable">The trial cannot start right now. Please try again later.</string>
-    <string name="otakam_trial_offline">Server unreachable. Try again once online.</string>
-    <string name="otakam_trial_failed">The trial could not start. Please try again later.</string>
-    <string name="otakam_caption_premium">Premium</string>
-    <string name="otakam_caption_trial_available">Free trial</string>
-    <string name="otakam_caption_reserved">Premium</string>
-    <string name="profile_basemap">Otakam map</string>
+    <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
+    <string name="profile_basemap">Offline maps</string>
+    <string name="otakam_status_free">Otakam map free. Downloaded maps: %1$s in total without a premium account.</string>
+    <string name="offline_quota_left">%1$s left out of %2$s of downloaded maps without a premium account.</string>
+    <string name="offline_quota_exceeded">Too large: %1$s left out of %2$s of downloaded maps without a premium account. Shrink the area or delete offline maps.</string>
     <string name="otakam_status_premium">Premium account</string>
     <string name="otakam_status_premium_until">Premium account until %1$s</string>
-    <string name="otakam_status_trial_until">Trial until %1$s</string>
-    <string name="otakam_status_trial_available">7-day trial available: choose Otakam in the layer manager.</string>
-    <string name="otakam_status_reserved">For premium accounts only.</string>
-    <plurals name="otakam_caption_trial_left">
-        <item quantity="one">Trial: %d day</item>
-        <item quantity="other">Trial: %d days</item>
-    </plurals>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
     <string name="otakam_zones_title">Otakam map offline (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, readable until %2$s</string>
-    <string name="otakam_zone_locked">%1$s, for subscribers only</string>
+    <string name="otakam_zone_locked">%1$s, go online to reopen</string>
     <string name="otakam_zone_delete">Delete</string>
     <string name="otakam_zone_delete_title">Delete the area %1$s?</string>
     <string name="otakam_zone_delete_text">This frees %1$s. To get it back, you will have to download it again.</string>
     <string name="offline_config_otakam_too_large">Over 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">Unavailable</string>
-    <string name="offline_config_otakam_hint">The Otakam map downloads with all its detail, 2 GB at most per area. The area can be read while the trial or the subscription lasts. After that, it stays on the phone, locked, until you delete it, and opens again if you subscribe.</string>
+    <string name="offline_config_otakam_hint">The Otakam map downloads with all its detail, 2 GB at most per area. An area can be read for a month without a network, then opens again as soon as the phone is back online.</string>
     <string name="offline_progress_otakam_success">Area \"%1$s\" downloaded for the Otakam map</string>
-    <string name="offline_progress_otakam_not_entitled">The Otakam map offline is for subscribers only.</string>
+    <string name="offline_progress_otakam_not_entitled">The server refused the offline Otakam map. Try again later.</string>
     <string name="offline_progress_otakam_too_large">The area is over 2 GB: choose a smaller one.</string>
     <string name="offline_progress_otakam_offline">No network: download interrupted.</string>
     <string name="offline_progress_otakam_failed">Download interrupted.</string>

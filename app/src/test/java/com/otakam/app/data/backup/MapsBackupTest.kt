@@ -24,7 +24,7 @@ class MapsBackupTest {
 
     @Test fun `le code pays fait l'aller-retour, celui d'une carte semee compris`() {
         val andorra = ProviderEntity("ad_topo", "Andorre", "Pays", "XYZ", "https://ad/{z}/{x}/{y}.png", countryCode = "ad")
-        val france = ProviderEntity("ign_fr", "Scan 25", "Pays", "WMTS", "https://ign")
+        val france = ProviderEntity("plan_ign", "Scan 25", "Pays", "WMTS", "https://ign")
         val entries = MapsBackup.decodeOrNull(MapsBackup.encode(listOf(andorra, france, osm)))!!
         assertEquals(listOf("ad", "fr", null), entries.map { it.countryCode })
     }

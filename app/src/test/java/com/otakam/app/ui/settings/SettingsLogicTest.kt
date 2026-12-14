@@ -61,9 +61,10 @@ class SettingsLogicTest {
         assertFalse(SettingsAccess.routesTabVisible(simple, isAdmin = true))
     }
 
-    @Test fun `not signed in the phone stays administrator and has no profile tab`() {
-        assertTrue(SettingsAccess.isAdmin(null))
+    @Test fun `not signed in, neither Profile nor Routes, even in expert mode`() {
+        assertFalse(SettingsAccess.isAdmin(null))
         assertFalse(SettingsAccess.profileTabVisible(null))
+        assertFalse(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(null)))
     }
 
     @Test fun `an ordinary account sees Profile and never Routes`() {
@@ -122,8 +123,8 @@ class SettingsLogicTest {
         assertTrue("l'Espagne est a l'ouest de Grenoble", spain.x < france.x)
     }
 
-    @Test fun `le Scan 25 se montre sur un sommet, Chamechaude, et non sur Grenoble`() {
-        val scan25 = provider(id = "ign_fr", type = "WMTS", group = "Pays")
+    @Test fun `le Plan IGN se montre sur un sommet, Chamechaude, et non sur Grenoble`() {
+        val scan25 = provider(id = "plan_ign", type = "WMTS", group = "Pays")
         assertEquals(45.2878 to 5.7878, BasemapPreview.spot(scan25))
         val tile = BasemapPreview.tile(scan25)!!
         assertEquals(TileMath.tileAt(5.7878, 45.2878, 13), tile.x to tile.y)

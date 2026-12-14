@@ -42,7 +42,8 @@ class CompositesTest {
     /** Composite semé par défaut : l'AF3V par-dessus Mapbox Outdoors, a pleine opacite. */
     @Test fun `le composite af3v est seme tel quel`() {
         val c = all.single()
-        assertEquals("mapbox_outdoors", c.backgroundProviderId)
+        assertEquals("otakam", c.backgroundProviderId)
+        assertEquals("Otakam + Af3v", c.name)
         assertEquals("af3v", c.foregroundProviderId)
         assertEquals(1f, c.foregroundOpacity, 0f)
         assertTrue(c.enabled)

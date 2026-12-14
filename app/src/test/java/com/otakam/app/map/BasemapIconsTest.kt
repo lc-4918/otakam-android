@@ -12,14 +12,14 @@ class BasemapIconsTest {
         ProviderEntity(id = id, name = id, groupName = group, type = "XYZ", urlTemplate = "https://x")
 
     @Test fun `un fond national rend son code pays`() {
-        assertEquals("fr", flagCodeFor(p("ign_fr", "Pays")))
+        assertEquals("fr", flagCodeFor(p("plan_ign", "Pays")))
         assertEquals("hr", flagCodeFor(p("hr", "Pays")))
     }
 
     /** Hors du groupe "Pays", pas de drapeau : le gestionnaire affiche un globe generique. */
     @Test fun `aucun drapeau hors du groupe Pays`() {
         assertNull(flagCodeFor(p("osm", "Monde")))
-        assertNull(flagCodeFor(p("ign_fr", "Monde")))     // meme id, mauvais groupe
+        assertNull(flagCodeFor(p("plan_ign", "Monde")))     // meme id, mauvais groupe
         assertNull(flagCodeFor(p("inconnu", "Pays")))
     }
 

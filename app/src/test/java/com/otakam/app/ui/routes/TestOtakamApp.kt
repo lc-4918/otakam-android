@@ -2,6 +2,8 @@ package com.otakam.app.ui.routes
 
 import androidx.lifecycle.ViewModelProvider
 import com.otakam.app.OtakamApp
+import com.otakam.app.account.Account
+import com.otakam.app.account.AccountStore
 import com.otakam.app.data.db.AppDatabase
 
 /**
@@ -37,4 +39,14 @@ class TestOtakamApp : OtakamApp() {
     override fun initMapEngine() { /* pas de bibliotheques natives sur la JVM */ }
     override fun startBackgroundWork() { /* le test decide quand semer */ }
     override fun checkZoneUpdates() { /* pas de serveur sous test */ }
+
+    override fun accountStore() = AccountStore(this, com.otakam.app.account.ReversibleCipher())
+
+    /**
+     * Un compte administrateur connecte, comme sur le telephone de Luc : l'onglet Parcours n'existe qu'avec lui
+     * (cf. SettingsAccess). A appeler avant le premier usage de [accountSession].
+     */
+    fun signInAsAdministrator() {
+        accountStore().saveSession("token-admin", Account(1, "admini", "admin@otakam.com", role = "ADMIN"))
+    }
 }

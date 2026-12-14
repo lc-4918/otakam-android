@@ -5,8 +5,8 @@ import com.otakam.app.data.db.ProviderEntity
 /** Association id de provider -> code pays (ISO 3166-1 alpha-2), pour l'icône drapeau du Basemap Control.
  *  Liste fournie manuellement (cf. data/seed/Providers.kt, groupe "Pays") ; à défaut, icône globe générique. */
 private val NATIONAL_FLAG_CODES = mapOf(
-    "ign_fr" to "fr",
     "plan_ign" to "fr",
+    "ign_ortho" to "fr",
     "ign_es" to "es",
     "hu" to "hu",
     "sk" to "sk",
@@ -16,10 +16,8 @@ private val NATIONAL_FLAG_CODES = mapOf(
     "hr" to "hr",
     "ch" to "ch",
     "de" to "de",
-    "fi" to "fi",
     "si" to "si",
     "cz" to "cz",
-    "gb" to "gb",
     "pl" to "pl",
 )
 

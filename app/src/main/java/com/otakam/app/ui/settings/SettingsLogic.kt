@@ -48,12 +48,12 @@ internal object ToggleAccordion {
  * tout compte connecte, administrateur compris (decision du 2026-12-14) : le compte se gere entierement
  * dans l'application, sans passer par le site.
  *
- * **Pas connecte, le telephone reste administrateur**, comme avant les comptes : l'application est alors
- * entierement locale, et l'onglet Parcours ne sert qu'a ses reglages.
+ * **Pas connecte, pas d'onglet Parcours** (decision du 2026-12-14) : ses reglages sont ceux de l'administrateur,
+ * et seul un compte administrateur connecte les voit, en mode expert.
  */
 internal object SettingsAccess {
 
-    fun isAdmin(account: Account?): Boolean = account == null || account.isAdmin
+    fun isAdmin(account: Account?): Boolean = account?.isAdmin == true
 
     fun profileTabVisible(account: Account?): Boolean = account != null
 
@@ -123,13 +123,13 @@ internal object BasemapPreview {
     )
 
     /**
-     * Les endroits propres a un fond, avant celui de son pays. Le Scan 25 et le Plan IGN se montrent sur un sommet
+     * Les endroits propres a un fond, avant celui de son pays. Le Plan IGN et les photos aeriennes se montrent sur un sommet
      * (Chamechaude, 2082 m, en Chartreuse, presque au centre de sa tuile au zoom 13) : rochers, courbes et
      * cote, ce qu'ils dessinent de mieux, plutot que la ville de Grenoble.
      */
     private val ProviderSpots = mapOf(
-        "ign_fr" to (45.2878 to 5.7878),
         "plan_ign" to (45.2878 to 5.7878),
+        "ign_ortho" to (45.2878 to 5.7878),
     )
 
     /** Les types dont une tuile se demande par une simple URL. */

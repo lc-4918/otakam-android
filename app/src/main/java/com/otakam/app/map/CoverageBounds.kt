@@ -18,8 +18,8 @@ import com.otakam.app.map.offline.Bbox
  */
 object CoverageBounds {
     private val BOUNDS = mapOf(
-        "ign_fr" to Bbox(-5.2, 41.3, 9.6, 51.1),      // France métropolitaine, Corse comprise
-        "plan_ign" to Bbox(-5.2, 41.3, 9.6, 51.1),    // comme le Scan 25
+        "plan_ign" to Bbox(-5.2, 41.3, 9.6, 51.1),    // France métropolitaine, Corse comprise
+        "ign_ortho" to Bbox(-5.2, 41.3, 9.6, 51.1),   // comme le Plan IGN
         "ign_es" to Bbox(-18.2, 27.6, 4.4, 43.8),     // Espagne, Canaries comprises
         "hu" to Bbox(16.1, 45.7, 22.9, 48.6),
         "sk" to Bbox(16.8, 47.7, 22.6, 49.7),
@@ -29,10 +29,8 @@ object CoverageBounds {
         "hr" to Bbox(13.4, 42.3, 19.5, 46.6),
         "ch" to Bbox(5.9, 45.8, 10.5, 47.9),
         "de" to Bbox(5.8, 47.2, 15.1, 55.1),
-        "fi" to Bbox(19.0, 59.7, 31.6, 70.1),
         "si" to Bbox(13.3, 45.4, 16.7, 46.9),
         "cz" to Bbox(12.0, 48.5, 18.9, 51.1),
-        "gb" to Bbox(-8.7, 49.8, 1.8, 61.0),          // Grande-Bretagne : OS ne couvre pas l'Irlande du Nord
         "pl" to Bbox(14.1, 49.0, 24.2, 54.9),
     )
 

@@ -10,11 +10,15 @@ import com.otakam.app.data.db.ProviderEntity
  * "access blocked" a qui s'y risque. La regle vaut pour tout ce qui va chercher un couloir ou une zone
  * entiere de tuiles : le telechargement hors ligne comme l'envoi a la montre.
  *
- * Le fond Otakam non plus : son hors ligne viendra en zones chiffrees, delivrees par le serveur a qui a le
- * droit et illisibles a la fin de ce droit (TL-16). Une copie en clair survivrait a l'essai.
+ * Sentinel-2 d'EOX non plus : son service public n'autorise le hors ligne qu'avec sa licence payante, et demande
+ * d'eviter les rafales de requetes (FAQ de cloudless.eox.at, lue le 2026-12-14).
+ *
+ * Le fond Otakam non plus : son hors ligne vient en zones chiffrees, decoupees par le serveur dans ses archives
+ * (TL-16), et non tuile par tuile.
  */
 object BulkDownloadPolicy {
     fun forbids(provider: ProviderEntity): Boolean =
         provider.urlTemplate.contains("tile.openstreetmap.org", ignoreCase = true) ||
+            provider.urlTemplate.contains("tiles.maps.eox.at", ignoreCase = true) ||
             provider.id == OtakamBasemap.PROVIDER_ID
 }

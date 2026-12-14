@@ -43,6 +43,11 @@ class ExpertModeUiTest {
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 
+
+    // L'onglet Parcours n'existe que pour un administrateur connecte (cf. SettingsAccess).
+
+    init { app.signInAsAdministrator() }
+
     private fun present(res: Int) =
         compose.onAllNodesWithText(app.getString(res), substring = true).fetchSemanticsNodes().isNotEmpty()
 

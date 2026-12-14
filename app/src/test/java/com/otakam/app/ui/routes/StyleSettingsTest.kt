@@ -21,7 +21,7 @@ class StyleSettingsTest {
     }
 
     @Test fun `changer de fond de plan reconstruit le style`() {
-        assertFalse(sameStyleSettings(base, base.copy(defaultBasemapId = "ign_fr")))
+        assertFalse(sameStyleSettings(base, base.copy(defaultBasemapId = "plan_ign")))
     }
 
     @Test fun `changer le dossier des mbtiles reconstruit le style`() {

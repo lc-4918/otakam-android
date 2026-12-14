@@ -983,41 +983,25 @@
     <string name="profile_error_too_many">Trop de demandes. Réessayez dans une heure.</string>
     <string name="profile_error_signed_out">La session a expiré : reconnectez-vous.</string>
 
-    <!-- Le fond Otakam : apercu, essai de 7 jours, comptes premium (TM-22). -->
-    <string name="otakam_offer_title">Fond Otakam</string>
-    <string name="otakam_offer_text">Le fond de plan d\'Otakam, dessiné pour la randonnée et le vélo : sentiers, pistes, courbes de niveau et relief. France et régions frontalières.</string>
-    <string name="otakam_offer_try">Essayer 7 jours</string>
-    <string name="otakam_offer_trial_note">Gratuit et sans compte, une fois par téléphone. Ensuite, le fond est réservé aux comptes premium.</string>
-    <string name="otakam_offer_trial_used">L\'essai de ce téléphone est terminé. Le fond Otakam est réservé aux comptes premium.</string>
-    <string name="otakam_trial_not_genuine">L\'essai demande l\'application installée depuis le Play Store, sur un téléphone non modifié.</string>
-    <string name="otakam_trial_unavailable">L\'essai ne peut pas démarrer pour le moment. Réessayez plus tard.</string>
-    <string name="otakam_trial_offline">Serveur injoignable. Réessayez une fois connecté.</string>
-    <string name="otakam_trial_failed">L\'essai n\'a pas pu démarrer. Réessayez plus tard.</string>
-    <string name="otakam_caption_premium">Premium</string>
-    <string name="otakam_caption_trial_available">Essai gratuit</string>
-    <string name="otakam_caption_reserved">Premium</string>
-    <string name="profile_basemap">Fond Otakam</string>
+    <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
+    <string name="profile_basemap">Cartes hors ligne</string>
+    <string name="otakam_status_free">Fond Otakam gratuit. Cartes téléchargées : %1$s au total sans compte premium.</string>
+    <string name="offline_quota_left">Il reste %1$s sur %2$s de cartes téléchargées sans compte premium.</string>
+    <string name="offline_quota_exceeded">Trop lourd : il reste %1$s sur %2$s de cartes téléchargées sans compte premium. Réduisez la zone ou supprimez des cartes hors ligne.</string>
     <string name="otakam_status_premium">Compte premium</string>
     <string name="otakam_status_premium_until">Compte premium jusqu\'au %1$s</string>
-    <string name="otakam_status_trial_until">Essai jusqu\'au %1$s</string>
-    <string name="otakam_status_trial_available">Essai de 7 jours disponible : choisissez Otakam dans le gestionnaire de couches.</string>
-    <string name="otakam_status_reserved">Réservé aux comptes premium.</string>
-    <plurals name="otakam_caption_trial_left">
-        <item quantity="one">Essai : %d jour</item>
-        <item quantity="other">Essai : %d jours</item>
-    </plurals>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
     <string name="otakam_zones_title">Fond Otakam hors ligne (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, lisible jusqu\'au %2$s</string>
-    <string name="otakam_zone_locked">%1$s, réservé aux abonnés</string>
+    <string name="otakam_zone_locked">%1$s, à rouvrir en ligne</string>
     <string name="otakam_zone_delete">Effacer</string>
     <string name="otakam_zone_delete_title">Effacer la zone %1$s ?</string>
     <string name="otakam_zone_delete_text">Elle libère %1$s. Pour la retrouver, il faudra la télécharger de nouveau.</string>
     <string name="offline_config_otakam_too_large">Plus de 2 Go</string>
     <string name="offline_config_otakam_estimate_failed">Indisponible</string>
-    <string name="offline_config_otakam_hint">Le fond Otakam se télécharge avec tout son détail, 2 Go au plus par zone. La zone se lit tant que dure l\'essai ou l\'abonnement. Ensuite, elle reste sur le téléphone, verrouillée, jusqu\'à ce que vous l\'effaciez, et se rouvre si vous vous abonnez.</string>
+    <string name="offline_config_otakam_hint">Le fond Otakam se télécharge avec tout son détail, 2 Go au plus par zone. Une zone se lit un mois sans réseau, puis se rouvre dès que le téléphone repasse en ligne.</string>
     <string name="offline_progress_otakam_success">Zone \"%1$s\" téléchargée pour le fond Otakam</string>
-    <string name="offline_progress_otakam_not_entitled">Le fond Otakam hors ligne est réservé aux abonnés.</string>
+    <string name="offline_progress_otakam_not_entitled">Le serveur a refusé le fond Otakam hors ligne. Réessayez plus tard.</string>
     <string name="offline_progress_otakam_too_large">La zone dépasse 2 Go : choisissez-en une plus petite.</string>
     <string name="offline_progress_otakam_offline">Pas de réseau : téléchargement interrompu.</string>
     <string name="offline_progress_otakam_failed">Téléchargement interrompu.</string>

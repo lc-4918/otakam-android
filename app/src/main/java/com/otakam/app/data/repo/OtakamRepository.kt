@@ -37,6 +37,7 @@ import com.otakam.app.routing.Router
 import com.otakam.app.map.FlagStore
 import com.otakam.app.map.flagCodeFor
 import com.otakam.app.map.offline.MbtilesWriter
+import com.otakam.app.map.offline.OfflineQuota
 import com.otakam.app.map.offline.TileHttp
 import com.otakam.app.map.offline.OfflineDownloadResult
 import com.otakam.app.map.offline.OfflineStage
@@ -1085,7 +1086,8 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
                 }
                 is OfflineTileDownloader.Outcome.Success -> {
                     val prov = ProviderEntity(
-                        id = "mb_${System.currentTimeMillis()}",
+                        // Marquee comme telechargee : elle compte dans la limite hors premium (cf. OfflineQuota).
+                        id = "${OfflineQuota.DOWNLOADED_ID_PREFIX}${System.currentTimeMillis()}",
                         name = req.name.ifBlank { base },
                         groupName = "Local",
                         type = "MBTILES",
