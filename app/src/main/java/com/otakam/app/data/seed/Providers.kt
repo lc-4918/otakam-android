@@ -82,7 +82,9 @@ object Providers {
             // poi_travaux prennent le relais en deca, a partir du zoom 9. Demander la seule voie_cyclable,
             // comme le fait l'URL publique de l'AF3V, donnerait donc un fond vide des qu'on zoome.
             // STYLES vide = style par defaut de chaque couche (WMS exige sinon autant d'entrees que LAYERS).
-            ProviderEntity("af3v", "Af3v Voies cyclables", "Overlays", "WMS",
+            // Parmi les cartes Pays, avec le drapeau de la France (choix de Luc, 2026-12-14) : l'AF3V ne couvre que la
+            // France. Elle reste une couche transparente, rangee ici dans l'ordre des pages de cartes.
+            ProviderEntity("af3v", "Af3v Voies cyclables", "Pays", "WMS",
                 "https://sig.af3v.org/index.php/lizmap/service/?repository=rep1&project=veloroutes" +
                     "&LAYERS=voie_cyclable,segment_cyclable,poi_travaux&STYLES=&VERSION=1.3.0" +
                     "&EXCEPTIONS=application/vnd.ogc.se_inimage&FORMAT=image/png&DPI=96&TRANSPARENT=TRUE" +

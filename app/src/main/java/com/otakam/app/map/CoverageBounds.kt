@@ -20,6 +20,7 @@ object CoverageBounds {
     private val BOUNDS = mapOf(
         "plan_ign" to Bbox(-5.2, 41.3, 9.6, 51.1),    // France métropolitaine, Corse comprise
         "ign_ortho" to Bbox(-5.2, 41.3, 9.6, 51.1),   // comme le Plan IGN
+        "af3v" to Bbox(-5.2, 41.3, 9.6, 51.1),        // les voies cyclables de France, comme le Plan IGN
         "ign_es" to Bbox(-18.2, 27.6, 4.4, 43.8),     // Espagne, Canaries comprises
         "hu" to Bbox(16.1, 45.7, 22.9, 48.6),
         "sk" to Bbox(16.8, 47.7, 22.6, 49.7),

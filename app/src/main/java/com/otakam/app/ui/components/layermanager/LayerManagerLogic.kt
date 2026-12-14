@@ -137,10 +137,14 @@ internal fun catalogItems(
  */
 internal val CountryPageOrder = listOf("fr", "es", "be", "ch", "de", "at", "gb", "si", "hr", "cz", "pl", "sk", "hu", "no", "fi")
 
-private val countryOrder = compareBy<LayerItem> { item ->
-    val code = (item as? LayerItem.Provider)?.provider?.let { flagCodeFor(it) }
-    CountryPageOrder.indexOf(code).let { if (it < 0) Int.MAX_VALUE else it }
-}
+private val countryOrder = compareBy<LayerItem>(
+    { item ->
+        val code = (item as? LayerItem.Provider)?.provider?.let { flagCodeFor(it) }
+        CountryPageOrder.indexOf(code).let { if (it < 0) Int.MAX_VALUE else it }
+    },
+    // Dans un meme pays, les fonds avant les couches transparentes (l'AF3V apres les cartes de l'IGN).
+    { item -> (item as? LayerItem.Provider)?.provider?.transparent == true },
+)
 
 /** Ce que dit l'info-bulle d'une carte : sa nature, en une phrase. */
 internal sealed interface MapDescription {

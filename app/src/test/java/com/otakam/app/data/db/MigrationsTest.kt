@@ -1736,6 +1736,19 @@ class MigrationsTest {
         db.close()
     }
 
+    @Test fun `99 vers 100 range l'AF3V livree parmi les cartes Pays, pas une copie a la main`() {
+        val db = freshDb("m99100")
+        basemapsV93(db, "af3v" to 5, "way_cycle" to 4)
+        db.execSQL("UPDATE providers SET groupName = 'Overlays'")
+        db.execSQL("INSERT INTO providers VALUES ('ma_af3v', 'Ma copie', 'Overlays', 'WMS', 'x', NULL, NULL, 0, 19, 256, NULL, 1, 1, 0, 6, NULL, NULL, 30, NULL)")
+        repeat(2) { db.execSQL(MigrationSql.AF3V_IN_COUNTRY_MAPS) }
+        val groups = db.rawQuery("SELECT id, groupName FROM providers ORDER BY id", null).use { cursor ->
+            generateSequence { if (cursor.moveToNext()) cursor.getString(0) to cursor.getString(1) else null }.toList()
+        }
+        assertEquals(listOf("af3v" to "Pays", "ma_af3v" to "Overlays", "way_cycle" to "Overlays"), groups)
+        db.close()
+    }
+
     @Test fun `le semis n a plus de fond a cle personnelle et son composite est sur Otakam`() {
         val seeded = com.otakam.app.data.seed.Providers.defaults()
         assertTrue(seeded.none { it.id in MigrationSql.FREE_BASEMAP_RETIRED_IDS })

@@ -7,6 +7,7 @@ import com.otakam.app.data.db.ProviderEntity
 private val NATIONAL_FLAG_CODES = mapOf(
     "plan_ign" to "fr",
     "ign_ortho" to "fr",
+    "af3v" to "fr",
     "ign_es" to "es",
     "hu" to "hu",
     "sk" to "sk",
