@@ -8,7 +8,7 @@ L'image est en double resolution (BANNER_WIDTH x BANNER_HEIGHT) pour les ecrans 
 l'affiche a la moitie.
 
 Usage (depuis la racine du depot, Pillow requis) :
-    python3 tools/app-icon/mail_banner.py --output ../trailmap/back/src/main/resources/mail/banner.png
+    python3 tools/app-icon/mail_banner.py --output ../otakam-web/back/src/main/resources/mail/banner.png
 """
 import argparse
 import sys
