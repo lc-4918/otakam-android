@@ -16,6 +16,9 @@ import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.MbtilesSortOrder
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.data.db.SettingsDao
+import com.otakam.app.data.admin.AdministeredSettingsDao
+import com.otakam.app.data.admin.MobileAdminSettings
 import com.otakam.app.data.backup.BackupArchive
 import com.otakam.app.data.backup.BackupDir
 import com.otakam.app.data.imp.EmptyLayerException
@@ -100,7 +103,22 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     suspend fun nextCheckedOrder(): Int = (db.providers().maxCheckedOrder() ?: 0) + 1
     val composites = db.composites()
     val basemapFolders = db.basemapFolders()
-    val settings = db.settings()
+    /** Les reglages fixes par l'administration du site, livres avec l'application (cf. MobileAdminSettings). */
+    private val adminSettings by lazy { MobileAdminSettings.load(ctx.assets) }
+
+    /**
+     * Faux : la ligne en base se lit telle quelle. Reserve aux tests qui reglent eux-memes le moteur et
+     * les adresses des services (une adresse locale morte, pour ne jamais toucher le reseau).
+     */
+    internal var adminSettingsApplied = true
+
+    /**
+     * Les reglages, vus a travers ceux de l'administration du site : c'est par ici, et non par
+     * `db.settings()`, que tout le code les lit.
+     */
+    val settings: SettingsDao = AdministeredSettingsDao(db.settings()) {
+        if (adminSettingsApplied) adminSettings else null
+    }
     val pois = db.pois()
     val settingsFlow = settings.flow()
 
@@ -170,10 +188,10 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         lines.map { TrackMath.compute(it, smoothingM = smoothingM, ignoreStops = true, stopSpeed = 0.5) }
 
     /** État courant du réglage de simplification du rendu (défaut activé si les réglages ne sont pas encore lus). */
-    private suspend fun simplifyRender(): Boolean = db.settings().get()?.simplifyRender ?: true
+    private suspend fun simplifyRender(): Boolean = settings.get()?.simplifyRender ?: true
 
     /** Lissage du profil (m), réglage utilisateur (5 m par défaut si non lu). */
-    private suspend fun profileSmoothing(): Double = (db.settings().get()?.profileSmoothingM ?: 5).toDouble()
+    private suspend fun profileSmoothing(): Double = (settings.get()?.profileSmoothingM ?: 5).toDouble()
 
     /**
      * Complète les altitudes que le fichier ne portait pas, quand le réglage l'autorise.
@@ -194,7 +212,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     private suspend fun fillMissingElevation(
         layer: ParsedLayer, onElevation: (Boolean) -> Unit,
     ): ParsedLayer {
-        val s = db.settings().get() ?: return layer
+        val s = settings.get() ?: return layer
         if (!s.fillMissingElevation) return layer
         if (!ElevationFiller.hasHoles(layer.points, layer.lines)) return layer
         onElevation(true)
@@ -217,13 +235,13 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
             db.providers().upsertAll(Providers.defaults())
             db.composites().upsertAll(Composites.defaults())
         }
-        val current = db.settings().get()
+        val current = settings.get()
         if (current == null) {
-            db.settings().upsert(SettingsEntity(customTitle = ctx.getString(R.string.drawer_default_title)))
+            settings.upsert(SettingsEntity(customTitle = ctx.getString(R.string.drawer_default_title)))
         } else if (current.customTitle.trim() in com.otakam.app.ui.routes.DrawerTitle.LegacyDefaults) {
             // L'ancien titre par defaut ("Bibliotheque"), ecrit en base au premier lancement : il n'a jamais
             // ete choisi, il cede la place au nouveau, "Otakam" (cf. DrawerTitle).
-            db.settings().upsert(current.copy(customTitle = ctx.getString(R.string.drawer_default_title)))
+            settings.upsert(current.copy(customTitle = ctx.getString(R.string.drawer_default_title)))
         }
         seedDemoIfNeeded()
         prepareLibraryForSync()
@@ -244,7 +262,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     private suspend fun seedDemoIfNeeded() {
         if (DemoPrefs.seeded(ctx)) return
         DemoPrefs.markSeeded(ctx)
-        val s = db.settings().get() ?: return
+        val s = settings.get() ?: return
         val demo = ctx.getString(R.string.demo_folder_name)
         if (s.demoSeeded || db.folders().all().first().any { it.name == demo }) return
         runCatching { importDemoLayer() }.onFailure { it.printStackTrace() }
@@ -503,7 +521,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
      * service ne repond pas - hors reseau -, l'altitude du GPS reste : un parcours se range toujours.
      */
     private suspend fun smoothRecordedElevation(lines: List<List<TrackPoint>>): List<List<TrackPoint>> {
-        val s = db.settings().get() ?: SettingsEntity()
+        val s = settings.get() ?: SettingsEntity()
         val holes = lines.map { line -> line.map { it.copy(ele = null) } }
         val filled = runCatching {
             ElevationFiller.fill(
@@ -748,7 +766,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     ): List<TrackPoint>? {
         // Les extrémités que TrackEdit.join va effectivement mettre face à face (même règle, même code).
         val (from, to) = TrackEdit.joinPoints(first.orEmpty(), second.orEmpty()) ?: return null
-        val s = db.settings().get()
+        val s = settings.get()
         val engine = RouteEngine.of(s?.routeEngine)
         val base = Router.baseOf(engine, s?.routeUrl(engine))
         val profile = RoutingProfile.of(s?.routingProfile)

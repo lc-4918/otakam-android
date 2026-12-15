@@ -44,21 +44,13 @@ internal object ToggleAccordion {
 /**
  * Qui voit quoi dans les reglages.
  *
- * L'onglet Parcours est reserve au mode expert du compte administrateur. L'onglet Profil se montre a
- * tout compte connecte, administrateur compris (decision du 2026-12-14) : le compte se gere entierement
- * dans l'application, sans passer par le site.
- *
- * **Pas connecte, pas d'onglet Parcours** (decision du 2026-12-14) : ses reglages sont ceux de l'administrateur,
- * et seul un compte administrateur connecte les voit, en mode expert.
+ * L'onglet Profil se montre a tout compte connecte, administrateur compris (decision du 2026-12-14) : le
+ * compte se gere entierement dans l'application, sans passer par le site. L'ancien onglet Parcours,
+ * reserve a l'administrateur, est devenu la rubrique "Application mobile" de l'administration du site.
  */
 internal object SettingsAccess {
 
-    fun isAdmin(account: Account?): Boolean = account?.isAdmin == true
-
     fun profileTabVisible(account: Account?): Boolean = account != null
-
-    fun routesTabVisible(settings: SettingsEntity, isAdmin: Boolean): Boolean =
-        isAdmin && settings.expertMode
 }
 
 /**

@@ -232,7 +232,6 @@
     <!-- Configuració: pestanyes -->
     <string name="settings_title">Configuració</string>
     <string name="settings_tab_general">Sistema</string>
-    <string name="settings_tab_routes">Rutes</string>
     <string name="settings_tab_map">Mapa</string>
 
     <!-- Configuració: Sistema -->
@@ -317,11 +316,6 @@
     <string name="settings_show_gps_button">Mostra el botó de localització GPS</string>
     <string name="settings_enable_route_planner">Mostra el botó del planificador</string>
     <string name="settings_enable_track_measure">Mostra el botó de mesura</string>
-    <string name="settings_section_geocoding_service">Servei de geocodificació</string>
-    <string name="settings_section_poi_osm_service">Punts d\'interès d\'OpenStreetMap</string>
-    <string name="settings_section_routing_service">Servei d\'itineraris</string>
-    <string name="settings_section_route_engine">Motor d\'itineraris</string>
-    <string name="settings_route_engine_hint">Els dos motors responen a les mateixes disciplines i a les mateixes preferències. BRouter segueix millor les vies verdes i els senders.</string>
     <string name="settings_section_default_discipline">Disciplina per defecte</string>
     <string name="settings_enable_geocoding">Activa la cerca de llocs i adreces</string>
     <string name="settings_marker_size">Mida dels marcadors (dp)</string>
@@ -460,19 +454,11 @@
     <string name="map_button_style_flat">Pla</string>
     <string name="map_button_style_relief">Relleu</string>
     <string name="settings_group_application">Aplicació</string>
-    <string name="settings_section_services">Serveis</string>
     <string name="settings_section_profile_calc">Càlcul del perfil</string>
     <string name="settings_section_personalisation">Personalització</string>
     <string name="settings_section_tap_tolerance">Tolerància de toc</string>
     <string name="settings_section_side_menu_open">Obertura del menú lateral</string>
     <string name="settings_providers_subtitle">URL, claus d\'API, nivells de zoom</string>
-    <string name="settings_label_panel_width">Amplada del plafó</string>
-    <string name="settings_label_panel_opacity">Opacitat del plafó</string>
-    <string name="settings_section_layer_manager">Gestor de capes</string>
-    <string name="settings_layer_width_main_short">Principal</string>
-    <string name="settings_layer_width_catalog_short">Mapes</string>
-    <string name="settings_layer_width_main">Amplada de la pàgina principal</string>
-    <string name="settings_layer_width_catalog">Amplada de les pàgines de mapes</string>
     <string name="settings_label_opacity">Opacitat</string>
     <string name="settings_label_smoothing">Suavitzat del perfil</string>
     <string name="settings_label_vertical_scale">Escala vertical</string>
@@ -496,7 +482,6 @@
     <string name="settings_sw_poi">Punts d\'interès</string>
     <string name="settings_sw_poi_sub">Allotjaments, restauració i serveis al llarg del recorregut</string>
     <string name="settings_sw_poi_osm">Completar amb OpenStreetMap</string>
-    <string name="settings_section_poi">Punts d\'interès</string>
     <string name="settings_sw_poi_osm_sub">A França, afegeix els restaurants, bars i serveis que la base turística ignora. Consulta més lenta. Sense efecte a l\'estranger, on OpenStreetMap és l\'única font.</string>
     <string name="poi_layer_title">Punts d\'interès</string>
     <string name="poi_filter_hide_all">Amaga-ho tot</string>
@@ -518,10 +503,6 @@
     <string name="settings_section_elevation_fill">Altimetria absent</string>
     <string name="settings_label_fill_elevation">Completa en importar</string>
     <string name="settings_fill_elevation_hint">Els fitxers sense altitud la reben d\'un model del terreny: IGN a França, OpenTopography a la resta. Una traça només es completa si ho són tots els seus punts.</string>
-    <string name="settings_label_elevation_france">Servei França</string>
-    <string name="settings_label_elevation_world">Servei món</string>
-    <string name="settings_label_elevation_world_key">Clau del servei món</string>
-    <string name="settings_services_hint">Deixeu-ho buit per utilitzar els servidors públics per defecte.</string>
     <string name="content_desc_off_track_alert">Alerta d\'allunyament</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Itinerari en curs</string>
@@ -559,17 +540,6 @@
     <string name="location_stopped_silent">Ja no arriba cap posició al seguiment: el marcador del mapa no està actualitzat.</string>
     <string name="location_stopped_silent_power">L\'estalvi de bateria apaga el GPS quan s\'apaga la pantalla: ja no arriba cap posició al seguiment i el marcador del mapa no està actualitzat.</string>
     <string name="location_stopped_power_settings">Estalvi de bateria</string>
-    <string name="settings_section_route_prefs">Preferències de traçat</string>
-    <string name="settings_label_route_ways">Vies</string>
-    <string name="settings_label_route_hills">Relleu</string>
-    <string name="settings_label_route_surface">Ferm</string>
-    <string name="route_pref_none">Sense preferència</string>
-    <string name="route_ways_roads">Per carretera</string>
-    <string name="route_ways_soft">Vies verdes i camins</string>
-    <string name="route_hills_avoid">Evitar les pujades</string>
-    <string name="route_hills_seek">Acceptar el desnivell</string>
-    <string name="route_surface_paved">Mantenir l\'asfalt</string>
-    <string name="route_surface_rough">Acceptar els camins</string>
     <string name="settings_sw_keep_screen_on">Mantenir la pantalla encesa</string>
     <string name="settings_sw_keep_screen_on_sub">Només durant el seguiment de posició</string>
     <!-- Points d'interet : categories (cf. domain/model/PoiCategory.kt) -->
@@ -838,7 +808,6 @@
     <string name="settings_section_map_dressing">Presentació</string>
     <string name="settings_label_side_menu_access">Accés al menú lateral</string>
     <string name="settings_label_basemap_access">Accés als mapes</string>
-    <string name="settings_line_route_prefs">Preferències del càlcul</string>
     <string name="action_activate">Activa</string>
     <string name="action_deactivate">Desactiva</string>
     <string name="layer_manager_maps_available">Mapes disponibles</string>

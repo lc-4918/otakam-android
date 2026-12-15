@@ -82,133 +82,16 @@ import com.otakam.app.update.UpdateManager
 import kotlinx.coroutines.launch
 
 /**
- * L'onglet Trajets : profil altimetrique, moteurs d'itineraire, points d'interet, mises a jour.
+ * Les reglages du profil, de l'altimetrie manquante et des mises a jour, poses dans l'onglet "Carte" et
+ * l'onglet "Systeme".
+ *
+ * L'ancien onglet "Parcours" (preferences de trace, moteur d'itineraire, services, gestionnaire de
+ * couches) a quitte l'application : ses reglages sont fixes par l'administration du site, rubrique
+ * "Application mobile" (cf. MobileAdminSettings).
  *
  * Les libelles des enumerations de trace - discipline, voie, relief, revetement - sont ici et non dans le
  * domaine : ce sont des textes d'interface, traduits, et le domaine ne connait pas les ressources.
  */
-
-/**
- * Onglet "Itineraires" : comment le calcul se fait, non ce qui s'affiche.
- *
- * Discipline et preferences de trace en tete, moteur et services en queue : les premieres se rouvrent a
- * chaque sortie, les seconds se reglent une fois pour toutes et se laissent oublier. Le geocodage figure
- * parmi les services bien qu'il ne soit pas du calcul d'itineraire : chercher un lieu est le premier geste
- * de la planification, et les deux URL se reglent ensemble. Les interrupteurs qui montrent leurs boutons
- * sur la carte, eux, restent dans l'onglet "Carte".
- */
-/**
- * Onglet "Parcours" : comment le calcul d'itineraire se fait - preferences de trace, coloration, moteur et
- * services -, puis l'opacite et les largeurs du gestionnaire de couches. Tout y est reglage expert : la
- * discipline par defaut et l'itineraire hors ligne sont passes sous l'interrupteur du calcul d'itineraire
- * (onglet Carte), le profil dans sa rubrique de l'onglet Carte. Hors mode expert, l'onglet n'est donc pas
- * montre (cf. SettingsScreen).
- */
-@Composable internal fun RoutesTab(cur: SettingsEntity, vm: SettingsViewModel) {
-    /*
-     * Ce que le calcul doit privilégier - et qu'il ignorait jusqu'ici, d'où cette rubrique : sans elle, un
-     * VTC part sur la départementale quand la voie verte longe la même vallée.
-     *
-     * Discipline par discipline, et non un réglage unique : on ne demande pas la même chose à un vélo de
-     * route qu'à un VTT, et la mesure l'a confirmé - accepter les chemins fait gagner au VTT, et fait
-     * perdre au vélo de route, qu'un long détour éloigne alors des voies vertes qu'il aurait prises.
-     *
-     * La discipline réglée ici n'est PAS celle du dessus : celle du dessus est le défaut du planificateur,
-     * celle-ci désigne le jeu de préférences qu'on modifie. On peut donc régler le VTT sans rouler en VTT.
-     * Elle s'ouvre néanmoins sur la discipline par défaut, la plus probable, et la suit si on la change.
-     */
-    // Une ligne a accordeon et non plus une rubrique : on la deplie pour une discipline, on la replie.
-    if (cur.expertMode) {
-        Spacer(Modifier.height(14.dp))
-        var tuned by remember(cur.routingProfile) { mutableStateOf(RoutingProfile.of(cur.routingProfile)) }
-        SettingsCard {
-            AccordionLine(stringResource(R.string.settings_line_route_prefs)) {
-                RoutingProfilePicker(tuned) { tuned = it }
-                RowDivider()
-                val prefs = cur.routePrefs(tuned)
-                PickRow(stringResource(R.string.settings_label_route_ways), prefs.ways,
-                    WayPref.entries, optionLabel = { wayPrefLabel(it) }) {
-                    vm.save(cur.withRoutePrefs(tuned, prefs.copy(ways = it)))
-                }
-                RowDivider()
-                PickRow(stringResource(R.string.settings_label_route_hills), prefs.hills,
-                    HillPref.entries, optionLabel = { hillPrefLabel(it) }) {
-                    vm.save(cur.withRoutePrefs(tuned, prefs.copy(hills = it)))
-                }
-                RowDivider()
-                PickRow(stringResource(R.string.settings_label_route_surface), prefs.surface,
-                    SurfacePref.entries, optionLabel = { surfacePrefLabel(it) }) {
-                    vm.save(cur.withRoutePrefs(tuned, prefs.copy(surface = it)))
-                }
-                // Les cinq disciplines ensemble : une preference retouchee pour l'une se retrouve
-                // rarement seule, et l'on revient au point de depart d'un seul geste.
-                CardAction(stringResource(R.string.action_reset_defaults)) {
-                    vm.save(cur.withDefaultRoutePrefs())
-                }
-            }
-        }
-    }
-
-    // La coloration par pente de l'itineraire est passee sous le calcul d'itineraire, onglet Carte.
-
-    /*
-     * Moteur d'itineraire et services techniques, en fin de liste : ce sont des reglages qu'on pose une
-     * fois puis qu'on oublie, a la difference de la discipline et des preferences de trace, ajustees a
-     * chaque sortie. Le moteur juste avant les services, puisque c'est lui qui decide QUELLE des deux
-     * adresses en dessous est la sienne.
-     */
-    if (cur.expertMode) {
-        SectionTitle(
-            stringResource(R.string.settings_section_route_engine),
-            info = stringResource(R.string.settings_route_engine_hint),
-        )
-        SettingsCard {
-            SegChips(RouteEngine.entries.map { it.key to routeEngineLabel(it) }, cur.routeEngine) {
-                vm.save(cur.copy(routeEngine = it))
-            }
-        }
-    }
-
-    if (cur.expertMode) {
-        SectionTitle(
-            stringResource(R.string.settings_section_services),
-            info = stringResource(R.string.settings_services_hint),
-        )
-        SettingsCard {
-            FieldRow(stringResource(R.string.settings_section_geocoding_service)) {
-                SettingsTextField(cur.geocodingUrl, Photon.DEFAULT_URL) { vm.save(cur.copy(geocodingUrl = it.trim())) }
-            }
-            RowDivider()
-            /*
-             * L'instance Overpass, aupres du geocodeur et du moteur d'itineraire : c'est le troisieme service
-             * tiers que l'application interroge, et le seul qui n'etait pas reglable.
-             *
-             * Ce n'est pas un raffinement : releve sur cinq tentatives identiques, l'instance publique a rendu
-             * deux 504 et trois reponses, entre 1,6 et 9,3 s. Une instance de repli est la seule parade a la
-             * disposition de l'utilisateur quand celle-ci sature.
-             */
-            if (cur.poiEnabled) {
-                FieldRow(stringResource(R.string.settings_section_poi_osm_service)) {
-                    SettingsTextField(cur.poiOsmUrl, Overpass.DEFAULT_URL) {
-                        vm.save(cur.copy(poiOsmUrl = it.trim()))
-                    }
-                }
-                RowDivider()
-            }
-            FieldRow(stringResource(R.string.settings_section_routing_service)) {
-                // Le champ ENTIER suit le moteur retenu, valeur et gabarit : chaque moteur garde son adresse,
-                // si bien que basculer pour comparer ne fait pas perdre celle de l'autre - et qu'on n'envoie
-                // jamais la requete d'un moteur au serveur du voisin, faute qui echouerait en silence.
-                val moteur = RouteEngine.of(cur.routeEngine)
-                SettingsTextField(cur.routeUrl(moteur), Router.defaultUrlOf(moteur)) {
-                    vm.save(cur.withRouteUrl(moteur, it.trim()))
-                }
-            }
-        }
-    }
-    // L'opacite et les largeurs du gestionnaire de couches, sorties de l'en-tete du panneau.
-    if (cur.expertMode) LayerManagerSettingsGroup(cur, vm)
-}
 
 /**
  * Reglages d'apparence du profil altimetrique, communs au profil d'une trace et a celui d'un itineraire
@@ -343,36 +226,14 @@ import kotlinx.coroutines.launch
             }
         }
         RowDivider()
-        // L'altimetrie manquante, completee a l'import : la matiere du profil, venue de l'onglet Trajets. Les
-        // adresses des services ne s'ouvrent qu'une fois le completement demande.
+        // L'altimetrie manquante, completee a l'import : la matiere du profil, venue de l'onglet Trajets.
         AccordionLine(stringResource(R.string.settings_section_elevation_fill)) {
             SwitchLine(
                 stringResource(R.string.settings_label_fill_elevation), cur.fillMissingElevation,
                 info = stringResource(R.string.settings_fill_elevation_hint),
             ) { vm.save(cur.copy(fillMissingElevation = it)) }
-            // Les adresses des services : mode expert seulement. Le completement se demande d'un interrupteur,
-            // et ses serveurs par defaut conviennent a qui ne les a jamais regardes.
-            if (cur.fillMissingElevation) {
-                RowDivider()
-                FieldRow(stringResource(R.string.settings_label_elevation_france)) {
-                    SettingsTextField(cur.elevationIgnUrl, IgnElevation.DEFAULT_URL) {
-                        vm.save(cur.copy(elevationIgnUrl = it.trim()))
-                    }
-                }
-                RowDivider()
-                FieldRow(stringResource(R.string.settings_label_elevation_world)) {
-                    SettingsTextField(cur.elevationWorldUrl, OpenTopo.DEFAULT_URL) {
-                        vm.save(cur.copy(elevationWorldUrl = it.trim()))
-                    }
-                }
-                RowDivider()
-                FieldRow(stringResource(R.string.settings_label_elevation_world_key)) {
-                    SettingsTextField(cur.elevationWorldKey, OpenTopo.DEFAULT_KEY) {
-                        vm.save(cur.copy(elevationWorldKey = it.trim()))
-                    }
-                }
-                Hint(stringResource(R.string.settings_services_hint))
-            }
+            // Les adresses des services altimetriques ne se reglent plus ici : elles sont fixees par
+            // l'administration du site (cf. MobileAdminSettings).
         }
     }
 }
@@ -507,12 +368,6 @@ internal fun DisciplineMenu(
     }
 }
 
-/** Nom du moteur d'itinéraire. Pas de chaîne traduite : ce sont deux noms propres. */
-@Composable private fun routeEngineLabel(e: RouteEngine): String = when (e) {
-    RouteEngine.VALHALLA -> "Valhalla"
-    RouteEngine.BROUTER -> "BRouter"
-}
-
 /** Libellé traduit d'une discipline d'itinéraire. */
 @Composable fun routingProfileLabel(p: RoutingProfile): String = stringResource(
     when (p) {
@@ -521,37 +376,6 @@ internal fun DisciplineMenu(
         RoutingProfile.HYBRID_BIKE -> R.string.profile_hybrid_bike
         RoutingProfile.MOUNTAIN_BIKE -> R.string.profile_mtb
         RoutingProfile.FOOT -> R.string.profile_foot
-    }
-)
-
-/**
- * Libellés des trois préférences de tracé, en mots de sortie et non en options de moteur.
- *
- * La position centrale des trois porte le MÊME libellé, "Sans préférence", parce qu'elle fait la même
- * chose : ne rien demander au service (cf. Valhalla.costingOptionsOf). Trois formulations différentes
- * laisseraient croire à trois comportements.
- */
-@Composable private fun wayPrefLabel(p: WayPref): String = stringResource(
-    when (p) {
-        WayPref.ROADS -> R.string.route_ways_roads
-        WayPref.BALANCED -> R.string.route_pref_none
-        WayPref.SOFT -> R.string.route_ways_soft
-    }
-)
-
-@Composable private fun hillPrefLabel(p: HillPref): String = stringResource(
-    when (p) {
-        HillPref.AVOID -> R.string.route_hills_avoid
-        HillPref.BALANCED -> R.string.route_pref_none
-        HillPref.SEEK -> R.string.route_hills_seek
-    }
-)
-
-@Composable private fun surfacePrefLabel(p: SurfacePref): String = stringResource(
-    when (p) {
-        SurfacePref.PAVED -> R.string.route_surface_paved
-        SurfacePref.BALANCED -> R.string.route_pref_none
-        SurfacePref.ROUGH -> R.string.route_surface_rough
     }
 )
 

@@ -232,7 +232,6 @@
     <!-- Einstellungen: Tabs -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_tab_general">System</string>
-    <string name="settings_tab_routes">Routen</string>
     <string name="settings_tab_map">Karte</string>
 
     <!-- Einstellungen: System -->
@@ -317,11 +316,6 @@
     <string name="settings_show_gps_button">GPS-Standort-Button anzeigen</string>
     <string name="settings_enable_route_planner">Planer-Schaltfläche anzeigen</string>
     <string name="settings_enable_track_measure">Mess-Schaltfläche anzeigen</string>
-    <string name="settings_section_geocoding_service">Geokodierungsdienst</string>
-    <string name="settings_section_poi_osm_service">OpenStreetMap-Points-of-Interest</string>
-    <string name="settings_section_routing_service">Routing-Dienst</string>
-    <string name="settings_section_route_engine">Routing-Engine</string>
-    <string name="settings_route_engine_hint">Beide Engines beantworten dieselben Sportarten und dieselben Einstellungen. BRouter folgt Radwegen und Wanderpfaden besser.</string>
     <string name="settings_section_default_discipline">Standarddisziplin</string>
     <string name="settings_enable_geocoding">Orts- und Adresssuche aktivieren</string>
     <string name="settings_marker_size">Markierungsgröße (dp)</string>
@@ -460,19 +454,11 @@
     <string name="map_button_style_flat">Flach</string>
     <string name="map_button_style_relief">Relief</string>
     <string name="settings_group_application">Anwendung</string>
-    <string name="settings_section_services">Dienste</string>
     <string name="settings_section_profile_calc">Profilberechnung</string>
     <string name="settings_section_personalisation">Personalisierung</string>
     <string name="settings_section_tap_tolerance">Tipp-Toleranz</string>
     <string name="settings_section_side_menu_open">Öffnen des Seitenmenüs</string>
     <string name="settings_providers_subtitle">URLs, API-Schlüssel, Zoomstufen</string>
-    <string name="settings_label_panel_width">Breite des Panels</string>
-    <string name="settings_label_panel_opacity">Deckkraft des Panels</string>
-    <string name="settings_section_layer_manager">Ebenenverwaltung</string>
-    <string name="settings_layer_width_main_short">Hauptseite</string>
-    <string name="settings_layer_width_catalog_short">Karten</string>
-    <string name="settings_layer_width_main">Breite der Hauptseite</string>
-    <string name="settings_layer_width_catalog">Breite der Kartenseiten</string>
     <string name="settings_label_opacity">Deckkraft</string>
     <string name="settings_label_smoothing">Profilglättung</string>
     <string name="settings_label_vertical_scale">Vertikale Skala</string>
@@ -496,7 +482,6 @@
     <string name="settings_sw_poi">Sehenswürdigkeiten</string>
     <string name="settings_sw_poi_sub">Unterkunft, Gastronomie und Service entlang der Strecke</string>
     <string name="settings_sw_poi_osm">Mit OpenStreetMap ergänzen</string>
-    <string name="settings_section_poi">Sehenswürdigkeiten</string>
     <string name="settings_sw_poi_osm_sub">Ergänzt in Frankreich Restaurants, Bars und Services, die die Tourismusdatenbank nicht kennt. Langsamere Abfrage. Ohne Wirkung im Ausland, wo OpenStreetMap die einzige Quelle ist.</string>
     <string name="poi_layer_title">Sehenswürdigkeiten</string>
     <string name="poi_filter_hide_all">Alle ausblenden</string>
@@ -518,10 +503,6 @@
     <string name="settings_section_elevation_fill">Fehlende Höhen</string>
     <string name="settings_label_fill_elevation">Beim Import ergänzen</string>
     <string name="settings_fill_elevation_hint">Dateien ohne Höhe erhalten sie aus einem Geländemodell: IGN in Frankreich, OpenTopography sonst. Eine Spur wird nur ergänzt, wenn alle ihre Punkte es werden.</string>
-    <string name="settings_label_elevation_france">Dienst Frankreich</string>
-    <string name="settings_label_elevation_world">Dienst weltweit</string>
-    <string name="settings_label_elevation_world_key">Schlüssel weltweiter Dienst</string>
-    <string name="settings_services_hint">Leer lassen, um die öffentlichen Standardserver zu verwenden.</string>
     <string name="content_desc_off_track_alert">Abweichungsalarm</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Laufende Route</string>
@@ -559,17 +540,6 @@
     <string name="location_stopped_silent">Es erreicht keine Position mehr die Verfolgung: die Markierung auf der Karte ist nicht mehr aktuell.</string>
     <string name="location_stopped_silent_power">Der Energiesparmodus schaltet das GPS ab, sobald der Bildschirm ausgeht: es erreicht keine Position mehr die Verfolgung, und die Markierung auf der Karte ist nicht mehr aktuell.</string>
     <string name="location_stopped_power_settings">Energiesparmodus</string>
-    <string name="settings_section_route_prefs">Routenvorlieben</string>
-    <string name="settings_label_route_ways">Wege</string>
-    <string name="settings_label_route_hills">Gelände</string>
-    <string name="settings_label_route_surface">Belag</string>
-    <string name="route_pref_none">Keine Vorliebe</string>
-    <string name="route_ways_roads">Über Straßen</string>
-    <string name="route_ways_soft">Radwege und Pfade</string>
-    <string name="route_hills_avoid">Steigungen meiden</string>
-    <string name="route_hills_seek">Steigungen annehmen</string>
-    <string name="route_surface_paved">Auf Asphalt bleiben</string>
-    <string name="route_surface_rough">Unbefestigtes annehmen</string>
     <string name="settings_sw_keep_screen_on">Bildschirm eingeschaltet lassen</string>
     <string name="settings_sw_keep_screen_on_sub">Nur während der Positionsverfolgung</string>
     <!-- Points d'interet : categories (cf. domain/model/PoiCategory.kt) -->
@@ -838,7 +808,6 @@
     <string name="settings_section_map_dressing">Darstellung</string>
     <string name="settings_label_side_menu_access">Zugang zum Seitenmenü</string>
     <string name="settings_label_basemap_access">Zugang zu den Karten</string>
-    <string name="settings_line_route_prefs">Routing-Präferenzen</string>
     <string name="action_activate">Aktivieren</string>
     <string name="action_deactivate">Deaktivieren</string>
     <string name="layer_manager_maps_available">Verfügbare Karten</string>

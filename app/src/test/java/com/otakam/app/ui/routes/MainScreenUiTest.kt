@@ -124,6 +124,9 @@ class MainScreenUiTest {
      * aucune requete ne sort de la machine.
      */
     private fun reglages(bloc: (SettingsEntity) -> SettingsEntity = { it }) = runBlocking {
+        // Le moteur et les services se reglent ici sur une adresse locale morte : la ligne en base doit
+        // donc se lire telle quelle, sans les reglages de l'administration (cf. MobileAdminSettings).
+        app.repository.adminSettingsApplied = false
         app.repository.ensureSeed()
         val actuels = app.repository.settings.get() ?: SettingsEntity()
         app.repository.settings.upsert(bloc(actuels).copy(geocodingUrl = "http://127.0.0.1:1"))

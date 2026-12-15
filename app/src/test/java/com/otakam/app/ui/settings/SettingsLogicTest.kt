@@ -51,34 +51,17 @@ class SettingsLogicTest {
         assertFalse(ToggleAccordion.State(enabled = false, open = true).expanded)
     }
 
-    // ---------- Onglet Parcours ----------
+    // ---------- Onglet Profil ----------
 
-    @Test fun `l'onglet Parcours demande le mode expert et le compte administrateur`() {
-        val expert = SettingsEntity(expertMode = true)
-        val simple = SettingsEntity(expertMode = false)
-        assertTrue(SettingsAccess.routesTabVisible(expert, isAdmin = true))
-        assertFalse(SettingsAccess.routesTabVisible(expert, isAdmin = false))
-        assertFalse(SettingsAccess.routesTabVisible(simple, isAdmin = true))
-    }
-
-    @Test fun `not signed in, neither Profile nor Routes, even in expert mode`() {
-        assertFalse(SettingsAccess.isAdmin(null))
+    @Test fun `not signed in, no Profile tab`() {
         assertFalse(SettingsAccess.profileTabVisible(null))
-        assertFalse(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(null)))
     }
 
-    @Test fun `an ordinary account sees Profile and never Routes`() {
+    @Test fun `any signed in account sees Profile, administrator included`() {
         val user = Account(7, "jeanne", "jeanne@example.org", role = "USER")
-        assertFalse(SettingsAccess.isAdmin(user))
-        assertTrue(SettingsAccess.profileTabVisible(user))
-        assertFalse(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(user)))
-    }
-
-    @Test fun `the administrator sees Profile, and Routes in expert mode`() {
         val admin = Account(1, "admin", "admin@otakam.com", role = "ADMIN")
-        assertTrue(SettingsAccess.isAdmin(admin))
+        assertTrue(SettingsAccess.profileTabVisible(user))
         assertTrue(SettingsAccess.profileTabVisible(admin))
-        assertTrue(SettingsAccess.routesTabVisible(SettingsEntity(expertMode = true), SettingsAccess.isAdmin(admin)))
     }
 
     // ---------- Placement d'une bulle ----------

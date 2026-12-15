@@ -145,8 +145,8 @@ class LayerManagerPanelUiTest {
         panel()
         openCatalog()
         listOf(LayerManagerTags.Back, LayerManagerTags.ViewToggle, LayerManagerTags.TabRow).forEach { assertTrue(it, exists(it)) }
-        // L'opacite et la largeur se reglent dans l'onglet Parcours des reglages, plus dans l'en-tete.
-        listOf(string(R.string.settings_label_panel_opacity), string(R.string.settings_label_panel_width)).forEach {
+        // L'opacite et la largeur sont fixees par l'administration du site, plus dans l'en-tete.
+        listOf("Opacité du panneau", "Largeur du panneau").forEach {
             assertTrue(it, compose.onAllNodesWithContentDescription(it).fetchSemanticsNodes().isEmpty())
         }
         listOf(LayerManagerTags.Relief, LayerManagerTags.Add).forEach { assertFalse(it, exists(it)) }

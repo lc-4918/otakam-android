@@ -39,7 +39,7 @@ class TrackDisplaySettingsUiTest {
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 
 
-    // L'onglet Parcours n'existe que pour un administrateur connecte (cf. SettingsAccess).
+    // Connecte en administrateur : le compte qui voit le plus d'onglets (Carte, Profil, Systeme).
 
     init { app.signInAsAdministrator() }
 
@@ -118,16 +118,5 @@ class TrackDisplaySettingsUiTest {
         compose.onNode(hasTestTag("info_tip") and hasContentDescription(info)).performClick()
         compose.waitForIdle()
         assertTrue(present(info))
-    }
-
-    /** L'onglet Parcours finit par les services : l'altimetrie et les points d'interet sont partis dans l'onglet Carte. */
-    @Test fun `l'onglet Parcours finit par les services`() {
-        ouvrir(expert = true)
-        compose.onNodeWithText(app.getString(R.string.settings_tab_routes)).performClick()
-        compose.waitForIdle()
-        fun absent(res: Int) = compose.onAllNodesWithText(app.getString(res)).fetchSemanticsNodes().isEmpty()
-        assertFalse(absent(R.string.settings_section_services))
-        assertTrue("plus d'altimetrie ici", absent(R.string.settings_section_elevation_fill))
-        assertTrue("plus de points d'interet ici", absent(R.string.settings_section_poi))
     }
 }

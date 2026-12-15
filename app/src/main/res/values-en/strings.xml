@@ -232,7 +232,6 @@
     <!-- Settings: tabs -->
     <string name="settings_title">Settings</string>
     <string name="settings_tab_general">System</string>
-    <string name="settings_tab_routes">Routes</string>
     <string name="settings_tab_map">Map</string>
 
     <!-- Settings: System -->
@@ -317,11 +316,6 @@
     <string name="settings_show_gps_button">Show GPS location button</string>
     <string name="settings_enable_route_planner">Show planner button</string>
     <string name="settings_enable_track_measure">Show measure button</string>
-    <string name="settings_section_geocoding_service">Geocoding service</string>
-    <string name="settings_section_poi_osm_service">OpenStreetMap points of interest</string>
-    <string name="settings_section_routing_service">Routing service</string>
-    <string name="settings_section_route_engine">Routing engine</string>
-    <string name="settings_route_engine_hint">Both engines answer the same activities and the same preferences. BRouter follows greenways and hiking paths more closely.</string>
     <string name="settings_section_default_discipline">Default discipline</string>
     <string name="settings_enable_geocoding">Enable place and address search</string>
     <string name="settings_marker_size">Marker size (dp)</string>
@@ -460,19 +454,11 @@
     <string name="map_button_style_flat">Flat</string>
     <string name="map_button_style_relief">Raised</string>
     <string name="settings_group_application">Application</string>
-    <string name="settings_section_services">Services</string>
     <string name="settings_section_profile_calc">Profile computation</string>
     <string name="settings_section_personalisation">Personalisation</string>
     <string name="settings_section_tap_tolerance">Tap tolerance</string>
     <string name="settings_section_side_menu_open">Opening the side menu</string>
     <string name="settings_providers_subtitle">URLs, API keys, zoom levels</string>
-    <string name="settings_label_panel_width">Panel width</string>
-    <string name="settings_label_panel_opacity">Panel opacity</string>
-    <string name="settings_section_layer_manager">Layer manager</string>
-    <string name="settings_layer_width_main_short">Main</string>
-    <string name="settings_layer_width_catalog_short">Maps</string>
-    <string name="settings_layer_width_main">Main page width</string>
-    <string name="settings_layer_width_catalog">Map pages width</string>
     <string name="settings_label_opacity">Opacity</string>
     <string name="settings_label_smoothing">Profile smoothing</string>
     <string name="settings_label_vertical_scale">Vertical scale</string>
@@ -496,7 +482,6 @@
     <string name="settings_sw_poi">Points of interest</string>
     <string name="settings_sw_poi_sub">Lodging, food, services along the way</string>
     <string name="settings_sw_poi_osm">Complete with OpenStreetMap</string>
-    <string name="settings_section_poi">Points of interest</string>
     <string name="settings_sw_poi_osm_sub">In France, adds the restaurants, bars and services the tourism database ignores. Slower request. No effect abroad, where OpenStreetMap is the only source.</string>
     <string name="poi_layer_title">Points of interest</string>
     <string name="poi_filter_hide_all">Hide all</string>
@@ -518,10 +503,6 @@
     <string name="settings_section_elevation_fill">Missing elevation</string>
     <string name="settings_label_fill_elevation">Fill in on import</string>
     <string name="settings_fill_elevation_hint">Files without elevation get it from a terrain model: IGN in France, OpenTopography elsewhere. A track is only filled in if every one of its points is.</string>
-    <string name="settings_label_elevation_france">France service</string>
-    <string name="settings_label_elevation_world">World service</string>
-    <string name="settings_label_elevation_world_key">World service key</string>
-    <string name="settings_services_hint">Leave empty to use the default public servers.</string>
     <string name="content_desc_off_track_alert">Off-track alert</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Route in progress</string>
@@ -559,17 +540,6 @@
     <string name="location_stopped_silent">No location is reaching tracking any more: the marker on the map is out of date.</string>
     <string name="location_stopped_silent_power">Battery saver turns the GPS off when the screen goes off: no location reaches tracking any more, and the marker on the map is out of date.</string>
     <string name="location_stopped_power_settings">Battery saver</string>
-    <string name="settings_section_route_prefs">Route preferences</string>
-    <string name="settings_label_route_ways">Ways</string>
-    <string name="settings_label_route_hills">Terrain</string>
-    <string name="settings_label_route_surface">Surface</string>
-    <string name="route_pref_none">No preference</string>
-    <string name="route_ways_roads">Along roads</string>
-    <string name="route_ways_soft">Greenways and paths</string>
-    <string name="route_hills_avoid">Avoid climbs</string>
-    <string name="route_hills_seek">Accept climbs</string>
-    <string name="route_surface_paved">Stay on paved</string>
-    <string name="route_surface_rough">Accept unpaved</string>
     <string name="settings_sw_keep_screen_on">Keep the screen on</string>
     <string name="settings_sw_keep_screen_on_sub">While location is being tracked only</string>
     <!-- Points d'interet : categories (cf. domain/model/PoiCategory.kt) -->
@@ -838,7 +808,6 @@
     <string name="settings_section_map_dressing">Presentation</string>
     <string name="settings_label_side_menu_access">Side menu access</string>
     <string name="settings_label_basemap_access">Map access</string>
-    <string name="settings_line_route_prefs">Routing preferences</string>
     <string name="action_activate">Enable</string>
     <string name="action_deactivate">Disable</string>
     <string name="layer_manager_maps_available">Available maps</string>

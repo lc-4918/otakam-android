@@ -1,0 +1,24 @@
+{
+  "routeEngine": "brouter",
+  "routePreferences": {
+    "road": { "ways": "soft", "hills": "balanced", "surface": "paved" },
+    "gravel": { "ways": "soft", "hills": "seek", "surface": "rough" },
+    "hybrid": { "ways": "soft", "hills": "balanced", "surface": "rough" },
+    "mtb": { "ways": "soft", "hills": "seek", "surface": "rough" },
+    "foot": { "ways": "soft", "hills": "seek", "surface": "rough" }
+  },
+  "services": {
+    "geocodingUrl": "",
+    "poiOsmUrl": "",
+    "valhallaUrl": "",
+    "brouterUrl": "",
+    "elevationFranceUrl": "",
+    "elevationWorldUrl": "",
+    "elevationWorldKey": ""
+  },
+  "layerManager": {
+    "opacityPct": 100,
+    "mainWidthPct": 50,
+    "catalogWidthPct": 74
+  }
+}

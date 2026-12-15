@@ -47,7 +47,7 @@ class SettingsRedesignUiTest {
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 
 
-    // L'onglet Parcours n'existe que pour un administrateur connecte (cf. SettingsAccess).
+    // Connecte en administrateur : le compte qui voit le plus d'onglets (Carte, Profil, Systeme).
 
     init { app.signInAsAdministrator() }
 
@@ -307,24 +307,6 @@ class SettingsRedesignUiTest {
         compose.onNodeWithTag("map_buttons_size").performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("map_buttons_size_bubble").fetchSemanticsNodes().isNotEmpty()
-        }
-    }
-
-    // ---------- Onglet Parcours ----------
-
-    @Test fun `les preferences du calcul se deplient et se reinitialisent`() {
-        open {
-            it.copy(expertMode = true, routePrefsRoad = "roads,avoid,paved", routePrefsMtb = "roads,avoid,paved")
-        }
-        tab(R.string.settings_tab_routes)
-        assertFalse(present(R.string.settings_section_route_prefs))
-        val line = app.getString(R.string.settings_line_route_prefs)
-        compose.onNodeWithText(line).performClick()
-        compose.waitUntil(5_000) { present(R.string.settings_label_route_ways) }
-        compose.onNodeWithText(app.getString(R.string.action_reset_defaults)).performScrollTo().performClick()
-        val defaults = SettingsEntity()
-        compose.waitUntil(5_000) {
-            settings().routePrefsRoad == defaults.routePrefsRoad && settings().routePrefsMtb == defaults.routePrefsMtb
         }
     }
 }

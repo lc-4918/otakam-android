@@ -232,7 +232,6 @@
     <!-- Ezarpenak: fitxak -->
     <string name="settings_title">Ezarpenak</string>
     <string name="settings_tab_general">Sistema</string>
-    <string name="settings_tab_routes">Ibilbideak</string>
     <string name="settings_tab_map">Mapa</string>
 
     <!-- Ezarpenak: Sistema -->
@@ -317,11 +316,6 @@
     <string name="settings_show_gps_button">Erakutsi GPS kokapen-botoia</string>
     <string name="settings_enable_route_planner">Erakutsi planifikatzailearen botoia</string>
     <string name="settings_enable_track_measure">Erakutsi neurtzeko botoia</string>
-    <string name="settings_section_geocoding_service">Geokodetze-zerbitzua</string>
-    <string name="settings_section_poi_osm_service">OpenStreetMap intereseko puntuak</string>
-    <string name="settings_section_routing_service">Ibilbide-zerbitzua</string>
-    <string name="settings_section_route_engine">Ibilbide-motorra</string>
-    <string name="settings_route_engine_hint">Bi motorrek diziplina eta lehentasun berberei erantzuten diete. BRouter-ek bidegorriak eta mendi-bideak hobeto jarraitzen ditu.</string>
     <string name="settings_section_default_discipline">Diziplina lehenetsia</string>
     <string name="settings_enable_geocoding">Gaitu leku eta helbideen bilaketa</string>
     <string name="settings_marker_size">Markatzaileen tamaina (dp)</string>
@@ -460,19 +454,11 @@
     <string name="map_button_style_flat">Laua</string>
     <string name="map_button_style_relief">Erliebea</string>
     <string name="settings_group_application">Aplikazioa</string>
-    <string name="settings_section_services">Zerbitzuak</string>
     <string name="settings_section_profile_calc">Profilaren kalkulua</string>
     <string name="settings_section_personalisation">Pertsonalizazioa</string>
     <string name="settings_section_tap_tolerance">Ukitze-tolerantzia</string>
     <string name="settings_section_side_menu_open">Alboko menua irekitzea</string>
     <string name="settings_providers_subtitle">URLak, API gakoak, zoom mailak</string>
-    <string name="settings_label_panel_width">Panelaren zabalera</string>
-    <string name="settings_label_panel_opacity">Panelaren opakutasuna</string>
-    <string name="settings_section_layer_manager">Geruza-kudeatzailea</string>
-    <string name="settings_layer_width_main_short">Nagusia</string>
-    <string name="settings_layer_width_catalog_short">Mapak</string>
-    <string name="settings_layer_width_main">Orri nagusiaren zabalera</string>
-    <string name="settings_layer_width_catalog">Mapa-orrien zabalera</string>
     <string name="settings_label_opacity">Opakutasuna</string>
     <string name="settings_label_smoothing">Profilaren leuntzea</string>
     <string name="settings_label_vertical_scale">Eskala bertikala</string>
@@ -496,7 +482,6 @@
     <string name="settings_sw_poi">Interesguneak</string>
     <string name="settings_sw_poi_sub">Ostatuak, jatetxeak eta zerbitzuak ibilbidean zehar</string>
     <string name="settings_sw_poi_osm">OpenStreetMap-ekin osatu</string>
-    <string name="settings_section_poi">Intereseko puntuak</string>
     <string name="settings_sw_poi_osm_sub">Frantzian, turismo datu-baseak ezagutzen ez dituen jatetxeak, tabernak eta zerbitzuak gehitzen ditu. Kontsulta motelagoa. Eraginik gabe atzerrian, non OpenStreetMap iturri bakarra den.</string>
     <string name="poi_layer_title">Interesguneak</string>
     <string name="poi_filter_hide_all">Ezkutatu dena</string>
@@ -518,10 +503,6 @@
     <string name="settings_section_elevation_fill">Altimetria falta da</string>
     <string name="settings_label_fill_elevation">Osatu inportatzean</string>
     <string name="settings_fill_elevation_hint">Altuerarik gabeko fitxategiek lur-eredu batetik jasotzen dute: IGN Frantzian, OpenTopography gainerakoan. Ibilbide bat bere puntu guztiak osatzen badira soilik osatzen da.</string>
-    <string name="settings_label_elevation_france">Frantziako zerbitzua</string>
-    <string name="settings_label_elevation_world">Munduko zerbitzua</string>
-    <string name="settings_label_elevation_world_key">Munduko zerbitzuaren gakoa</string>
-    <string name="settings_services_hint">Utzi hutsik lehenetsitako zerbitzari publikoak erabiltzeko.</string>
     <string name="content_desc_off_track_alert">Urruntze-alerta</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Ibilbidea sortzen</string>
@@ -559,17 +540,6 @@
     <string name="location_stopped_silent">Jarraipenak ez du kokapenik jasotzen jada: maparen marka ez dago eguneratuta.</string>
     <string name="location_stopped_silent_power">Bateria aurrezteak GPSa itzaltzen du pantaila itzaltzean: jarraipenak ez du kokapenik jasotzen jada, eta maparen marka ez dago eguneratuta.</string>
     <string name="location_stopped_power_settings">Bateria aurreztea</string>
-    <string name="settings_section_route_prefs">Ibilbide-hobespenak</string>
-    <string name="settings_label_route_ways">Bideak</string>
-    <string name="settings_label_route_hills">Erliebea</string>
-    <string name="settings_label_route_surface">Zorua</string>
-    <string name="route_pref_none">Hobespenik gabe</string>
-    <string name="route_ways_roads">Errepideetatik</string>
-    <string name="route_ways_soft">Bidegorriak eta bidexkak</string>
-    <string name="route_hills_avoid">Aldapak saihestu</string>
-    <string name="route_hills_seek">Aldapak onartu</string>
-    <string name="route_surface_paved">Asfaltoan segi</string>
-    <string name="route_surface_rough">Lur-bideak onartu</string>
     <string name="settings_sw_keep_screen_on">Pantaila piztuta mantendu</string>
     <string name="settings_sw_keep_screen_on_sub">Kokapenaren jarraipenean soilik</string>
     <!-- Points d'interet : categories (cf. domain/model/PoiCategory.kt) -->
@@ -838,7 +808,6 @@
     <string name="settings_section_map_dressing">Aurkezpena</string>
     <string name="settings_label_side_menu_access">Alboko menurako sarbidea</string>
     <string name="settings_label_basemap_access">Mapetarako sarbidea</string>
-    <string name="settings_line_route_prefs">Kalkuluaren hobespenak</string>
     <string name="action_activate">Aktibatu</string>
     <string name="action_deactivate">Desaktibatu</string>
     <string name="layer_manager_maps_available">Mapa erabilgarriak</string>

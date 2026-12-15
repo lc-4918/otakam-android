@@ -251,7 +251,9 @@ data class SettingsEntity(
     // bouton de la carte), "swipe" (glisser depuis le bord droit, sans bouton) ou "both".
     val basemapControlMode: String = BasemapControlMode.BOTH,
     // Largeurs du gestionnaire de couches (% de la largeur d'ecran, de 40 a 100 %, cf. LayerPanelBounds) :
-    // sa page principale, puis ses pages de cartes. Reglees dans l'onglet Parcours (migration 89 -> 90).
+    // sa page principale, puis ses pages de cartes (migration 89 -> 90). Fixees par l'administration du
+    // site, comme l'opacite, les preferences de trace, le moteur et les adresses des services : ce que
+    // contiennent ces colonnes est remplace a la lecture (cf. MobileAdminSettings).
     val basemapControlWidthPct: Int = 50,
     // Opacité du panneau (%), appliquée telle quelle en alpha. A porté la transparence jusqu'à la
     // migration 20->21, qui a inversé les valeurs en base pour coller enfin au nom de la colonne.

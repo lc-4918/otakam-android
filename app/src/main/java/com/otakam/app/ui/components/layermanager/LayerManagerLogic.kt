@@ -12,9 +12,9 @@ import com.otakam.app.map.flagCodeFor
 
 /**
  * Les bornes et defauts de la largeur et de l'opacite du panneau, en % (cf. SettingsEntity
- * basemapControlWidthPct, layerCatalogWidthPct et basemapControlOpacityPct). Elles se reglent dans l'onglet
- * Parcours des reglages, plus dans le panneau : la page principale, etroite, et les pages de cartes, plus
- * larges, ont chacune leur largeur.
+ * basemapControlWidthPct, layerCatalogWidthPct et basemapControlOpacityPct). Elles sont fixees par
+ * l'administration du site (cf. MobileAdminSettings), plus dans l'application : la page principale,
+ * etroite, et les pages de cartes, plus larges, ont chacune leur largeur.
  */
 internal object LayerPanelBounds {
     val WidthPct = 40..100

@@ -72,6 +72,9 @@ class TrackMeasureScreenTest {
     }
 
     private fun settings() = runBlocking {
+        // Le geocodeur vise une adresse locale morte : la ligne en base se lit sans les reglages de
+        // l'administration (cf. MobileAdminSettings).
+        app.repository.adminSettingsApplied = false
         app.repository.ensureSeed()
         val current = app.repository.settings.get() ?: SettingsEntity()
         app.repository.settings.upsert(current.copy(trackMeasureEnabled = true, geocodingUrl = "http://127.0.0.1:1"))

@@ -44,12 +44,16 @@ class ExpertModeUiTest {
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 
 
-    // L'onglet Parcours n'existe que pour un administrateur connecte (cf. SettingsAccess).
+    // Administrateur connecte : c'est le compte qui voyait l'onglet Parcours, desormais parti dans
+    // l'administration du site (cf. MobileAdminSettings). Il ne doit plus le voir.
 
     init { app.signInAsAdministrator() }
 
-    private fun present(res: Int) =
-        compose.onAllNodesWithText(app.getString(res), substring = true).fetchSemanticsNodes().isNotEmpty()
+    private fun present(res: Int) = presentLiteral(app.getString(res))
+
+    /** Pour un libelle retire des ressources avec son reglage : on verifie qu'il n'est plus a l'ecran. */
+    private fun presentLiteral(text: String) =
+        compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     /**
      * Sept appuis sur le titre "Reglages".
@@ -210,14 +214,10 @@ class ExpertModeUiTest {
         compose.waitForIdle()
     }
 
-    /**
-     * Parcours : un onglet tout entier expert, absent sinon. Systeme : unites, dossiers, sauvegarde et
-     * personnalisation, caches hors mode expert.
-     */
-    @Test fun `parcours et systeme cachent leurs reglages experts`() {
+    /** Systeme : unites, dossiers, sauvegarde et personnalisation, caches hors mode expert. */
+    @Test fun `systeme cache ses reglages experts`() {
         reglagesEnMode(expert = false)
         compose.waitUntil(5_000) { avatars().isNotEmpty() }
-        assertFalse("onglet Parcours", present(R.string.settings_tab_routes))
         onglet(R.string.settings_tab_general)
         assertFalse("unites", present(R.string.settings_label_units))
         assertFalse("dossiers", present(R.string.settings_section_import_folder))
@@ -232,13 +232,8 @@ class ExpertModeUiTest {
         assertTrue(present(R.string.settings_label_gps_marker_style))
     }
 
-    @Test fun `parcours et systeme montrent leurs reglages experts en mode expert`() {
+    @Test fun `systeme montre ses reglages experts en mode expert`() {
         reglagesEnMode(expert = true)
-        onglet(R.string.settings_tab_routes)
-        assertTrue("preferences du calcul", present(R.string.settings_line_route_prefs))
-        assertFalse("coloration par pente, passee au calcul d'itineraire", present(R.string.settings_route_slope_line))
-        assertFalse("altimetrie manquante, passee au profil", present(R.string.settings_label_fill_elevation))
-        assertFalse("calcul du profil, passe au profil", present(R.string.settings_label_smoothing))
         onglet(R.string.settings_tab_general)
         assertTrue("unites", present(R.string.settings_label_units))
         assertTrue("dossiers", present(R.string.settings_section_folders))
@@ -257,12 +252,24 @@ class ExpertModeUiTest {
         compose.waitUntil(5_000) { present(R.string.settings_label_fill_elevation) }
     }
 
-    /** Les points d'interet et l'enregistrement ont quitte l'onglet Trajets pour la carte et la boite de fin. */
-    @Test fun `l'onglet Trajets n'a plus ni points d'interet ni enregistrement`() {
-        reglagesEnMode(expert = true)
-        onglet(R.string.settings_tab_routes)
-        assertFalse("couloir des traces", present(R.string.settings_label_poi_corridor))
-        assertFalse("lissage des altitudes", present(R.string.settings_label_recording_smooth_elevation))
+    /**
+     * Les adresses des services altimetriques et la cle du service mondial sont fixees par l'administration
+     * du site : l'altimetrie manquante ne porte plus que son interrupteur, meme allume et en mode expert.
+     */
+    @Test fun `l'altimetrie manquante n'a plus les champs des services`() {
+        runBlocking {
+            app.repository.ensureSeed()
+            val s = app.repository.settings.get() ?: SettingsEntity()
+            app.repository.settings.upsert(s.copy(expertMode = true, fillMissingElevation = true))
+        }
+        compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
+        compose.waitForIdle()
+        defileVers(app.getString(R.string.settings_section_elevation_fill))
+        compose.onNodeWithText(app.getString(R.string.settings_section_elevation_fill)).performClick()
+        compose.waitUntil(5_000) { present(R.string.settings_label_fill_elevation) }
+        assertFalse("service France", presentLiteral("Service France"))
+        assertFalse("service monde", presentLiteral("Service monde"))
+        assertFalse("cle du service monde", presentLiteral("Clé du service monde"))
     }
 
     /** Le couloir des traces, et en mode expert le complement OpenStreetMap, sous l'interrupteur des points d'interet. */
@@ -326,19 +333,16 @@ class ExpertModeUiTest {
         }
     }
 
-    /** Parcours : le groupe Gestionnaire de couches porte l'opacite, puis les deux largeurs dans leurs bulles. */
-    @Test fun `l'onglet Parcours regle l'opacite et les deux largeurs du gestionnaire de couches`() {
+    /**
+     * L'onglet Parcours a quitte l'application : ses reglages (preferences de trace, moteur, services,
+     * gestionnaire de couches) se fixent dans l'administration du site. Pas d'onglet, meme pour
+     * l'administrateur connecte en mode expert.
+     */
+    @Test fun `l'onglet Parcours n'existe plus, meme pour l'administrateur en mode expert`() {
         reglagesEnMode(expert = true)
-        onglet(R.string.settings_tab_routes)
-        defileVers(app.getString(R.string.settings_section_layer_manager))
-        assertTrue(present(R.string.settings_label_panel_opacity))
-        assertTrue(present(R.string.settings_label_panel_width))
-        assertTrue(present(R.string.settings_layer_width_main_short))
-        assertTrue(present(R.string.settings_layer_width_catalog_short))
-        compose.onNodeWithTag("${LayerManagerSettingsTags.CatalogWidth}_value").performScrollTo().performClick()
-        compose.waitForIdle()
-        assertTrue(compose.onAllNodesWithTag("${LayerManagerSettingsTags.CatalogWidth}_bubble").fetchSemanticsNodes().isNotEmpty())
-        assertTrue(present(R.string.settings_layer_width_catalog))
+        compose.waitUntil(5_000) { present(R.string.settings_tab_map) }
+        assertFalse("onglet Parcours", compose.onAllNodesWithText("Parcours").fetchSemanticsNodes().isNotEmpty())
+        assertFalse("preferences du calcul", presentLiteral("Préférences du calcul"))
     }
 
     /** Systeme, hors mode expert : pas de groupe Enregistrement. */
@@ -381,19 +385,13 @@ class ExpertModeUiTest {
         assertFalse(present(R.string.layer_action_create_composite))
     }
 
-    @Test fun `l'onglet Parcours ne se montre qu'en mode expert`() {
-        reglagesEnMode(expert = false)
-        compose.waitUntil(5_000) { present(R.string.settings_tab_map) }
-        assertFalse("onglet Parcours", present(R.string.settings_tab_routes))
-    }
-
     /** La largeur et l'opacite du panneau se reglent dans son en-tete : plus dans le groupe Presentation. */
     @Test fun `en mode expert, le groupe Presentation n'a plus le gestionnaire de couches`() {
         reglagesEnMode(expert = true)
-        compose.waitUntil(5_000) { present(R.string.settings_tab_routes) }
+        compose.waitUntil(5_000) { present(R.string.settings_tab_map) }
         defileVers(app.getString(R.string.settings_sw_scale))
-        assertFalse(present(R.string.settings_label_panel_width))
-        assertFalse(present(R.string.settings_label_panel_opacity))
+        assertFalse(presentLiteral("Largeur du panneau"))
+        assertFalse(presentLiteral("Opacité du panneau"))
     }
 
     /** La discipline par defaut et l'itineraire hors ligne se deplient sous le calcul d'itineraire. */

@@ -232,7 +232,6 @@
     <!-- Impostazioni: schede -->
     <string name="settings_title">Impostazioni</string>
     <string name="settings_tab_general">Sistema</string>
-    <string name="settings_tab_routes">Percorsi</string>
     <string name="settings_tab_map">Mappa</string>
 
     <!-- Impostazioni: Sistema -->
@@ -317,11 +316,6 @@
     <string name="settings_show_gps_button">Mostra il pulsante di localizzazione GPS</string>
     <string name="settings_enable_route_planner">Mostra il pulsante del pianificatore</string>
     <string name="settings_enable_track_measure">Mostra il pulsante di misura</string>
-    <string name="settings_section_geocoding_service">Servizio di geocodifica</string>
-    <string name="settings_section_poi_osm_service">Punti di interesse OpenStreetMap</string>
-    <string name="settings_section_routing_service">Servizio di percorsi</string>
-    <string name="settings_section_route_engine">Motore di calcolo</string>
-    <string name="settings_route_engine_hint">I due motori rispondono alle stesse discipline e alle stesse preferenze. BRouter segue meglio le vie verdi e i sentieri.</string>
     <string name="settings_section_default_discipline">Disciplina predefinita</string>
     <string name="settings_enable_geocoding">Attiva la ricerca di luoghi e indirizzi</string>
     <string name="settings_marker_size">Dimensione degli indicatori (dp)</string>
@@ -460,19 +454,11 @@
     <string name="map_button_style_flat">Piatto</string>
     <string name="map_button_style_relief">Rilievo</string>
     <string name="settings_group_application">Applicazione</string>
-    <string name="settings_section_services">Servizi</string>
     <string name="settings_section_profile_calc">Calcolo del profilo</string>
     <string name="settings_section_personalisation">Personalizzazione</string>
     <string name="settings_section_tap_tolerance">Tolleranza del tocco</string>
     <string name="settings_section_side_menu_open">Apertura del menu laterale</string>
     <string name="settings_providers_subtitle">URL, chiavi API, livelli di zoom</string>
-    <string name="settings_label_panel_width">Larghezza del pannello</string>
-    <string name="settings_label_panel_opacity">Opacità del pannello</string>
-    <string name="settings_section_layer_manager">Gestione livelli</string>
-    <string name="settings_layer_width_main_short">Principale</string>
-    <string name="settings_layer_width_catalog_short">Mappe</string>
-    <string name="settings_layer_width_main">Larghezza della pagina principale</string>
-    <string name="settings_layer_width_catalog">Larghezza delle pagine delle mappe</string>
     <string name="settings_label_opacity">Opacità</string>
     <string name="settings_label_smoothing">Livellamento del profilo</string>
     <string name="settings_label_vertical_scale">Scala verticale</string>
@@ -496,7 +482,6 @@
     <string name="settings_sw_poi">Punti di interesse</string>
     <string name="settings_sw_poi_sub">Alloggi, ristoranti e servizi lungo il percorso</string>
     <string name="settings_sw_poi_osm">Completare con OpenStreetMap</string>
-    <string name="settings_section_poi">Punti di interesse</string>
     <string name="settings_sw_poi_osm_sub">In Francia, aggiunge ristoranti, bar e servizi che la banca dati turistica ignora. Richiesta più lenta. Nessun effetto all\'estero, dove OpenStreetMap è l\'unica fonte.</string>
     <string name="poi_layer_title">Punti di interesse</string>
     <string name="poi_filter_hide_all">Nascondi tutto</string>
@@ -518,10 +503,6 @@
     <string name="settings_section_elevation_fill">Altimetria mancante</string>
     <string name="settings_label_fill_elevation">Completa all\'importazione</string>
     <string name="settings_fill_elevation_hint">I file senza quota la ricevono da un modello del terreno: IGN in Francia, OpenTopography altrove. Una traccia viene completata solo se lo sono tutti i suoi punti.</string>
-    <string name="settings_label_elevation_france">Servizio Francia</string>
-    <string name="settings_label_elevation_world">Servizio mondiale</string>
-    <string name="settings_label_elevation_world_key">Chiave del servizio mondiale</string>
-    <string name="settings_services_hint">Lasciare vuoto per usare i server pubblici predefiniti.</string>
     <string name="content_desc_off_track_alert">Allarme di allontanamento</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Itinerario in corso</string>
@@ -559,17 +540,6 @@
     <string name="location_stopped_silent">Nessuna posizione raggiunge più il tracciamento: l\'indicatore sulla mappa non è aggiornato.</string>
     <string name="location_stopped_silent_power">Il risparmio energetico spegne il GPS quando lo schermo si spegne: nessuna posizione raggiunge più il tracciamento e l\'indicatore sulla mappa non è aggiornato.</string>
     <string name="location_stopped_power_settings">Risparmio energetico</string>
-    <string name="settings_section_route_prefs">Preferenze di percorso</string>
-    <string name="settings_label_route_ways">Vie</string>
-    <string name="settings_label_route_hills">Rilievo</string>
-    <string name="settings_label_route_surface">Fondo</string>
-    <string name="route_pref_none">Nessuna preferenza</string>
-    <string name="route_ways_roads">Sulle strade</string>
-    <string name="route_ways_soft">Ciclovie e sentieri</string>
-    <string name="route_hills_avoid">Evitare le salite</string>
-    <string name="route_hills_seek">Accettare il dislivello</string>
-    <string name="route_surface_paved">Restare sull\'asfalto</string>
-    <string name="route_surface_rough">Accettare gli sterrati</string>
     <string name="settings_sw_keep_screen_on">Mantenere lo schermo acceso</string>
     <string name="settings_sw_keep_screen_on_sub">Solo durante il tracciamento della posizione</string>
     <!-- Points d'interet : categories (cf. domain/model/PoiCategory.kt) -->
@@ -838,7 +808,6 @@
     <string name="settings_section_map_dressing">Presentazione</string>
     <string name="settings_label_side_menu_access">Accesso al menu laterale</string>
     <string name="settings_label_basemap_access">Accesso alle mappe</string>
-    <string name="settings_line_route_prefs">Preferenze del calcolo</string>
     <string name="action_activate">Attiva</string>
     <string name="action_deactivate">Disattiva</string>
     <string name="layer_manager_maps_available">Mappe disponibili</string>
