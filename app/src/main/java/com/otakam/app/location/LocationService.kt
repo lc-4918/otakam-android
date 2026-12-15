@@ -179,8 +179,7 @@ class LocationService : Service() {
     /** L'itineraire calcule se surveille de lui-meme, tableau de bord ouvert ou non : l'alerte est allumee
      *  dans les reglages, et personne ne l'a refusee pour cet itineraire. */
     private fun routeAlertWanted(): Boolean =
-        settings?.offTrackAlertActive != false && !TrackWatch.routeAlertDeclined &&
-            (application as OtakamApp).premiumStatus.value.trialFeaturesOpen
+        settings?.offTrackAlertActive != false && !TrackWatch.routeAlertDeclined
 
     /** Passe a la cadence demandee, si ce n'est pas deja celle en cours. Sur le fil principal. */
     @SuppressLint("MissingPermission")
@@ -1021,11 +1020,9 @@ class LocationService : Service() {
             // ne serait combine tant qu'ils ne sont pas lus, et une alerte de la premiere seconde se
             // tairait. "Pas de son" est le bon repli - le son est un reglage qu'on allume.
             .onStart { emit(AlertPrefs(active = true, sound = false, soundUri = "", vibrate = false)) }
-        // L'alerte est premium : hors premium, elle vaut une alerte eteinte (cf. PremiumStatus).
-        val premium = (application as OtakamApp).premiumStatus.map { it.trialFeaturesOpen }.distinctUntilChanged()
-        combine(TrackWatch.alerting, TrackWatch.silenced, TrackWatch.armed, prefs, premium) { alerting, silenced, armed, alertPrefs, premiumOn ->
+        combine(TrackWatch.alerting, TrackWatch.silenced, TrackWatch.armed, prefs) { alerting, silenced, armed, alertPrefs ->
             // L'alerte eteinte dans les reglages vaut une cloche desarmee : ni notification, ni son.
-            val effectivelyArmed = OffTrack.armedWhenActive(alertPrefs.active && premiumOn, armed)
+            val effectivelyArmed = OffTrack.armedWhenActive(alertPrefs.active, armed)
             Ring(
                 notifier = OffTrack.announcing(effectivelyArmed, alerting, silenced),
                 sonner = OffTrack.ringing(alertPrefs.sound, effectivelyArmed, alerting, silenced),

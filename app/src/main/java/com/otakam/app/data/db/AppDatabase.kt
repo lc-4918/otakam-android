@@ -887,14 +887,12 @@ internal object MigrationSql {
 
     /**
      * 100 -> 101 : les fonctions passees en premium (Luc, 2026-12-15) s'eteignent une fois, a l'installation
-     * de cette mise a jour : tableau de bord, alerte d'eloignement, points d'interet, recherche de lieu,
-     * retouche des traces. Chacun peut ensuite les rallumer (premium ou essai). Une installation neuve garde
-     * ses valeurs par defaut.
+     * de cette mise a jour : points d'interet et retouche des traces. Chacun peut ensuite les rallumer
+     * (premium ou essai). Une installation neuve garde ses valeurs par defaut. Le tableau de bord, l'alerte
+     * d'eloignement et la recherche de lieu, d'abord premium, sont redevenus gratuits juste apres la v0.54.0 :
+     * la migration n'y touche plus.
      */
-    val PREMIUM_FEATURES_OFF = """
-        UPDATE settings SET offTrackAlertEnabled = 0, offTrackAlertActive = 0, poiEnabled = 0,
-          geocodingEnabled = 0, trackEditEnabled = 0
-    """.trimIndent()
+    val PREMIUM_FEATURES_OFF = "UPDATE settings SET poiEnabled = 0, trackEditEnabled = 0"
 
     /**
      * 101 -> 102 : le placement AUTO des infobulles devient le reglage par defaut (Luc, 2026-12-15). Il

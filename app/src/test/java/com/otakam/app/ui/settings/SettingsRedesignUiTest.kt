@@ -90,18 +90,29 @@ class SettingsRedesignUiTest {
         compose.waitUntil(5_000) { present(R.string.settings_sw_off_track_vibrate) }
     }
 
-    /** Hors premium, l'alerte est premium : un tap presente l'offre, et rien ne change en base. */
-    @Test fun `hors premium, un tap sur l'alerte ouvre la popup du premium`() {
+    /** L'alerte est gratuite : hors premium, elle s'allume d'un tap, sans popup du premium. */
+    @Test fun `hors premium, l'alerte s'allume sans popup du premium`() {
         open(premium = false) { it.copy(offTrackAlertEnabled = true, offTrackAlertActive = false) }
         val alert = app.getString(R.string.settings_section_off_track)
         scrollTo(alert)
         compose.onNodeWithText(alert).performScrollTo().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
-        assertFalse("rien d'enregistre", settings().offTrackAlertActive)
-        assertFalse("rien a regler", present(R.string.settings_sw_off_track_vibrate))
-        // "Plus tard" referme la popup.
-        compose.onNodeWithText(app.getString(R.string.premium_offer_later)).performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(5_000) { settings().offTrackAlertActive }
+        compose.waitUntil(5_000) { present(R.string.settings_sw_off_track_vibrate) }
+        assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
+    }
+
+    /** Le tableau de bord et la recherche de lieu sont gratuits : hors premium, leur interrupteur change le reglage. */
+    @Test fun `hors premium, le tableau de bord et la recherche de lieu s'allument sans popup`() {
+        open(premium = false) { it.copy(offTrackAlertEnabled = false, geocodingEnabled = false) }
+        val dashboard = app.getString(R.string.settings_sw_track_follow)
+        scrollTo(dashboard)
+        compose.onNodeWithText(dashboard).performScrollTo().performClick()
+        compose.waitUntil(5_000) { settings().offTrackAlertEnabled }
+        val geocoding = app.getString(R.string.settings_sw_geocoding)
+        scrollTo(geocoding)
+        compose.onNodeWithText(geocoding).performScrollTo().performClick()
+        compose.waitUntil(5_000) { settings().geocodingEnabled }
+        assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 
     /**
@@ -119,21 +130,21 @@ class SettingsRedesignUiTest {
     }
 
     /** En essai, les fonctions qui s'essaient s'ouvrent ; l'itineraire hors ligne reste au premium, sans essai. */
-    @Test fun `en essai, l'alerte s'allume et les parametres avances sont la`() {
+    @Test fun `en essai, la retouche s'allume et les parametres avances sont la`() {
         app.setTrialActive()
         runBlocking {
             app.repository.ensureSeed()
-            app.repository.settings.upsert(settings().copy(offTrackAlertEnabled = true, offTrackAlertActive = false))
+            app.repository.settings.upsert(settings().copy(trackEditEnabled = false))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("settings_logo", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertFalse("plus de ligne d'offre", present(R.string.premium_advanced_settings_hint))
-        val alert = app.getString(R.string.settings_section_off_track)
-        scrollTo(alert)
-        compose.onNodeWithTag("settings_switch_$alert", useUnmergedTree = true).performScrollTo().performClick()
-        compose.waitUntil(5_000) { settings().offTrackAlertActive }
+        val trackEdit = app.getString(R.string.settings_sw_track_edit)
+        scrollTo(trackEdit)
+        compose.onNodeWithText(trackEdit, substring = true).performScrollTo().performClick()
+        compose.waitUntil(5_000) { settings().trackEditEnabled }
         assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 

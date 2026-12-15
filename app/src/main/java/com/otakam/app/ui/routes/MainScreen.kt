@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.otakam.app.R
-import com.otakam.app.ui.premium.PremiumFeature
 import com.otakam.app.ui.premium.PremiumOfferHost
 import com.otakam.app.ui.premium.rememberPremiumGate
 import com.otakam.app.ui.premium.rememberPremiumStatus
@@ -184,8 +183,7 @@ fun MainScreen(
     // reglages avances, l'ancien mode expert, et l'envoi a la montre suit l'achat de son application.
     val premiumGate = rememberPremiumGate()
     val premiumStatus = rememberPremiumStatus()
-    // L'alerte d'eloignement est premium : hors premium, elle ne s'arme ni ne s'affiche.
-    val offTrackAlertActive = premiumStatus.trialFeaturesOpen && settings.offTrackAlertActive
+    val offTrackAlertActive = settings.offTrackAlertActive
     /*
      * Le travail en cours de l'ecran, garde le temps d'une rotation (cf. MapScreenStates). Un ViewModel
      * et non des `remember` : l'activite n'annonce aucun `configChanges`, un quart de tour la recree, et
@@ -384,10 +382,6 @@ fun MainScreen(
      */
     var dashboardCollapsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(dashboardOpen) { if (!dashboardOpen) dashboardCollapsed = false }
-    // Le tableau de bord est premium : un tableau reste ouvert a la fin du premium se ferme.
-    LaunchedEffect(premiumStatus.trialFeaturesOpen, dashboardOpen) {
-        if (!premiumStatus.trialFeaturesOpen && dashboardOpen) TrackWatch.setDashboard(false)
-    }
     // La croix a ete touchee et le panneau descend : son bouton est deja eteint quand il le decouvre.
     var dashboardClosing by remember { mutableStateOf(false) }
     val armed by TrackWatch.armed.collectAsState()
@@ -1304,7 +1298,7 @@ fun MainScreen(
                      * le rendra (cf. OffTrackAlertEffects). Le CAPTEUR du telephone coupe, on propose
                      * d'aller l'allumer.
                      */
-                    onDashboardTap = { premiumGate.require(PremiumFeature.DASHBOARD) {
+                    onDashboardTap = {
                         if (dashboardOpen && dashboardCollapsed) dashboardCollapsed = false
                         else if (dashboardOpen) TrackWatch.setDashboard(false)
                         else {
@@ -1314,7 +1308,7 @@ fun MainScreen(
                             alert.onOpen(location.sensorEnabled)
                             if (location.sensorEnabled && !location.gpsActive) location.startGps(forFollow = true)
                         }
-                    } },
+                    },
                     onNoRouteData = { dialogs.noRouteData = true },
                     bottomPanelOpen = layerViewer.isOpen,
                     coverTopPx = insets.bottomRightCoverPx,

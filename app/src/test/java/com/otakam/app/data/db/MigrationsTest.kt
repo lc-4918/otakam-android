@@ -1758,6 +1758,7 @@ class MigrationsTest {
         assertEquals("otakam" to "af3v", composite.backgroundProviderId to composite.foregroundProviderId)
     }
 
+    /** Seuls les points d'interet et la retouche, restes premium, s'eteignent. */
     @Test fun `100 vers 101 eteint une fois les fonctions passees en premium`() {
         val db = freshDb("m100101")
         db.execSQL(
@@ -1767,7 +1768,7 @@ class MigrationsTest {
         db.execSQL("INSERT INTO settings VALUES (1, 1, 1, 1, 1, 1, 1)")
         db.execSQL(MigrationSql.PREMIUM_FEATURES_OFF)
         assertEquals(
-            "0,0,0,0,0,1",
+            "1,1,0,1,0,1",
             scalar(db, "SELECT offTrackAlertEnabled || ',' || offTrackAlertActive || ',' || poiEnabled || ',' ||" +
                 " geocodingEnabled || ',' || trackEditEnabled || ',' || trackMeasureEnabled FROM settings") { it.getString(0) },
         )

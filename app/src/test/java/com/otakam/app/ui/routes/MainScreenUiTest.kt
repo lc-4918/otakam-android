@@ -1083,16 +1083,15 @@ class MainScreenUiTest {
 
     // ---------- Le premium (demande du 2026-12-15) ----------
 
-    /** Hors premium, le bouton du tableau de bord reste, et son appui presente l'offre au lieu d'ouvrir. */
-    @Test fun `hors premium, le tableau de bord presente l'offre`() {
+    /** Le tableau de bord est gratuit : hors premium, son bouton l'ouvre, sans popup du premium. */
+    @Test fun `hors premium, le tableau de bord s'ouvre sans popup`() {
         app.setPremium(false)
         reglages { it.copy(offTrackAlertEnabled = true, recordingButtonEnabled = false) }
         ecran()
         attend { affiche(R.string.content_desc_dashboard) }
         compose.onNodeWithContentDescription(libelle(R.string.content_desc_dashboard)).performClick()
-        attend { present("premium_offer") }
-        assertFalse("le tableau reste ferme", TrackWatch.dashboard.value)
-        assertFalse(panneauDuTableauDeBord())
+        attend { TrackWatch.dashboard.value }
+        assertFalse(present("premium_offer"))
     }
 
     /** "Envoyer a la montre" n'apparait que pour un compte qui a achete l'application de la montre. */

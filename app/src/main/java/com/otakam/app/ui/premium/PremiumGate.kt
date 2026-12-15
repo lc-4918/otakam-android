@@ -51,15 +51,13 @@ import kotlinx.coroutines.launch
 /**
  * Les fonctions premium qu'un appui peut demander, chacune avec le nom que lui donnent les reglages.
  * [trial] : elle s'ouvre aussi pendant l'essai de 7 jours ; l'itineraire hors ligne, non (decision de Luc du
- * 2026-12-15).
+ * 2026-12-15). Le tableau de bord, l'alerte d'eloignement et la recherche de lieu sont redevenus gratuits
+ * le meme jour.
  */
 enum class PremiumFeature(@StringRes val label: Int, val trial: Boolean) {
     OFFLINE_ROUTING(R.string.premium_feature_offline_routing, trial = false),
     TRACK_EDIT(R.string.settings_sw_track_edit, trial = true),
     POI(R.string.settings_sw_poi, trial = true),
-    OFF_TRACK_ALERT(R.string.settings_section_off_track, trial = true),
-    PLACE_SEARCH(R.string.settings_sw_geocoding, trial = true),
-    DASHBOARD(R.string.settings_sw_track_follow, trial = true),
     ADVANCED_SETTINGS(R.string.premium_feature_advanced_settings, trial = true),
 }
 

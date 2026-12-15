@@ -211,7 +211,7 @@ internal fun BoxScope.MapTopLeftControls(
         // La recherche de lieu ouvre sa barre de saisie juste dessous : elle reste donc dans la
         // colonne du haut, là où la barre a la place de se déplier.
         if (settings.geocodingEnabled) {
-            IconButton(onClick = { premiumGate.require(PremiumFeature.PLACE_SEARCH, onGeocodeTap) }, modifier = chrome.buttonBackground) {
+            IconButton(onClick = onGeocodeTap, modifier = chrome.buttonBackground) {
                 // Loupe posée sur un globe, et non la cible de visée d'avant : celle-ci disait
                 // "se repérer", quand ce bouton cherche un lieu par son nom. Le globe distingue
                 // au passage cette recherche-là d'une recherche de texte dans l'application.

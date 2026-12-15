@@ -158,8 +158,8 @@ class ExpertModeUiTest {
     }
 
     /**
-     * L'alerte d'eloignement est une carte a elle, apres celle du tableau de bord : elle se voit tableau de
-     * bord eteint, et son accordeon s'ouvre d'un tap.
+     * L'alerte d'eloignement est dans la carte du repere de position : elle se voit tableau de bord eteint,
+     * et son accordeon s'ouvre d'un tap.
      */
     @Test fun `en premium, l'alerte d'eloignement s'ouvre sans allumer le tableau de bord`() {
         runBlocking {
@@ -287,15 +287,14 @@ class ExpertModeUiTest {
             .fetchSemanticsNodes().first().positionInRoot.y
         // Les boutons gratuits d'abord.
         defileVers(app.getString(R.string.settings_sw_planner))
-        val gratuits = listOf(R.string.settings_sw_planner, R.string.settings_sw_recording, R.string.settings_sw_measure)
-            .map { top(it) }
-        assertTrue("gratuits $gratuits", gratuits.zipWithNext().all { (a, b) -> a < b })
-        // Puis la zone Premium, dans l'ordre de la maquette validee.
-        defileVers(app.getString(R.string.settings_sw_track_edit))
-        val premium = listOf(
-            R.string.settings_sw_track_follow, R.string.settings_section_off_track, R.string.settings_sw_poi,
-            R.string.settings_sw_geocoding, R.string.settings_sw_track_edit,
+        val gratuits = listOf(
+            R.string.settings_sw_planner, R.string.settings_sw_recording, R.string.settings_sw_track_follow,
+            R.string.settings_sw_geocoding, R.string.settings_sw_measure,
         ).map { top(it) }
+        assertTrue("gratuits $gratuits", gratuits.zipWithNext().all { (a, b) -> a < b })
+        // Puis la zone Premium : points d'interet, puis retouche.
+        defileVers(app.getString(R.string.settings_sw_track_edit))
+        val premium = listOf(R.string.settings_sw_poi, R.string.settings_sw_track_edit).map { top(it) }
         assertTrue("premium $premium", premium.zipWithNext().all { (a, b) -> a < b })
     }
 
@@ -306,14 +305,14 @@ class ExpertModeUiTest {
             app.setTrialActive()
             compose.waitForIdle()
         }
-        defileVers(app.getString(R.string.settings_section_off_track))
-        fun top(res: Int) = compose.onAllNodesWithText(app.getString(res), useUnmergedTree = true)
+        defileVers(app.getString(R.string.settings_sw_poi))
+        fun top(res: Int) = compose.onAllNodesWithText(app.getString(res), substring = true, useUnmergedTree = true)
             .fetchSemanticsNodes().first().positionInRoot.y
         val puce = compose.onAllNodesWithTag("premium_chip", useUnmergedTree = true).fetchSemanticsNodes()
             .maxOf { it.positionInRoot.y }
-        val tableau = top(R.string.settings_sw_track_follow)
-        val alerte = top(R.string.settings_section_off_track)
-        assertTrue("puce $puce, tableau $tableau, alerte $alerte", puce < tableau && tableau < alerte)
+        val pointsInteret = top(R.string.settings_sw_poi)
+        val retouche = top(R.string.settings_sw_track_edit)
+        assertTrue("puce $puce, points d'interet $pointsInteret, retouche $retouche", puce < pointsInteret && pointsInteret < retouche)
     }
 
     @Test fun `hors premium, les fonctions premium sont dans la zone Premium`() = fonctionsDansLaZone(trial = false)

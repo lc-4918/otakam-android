@@ -209,8 +209,7 @@ internal fun LazyListScope.mapTab(
 
     // GPS : le recentrage a l'allumage, le repere qu'on voit, puis l'alerte d'eloignement.
     bloc(R.string.settings_group_gps) {
-        // En premium, l'alerte d'eloignement retrouve sa place d'avant, dans la carte du repere de position.
-        GpsMarkerSettings(cur, vm, expert = true, withAlert = LocalPremiumGate.current.premium)
+        GpsMarkerSettings(cur, vm, expert = true)
     }
 
     bloc(R.string.settings_group_pois) {
@@ -297,13 +296,18 @@ internal val MapCardGap = 12.dp
 
 /**
  * Les interrupteurs gratuits des boutons de la carte, dans l'ordre ou on les lit : le calcul d'itineraire,
- * l'enregistrement, puis la mesure.
+ * ce qui sert pendant la sortie (enregistrement, tableau de bord, recherche de lieu), puis la mesure. Le
+ * tableau de bord et la recherche de lieu, un temps premium, sont redevenus gratuits (Luc, 2026-12-15).
  */
 private fun freeMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean,
 ): List<@Composable ColumnScopeMarker.() -> Unit> = listOf(
     { PlannerSwitch(cur, vm, revealRoutingZones) },
     { RecordingSwitch(cur, vm) },
+    { DashboardSwitch(cur, vm) },
+    {
+        SwitchLine(stringResource(R.string.settings_sw_geocoding), cur.geocodingEnabled) { vm.save(cur.copy(geocodingEnabled = it)) }
+    },
     {
         SwitchLine(stringResource(R.string.settings_sw_measure), cur.trackMeasureEnabled) { vm.save(cur.copy(trackMeasureEnabled = it)) }
     },
@@ -312,34 +316,25 @@ private fun freeMapButtonRows(
 /**
  * Tous les interrupteurs des boutons de la carte dans leur ordre d'avant le premium, pour un compte premium :
  * le calcul d'itineraire, puis ce qui sert pendant la sortie (enregistrement, tableau de bord, points
- * d'interet, recherche de lieu), puis les outils (mesure, retouche). L'alerte va avec le repere de position.
+ * d'interet, recherche de lieu), puis les outils (mesure, retouche).
  */
 private fun classicMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean,
 ): List<@Composable ColumnScopeMarker.() -> Unit> {
-    val (planner, recording, measure) = freeMapButtonRows(cur, vm, revealRoutingZones)
-    val (dashboard, _, poi, geocoding, trackEdit) = premiumMapButtonRows(cur, vm)
+    val (planner, recording, dashboard, geocoding, measure) = freeMapButtonRows(cur, vm, revealRoutingZones)
+    val (poi, trackEdit) = premiumMapButtonRows(cur, vm)
     return listOf(planner, recording, dashboard, poi, geocoding, measure, trackEdit)
 }
 
 /**
- * Les interrupteurs premium, dans l'ordre de la maquette validee : tableau de bord, alerte d'eloignement,
- * points d'interet, recherche de lieu, retouche des traces. Hors premium, un appui presente l'offre au lieu
- * de changer le reglage (cf. [PremiumGate]). Ceux qui posent un bouton sur la carte gardent leur valeur : le
- * bouton y reste visible, et son appui presente aussi l'offre. L'alerte, sans bouton, se montre eteinte.
+ * Les interrupteurs premium : points d'interet, puis retouche des traces. Hors premium, un appui presente
+ * l'offre au lieu de changer le reglage (cf. [PremiumGate]). Ils gardent leur valeur : le bouton reste
+ * visible sur la carte, et son appui presente aussi l'offre.
  */
 private fun premiumMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel,
 ): List<@Composable ColumnScopeMarker.() -> Unit> = listOf(
-    { DashboardSwitch(cur, vm) },
-    { OffTrackAlertSwitch(cur, vm) },
     { PoiSwitch(cur, vm) },
-    {
-        val gate = LocalPremiumGate.current
-        SwitchLine(stringResource(R.string.settings_sw_geocoding), cur.geocodingEnabled) {
-            gate.require(PremiumFeature.PLACE_SEARCH) { vm.save(cur.copy(geocodingEnabled = it)) }
-        }
-    },
     {
         val gate = LocalPremiumGate.current
         SwitchLine(
@@ -348,9 +343,6 @@ private fun premiumMapButtonRows(
         ) { gate.require(PremiumFeature.TRACK_EDIT) { vm.save(cur.copy(trackEditEnabled = it)) } }
     },
 )
-
-/** L'etat montre de l'alerte d'eloignement : le reglage en premium, eteinte sinon (elle ne sonne pas). */
-internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.trialFeaturesOpen && value
 
 /**
  * Le calcul d'itineraire : un interrupteur et un chevron, et dessous en accordeon ce qui le regle - la
@@ -437,13 +429,10 @@ internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.t
     // Le tableau de bord suit la position du telephone : il n'a pas de bouton de localisation a allumer
     // ni a couper, le capteur du telephone en est la seule condition.
     val label = stringResource(R.string.settings_sw_track_follow)
-    val gate = LocalPremiumGate.current
-    val onChange: (Boolean) -> Unit = { on ->
-        gate.require(PremiumFeature.DASHBOARD) { vm.save(cur.copy(offTrackAlertEnabled = on)) }
-    }
-    // En premium, ses champs se deplient sous lui : une ligne a interrupteur et chevron. Hors premium, il
-    // n'a rien a deplier, et reste un simple interrupteur.
-    if (gate.trialFeaturesOpen) {
+    val onChange: (Boolean) -> Unit = { on -> vm.save(cur.copy(offTrackAlertEnabled = on)) }
+    // Ses champs sont un parametre avance : en premium (ou en essai), ils se deplient sous lui, une ligne a
+    // interrupteur et chevron. Sinon il n'a rien a deplier, et reste un simple interrupteur.
+    if (LocalPremiumGate.current.trialFeaturesOpen) {
         ToggleAccordionLine(label, cur.offTrackAlertEnabled, onEnabledChange = onChange) {
             DashboardFieldRows(cur, vm)
         }
@@ -453,14 +442,13 @@ internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.t
 }
 
 /**
- * L'alerte d'eloignement : une ligne a elle, juste apres le tableau de bord - son interrupteur, et ses
- * reglages en accordeon. Elle vivait dans l'accordeon du tableau de bord ; elle a desormais sa carte.
+ * L'alerte d'eloignement, dans la carte du repere de position : son interrupteur, et ses reglages en
+ * accordeon. Gratuite (Luc, 2026-12-15).
  */
 @Composable private fun ColumnScopeMarker.OffTrackAlertSwitch(cur: SettingsEntity, vm: SettingsViewModel) {
-    val gate = LocalPremiumGate.current
     ToggleAccordionLine(
-        stringResource(R.string.settings_section_off_track), premiumChecked(gate, cur.offTrackAlertActive),
-        onEnabledChange = { on -> gate.require(PremiumFeature.OFF_TRACK_ALERT) { vm.save(cur.copy(offTrackAlertActive = on)) } },
+        stringResource(R.string.settings_section_off_track), cur.offTrackAlertActive,
+        onEnabledChange = { on -> vm.save(cur.copy(offTrackAlertActive = on)) },
     ) {
         OffTrackAlertRows(cur, vm)
     }
@@ -623,7 +611,7 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
  * rien choisi -, si bien que la pastille dit toujours ce qu'on verra sur la carte.
  */
 @Composable private fun GpsMarkerSettings(
-    cur: SettingsEntity, vm: SettingsViewModel, expert: Boolean, withAlert: Boolean = false,
+    cur: SettingsEntity, vm: SettingsViewModel, expert: Boolean,
 ) {
     val marker = GpsMarkerStyle.of(cur.gpsMarkerStyle)
     val color = cur.gpsMarkerColor.takeIf { it.isNotBlank() } ?: marker.defaultColor
@@ -687,12 +675,9 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
                 }
             }
         }
-        // Hors premium, l'alerte d'eloignement est dans la zone Premium, avec les autres fonctions premium
-        // (2026-12-15) ; en premium, elle suit le repere de position, comme avant.
-        if (withAlert) {
-            RowDivider()
-            OffTrackAlertSwitch(cur, vm)
-        }
+        // L'alerte d'eloignement suit le repere de position.
+        RowDivider()
+        OffTrackAlertSwitch(cur, vm)
     }
     if (pickColor) {
         ColorPickerDialog(
