@@ -527,9 +527,6 @@ fun MainScreen(
     // ---------- retouche des traces ----------
     val edit = screen.edit
     val canUndo by vm.canUndo.collectAsState()
-    val cutGeometry by vm.cutGeometry.collectAsState()
-    // Le marqueur retire : la geometrie gardee pour lui n'a plus d'objet, et elle pese quelques megaoctets.
-    LaunchedEffect(edit.cut == null) { if (edit.cut == null) vm.loadCutGeometry(null) }
     // Le reglage coupe : la barre se referme et rend les taps a la carte, comme le geocodage et la mesure.
     LaunchedEffect(settings.trackEditEnabled) {
         if (!settings.trackEditEnabled) edit.close()
@@ -1032,9 +1029,12 @@ fun MainScreen(
         controller.setSelectedMarker(pos?.first, pos?.second, key, color, markerPx)
     }
     // La trace selectionnee et la trace suivie, au premier plan : lisere, ombrage, et brillance pour la suivie.
+    // En retouche, la trace choisie s'allume comme une trace selectionnee : c'est elle qu'on retouche.
+    TrackEditMapEffect(edit = edit, layers = layers, controller = controller, styleTick = styleTick, vm = vm)
     TrackEmphasisEffect(
         controller = controller,
-        selectedLayerId = activeLayerId ?: layerViewer.layer?.id ?: markerLayerId?.takeIf { selectedMarkerPos != null },
+        selectedLayerId = if (edit.open) edit.selection?.layerId
+            else activeLayerId ?: layerViewer.layer?.id ?: markerLayerId?.takeIf { selectedMarkerPos != null },
         // L'itineraire affiche porte lui-meme son aspect de trace suivie (cf. PlannerEffects).
         followed = followed.takeUnless { followsRoute && planner.done != null },
         direction = direction,
@@ -1336,20 +1336,6 @@ fun MainScreen(
                 )
 
                 /*
-                 * Barre de retouche : verticale, du MEME cote que le bouton qui l'ouvre - la colonne de
-                 * gauche -, sans quoi le regard traverserait l'ecran entre le geste et son resultat.
-                 *
-                 * Centree verticalement, mais jamais sous les boutons du haut : sur un petit ecran, ou avec
-                 * la recherche de lieu et la mesure affichees, le milieu de l'ecran tombe dans la colonne
-                 * des commandes. Elle descend alors juste au-dessous, gardant l'espacement des boutons.
-                 */
-                if (edit.open) {
-                    TrackEditToolbar(
-                        state = edit, canUndo = canUndo, chromeBg = chromeBg, chromeFg = chromeFg,
-                        topControlsHeightPx = insets.topControlsPx, onUndo = { vm.undoLastEdit() },
-                    )
-                }
-                /*
                  * Hauteur maximale de la bande : 70 % de l'écran, MAIS jamais plus que ce qui reste
                  * réellement visible entre la barre de statut et le bas occupé (clavier, ou barre de
                  * navigation à défaut).
@@ -1502,18 +1488,6 @@ fun MainScreen(
                     // au-dessus d'une barre disparue (cf. MapInsetsState.promptBarPx).
                     DisposableEffect(Unit) { onDispose { insets.pointBarPx = 0 } }
                 }
-                TrackEditPrompts(
-                    edit = edit,
-                    layers = layers,
-                    cutGeometry = cutGeometry,
-                    controller = controller,
-                    chromeBg = chromeBg,
-                    chromeFg = chromeFg,
-                    moveTick = moveTick,
-                    idleTick = idleTick,
-                    bottomCoverPx = insets.profilePanelPx,
-                    vm = vm,
-                )
                 MeasureBubbleLayer(
                     state = measure,
                     controller = controller,
@@ -1648,6 +1622,20 @@ fun MainScreen(
                     imperial = imperialUnits,
                     topControlsPx = insets.topControlsPx,
                 )
+                // Retouche des traces : les ciseaux sur la carte, la feuille du bas, et le bandeau qui dit
+                // ce qui vient d'etre fait (cf. TrackEditUi). En DERNIER, au-dessus de tout : la feuille
+                // est un mode, ce qu'on y touche doit lui revenir.
+                if (edit.open) {
+                    CutHandleLayer(
+                        edit = edit, controller = controller, chromeBg = chromeBg, chromeFg = chromeFg,
+                        moveTick = moveTick, idleTick = idleTick, bottomCoverPx = insets.editSheetPx,
+                    )
+                    TrackEditSheet(
+                        edit = edit, layers = layers, canUndo = canUndo, imperial = imperialUnits,
+                        insets = insets, vm = vm,
+                    )
+                    TrackEditNotice(edit = edit, bottomPx = insets.editSheetPx, canUndo = canUndo, vm = vm)
+                }
             }
             /*
              * Ouverture du menu par glissement du bord gauche.
@@ -1906,7 +1894,6 @@ fun MainScreen(
         dark = isDarkTheme(settings.theme),
         defaultProfile = RoutingProfile.of(settings.routingProfile),
         dialogs = dialogs,
-        edit = edit,
         alert = alert,
         planner = planner,
         location = location,

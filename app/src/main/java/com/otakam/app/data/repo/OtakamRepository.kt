@@ -654,7 +654,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
      *
      * Faux quand la coupe ne donnerait pas deux morceaux parcourables (aux extrémités, donc).
      */
-    suspend fun splitLayerAt(layer: LayerEntity, hit: TrackEdit.Hit): Long? {
+    suspend fun splitLayerAt(layer: LayerEntity, hit: TrackEdit.Hit, color: String? = null): Long? {
         val g = geometryOf(layer)
         val (head, tail) = withContext(Dispatchers.Default) { TrackEdit.splitAtHit(g.lines, hit) } ?: return null
         rewriteLayer(layer, g.points, head)
@@ -663,12 +663,20 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
             LayerEntity(
                 name = ctx.getString(R.string.layer_part_two, layer.name),
                 folderId = layer.folderId, source = layer.source,
-                color = Palette.pick(db.layers().colorsInFolder(layer.folderId)),
+                color = color ?: nextPartColor(layer),
                 sortKey = LibraryWrites.UNPLACED, localOnly = layer.localOnly,
                 geometryFile = written.fileName, visible = layer.visible,
             ).describedBy(written)
         )
     }
+
+    /**
+     * La couleur que prendra le second morceau d'une coupe de [layer] : la premiere de la palette que son
+     * dossier n'emploie pas encore. Demandee AVANT la coupe, pour que l'apercu montre le morceau de la
+     * couleur qu'il aura, puis rendue a [splitLayerAt] pour qu'il la prenne en effet.
+     */
+    suspend fun nextPartColor(layer: LayerEntity): String =
+        Palette.pick(db.layers().colorsInFolder(layer.folderId))
 
     /** Comment relier deux segments que l'on joint. */
     enum class JoinMode {
@@ -696,6 +704,9 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         layer: LayerEntity, segmentA: Int,
         other: LayerEntity, segmentB: Int,
         mode: JoinMode,
+        /** Pont deja calcule pour l'apercu (cf. [routedBridgeBetween]) : repris tel quel plutot que de
+         *  redemander au moteur un chemin qui pourrait differer de celui qu'on a vu. */
+        precomputedBridge: List<TrackPoint>? = null,
     ): JoinMode {
         // Rien à joindre entre un segment et lui-même : l'appelant l'a déjà refusé, mais une garde ici
         // évite qu'une jonction sur soi ne réécrive la couche avec une géométrie tronquée.
@@ -707,7 +718,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         val lines = if (sameLayer) a.lines else a.lines + listOf(b.lines.getOrNull(segmentB) ?: return mode)
         var applied = mode
         val bridge = if (mode != JoinMode.ROUTED) emptyList() else {
-            val computed = routedBridge(lines.getOrNull(segmentA), lines.getOrNull(movedIndex))
+            val computed = precomputedBridge ?: routedBridge(lines.getOrNull(segmentA), lines.getOrNull(movedIndex))
             if (computed == null) applied = JoinMode.STRAIGHT
             computed ?: emptyList()
         }
@@ -735,14 +746,8 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     private suspend fun routedBridge(
         first: List<TrackPoint>?, second: List<TrackPoint>?,
     ): List<TrackPoint>? {
-        val a = first?.takeIf { it.isNotEmpty() } ?: return null
-        val b = second?.takeIf { it.isNotEmpty() } ?: return null
-        // Les mêmes quatre combinaisons que la jonction : le pont doit relier les extrémités que
-        // TrackEdit.join va effectivement mettre face à face.
-        val pairs = listOf(
-            a.last() to b.first(), a.last() to b.last(), a.first() to b.first(), a.first() to b.last(),
-        )
-        val (from, to) = pairs.minBy { (p, q) -> TrackMath.haversine(p.lon, p.lat, q.lon, q.lat) }
+        // Les extrémités que TrackEdit.join va effectivement mettre face à face (même règle, même code).
+        val (from, to) = TrackEdit.joinPoints(first.orEmpty(), second.orEmpty()) ?: return null
         val s = db.settings().get()
         val engine = RouteEngine.of(s?.routeEngine)
         val base = Router.baseOf(engine, s?.routeUrl(engine))
@@ -757,6 +762,48 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         // Les deux extrémités sont déjà dans les segments qu'on relie : le pont ne garde que ce qu'il y a
         // entre elles, sans quoi la jointure porterait deux points au même endroit.
         return route.points.drop(1).dropLast(1).ifEmpty { null }
+    }
+
+    /**
+     * Le pont "par les chemins" entre deux segments désignés, pour l'aperçu de la jonction, ou null si le
+     * moteur ne trouve rien. Même calcul que celui de la jonction : c'est lui qu'elle reprendra.
+     */
+    suspend fun routedBridgeBetween(
+        layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int,
+    ): List<TrackPoint>? {
+        val a = geometryOf(layer).lines.getOrNull(segmentA) ?: return null
+        val b = (if (other.id == layer.id) geometryOf(layer) else geometryOf(other)).lines.getOrNull(segmentB) ?: return null
+        return routedBridge(a, b)
+    }
+
+    /**
+     * Le segment à proposer pour une jonction avec ([layer], [segment]) : celui dont une extrémité est la
+     * plus proche, parmi les autres segments de la couche et les traces visibles des environs, dans un
+     * rayon de [maxGapM]. Null s'il n'y en a aucun.
+     *
+     * Les couches voisines sont triées sur leur emprise, déjà en base, et seules les [maxLayers] plus
+     * proches sont lues : lire toute la bibliothèque pour une proposition coûterait des secondes.
+     */
+    suspend fun nearestJoinCandidate(
+        layer: LayerEntity, segment: Int, candidates: List<LayerEntity>,
+        maxGapM: Double = TrackEdit.JoinSuggestMaxGapM, maxLayers: Int = 12,
+    ): TrackEdit.Candidate<Long>? {
+        val own = geometryOf(layer).lines
+        val first = own.getOrNull(segment)?.takeIf { it.size >= 2 } ?: return null
+        val ends = listOf(first.first(), first.last())
+        val nearby = candidates.asSequence()
+            .filter { it.id != layer.id && it.hasLine && it.visible && it.deletedAt == null }
+            .map { other -> other to ends.minOf { p -> TrackEdit.distanceToBoxM(p.lon, p.lat, other.west, other.south, other.east, other.north) } }
+            .filter { (_, d) -> d <= maxGapM }
+            .sortedBy { (_, d) -> d }
+            .take(maxLayers)
+            .map { (other, _) -> other }
+            .toList()
+        val lines = own.mapIndexed { i, l -> Triple(layer.id, i, l) } +
+            nearby.flatMap { other -> geometryOf(other).lines.mapIndexed { i, l -> Triple(other.id, i, l) } }
+        return withContext(Dispatchers.Default) {
+            TrackEdit.nearestSegment(first, lines, maxGapM, exclude = layer.id to segment)
+        }
     }
 
     /** Les dossiers que la sauvegarde emporte : les géométries et les photos de waypoints. */

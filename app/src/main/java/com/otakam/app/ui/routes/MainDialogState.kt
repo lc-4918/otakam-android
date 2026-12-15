@@ -10,8 +10,7 @@ import androidx.compose.runtime.setValue
  * Les deux fenetres que l'ecran de carte ouvre pour son propre compte.
  *
  * **Pourquoi elles sont ici et pas ailleurs.** Presque toutes les boites de l'ecran appartiennent a un
- * sujet qui a deja son porteur : la confirmation d'inversion est une affaire de retouche
- * (`TrackEditState`), le refus au-dela de vingt-cinq etapes une affaire de planificateur
+ * sujet qui a deja son porteur : le refus au-dela de vingt-cinq etapes est une affaire de planificateur
  * (`RoutePlannerState`), le rapport d'import une affaire d'import (`ImportFlow`). Chacune y est passee.
  *
  * Restent ces deux-ci, qui n'ont de proprietaire nulle part :

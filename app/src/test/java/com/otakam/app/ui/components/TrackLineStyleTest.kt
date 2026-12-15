@@ -64,13 +64,16 @@ class TrackLineStyleTest {
      * En travers du trait, l'encre du chevron deborde d'au plus 10 % la largeur de la ligne, sans rester
      * en deca de 80 % : il se voit, sans la couvrir. Il gagne en longueur, et son encre s'epaissit.
      */
-    @Test fun `le chevron deborde d'au plus dix pour cent le trait`() {
+    /** Pres de deux fois le trait (Luc, 2026-12-15) : a 1,1 fois, le chevron se perdait dans la ligne. */
+    @Test fun `le chevron couvre pres de deux fois la largeur du trait`() {
         for (d in listOf(2f, 2.625f, 3f)) for (w in listOf(2f, 4f, 6f, 8f, 12f)) {
             val h = TrackChevron.heightPx(w, d)
             val ink = TrackChevron.inkPx(h)
-            assertTrue("largeur $w, densite $d : encre $ink", ink <= w * 1.10f * d && ink >= w * 0.8f * d)
+            assertTrue("largeur $w, densite $d : encre $ink", ink <= w * 1.9f * d && ink >= w * 1.6f * d)
+            // Sous le lisere blanc d'une trace au premier plan, le plus fin (cf. TrackEmphasis.casingStops).
+            assertTrue("sous le lisere de la trace choisie", ink <= w * 1.85f * d + 2f)
             assertTrue("plus long que haut de moitie au moins", TrackChevron.widthPx(h) >= h * 0.75f)
-            assertTrue("encre epaisse", TrackChevron.strokePx(h) >= h * 0.2f)
+            assertTrue("encre epaisse", TrackChevron.strokePx(h) >= h * 0.25f)
             assertTrue("le halo tient dans l'image", TrackChevron.haloPx(h) < h)
         }
     }

@@ -717,41 +717,48 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Inverse le sens de la trace. Les horodatages tombent (cf. TrackEdit.reverse). */
-    fun reverseLayer(layer: LayerEntity) = viewModelScope.launch {
+    fun reverseLayer(layer: LayerEntity, onDone: () -> Unit = {}) = viewModelScope.launch {
         val before = rememberBefore(layer)
         repo.reverseLayer(layer)
         keepUndo(before, emptyList())
         afterGeometryEdit(layer.id)
+        onDone()
     }
 
     /**
-     * Géométrie de la couche qu'on est en train de couper, gardée le temps de la coupe.
-     *
-     * Chargée **une fois** par marqueur posé : la bulle du marqueur doit savoir ce qu'elle recouvrirait,
-     * donc relire la trace autour d'elle à chaque recalcul - et relire le fichier à chaque déplacement de
-     * carte coûterait un décodage complet, jusqu'à plusieurs secondes sur une grosse trace.
+     * Les segments d'une couche, pour la retouche : la trace choisie s'allume, montre son sens, et la
+     * coupe se regle en glissant le long de sa geometrie COMPLETE (cf. TrackEdit.nearest).
      */
-    private val _cutGeometry = MutableStateFlow<List<List<TrackPoint>>>(emptyList())
-    val cutGeometry = _cutGeometry.asStateFlow()
-
-    fun loadCutGeometry(layer: LayerEntity?) = viewModelScope.launch {
-        _cutGeometry.value = if (layer == null) emptyList() else repo.loadTrackLines(layer)
-    }
+    suspend fun trackLines(layer: LayerEntity): List<List<TrackPoint>> = repo.loadTrackLines(layer)
 
     /** Où tombe un tap sur la géométrie d'une couche (segment et point exact), pour la coupe et la jonction. */
     fun locateOnLayer(layer: LayerEntity, lon: Double, lat: Double, onFound: (TrackEdit.Hit?) -> Unit) =
         viewModelScope.launch { onFound(repo.locateOnLayer(layer, lon, lat)) }
 
-    /** Coupe la trace à l'endroit visé. [onDone] reçoit faux si la coupe ne donnait pas deux morceaux. */
-    fun splitLayerAt(layer: LayerEntity, hit: TrackEdit.Hit, onDone: (Boolean) -> Unit) =
+    /** La couleur du second morceau d'une coupe, avant de la faire (cf. OtakamRepository.nextPartColor). */
+    suspend fun nextPartColor(layer: LayerEntity): String = repo.nextPartColor(layer)
+
+    /** Le segment proposé d'office pour joindre ([layer], [segment]), ou null (cf. nearestJoinCandidate). */
+    suspend fun nearestJoinCandidate(layer: LayerEntity, segment: Int): TrackEdit.Candidate<Long>? =
+        repo.nearestJoinCandidate(layer, segment, layers.value)
+
+    /** Le pont "par les chemins" de l'aperçu d'une jonction, ou null si le moteur ne trouve rien. */
+    suspend fun routedBridge(layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int): List<TrackPoint>? =
+        repo.routedBridgeBetween(layer, segmentA, other, segmentB)
+
+    /**
+     * Coupe la trace à l'endroit visé. [color] : celle que l'aperçu a montrée pour le second morceau.
+     * [onDone] reçoit l'identifiant du second morceau, ou null si la coupe ne donnait pas deux morceaux.
+     */
+    fun splitLayerAt(layer: LayerEntity, hit: TrackEdit.Hit, color: String?, onDone: (Long?) -> Unit) =
         viewModelScope.launch {
             val before = rememberBefore(layer)
-            val created = repo.splitLayerAt(layer, hit)
+            val created = repo.splitLayerAt(layer, hit, color)
             if (created != null) {
                 keepUndo(before, listOf(created))
                 afterGeometryEdit(layer.id)
             }
-            onDone(created != null)
+            onDone(created)
         }
 
     /**
@@ -760,10 +767,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun joinSegments(
         layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int,
-        mode: OtakamRepository.JoinMode, onDone: (OtakamRepository.JoinMode) -> Unit,
+        mode: OtakamRepository.JoinMode, bridge: List<TrackPoint>? = null,
+        onDone: (OtakamRepository.JoinMode) -> Unit,
     ) = viewModelScope.launch {
         val before = rememberBefore(layer, other)
-        val applied = repo.joinSegments(layer, segmentA, other, segmentB, mode)
+        val applied = repo.joinSegments(layer, segmentA, other, segmentB, mode, bridge)
         keepUndo(before, emptyList())
         afterGeometryEdit(layer.id)
         if (layer.id != other.id) afterGeometryEdit(other.id)

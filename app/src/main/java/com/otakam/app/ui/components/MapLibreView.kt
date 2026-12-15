@@ -642,7 +642,7 @@ class MapController {
             arrowLayerId(ROUTE_KEY) + highlightStack("planner")
         val stacks = listOf(
             raised?.let { traceLayerIds(it) }.orEmpty(), emphasisStack(EMPHASIS_FOLLOWED), route, highlightStack("recording"),
-            emphasisStack(EMPHASIS_SELECTED), highlightStack("layer"), highlightStack("profile"),
+            emphasisStack(EMPHASIS_SELECTED), highlightStack("layer"), highlightStack("profile"), EDIT_STACK,
         )
         restackLines(s.layers.map { it.id }.toMutableList(), resting, stacks) { id, anchor ->
             s.getLayer(id)?.let { layer -> s.removeLayer(layer); s.addLayerAbove(layer, anchor) }
@@ -1500,6 +1500,103 @@ class MapController {
         c.drawText(label, half, half - (text.ascent() + text.descent()) / 2f, text)
         return bmp
     }
+
+    // ---------- apercu de la retouche des traces ----------
+    /** La trace choisie (sens, depart, arrivee) : posee une fois par trace choisie. */
+    private val EDIT_STATIC_SRC = "edit-static-src"
+    /** Ce qui suit le doigt (second morceau d'une coupe, jonction) : renouvele pendant le geste. */
+    private val EDIT_LIVE_SRC = "edit-live-src"
+    private val EDIT_PART_CASING = "edit-part-casing"
+    private val EDIT_PART = "edit-part"
+    private val EDIT_BRIDGE_CASING = "edit-bridge-casing"
+    private val EDIT_BRIDGE = "edit-bridge"
+    private val EDIT_DIR = "edit-dir"
+    private val EDIT_PINS = "edit-pins"
+    private val EDIT_JOINTS = "edit-joints"
+    /** Au sommet des traits (cf. [stackLines]) : l'apercu d'une retouche passe devant la trace qu'il montre. */
+    private val EDIT_STACK =
+        listOf(EDIT_PART_CASING, EDIT_PART, EDIT_BRIDGE_CASING, EDIT_BRIDGE, EDIT_DIR, EDIT_PINS, EDIT_JOINTS)
+
+    private fun editKind(kind: String): Expression = Expression.eq(Expression.get("kind"), Expression.literal(kind))
+
+    private fun ensureEditPins(s: Style) {
+        listOf(EditOverlay.KIND_START, EditOverlay.KIND_END, EditOverlay.KIND_JOINT).forEach { kind ->
+            val name = "edit-pin-$kind"
+            if (s.getImage(name) == null) s.addImage(name, EditOverlay.pinBitmap(kind, density))
+        }
+    }
+
+    private fun editPinLayer(id: String, source: String) = SymbolLayer(id, source).withProperties(
+        PropertyFactory.iconImage(Expression.concat(Expression.literal("edit-pin-"), Expression.get("kind"))),
+        PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
+        .withFilter(pointGeometryFilter)
+
+    /** Pose ou retire une source de l'apercu et ses calques ; les calques ne se creent qu'une fois. */
+    private fun setEditSource(sourceId: String, overlay: EditOverlay?, layerIds: List<String>, build: (Style) -> List<org.maplibre.android.style.layers.Layer>) {
+        val s = style ?: return
+        if (overlay == null || overlay.isEmpty) {
+            layerIds.forEach { id -> s.getLayer(id)?.let { s.removeLayer(it) } }
+            s.getSource(sourceId)?.let { s.removeSource(it) }
+            return
+        }
+        val geojson = overlay.toGeoJson()
+        val existing = s.getSourceAs<GeoJsonSource>(sourceId)
+        if (existing != null) { existing.setGeoJson(geojson); return }
+        s.addSource(GeoJsonSource(sourceId, geojson))
+        ensureEditPins(s)
+        build(s).forEach { addLayerSafe(it) }
+        stackLines(s)
+    }
+
+    /**
+     * La trace choisie en retouche : chevrons de son sens, pastilles de depart et d'arrivee (cf.
+     * [EditOverlay.directionLines], [EditOverlay.starts], [EditOverlay.ends]). Null retire tout.
+     */
+    fun setEditOverlay(overlay: EditOverlay?) =
+        setEditSource(EDIT_STATIC_SRC, overlay, listOf(EDIT_DIR, EDIT_PINS)) { s ->
+            listOf(
+                SymbolLayer(EDIT_DIR, EDIT_STATIC_SRC).withProperties(
+                    PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
+                    PropertyFactory.symbolSpacing(chevronSpacing()),
+                    PropertyFactory.iconImage(ensureChevron(s)),
+                    PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
+                    PropertyFactory.iconKeepUpright(false),
+                    PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
+                    .withFilter(editKind(EditOverlay.KIND_DIRECTION)),
+                editPinLayer(EDIT_PINS, EDIT_STATIC_SRC),
+            )
+        }
+
+    /**
+     * Ce qui suit le geste : le second morceau d'une coupe dans sa future couleur, la jonction en
+     * pointilles et ses deux bouts (cf. [EditOverlay.partLines], [EditOverlay.bridge]). Null retire tout.
+     */
+    fun setEditPreview(overlay: EditOverlay?) =
+        setEditSource(EDIT_LIVE_SRC, overlay,
+            listOf(EDIT_PART_CASING, EDIT_PART, EDIT_BRIDGE_CASING, EDIT_BRIDGE, EDIT_JOINTS)) { _ ->
+            val w = trackWidthDp
+            listOf(
+                LineLayer(EDIT_PART_CASING, EDIT_LIVE_SRC).withProperties(
+                    PropertyFactory.lineColor("#FFFFFF"), PropertyFactory.lineWidth(w + 3f),
+                    PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"))
+                    .withFilter(editKind(EditOverlay.KIND_PART)),
+                LineLayer(EDIT_PART, EDIT_LIVE_SRC).withProperties(
+                    PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
+                    PropertyFactory.lineWidth(w + 1f),
+                    PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"))
+                    .withFilter(editKind(EditOverlay.KIND_PART)),
+                LineLayer(EDIT_BRIDGE_CASING, EDIT_LIVE_SRC).withProperties(
+                    PropertyFactory.lineColor("#FFFFFF"), PropertyFactory.lineWidth(w + 2.5f),
+                    PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"))
+                    .withFilter(editKind(EditOverlay.KIND_BRIDGE)),
+                LineLayer(EDIT_BRIDGE, EDIT_LIVE_SRC).withProperties(
+                    PropertyFactory.lineColor(Expression.toColor(Expression.get("color"))),
+                    PropertyFactory.lineWidth(w), PropertyFactory.lineCap("butt"),
+                    PropertyFactory.lineDasharray(arrayOf(1.6f, 1.3f)))
+                    .withFilter(editKind(EditOverlay.KIND_BRIDGE)),
+                editPinLayer(EDIT_JOINTS, EDIT_LIVE_SRC),
+            )
+        }
 
     /** Calque et source des marqueurs noirs de la mesure sur trace (cf. [setMeasureMarkers]). */
     private val MEASURE_PTS = "measure-points"

@@ -197,4 +197,78 @@ class TrackEditTest {
         assertEquals(listOf(seg), TrackEdit.merge(listOf(seg), emptyList()))
         assertEquals(listOf(seg), TrackEdit.merge(emptyList(), listOf(seg)))
     }
+
+    // ---------- Apercu : extremites, longueurs, proposition ----------
+
+    /** Deux morceaux bout a bout, le second enregistre a l'envers : la jonction relie fin a fin. */
+    @Test fun `les extremites de la jonction sont les plus proches, segment retourne compris`() {
+        val a = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.01, 45.0))
+        val b = listOf(TrackPoint(6.03, 45.0), TrackPoint(6.011, 45.0))
+        val ends = TrackEdit.closestEnds(a, b)!!
+        assertEquals(false, ends.reverseFirst)
+        assertEquals(true, ends.reverseSecond)
+        val (from, to) = TrackEdit.joinPoints(a, b)!!
+        assertEquals(6.01, from.lon, 1e-9)
+        assertEquals(6.011, to.lon, 1e-9)
+    }
+
+    /** La jonction et son apercu suivent la meme regle : ce qu'on voit est ce qui sera fait. */
+    @Test fun `joindre relie exactement les extremites montrees par l'apercu`() {
+        val a = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.01, 45.0))
+        val b = listOf(TrackPoint(6.03, 45.0), TrackPoint(6.011, 45.0))
+        val (from, to) = TrackEdit.joinPoints(a, b)!!
+        val joined = TrackEdit.join(listOf(a, b), 0, 1)!![0]
+        val at = joined.indexOfFirst { it.lon == from.lon }
+        assertEquals(to.lon, joined[at + 1].lon, 1e-12)
+    }
+
+    @Test fun `la longueur ignore le saut entre deux segments`() {
+        val a = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.0, 45.001))
+        val b = listOf(TrackPoint(7.0, 45.0), TrackPoint(7.0, 45.001))
+        val one = TrackEdit.lengthM(a)
+        assertEquals(111.2, one, 0.5)
+        assertEquals(2 * one, TrackEdit.totalLengthM(listOf(a, b)), 0.5)
+    }
+
+    /** Les deux morceaux d'une coupe font, ensemble, la trace entiere : le point insere n'ajoute rien. */
+    @Test fun `les longueurs d'une coupe s'additionnent en la longueur de la trace`() {
+        val line = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.0, 45.01))
+        val hit = TrackEdit.locate(listOf(line), 6.0, 45.004)!!
+        val (before, after) = TrackEdit.cutLengths(listOf(line), hit)!!
+        assertEquals(TrackEdit.lengthM(line), before + after, 0.01)
+        assertEquals(444.8, before, 1.0)
+        assertTrue(TrackEdit.cutAllowed(before to after))
+    }
+
+    /** A deux metres du bout, le morceau ne se verrait pas sur la carte : la coupe est refusee d'avance. */
+    @Test fun `une coupe trop pres de l'extremite n'est pas permise`() {
+        val line = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.0, 45.01))
+        val hit = TrackEdit.locate(listOf(line), 6.0, 45.00001)!!
+        val lengths = TrackEdit.cutLengths(listOf(line), hit)
+        assertTrue(lengths == null || !TrackEdit.cutAllowed(lengths))
+        assertTrue(!TrackEdit.cutAllowed(null))
+    }
+
+    @Test fun `la proposition retient le segment le plus proche et ecarte le segment de depart`() {
+        val first = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.01, 45.0))
+        val near = listOf(TrackPoint(6.012, 45.0), TrackPoint(6.02, 45.0))
+        val far = listOf(TrackPoint(6.05, 45.0), TrackPoint(6.06, 45.0))
+        val candidates = listOf(Triple(1L, 0, first), Triple(2L, 0, far), Triple(3L, 1, near))
+        val best = TrackEdit.nearestSegment(first, candidates, maxGapM = 2000.0, exclude = 1L to 0)!!
+        assertEquals(3L, best.key)
+        assertEquals(1, best.segment)
+        assertEquals(157.0, best.gapM, 2.0)
+    }
+
+    /** Au-dela du rayon, deviner n'a plus de sens : rien n'est propose. */
+    @Test fun `rien n'est propose au-dela du rayon`() {
+        val first = listOf(TrackPoint(6.0, 45.0), TrackPoint(6.01, 45.0))
+        val far = listOf(TrackPoint(6.5, 45.0), TrackPoint(6.6, 45.0))
+        assertNull(TrackEdit.nearestSegment(first, listOf(Triple(2L, 0, far)), maxGapM = 2000.0))
+    }
+
+    @Test fun `la distance a une emprise est nulle dedans et mesuree dehors`() {
+        assertEquals(0.0, TrackEdit.distanceToBoxM(6.05, 45.05, 6.0, 45.0, 6.1, 45.1), 1e-9)
+        assertEquals(1112.0, TrackEdit.distanceToBoxM(6.05, 45.11, 6.0, 45.0, 6.1, 45.1), 2.0)
+    }
 }

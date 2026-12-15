@@ -100,14 +100,16 @@ object SlopeLines {
 /**
  * Dimensions du chevron du sens de parcours, en pixels.
  *
- * En travers du trait, son encre noire deborde d'au plus [MAX_OVERFLOW] la largeur de la ligne : plus
- * large, elle masquerait le trait sous une file de fleches, alors qu'elle ne doit qu'en dire le sens. Il
- * gagne sa taille en LONGUEUR, le long du trait, et en epaisseur d'encre. Seul un fin lisere blanc, qui le
- * detache d'un trait sombre et se fond dans un trait clair, depasse cette encre.
+ * En travers du trait, son encre noire s'etend sur [MAX_OVERFLOW] fois la largeur de la ligne. Calee
+ * d'abord a 1,1 fois, pour ne pas masquer le trait, elle ne se voyait plus : sur un trait de 4 dp, et
+ * plus encore sur la trace choisie, elargie et liseree, le chevron disparaissait dans la ligne. Luc l'a
+ * voulu plus grand et plus epais (2026-12-15) : pres de deux fois le trait, ce qui reste sous le lisere
+ * d'une trace au premier plan (cf. TrackEmphasis.casingStops). Un fin lisere blanc, qui le detache d'un
+ * trait sombre et se fond dans un trait clair, depasse cette encre.
  */
 object TrackChevron {
-    const val MAX_OVERFLOW = 1.10f
-    private const val STROKE = 0.21f     // epaisseur de l'encre, en part de la hauteur de l'image
+    const val MAX_OVERFLOW = 1.9f
+    private const val STROKE = 0.27f     // epaisseur de l'encre, en part de la hauteur de l'image
     private const val HALO = 1.5f        // largeur du halo, en epaisseurs d'encre
 
     /** Hauteur de l'image, en travers du trait : l'encre, plus le lisere du halo de part et d'autre. */

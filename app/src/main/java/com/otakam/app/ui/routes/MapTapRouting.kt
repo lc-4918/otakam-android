@@ -2,11 +2,12 @@ package com.otakam.app.ui.routes
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.res.stringResource
-import com.otakam.app.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.ui.components.MapController
-import com.otakam.app.ui.edit.CutTarget
+import com.otakam.app.domain.geo.TrackEdit
+import com.otakam.app.ui.edit.EditSelection
 import com.otakam.app.ui.edit.EditTool
 import com.otakam.app.ui.edit.SegmentRef
 import com.otakam.app.ui.edit.TrackEditState
@@ -47,11 +48,13 @@ internal fun MapTapRouting(
     /** La bande va se redeployer : fermer ce qu'elle recouvrirait (cf. closeUnderPlanner). */
     onReopenPlanner: () -> Unit = {},
 ) {
-    val sameSegmentMessage = stringResource(R.string.edit_same_segment)
     // Libelle provisoire d'une etape montree du doigt : ses coordonnees, le temps que le geocodeur en
     // rende l'adresse (cf. RoutePlannerState.pickOnMap). Point decimal impose, comme partout ou l'on ecrit
     // un couple de coordonnees : la virgule d'une locale francaise separerait a la fois les decimales et
     // les deux valeurs, et donnerait "44,56, 6,08".
+    // Lue au moment du tap et non a la pose des rappels : une coupe ajoute une couche, et le second
+    // morceau doit pouvoir etre touche aussitot, sans attendre qu'un autre mode relance cet effet.
+    val currentLayers by rememberUpdatedState(layers)
     fun coordLabel(lon: Double, lat: Double) = "%.5f, %.5f".format(java.util.Locale.US, lat, lon)
 
     // Modes de saisie exclusifs (tracé de la bounding box hors-ligne, choix des points de mesure, choix du
@@ -91,13 +94,14 @@ internal fun MapTapRouting(
             planner.pickingOnMap -> controller.onRawTap = { lon, lat ->
                 planner.pickOnMap(lon, lat, coordLabel(lon, lat))
             }
-            // Retouche : les taps sur une trace lui reviennent, et n'ouvrent donc pas de profil. Le vide
-            // ne referme rien - sortir du mode se fait par la barre, pas par un tap a cote.
+            // Retouche : les taps sur une trace lui reviennent, et n'ouvrent donc pas de profil.
             edit.awaitingTap -> {
                 controller.onRawTap = null
                 controller.onPickPoint = null
-                controller.onPickLine = { key, lon, lat -> onEditTap(key, lon, lat, edit, layers, vm, sameSegmentMessage) }
-                controller.onTapEmpty = null
+                controller.onPickLine = { key, lon, lat -> onEditTap(key, lon, lat, edit, currentLayers, vm) }
+                // Un tap dans le vide rend la trace choisie : c'est le geste de toutes les cartes pour
+                // "rien de selectionne". Sortir du mode, lui, passe par Terminer ou par le crayon.
+                controller.onTapEmpty = { edit.clearSelection() }
                 controller.onPlannerRouteTap = null
             }
             else -> {
@@ -121,12 +125,16 @@ internal fun MapTapRouting(
 }
 
 /**
- * Tap sur une trace en mode retouche : selon l'outil, il inverse, pose le marqueur de coupe, ou
- * designe un segment a joindre.
+ * Tap sur une trace en mode retouche.
+ *
+ * - les ciseaux poses, un tap sur la MEME trace les deplace : c'est le grand saut, le glisser etant le
+ *   reglage fin ;
+ * - une jonction qui attend son second morceau le recoit ;
+ * - sinon, la trace touchee devient la trace choisie, ce qui abandonne ce qui etait en cours sur une autre.
  *
  * Le point retenu n'est jamais celui du doigt mais son PROJETE sur la geometrie complete (cf.
- * TrackEdit.locate) : c'est ce qui permet de couper entre deux sommets, la ou le curseur du profil ne
- * savait designer que des points deja presents.
+ * TrackEdit.locate) : c'est ce qui permet de couper entre deux sommets. La geometrie deja lue pour la
+ * trace choisie sert directement ; une autre trace se lit, et la feuille le dit pendant ce temps.
  */
 private fun onEditTap(
     key: String,
@@ -135,31 +143,38 @@ private fun onEditTap(
     edit: TrackEditState,
     layers: List<LayerEntity>,
     vm: MainViewModel,
-    sameSegmentMessage: String,
 ) {
     val id = key.removePrefix("ly").toLongOrNull() ?: return
     val layer = layers.firstOrNull { it.id == id }?.takeIf { it.hasLine } ?: return
-    when (edit.tool) {
-        EditTool.REVERSE -> {
-            if (layer.hasTime) edit.reverseConfirm = layer else vm.reverseLayer(layer)
-            edit.choose(EditTool.NONE)
-        }
-        EditTool.CUT -> {
-            edit.busy = true
-            // La geometrie sert a la bulle du marqueur, qui doit savoir ce qu'elle recouvrirait.
-            vm.loadCutGeometry(layer)
-            vm.locateOnLayer(layer, lon, lat) { hit ->
-                edit.busy = false
-                if (hit != null) edit.placeCut(CutTarget(layer.id, layer.name, hit))
-            }
-        }
-        EditTool.JOIN -> {
+    val cut = edit.cut
+    if (edit.tool == EditTool.CUT && cut != null && cut.layerId == layer.id) {
+        val known = edit.geometryFor(layer.id)
+        if (known != null) TrackEdit.locate(known, lon, lat)?.let { edit.moveCut(it) }
+        else vm.locateOnLayer(layer, lon, lat) { hit -> if (hit != null) edit.moveCut(hit) }
+        return
+    }
+    val first = edit.first
+    if (edit.tool == EditTool.JOIN && first != null) {
+        val known = if (layer.id == first.layerId) edit.geometryFor(layer.id) else null
+        if (known != null) {
+            TrackEdit.locate(known, lon, lat)?.let { edit.pickSecond(SegmentRef(layer.id, layer.name, it.segment)) }
+        } else {
             edit.busy = true
             vm.locateOnLayer(layer, lon, lat) { hit ->
                 edit.busy = false
-                if (hit != null) edit.pick(SegmentRef(layer.id, layer.name, hit.segment), sameSegmentMessage)
+                if (hit != null) edit.pickSecond(SegmentRef(layer.id, layer.name, hit.segment))
             }
         }
-        EditTool.NONE -> Unit
+        return
+    }
+    val known = edit.geometryFor(layer.id)
+    if (known != null) {
+        TrackEdit.locate(known, lon, lat)?.let { edit.select(EditSelection(layer.id, layer.name, it)) }
+        return
+    }
+    edit.busy = true
+    vm.locateOnLayer(layer, lon, lat) { hit ->
+        edit.busy = false
+        if (hit != null && edit.open) edit.select(EditSelection(layer.id, layer.name, hit))
     }
 }

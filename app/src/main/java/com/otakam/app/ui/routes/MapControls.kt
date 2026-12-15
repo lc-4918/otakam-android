@@ -303,7 +303,15 @@ internal fun BoxScope.MapTopLeftControls(
         // qu'un outil attend son point. Dans la colonne de gauche, sous le burger, avec les
         // deux autres fonctions qui s'ouvrent en mode.
         if (settings.trackEditEnabled) {
-            IconButton(onClick = { edit.toggleBar() }, modifier = chrome.buttonBackground(edit.open)) {
+            IconButton(onClick = {
+                if (!edit.open) {
+                    // Le bas de l'ecran revient a la feuille de retouche, comme pour la mesure : le profil
+                    // se ferme, le planificateur se replie (son trajet est conserve).
+                    vm.closeProfile()
+                    if (planner.open) planner.collapseOrClose()
+                }
+                edit.toggleBar()
+            }, modifier = chrome.buttonBackground(edit.open)) {
                 MapButtonIcon(
                     // Un crayon plutot qu'un marteau : deux traits contre une silhouette
                     // pleine d'outils croises, illisible a 22 dp au-dessus d'une carte.

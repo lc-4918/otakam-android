@@ -194,15 +194,7 @@ object TrackEdit {
         val first = lines.getOrNull(a) ?: return null
         val second = lines.getOrNull(b) ?: return null
         if (first.isEmpty() || second.isEmpty()) return null
-        // Les quatre facons de mettre bout a bout deux segments : on retient la plus courte.
-        val ends = listOf(
-            Triple(false, false, gap(first.last(), second.first())),
-            Triple(false, true, gap(first.last(), second.last())),
-            Triple(true, false, gap(first.first(), second.first())),
-            Triple(true, true, gap(first.first(), second.last())),
-        ).minBy { it.third }
-        val head = if (ends.first) first.asReversed().map { it.copy(timeMs = null) } else first
-        val tail = if (ends.second) second.asReversed().map { it.copy(timeMs = null) } else second
+        val (head, tail) = orient(first, second)
         val joined = head + bridge + tail
         val out = ArrayList<List<TrackPoint>>(lines.size - 1)
         lines.forEachIndexed { i, seg ->
@@ -216,6 +208,115 @@ object TrackEdit {
     }
 
     private fun gap(p: TrackPoint, q: TrackPoint) = TrackMath.haversine(p.lon, p.lat, q.lon, q.lat)
+
+    /** Comment mettre bout a bout deux segments : faut-il retourner l'un, l'autre, et l'ecart qui reste. */
+    data class Ends(val reverseFirst: Boolean, val reverseSecond: Boolean, val gapM: Double)
+
+    /**
+     * Les quatre facons de mettre bout a bout deux segments, et la plus courte.
+     *
+     * C'est la regle de [join], ecrite une seule fois : l'apercu de la jonction et le pont calcule par le
+     * moteur d'itineraire doivent relier exactement les extremites que la jonction mettra face a face.
+     */
+    fun closestEnds(first: List<TrackPoint>, second: List<TrackPoint>): Ends? {
+        if (first.isEmpty() || second.isEmpty()) return null
+        return listOf(
+            Ends(false, false, gap(first.last(), second.first())),
+            Ends(false, true, gap(first.last(), second.last())),
+            Ends(true, false, gap(first.first(), second.first())),
+            Ends(true, true, gap(first.first(), second.last())),
+        ).minBy { it.gapM }
+    }
+
+    /**
+     * Les deux segments orientes pour se suivre : le premier finit la ou le second commence, a l'ecart
+     * pres. Un segment retourne perd ses horodatages (cf. [reverse]).
+     */
+    fun orient(first: List<TrackPoint>, second: List<TrackPoint>): Pair<List<TrackPoint>, List<TrackPoint>> {
+        val ends = closestEnds(first, second) ?: return first to second
+        val head = if (ends.reverseFirst) first.asReversed().map { it.copy(timeMs = null) } else first
+        val tail = if (ends.reverseSecond) second.asReversed().map { it.copy(timeMs = null) } else second
+        return head to tail
+    }
+
+    /** Les deux points que la jonction relie : la fin du premier segment oriente, le debut du second. */
+    fun joinPoints(first: List<TrackPoint>, second: List<TrackPoint>): Pair<TrackPoint, TrackPoint>? {
+        if (first.isEmpty() || second.isEmpty()) return null
+        val (head, tail) = orient(first, second)
+        return head.last() to tail.first()
+    }
+
+    /** Longueur d'une polyligne, en metres. */
+    fun lengthM(line: List<TrackPoint>): Double {
+        var total = 0.0
+        for (i in 1 until line.size) total += gap(line[i - 1], line[i])
+        return total
+    }
+
+    /** Longueur de tous les segments, en metres : les sauts d'un segment au suivant ne comptent pas. */
+    fun totalLengthM(lines: List<List<TrackPoint>>): Double = lines.sumOf { lengthM(it) }
+
+    /**
+     * Plus court morceau qu'une coupe accepte de produire, en metres.
+     *
+     * [splitAtHit] ne refuse que le morceau d'un seul point ; or une coupe a deux metres du bout donne un
+     * morceau qu'on ne voit pas sur la carte et qu'on ne saurait plus toucher. A l'ecran, le bouton se
+     * grise en deca, et dit pourquoi.
+     */
+    const val MinCutPieceM = 20.0
+
+    /**
+     * Longueurs des deux morceaux qu'une coupe au point vise donnerait, en metres, sans la faire. Null
+     * quand la coupe serait refusee (cf. [splitAtHit]).
+     */
+    fun cutLengths(lines: List<List<TrackPoint>>, hit: Hit): Pair<Double, Double>? {
+        val (head, tail) = splitAtHit(lines, hit) ?: return null
+        return totalLengthM(head) to totalLengthM(tail)
+    }
+
+    /** Une coupe qui laisse deux morceaux assez longs pour qu'on les voie et qu'on puisse les toucher. */
+    fun cutAllowed(lengths: Pair<Double, Double>?): Boolean =
+        lengths != null && minOf(lengths.first, lengths.second) >= MinCutPieceM
+
+    /** Ecart au-dela duquel la jonction ne propose plus de trace d'office, en metres. */
+    const val JoinSuggestMaxGapM = 2000.0
+
+    /** Un segment propose pour une jonction : sa couche, son rang, et l'ecart a combler. */
+    data class Candidate<K>(val key: K, val segment: Int, val gapM: Double)
+
+    /**
+     * Le segment dont une extremite est la plus proche d'une extremite de [first], parmi [candidates], s'il
+     * est a moins de [maxGapM].
+     *
+     * C'est la proposition d'office de la jonction : deux morceaux qu'on veut recoller se touchent presque
+     * toujours, et chercher le second sur la carte est le geste le plus long de l'operation. Au-dela de
+     * [maxGapM], deviner n'aurait plus de sens : on laisse choisir.
+     *
+     * [exclude] ecarte le segment de depart lui-meme, qui peut figurer parmi les candidats quand sa couche
+     * en a plusieurs.
+     */
+    fun <K> nearestSegment(
+        first: List<TrackPoint>,
+        candidates: List<Triple<K, Int, List<TrackPoint>>>,
+        maxGapM: Double,
+        exclude: Pair<K, Int>? = null,
+    ): Candidate<K>? = candidates
+        .filter { (key, segment, line) -> line.size >= 2 && (exclude == null || exclude != key to segment) }
+        .mapNotNull { (key, segment, line) -> closestEnds(first, line)?.let { Candidate(key, segment, it.gapM) } }
+        .filter { it.gapM <= maxGapM }
+        .minByOrNull { it.gapM }
+
+    /**
+     * Distance d'un point a un rectangle de coordonnees (ouest, sud, est, nord), en metres ; zero dedans.
+     *
+     * Sert a trier les couches avant d'en lire une seule : lire la geometrie de toute la bibliotheque pour
+     * trouver une voisine couterait des secondes, alors que l'emprise est deja dans la base.
+     */
+    fun distanceToBoxM(lon: Double, lat: Double, west: Double, south: Double, east: Double, north: Double): Double {
+        val clampedLon = lon.coerceIn(minOf(west, east), maxOf(west, east))
+        val clampedLat = lat.coerceIn(minOf(south, north), maxOf(south, north))
+        return TrackMath.haversine(lon, lat, clampedLon, clampedLat)
+    }
 
     /**
      * Coupe en deux au point ([segment], [index]).

@@ -64,7 +64,7 @@ class MapInsetsState {
      */
     var plannerCoverTopPx by mutableStateOf<Int?>(null)
 
-    // ---------- Les trois barres de consigne ----------
+    // ---------- Les barres de consigne ----------
     // Elles ne sont jamais affichees ensemble : chacune est un mode de saisie exclusif, et celui qui
     // occupe l'ecran a ferme les autres. D'ou [promptBarPx], qui n'a pas a les departager.
 
@@ -85,7 +85,13 @@ class MapInsetsState {
      * remet donc sa hauteur a zero en quittant l'ecran - ce qu'elle ne faisait pas, et l'echelle de la
      * carte restait alors calee au-dessus d'une barre disparue, au milieu de l'ecran.
      */
-    val promptBarPx: Int get() = maxOf(offlineBarPx, measureBarPx, pointBarPx)
+    val promptBarPx: Int get() = maxOf(offlineBarPx, measureBarPx, pointBarPx, editSheetPx)
+
+    /** La feuille de retouche des traces, barre de navigation comprise, ou 0 hors retouche. */
+    var editSheetPx by mutableIntStateOf(0)
+
+    /** Le haut de la feuille de retouche en pixels de la racine ; null hors retouche. */
+    var editSheetCoverTopPx by mutableStateOf<Int?>(null)
 
     /**
      * Le tableau de bord, barre de navigation comprise, ou 0 s'il n'est pas affiche. Il s'efface devant
@@ -101,7 +107,7 @@ class MapInsetsState {
      * ou null si rien ne le recouvre : les boutons qui passent dessous s'effacent (cf. coveredBy).
      */
     val bottomRightCoverPx: Int?
-        get() = listOfNotNull(bottomRightCoverTopPx, plannerCoverTopPx, dashboardCoverTopPx).minOrNull()
+        get() = listOfNotNull(bottomRightCoverTopPx, plannerCoverTopPx, dashboardCoverTopPx, editSheetCoverTopPx).minOrNull()
 
     /**
      * Ce qui recouvre le bouton de suivi : le meme, tableau de bord excepte. La colonne remonte pour le

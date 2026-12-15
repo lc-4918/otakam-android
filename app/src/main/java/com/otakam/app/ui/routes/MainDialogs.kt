@@ -31,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import com.otakam.app.domain.model.SchemaItem
 import com.otakam.app.routing.GpxWriter
 import com.otakam.app.ui.alert.OffTrackAlertState
-import com.otakam.app.ui.edit.TrackEditState
 import com.otakam.app.ui.location.LocationControls
 import com.otakam.app.ui.planner.RoutePlannerState
 import com.otakam.app.ui.planner.defaultRouteName
@@ -378,32 +377,6 @@ internal fun ImportReportDialog(failures: List<MainViewModel.ImportFailure>, onD
 }
 
 /**
- * Inverser une trace efface ses horodatages (cf. TrackEdit.reverse).
- *
- * Demande AVANT, et seulement quand la trace en porte : une confirmation pour rien s'apprend a ignorer.
- */
-@Composable
-internal fun ReverseConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reverse_confirm_title)) },
-        text = { Text(stringResource(R.string.reverse_confirm)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}
-
-/** Ce que la retouche a refuse, ou ce sur quoi elle s'est repliee. */
-@Composable
-internal fun EditMessageDialog(message: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
-    )
-}
-
-/**
  * Le planificateur refuse au-dela de 25 etapes.
  *
  * Un tap sur "ajouter l'etape" doit le dire, sans quoi il reste sans effet et l'on croit l'infobulle cassee.
@@ -498,7 +471,7 @@ internal fun LocationDisabledDialog(onEnable: () -> Unit, onDismiss: () -> Unit)
  * `if`, et l'on ne pouvait pas savoir combien il y en avait sans les compter. Surtout, chacune tenait a un
  * `var` de la composition, ce qui obligeait la moitie de l'ecran a connaitre l'existence de la boite qu'un
  * seul de ses boutons ouvre. Les drapeaux sont depuis passes dans le porteur de leur sujet - la
- * confirmation d'inversion dans [TrackEditState], le refus du planificateur dans [RoutePlannerState], le
+ * le refus du planificateur dans [RoutePlannerState], le
  * rapport d'import dans [ImportFlow] -, et ce qu'il en reste tient dans [MainDialogState].
  *
  * **L'ordre n'est pas indifferent.** Deux boites peuvent etre demandees en meme temps - un import qui se
@@ -516,7 +489,6 @@ internal fun MainDialogs(
     /** La discipline par defaut des reglages, proposee a l'import. */
     defaultProfile: RoutingProfile,
     dialogs: MainDialogState,
-    edit: TrackEditState,
     alert: OffTrackAlertState,
     planner: RoutePlannerState,
     location: LocationControls,
@@ -548,15 +520,6 @@ internal fun MainDialogs(
         ImportReportDialog(failures = importFlow.report, onDismiss = { importFlow.report = emptyList() })
     }
 
-    edit.reverseConfirm?.let { layer ->
-        ReverseConfirmDialog(
-            onConfirm = { vm.reverseLayer(layer); edit.reverseConfirm = null },
-            onDismiss = { edit.reverseConfirm = null },
-        )
-    }
-    edit.message?.let { message ->
-        EditMessageDialog(message = message, onDismiss = { edit.message = null })
-    }
 
     if (planner.importDialog) {
         RouteImportDialog(
