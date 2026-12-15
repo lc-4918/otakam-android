@@ -249,7 +249,7 @@ internal fun LazyListScope.mapTab(
                 CardAction(stringResource(R.string.action_reset_defaults)) {
                     vm.save(cur.copy(
                         bubbleFont = 14, bubbleTitleFont = 16,
-                        bubblePosition = BubblePosition.BOTTOM_LEFT.key, bubbleOpacityPct = 100,
+                        bubblePosition = BubblePosition.AUTO.key, bubbleOpacityPct = 100,
                     ))
                 }
             }

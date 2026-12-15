@@ -1018,9 +1018,9 @@ fun MainScreen(
     // conserve le dernier profil pour l'animation de disparition
     var lastComputed by remember { mutableStateOf<ComputedTrack?>(null) }
     LaunchedEffect(computed) { if (computed != null) lastComputed = computed }
-    // Marqueur sélectionné (calques carte) : ombre portée sous les pins de sa trace, et copie du pin au
-    // sommet pour qu'il passe devant ceux qui le chevauchent. Position connue dès le tap ; retiré à la
-    // désélection. Suit seul la carte.
+    // Marqueur sélectionné (calque carte) : copie du pin au sommet pour qu'il passe devant ceux qui le
+    // chevauchent, agrandie, bordée de blanc et ombrée (cf. SelectedMarkerStyle). Position connue dès le
+    // tap ; retiré à la désélection. Suit seul la carte.
     val markerLayerId by vm.markerLayerId.collectAsState()
     LaunchedEffect(selectedMarkerPos, markerLayerId, markerPx, renderLayers, poi.selected) {
         // Un point d'interet ouvert prend la main : les deux infobulles ne peuvent pas etre ouvertes en
@@ -1275,41 +1275,10 @@ fun MainScreen(
                     anchor = chromeState.legendAnchor,
                     onDismiss = { chromeState.legendOpen = false },
                 )
-                MarkerBubbleLayer(
-                    settings = settings,
-                    frame = bubbleFrame,
-                    vm = vm,
-                    dialogs = dialogs,
-                    selectedMarkerId = selectedMarkerId,
-                    selectedFeature = selectedFeature,
-                    schema = markerLayerData?.schema ?: emptyList(),
-                    bubbleOffset = bubbleOffset,
-                    maxHeightPx = constraints.maxHeight,
-                )
                 PoiStatusBanner(poi = poi, controller = controller, topControlsPx = insets.topControlsPx)
                 PlannerStepMenu(controller, planner) { lon, lat ->
                     "%.5f, %.5f".format(java.util.Locale.US, lat, lon)
                 }
-                PlaceBubblesLayer(
-                    settings = settings,
-                    frame = bubbleFrame,
-                    controller = controller,
-                    poi = poi,
-                    geo = geo,
-                    mapPoint = mapPoint,
-                    poiMeasures = poiMeasures,
-                    planner = planner,
-                    location = location,
-                    routingProfile = routingProfile,
-                    imperial = imperialUnits,
-                    idleTick = idleTick,
-                    moveTick = moveTick,
-                    bandHeightPx = insets.plannerBandPx,
-                    onOpenPlanner = { ouvrePlanificateur() },
-                    onDistanceFromPosition = { m -> onDistanceFromPositionTap(m) },
-                    onDistanceFromPoint = { m -> onDistanceFromPointTap(m) },
-                    onFailure = { message -> dialogs.failed(message) },
-                )
                 if (rightControlsShown) MapBottomRightControls(
                     settings = settings,
                     chrome = chrome,
@@ -1350,6 +1319,41 @@ fun MainScreen(
                     bottomPanelOpen = layerViewer.isOpen,
                     coverTopPx = insets.bottomRightCoverPx,
                     followCoverTopPx = insets.followCoverPx,
+                )
+
+                // Les infobulles des marqueurs et des lieux APRES les boutons du coin bas-droit, donc
+                // par-dessus : une infobulle dit ce qu'on vient de demander, les boutons restent la en
+                // permanence. Elle peut s'ouvrir sur eux sans etre coupee (Luc, 2026-12-15).
+                MarkerBubbleLayer(
+                    settings = settings,
+                    frame = bubbleFrame,
+                    vm = vm,
+                    dialogs = dialogs,
+                    selectedMarkerId = selectedMarkerId,
+                    selectedFeature = selectedFeature,
+                    schema = markerLayerData?.schema ?: emptyList(),
+                    bubbleOffset = bubbleOffset,
+                    maxHeightPx = constraints.maxHeight,
+                )
+                PlaceBubblesLayer(
+                    settings = settings,
+                    frame = bubbleFrame,
+                    controller = controller,
+                    poi = poi,
+                    geo = geo,
+                    mapPoint = mapPoint,
+                    poiMeasures = poiMeasures,
+                    planner = planner,
+                    location = location,
+                    routingProfile = routingProfile,
+                    imperial = imperialUnits,
+                    idleTick = idleTick,
+                    moveTick = moveTick,
+                    bandHeightPx = insets.plannerBandPx,
+                    onOpenPlanner = { ouvrePlanificateur() },
+                    onDistanceFromPosition = { m -> onDistanceFromPositionTap(m) },
+                    onDistanceFromPoint = { m -> onDistanceFromPointTap(m) },
+                    onFailure = { message -> dialogs.failed(message) },
                 )
 
                 /*

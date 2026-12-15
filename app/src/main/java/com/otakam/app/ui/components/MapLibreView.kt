@@ -7,10 +7,11 @@ import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.content.Context
+import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
-import android.graphics.BlurMaskFilter
 import android.graphics.Paint
+import android.view.animation.OvershootInterpolator
 import android.graphics.PointF
 import android.graphics.RectF
 import android.view.MotionEvent
@@ -600,7 +601,7 @@ class MapController {
             style = st
             // Un style neuf ne porte ni source, ni couche, ni image : TOUS les caches repartent a zero.
             layerKeys.clear(); applied.clear(); appliedSlope.clear(); chevronImages.clear()
-            pinImages.clear(); gpsImages.clear(); poiImages.clear(); shadowImages.clear()
+            pinImages.clear(); gpsImages.clear(); poiImages.clear(); selectedImages.clear()
             appliedUserMarker = null
             widenedKeys.clear()
             basemapPlacer.forget()
@@ -662,9 +663,7 @@ class MapController {
     /** Les calques qui dessinent la ligne d'une couche : le trait de sa couleur, ou celui de ses pentes. */
     private fun lineLayerIds(key: String): Array<String> =
         if (appliedSlope.containsKey(key)) arrayOf(lineLayerId(key), slopeLayerId(key)) else arrayOf(lineLayerId(key))
-    /** Identifiants des calques/source du marqueur sélectionné : ombre portée, pin au sommet, source commune
-     *  (cf. [setSelectedMarker]). */
-    private val SEL_SHADOW = "sel-marker-shadow"
+    /** Identifiants du calque et de la source du marqueur sélectionné (cf. [setSelectedMarker]). */
     private val SEL_TOP = "sel-marker-top"
     private val SEL_SRC = "sel-marker-src"
     /** Source et couche des points d'interet (cf. [setPoiMarkers]). */
@@ -939,63 +938,89 @@ class MapController {
         return bmp
     }
 
-    private val shadowImages = mutableSetOf<String>()
+    /** Images du marqueur selectionne deja posees dans le style (cf. [setSelectedMarker]). */
+    private val selectedImages = mutableSetOf<String>()
+    /** Le point selectionne en cours, pour ne rejouer l'agrandissement qu'a un changement de selection. */
+    private var selectedPointKey: String? = null
+    private var selectionGrow: ValueAnimator? = null
 
     /**
-     * Marqueur sélectionné : son ombre portée (silhouette grise floutée du pin, décalée en bas à droite,
-     * posée sous les pins de sa trace [belowKey]) et une copie de son pin au sommet de la pile, pour qu'il
-     * passe DEVANT les marqueurs qui le chevauchent. Les deux partagent une source. Calques carte (et non
-     * surcouche Compose) : ils suivent seuls la carte au pan/zoom. [lon]/[lat] nuls retirent tout.
+     * Marqueur selectionne : une copie de son pin au sommet de la pile, pour qu'il passe DEVANT les
+     * marqueurs qui le chevauchent, agrandie, bordee de blanc et soulevee par une ombre (cf.
+     * [SelectedMarkerStyle]). Calque carte (et non surcouche Compose) : il suit seul la carte au pan/zoom.
+     * [lon]/[lat] nuls retirent tout.
+     *
+     * L'ombre etait auparavant un calque a part, pose sous les pins de la trace du marqueur : dans un amas,
+     * les voisins la recouvraient. Elle est maintenant dessinee dans l'image, au premier plan avec le pin ;
+     * [belowKey] ne sert donc plus, et reste dans la signature pour les appelants.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun setSelectedMarker(
         lon: Double?, lat: Double?, belowKey: String?, colorHex: String?, heightPx: Float,
         iconRes: Int? = null,
     ) {
         val s = style ?: return
         if (lon == null || lat == null) {
+            selectionGrow?.cancel(); selectionGrow = null
+            selectedPointKey = null
             s.getLayer(SEL_TOP)?.let { s.removeLayer(it) }
-            s.getLayer(SEL_SHADOW)?.let { s.removeLayer(it) }
             s.getSource(SEL_SRC)?.let { s.removeSource(it) }
             return
         }
         val h = heightPx.toInt().coerceIn(24, 256)
-        val shadowImg = ensureShadowImage(s, appContext, h)
+        val density = appContext?.resources?.displayMetrics?.density ?: 1f
+        val frame = selectedMarkerFrame(h.toFloat(), density)
         // Un point d'interet reprend sa bulle a pictogramme, un marqueur de trace son pin : la copie
         // posee au sommet doit etre celle du marqueur qu'on vient de toucher, sans quoi il changerait de
         // dessin en s'ouvrant.
-        val pinImg = if (iconRes != null) ensurePoiBubble(s, appContext, colorHex ?: "#1F6FB2", iconRes, heightPx)
-        else ensurePin(s, appContext, colorHex ?: "#1F6FB2", heightPx)
+        val color = colorHex ?: "#1F6FB2"
+        val image = "sel_${color.removePrefix("#")}_${iconRes ?: 0}_${frame.pinSize}"
+        if (selectedImages.add(image)) {
+            val pin = if (iconRes != null) poiBubbleBitmap(appContext, color.toColorInt(), iconRes, frame.pinSize)
+            else pinBitmap(appContext, color.toColorInt(), frame.pinSize)
+            s.addImage(image, selectedMarkerBitmap(pin, frame, density))
+            pin.recycle()
+        }
         val geojson = "{\"type\":\"Feature\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[$lon,$lat]},\"properties\":{}}"
         val existingSrc = s.getSourceAs<GeoJsonSource>(SEL_SRC)
         if (existingSrc == null) s.addSource(GeoJsonSource(SEL_SRC, geojson)) else existingSrc.setGeoJson(geojson)
-        // Ombre, sous les pins de la trace du marqueur.
-        if (s.getLayer(SEL_SHADOW) == null) {
-            val shadow = SymbolLayer(SEL_SHADOW, SEL_SRC).withProperties(
-                PropertyFactory.iconImage(shadowImg), PropertyFactory.iconSize(1f),
-                PropertyFactory.iconAnchor("bottom"),
-                // léger décalage bas-droite, pour un effet d'ombre portée (le marqueur est ancré en bas)
-                PropertyFactory.iconOffset(arrayOf(3f, 4f)),
-                PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
-                .withFilter(pointGeometryFilter)
-            val belowPts = belowKey?.let { pointLayerId(it) }
-            if (belowPts != null && s.getLayer(belowPts) != null) s.addLayerBelow(shadow, belowPts) else addLayerSafe(shadow)
-        } else {
-            (s.getLayer(SEL_SHADOW) as? SymbolLayer)?.setProperties(PropertyFactory.iconImage(shadowImg))
-        }
-        // Copie du pin au-dessus des autres marqueurs, mais SOUS les overlays de tête (point GPS, point
-        // courant du profil) : le marqueur cliqué passe devant ceux qui le chevauchent sans masquer le
-        // repère GPS. On l'insère sous le plus bas de ces overlays présents (style.layers est ordonné du bas
-        // vers le haut, d'où le premier match) ; à défaut, au sommet, rien à passer dessous.
-        if (s.getLayer(SEL_TOP) == null) {
-            val topPin = SymbolLayer(SEL_TOP, SEL_SRC).withProperties(
-                PropertyFactory.iconImage(pinImg), PropertyFactory.iconSize(1f),
-                PropertyFactory.iconAnchor("bottom"),
-                PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
-                .withFilter(pointGeometryFilter)
+        val pointKey = "$lon,$lat"
+        val newSelection = pointKey != selectedPointKey
+        selectedPointKey = pointKey
+        // Au-dessus des autres marqueurs, mais SOUS les overlays de tete (point GPS, point courant du
+        // profil) : le marqueur touche passe devant ceux qui le chevauchent sans masquer le repere GPS. On
+        // l'insere sous le plus bas de ces overlays presents (style.layers est ordonne du bas vers le haut,
+        // d'ou le premier match) ; a defaut, au sommet, rien a passer dessous.
+        val existing = s.getLayer(SEL_TOP) as? SymbolLayer
+        val layer = existing ?: SymbolLayer(SEL_TOP, SEL_SRC).withProperties(
+            PropertyFactory.iconAnchor("bottom"),
+            PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
+            .withFilter(pointGeometryFilter)
+        // L'image est ancree par son bas, marge comprise : le decalage ramene la pointe du pin sur le point.
+        // Il est mis a l'echelle avec le symbole, la pointe y reste donc pendant tout l'agrandissement.
+        layer.setProperties(
+            PropertyFactory.iconImage(image),
+            PropertyFactory.iconOffset(arrayOf(0f, frame.anchorOffset)),
+            PropertyFactory.iconSize(if (newSelection) SelectedMarkerStyle.START_ICON_SIZE else 1f),
+        )
+        if (existing == null) {
             val lowestOverlay = lowestHeadOverlay(s)
-            if (lowestOverlay != null) s.addLayerBelow(topPin, lowestOverlay) else s.addLayer(topPin)
-        } else {
-            (s.getLayer(SEL_TOP) as? SymbolLayer)?.setProperties(PropertyFactory.iconImage(pinImg))
+            if (lowestOverlay != null) s.addLayerBelow(layer, lowestOverlay) else s.addLayer(layer)
+        }
+        if (newSelection) growSelectedMarker()
+    }
+
+    /** L'agrandissement du marqueur selectionne : rapide, avec un leger rebond qui confirme le tap. */
+    private fun growSelectedMarker() {
+        selectionGrow?.cancel()
+        selectionGrow = ValueAnimator.ofFloat(SelectedMarkerStyle.START_ICON_SIZE, 1f).apply {
+            duration = SelectedMarkerStyle.GROW_MS
+            interpolator = OvershootInterpolator(SelectedMarkerStyle.GROW_TENSION)
+            addUpdateListener { animation ->
+                (style?.getLayer(SEL_TOP) as? SymbolLayer)
+                    ?.setProperties(PropertyFactory.iconSize(animation.animatedValue as Float))
+            }
+            start()
         }
     }
 
@@ -1083,7 +1108,7 @@ class MapController {
             PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true),
         ).withFilter(Expression.gte(Expression.zoom(), Expression.get("__minzoom")))
         // Sous les points d'interet, sous le marqueur ouvert et sous les reperes de tete.
-        val above = s.layers.map { it.id }.firstOrNull { it == POI_LAYER || it == SEL_SHADOW || it == SEL_TOP }
+        val above = s.layers.map { it.id }.firstOrNull { it == POI_LAYER || it == SEL_TOP }
             ?: lowestHeadOverlay(s)
         if (above != null) s.addLayerBelow(layer, above) else s.addLayer(layer)
     }
@@ -1127,38 +1152,6 @@ class MapController {
             }
         }
         return bmp
-    }
-
-    private fun ensureShadowImage(s: Style, context: Context?, h: Int): String {
-        val name = "pin_shadow_$h"
-        if (shadowImages.add(name)) s.addImage(name, pinShadowBitmap(context, h))
-        return name
-    }
-
-    /** Silhouette du pin (contour + remplissage) en gris translucide, floutée : l'ombre épouse ainsi la
-     *  forme réelle du marqueur au lieu d'un cercle. */
-    private fun pinShadowBitmap(context: Context?, h: Int): Bitmap {
-        val pin = createBitmap(h, h)
-        val pc = AndroidCanvas(pin)
-        context?.let { ctx ->
-            ContextCompat.getDrawable(ctx, R.drawable.ic_pin_outline)?.mutate()?.apply {
-                setBounds(0, 0, h, h); setTint(android.graphics.Color.BLACK); draw(pc)
-            }
-            ContextCompat.getDrawable(ctx, R.drawable.ic_pin_fill)?.mutate()?.apply {
-                setBounds(0, 0, h, h); setTint(android.graphics.Color.BLACK); draw(pc)
-            }
-        }
-        val blur = (h * 0.05f).coerceAtLeast(1f)
-        val offsetXY = IntArray(2)
-        val alpha = pin.extractAlpha(
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL) },
-            offsetXY)
-        val out = createBitmap(h, h)
-        // gris ~45 % d'opacité : ombre légère, pas un aplat opaque.
-        AndroidCanvas(out).drawBitmap(alpha, offsetXY[0].toFloat(), offsetXY[1].toFloat(),
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x73555555.toInt() })
-        pin.recycle(); alpha.recycle()
-        return out
     }
 
     /** Rouge du cadre de la bbox hors-ligne, celui du bouton "Retour" de la barre de tracé. */

@@ -14,12 +14,12 @@ class BubblePositionTest {
         assertEquals(10, BubblePosition.entries.size)     // AUTO + grille 3x3
     }
 
-    /** Defaut d'une installation neuve : bas-gauche, et non le AUTO historique. La valeur transite par
-     *  BubblePosition.of, qui retombe silencieusement sur AUTO : une cle mal ecrite dans SettingsEntity
-     *  ne se verrait qu'a l'usage, sur une installation neuve. */
-    @Test fun `le defaut des reglages est bas-gauche`() {
-        assertEquals("bottom_left", SettingsEntity().bubblePosition)
-        assertEquals(BubblePosition.BOTTOM_LEFT, BubblePosition.of(SettingsEntity().bubblePosition))
+    /** Defaut d'une installation neuve : AUTO depuis la base 102 (2026-12-15), le seul placement hors
+     *  premium. La cle est verifiee telle quelle : BubblePosition.of retombe silencieusement sur AUTO, et
+     *  une cle mal ecrite dans SettingsEntity passerait sinon inapercue. */
+    @Test fun `le defaut des reglages est auto`() {
+        assertEquals("auto", SettingsEntity().bubblePosition)
+        assertEquals(BubblePosition.AUTO, BubblePosition.of(SettingsEntity().bubblePosition))
     }
 
     @Test fun `of retrouve chaque position par sa cle`() {

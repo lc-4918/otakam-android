@@ -3,8 +3,8 @@ package com.otakam.app.domain.model
 /**
  * Placement de l'infobulle par rapport au marqueur tapé (réglage Carte / Infobulles).
  *
- * [AUTO] conserve le comportement historique : sous le marqueur, basculée au-dessus si elle ne tient pas,
- * puis bornée dans l'écran ; la carte ne bouge jamais.
+ * [AUTO], le défaut et le seul placement hors premium : celui des quatre côtés de l'épingle où la bulle tient
+ * sans la couvrir, la carte ne bougeant que si aucun ne tient (cf. computeAutoPlacement).
  *
  * Les 9 autres valeurs forment une grille 3x3 centrée sur le point et imposent le placement demandé, quitte
  * à recentrer la carte pour que l'infobulle tienne entièrement à l'écran.

@@ -270,12 +270,12 @@ data class SettingsEntity(
     // Colonne DB nommée "verticalExaggeration" (le réglage était d'abord une exagération, remplacé par une
     // échelle absolue) : on garde le nom de colonne pour éviter une migration supplémentaire.
     @ColumnInfo(name = "verticalExaggeration") val profileVerticalScaleMPerCm: Int = 0,
-    // Placement de l'infobulle par rapport au marqueur tapé (cf. BubblePosition) : "auto" = sous le marqueur,
-    // basculée au-dessus si ça ne tient pas, bornée à l'écran, sans jamais bouger la carte. Les 9 autres
-    // valeurs imposent un placement fixe autour du point et peuvent recentrer la carte pour tenir à l'écran.
-    // Défaut "bottom_left" et non "auto" : l'infobulle se pose alors en bas à gauche du marqueur, qui reste
-    // ainsi dégagé vers le haut et la droite, là où se lit la suite de la trace.
-    val bubblePosition: String = "bottom_left",
+    // Placement de l'infobulle par rapport au marqueur tapé (cf. BubblePosition) : "auto" = celui des quatre
+    // côtés de l'épingle où elle tient sans la couvrir, la carte bougeant le moins possible (cf.
+    // computeAutoPlacement). Les 9 autres valeurs imposent un placement fixe autour du point et peuvent
+    // recentrer la carte pour tenir à l'écran. Défaut "auto" depuis la base 102 (Luc, 2026-12-15) : c'est
+    // aussi le placement imposé hors premium, le réglage étant un paramètre avancé.
+    val bubblePosition: String = "auto",
     // Opacité du fond de l'infobulle (30..100 %), le contenu (texte, images) restant opaque. 100 = fond plein.
     val bubbleOpacityPct: Int = 100,
     // Vérification des mises à jour : "auto" au démarrage, ou "manual" (bouton dans les réglages).

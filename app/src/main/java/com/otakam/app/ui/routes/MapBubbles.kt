@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import kotlin.math.roundToInt
 import com.otakam.app.R
 import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.ui.mappoint.AddressState
@@ -24,6 +25,7 @@ import com.otakam.app.domain.model.SchemaItem
 import com.otakam.app.geocode.GeocodePlace
 import com.otakam.app.poi.Poi
 import com.otakam.app.ui.components.MapController
+import com.otakam.app.ui.components.SelectedMarkerStyle
 import com.otakam.app.ui.geocode.GeocodeBubble
 import com.otakam.app.ui.geocode.GeocodeSearchState
 import com.otakam.app.ui.location.LocationControls
@@ -32,6 +34,7 @@ import com.otakam.app.ui.mappoint.MapPointState
 import com.otakam.app.ui.mappoint.PointMeasures
 import com.otakam.app.ui.planner.RoutePlannerState
 import com.otakam.app.ui.poi.PoiBubble
+import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.poi.PoiState
 import com.otakam.app.ui.poi.poiCategoryLabelRes
 import com.otakam.app.ui.points.AnchoredBubble
@@ -72,6 +75,13 @@ data class BubbleFrame(
     val pan: (Int, Int) -> Unit,
 )
 
+/**
+ * La geometrie d'une bulle de marqueur selectionne : l'epingle a degager est celle, agrandie, que la
+ * carte dessine au premier plan (cf. SelectedMarkerStyle), et non celle des autres marqueurs.
+ */
+private fun BubbleFrame.forSelectedMarker(): BubbleGeometry =
+    geom.copy(markerHeight = (geom.markerHeight * SelectedMarkerStyle.SCALE).roundToInt())
+
 /** La geometrie des infobulles, telle que les reglages et la taille des marqueurs la decident. */
 @Composable
 internal fun rememberBubbleFrame(
@@ -83,10 +93,13 @@ internal fun rememberBubbleFrame(
     val topInset = WindowInsets.statusBars.getTop(density)
     val margin = with(density) { 8.dp.roundToPx() }
     val gap = with(density) { 10.dp.roundToPx() }
-    return remember(topInset, margin, gap, markerPx, settings.bubblePosition, controller) {
+    // La position des infobulles est un parametre avance : hors premium et hors essai, c'est AUTO, quelle
+    // que soit la valeur gardee d'un premium passe (Luc, 2026-12-15).
+    val advancedOpen = LocalPremiumGate.current.trialFeaturesOpen
+    return remember(topInset, margin, gap, markerPx, settings.bubblePosition, advancedOpen, controller) {
         BubbleFrame(
             geom = BubbleGeometry(topInset, margin, gap, markerPx.toInt()),
-            position = BubblePosition.of(settings.bubblePosition),
+            position = if (advancedOpen) BubblePosition.of(settings.bubblePosition) else BubblePosition.AUTO,
             pan = { x, y -> controller.panByScreen(x.toFloat(), y.toFloat()) },
         )
     }
@@ -131,9 +144,13 @@ internal fun BoxScope.MarkerBubbleLayer(
         AnchoredBubble(
             key = selectedMarkerId,
             publish = selectedFeature != null,
-            panAllowed = frame.position != BubblePosition.AUTO,
+            // AUTO compris : la carte n'y bouge que si aucun cote de l'epingle ne tient, et une seule fois
+            // (cf. computeAutoPlacement).
+            panAllowed = true,
             onPan = frame.pan,
-            placement = { bw, bh, vw, vh -> frame.geom.at(frame.position, off.x, off.y, bw, bh, vw, vh) },
+            placement = { bw, bh, vw, vh, previous, canPan ->
+                frame.forSelectedMarker().at(frame.position, off.x, off.y, bw, bh, vw, vh, previous, canPan)
+            },
         ) {
             if (selectedFeature != null) {
                 InfoBubble(feature = selectedFeature, schema = schema,
@@ -218,12 +235,12 @@ internal fun BoxScope.PlaceBubblesLayer(
                  * celui des quatre qui deplace le moins la carte, calcule sur ce qu'il reste de vue au-
                  * dessus de la bande plutot que sur l'ecran entier.
                  */
-                panAllowed = if (bandHeightPx > 0) true else frame.position != BubblePosition.AUTO,
+                panAllowed = true,
                 onPan = frame.pan,
-                placement = { bw, bh, vw, vh ->
+                placement = { bw, bh, vw, vh, previous, canPan ->
                     if (bandHeightPx > 0)
                         frame.geom.atNearestCorner(pOff.x, pOff.y, bw, bh, vw, (vh - bandHeightPx).coerceAtLeast(0))
-                    else frame.geom.at(frame.position, pOff.x, pOff.y, bw, bh, vw, vh)
+                    else frame.forSelectedMarker().at(frame.position, pOff.x, pOff.y, bw, bh, vw, vh, previous, canPan)
                 },
             ) {
                 PoiBubble(
@@ -293,7 +310,7 @@ internal fun BoxScope.PlaceBubblesLayer(
                 publish = true,
                 panAllowed = idleTick != pickedAtTick,
                 onPan = frame.pan,
-                placement = { bw, bh, vw, vh -> frame.geom.atNearestCorner(gOff.x, gOff.y, bw, bh, vw, vh) },
+                placement = { bw, bh, vw, vh, _, _ -> frame.geom.atNearestCorner(gOff.x, gOff.y, bw, bh, vw, vh) },
             ) {
                 GeocodeBubble(
                     lines = gPlace.lines,
@@ -333,7 +350,7 @@ internal fun BoxScope.PlaceBubblesLayer(
                 publish = mapPoint.address != AddressState.Loading,
                 panAllowed = true,
                 onPan = frame.pan,
-                placement = { bw, bh, vw, vh -> frame.geom.atNearestCorner(mOff.x, mOff.y, bw, bh, vw, vh) },
+                placement = { bw, bh, vw, vh, _, _ -> frame.geom.atNearestCorner(mOff.x, mOff.y, bw, bh, vw, vh) },
             ) {
                 MapPointBubble(
                     address = mapPoint.address,

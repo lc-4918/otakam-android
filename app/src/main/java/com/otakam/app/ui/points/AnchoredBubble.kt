@@ -29,10 +29,13 @@ import androidx.compose.ui.layout.Layout
  * @param publish le placement mesure compte-t-il deja. Faux tant que le contenu charge : mesuree a la
  *   taille de son spinner, la bulle tient presque toujours a l'ecran, et le decalage - a usage unique -
  *   serait consomme sur une hauteur qui n'est pas la sienne.
- * @param panAllowed ce placement a-t-il le droit de decaler la carte. Faux en position AUTO, ou la carte
- *   ne bouge jamais, et faux tant qu'une camera lancee vers le point n'est pas arretee.
+ * @param panAllowed ce placement a-t-il le droit de decaler la carte. Faux tant qu'une camera lancee vers
+ *   le point n'est pas arretee.
  * @param onPan de combien decaler la carte, en pixels d'ecran.
- * @param placement ou poser la bulle, une fois connues sa taille et celle de la vue.
+ * @param placement ou poser la bulle, une fois connues sa taille et celle de la vue. Recoit aussi le
+ *   placement precedent de la meme bulle (nul au premier) et le droit de decaler encore la carte : le
+ *   placement AUTO s'en sert pour garder son cote et ne plus bouger la carte apres l'ouverture (cf.
+ *   computeAutoPlacement).
  */
 @Composable
 fun AnchoredBubble(
@@ -40,14 +43,21 @@ fun AnchoredBubble(
     publish: Boolean,
     panAllowed: Boolean,
     onPan: (panX: Int, panY: Int) -> Unit,
-    placement: (bubbleW: Int, bubbleH: Int, viewW: Int, viewH: Int) -> BubblePlacement,
+    placement: (
+        bubbleW: Int, bubbleH: Int, viewW: Int, viewH: Int, previous: BubblePlacement?, canPan: Boolean,
+    ) -> BubblePlacement,
     content: @Composable () -> Unit,
 ) {
     // Dernier placement calcule au layout : c'est lui qui porte le decalage de carte a appliquer.
     var placed by remember(key) { mutableStateOf<BubblePlacement?>(null) }
+    // Le placement precedent, tel que dessine, et le decalage deja consomme : de simples references et
+    // non des etats, lus au layout sans le relancer (un etat lu la referait a chaque ecriture).
+    val drawn = remember(key) { arrayOfNulls<BubblePlacement>(1) }
+    val panConsumed = remember(key) { booleanArrayOf(false) }
     Layout(content = content) { measurables, cs ->
         val p = measurables.first().measure(cs.copy(minWidth = 0, minHeight = 0))
-        val pl = placement(p.width, p.height, cs.maxWidth, cs.maxHeight)
+        val pl = placement(p.width, p.height, cs.maxWidth, cs.maxHeight, drawn[0], !panConsumed[0])
+        drawn[0] = pl
         if (publish && placed != pl) placed = pl
         layout(cs.maxWidth, cs.maxHeight) { p.place(pl.x, pl.y) }
     }
@@ -57,5 +67,6 @@ fun AnchoredBubble(
         if (!panAllowed || pannedFor == key) return@LaunchedEffect
         if (pl.panX != 0 || pl.panY != 0) onPan(pl.panX, pl.panY)
         pannedFor = key
+        panConsumed[0] = true
     }
 }

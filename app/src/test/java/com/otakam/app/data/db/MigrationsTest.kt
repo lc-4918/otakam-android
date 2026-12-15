@@ -1773,4 +1773,14 @@ class MigrationsTest {
         )
         db.close()
     }
+
+    @Test fun `101 vers 102 passe les infobulles en placement AUTO`() {
+        val db = freshDb("m101102")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, bubblePosition TEXT NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (1, 'bottom_left')")
+        db.execSQL(MigrationSql.BUBBLE_POSITION_AUTO)
+        assertEquals("auto", scalar(db, "SELECT bubblePosition FROM settings") { it.getString(0) })
+        assertEquals("auto", SettingsEntity().bubblePosition)
+        db.close()
+    }
 }

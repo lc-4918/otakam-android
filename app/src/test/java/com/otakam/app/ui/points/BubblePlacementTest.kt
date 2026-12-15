@@ -2,6 +2,7 @@ package com.otakam.app.ui.points
 
 import com.otakam.app.domain.model.BubblePosition
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,7 +22,19 @@ class BubblePlacementTest {
     private fun place(pos: BubblePosition, mx: Int, my: Int, w: Int = bubbleW, h: Int = bubbleH) =
         computeBubblePlacement(pos, mx, my, w, h, viewW, viewH, topInset, margin, gap, markerH)
 
-    // ---- AUTO : comportement historique, la carte ne bouge jamais ----
+    // ---- AUTO : a cote de l'epingle, jamais dessus, la carte bouge le moins possible ----
+
+    private fun auto(mx: Int, my: Int, w: Int = bubbleW, h: Int = bubbleH, previous: BubblePlacement? = null,
+                     canPan: Boolean = true) =
+        computeAutoPlacement(mx, my, w, h, viewW, viewH, topInset, margin, gap, markerH, previous, canPan)
+
+    private fun coversPin(p: BubblePlacement, mx: Int, my: Int, w: Int = bubbleW, h: Int = bubbleH): Boolean {
+        val pinLeft = mx + p.panX - markerH / 2
+        val pinRight = mx + p.panX + markerH / 2
+        val pinTop = my + p.panY - markerH
+        val pinBottom = my + p.panY
+        return p.x < pinRight && p.x + w > pinLeft && p.y < pinBottom && p.y + h > pinTop
+    }
 
     @Test
     fun auto_pose_la_bulle_sous_le_marqueur_quand_ca_tient() {
@@ -29,22 +42,98 @@ class BubblePlacementTest {
         assertEquals(500 + gap, p.y)
         assertEquals(540 - bubbleW / 2, p.x)
         assertEquals(0, p.panX); assertEquals(0, p.panY)
+        assertEquals(BubbleSide.BELOW, p.side)
     }
 
     @Test
-    fun auto_bascule_au_dessus_quand_ca_deborde_en_bas() {
+    fun auto_au_dessus_degage_la_hauteur_de_l_epingle() {
         val p = place(BubblePosition.AUTO, 540, 2000)
-        assertEquals(2000 - bubbleH - gap, p.y)
+        assertEquals(BubbleSide.ABOVE, p.side)
+        assertEquals(2000 - markerH - gap - bubbleH, p.y)
         assertEquals(0, p.panY)
+        assertFalse(coversPin(p, 540, 2000))
     }
 
     @Test
-    fun auto_ne_demande_jamais_de_decalage_de_carte() {
-        // Marqueur dans un coin, bulle largement debordante : AUTO borne, mais ne bouge pas la carte.
-        val p = place(BubblePosition.AUTO, 5, 5)
+    fun auto_passe_sur_le_cote_quand_ni_dessous_ni_dessus_ne_tiennent() {
+        // Bulle haute de 1300 px : ni sous ni au-dessus d'un point au milieu de l'ecran. Etroite, elle
+        // tient a droite.
+        val p = auto(200, 1200, w = 300, h = 1300)
+        assertEquals(BubbleSide.RIGHT, p.side)
+        assertEquals(200 + markerH / 2 + gap, p.x)
         assertEquals(0, p.panX); assertEquals(0, p.panY)
-        assertTrue(p.x >= margin)
-        assertTrue(p.y >= topInset + margin)
+        assertFalse(coversPin(p, 200, 1200, w = 300, h = 1300))
+    }
+
+    @Test
+    fun auto_ne_couvre_jamais_l_epingle_sans_deplacement_de_carte() {
+        // Toutes les positions d'un point a l'ecran, pour trois tailles de bulle : soit un cote tient et la
+        // carte ne bouge pas, soit elle bouge, mais la bulle ne couvre jamais l'epingle.
+        for ((w, h) in listOf(840 to 600, 600 to 300, 300 to 900)) {
+            for (mx in 0..viewW step 60) for (my in 0..viewH step 60) {
+                for (canPan in listOf(true, false)) {
+                    val p = auto(mx, my, w = w, h = h, canPan = canPan)
+                    assertFalse("($mx, $my) ${w}x$h canPan=$canPan", coversPin(p, mx, my, w, h))
+                    if (!canPan) { assertEquals(0, p.panX); assertEquals(0, p.panY) }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun auto_bouge_la_carte_du_minimum_quand_rien_ne_tient() {
+        // Point colle sous la barre de statut, bulle trop large pour les cotes : dessous ne tient pas de 30 px.
+        val my = topInset + margin - gap - 30
+        val p = auto(540, my)
+        assertEquals(BubbleSide.BELOW, p.side)
+        assertEquals(0, p.panX)
+        assertTrue(p.panY > 0)
+        // Epingle comprise : elle doit tenir sous la barre de statut une fois la carte decalee.
+        assertEquals(topInset + margin - (my - markerH), p.panY)
+    }
+
+    @Test
+    fun auto_garde_son_cote_apres_un_petit_deplacement() {
+        // Ouverte au-dessus pres du bas, la bulle y reste quand le point remonte un peu, alors que dessous
+        // tiendrait de nouveau.
+        val first = auto(540, 1700)
+        assertEquals(BubbleSide.ABOVE, first.side)
+        val after = auto(540, 1500, previous = first, canPan = false)
+        assertEquals(BubbleSide.ABOVE, after.side)
+        assertEquals(1500 - markerH - gap - bubbleH, after.y)
+    }
+
+    @Test
+    fun auto_change_de_cote_seulement_si_le_precedent_ne_tient_plus() {
+        val first = auto(540, 500)
+        assertEquals(BubbleSide.BELOW, first.side)
+        val after = auto(540, 1900, previous = first, canPan = false)
+        assertEquals(BubbleSide.ABOVE, after.side)
+        assertEquals(0, after.panY)
+    }
+
+    @Test
+    fun auto_ne_bouge_plus_la_carte_apres_l_ouverture() {
+        val my = topInset + margin - gap - 30
+        val p = auto(540, my, canPan = false)
+        assertEquals(0, p.panX); assertEquals(0, p.panY)
+        assertFalse(coversPin(p, 540, my))
+    }
+
+    @Test
+    fun auto_reste_a_sa_place_quand_le_point_sort_de_l_ecran() {
+        val first = auto(540, 500)
+        val after = auto(-400, 500, previous = first, canPan = false)
+        assertEquals(first.x, after.x); assertEquals(first.y, after.y)
+        assertEquals(0, after.panX); assertEquals(0, after.panY)
+    }
+
+    @Test
+    fun auto_point_hors_ecran_sans_placement_precedent_borne_la_bulle_sans_bouger_la_carte() {
+        val p = auto(5000, 5000)
+        assertEquals(0, p.panX); assertEquals(0, p.panY)
+        assertTrue(p.x >= margin && p.x + bubbleW <= viewW - margin)
+        assertTrue(p.y >= topInset + margin && p.y + bubbleH <= viewH - margin)
     }
 
     // ---- Grille 3x3 : placement demande respecte quand il tient ----
