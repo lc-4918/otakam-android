@@ -139,8 +139,20 @@
     <string name="mappoint_address_none">Nenhum endereço aqui</string>
     <string name="mappoint_address_failed">Endereço indisponível</string>
     <string name="measure_title">Medir num trilho</string>
-    <string name="measure_pick_start">Escolher o ponto de partida num trilho</string>
-    <string name="measure_pick_end">Escolher o ponto final da medição no trilho %1$s</string>
+    <string name="measure_pick_start">Toque no ponto de partida num trilho</string>
+    <string name="measure_pick_end">Toque no ponto de chegada em %1$s</string>
+    <string name="measure_pick_start_on">Toque no ponto de partida em %1$s</string>
+    <string name="measure_reading">A ler o trilho...</string>
+    <string name="measure_change_start">Mudar A</string>
+    <string name="measure_no_track">Nenhum trilho aqui: toque num trilho visível</string>
+    <string name="measure_sheet_title">Medição</string>
+    <string name="measure_swap">Trocar A e B</string>
+    <string name="measure_new">Nova medição</string>
+    <string name="measure_drag_hint">Deslize A ou B ao longo do trilho para ajustar</string>
+    <string name="measure_point_km">%1$s: km %2$s</string>
+    <string name="measure_point_mi">%1$s: mi %2$s</string>
+    <string name="measure_handle_a">Ponto A da medição</string>
+    <string name="measure_handle_b">Ponto B da medição</string>
     <string name="planner_title">Itinerário</string>
     <string name="planner_reset">Repor</string>
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->

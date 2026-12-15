@@ -1,7 +1,7 @@
 package com.otakam.app.domain.geo
 
 import com.otakam.app.domain.model.Sample
-import kotlin.math.ceil
+import kotlin.math.abs
 import kotlin.math.cos
 
 /**
@@ -19,6 +19,8 @@ import kotlin.math.cos
  * La distance mesuree, elle, ne vient PAS de ce plan : elle se lit sur [Sample.x], le kilometrage cumule
  * depuis le debut de la trace (calcule en haversine sur la geometrie complete, avant toute decimation).
  * Mesurer, c'est donc soustraire deux kilometrages, et le resultat suit le parcours reel.
+ *
+ * Le denivele et la duree de la portion se lisent sur [slice] et [stats], de A vers B.
  */
 object TrackMeasure {
 
@@ -61,43 +63,80 @@ object TrackMeasure {
         return best
     }
 
-    /** Pas d'echantillonnage du parcours mesure (m), et nombre de points au-dela duquel on l'etire. */
-    private const val PortionStepM = 25.0
-    private const val PortionMaxSteps = 800
+    /**
+     * La portion mesuree, de A ([fromM]) vers B ([toM]) : les echantillons de la trace compris entre les
+     * deux, et les deux bouts interpoles (cf. TrackMath.sampleAt), dans le sens de la mesure.
+     *
+     * Les kilometrages sont RE-BASES : x part de 0 en A et croit jusqu'a B, quel que soit le sens de la
+     * trace, de meme que le temps quand la trace en porte. C'est ce qui permet de lui appliquer tels quels
+     * les calculs de toute une trace (TrackMath.statsOf, TrackMath.toblerSeconds) : une mesure prise a
+     * rebours monte la ou la trace descend, et son denivele comme sa duree doivent le dire.
+     *
+     * Les bornes se trouvent par dichotomie : la portion se recalcule a chaque image pendant qu'on fait
+     * glisser A ou B, sur une trace qui peut porter des dizaines de milliers de points.
+     */
+    fun slice(samples: List<Sample>, fromM: Double, toM: Double): List<Sample> {
+        if (samples.isEmpty()) return emptyList()
+        val low = minOf(fromM, toM)
+        val high = maxOf(fromM, toM)
+        val first = TrackMath.sampleAt(samples, low) ?: return emptyList()
+        val last = TrackMath.sampleAt(samples, high) ?: return emptyList()
+        val forward = ArrayList<Sample>()
+        forward += first
+        var index = firstIndexAfter(samples, low)
+        while (index < samples.size && samples[index].x < high) { forward += samples[index]; index++ }
+        if (high > low) forward += last
+        val ordered = if (fromM <= toM) forward else forward.asReversed()
+        val origin = ordered.first()
+        val originTime = origin.t
+        return ordered.map { s ->
+            val time = s.t
+            s.copy(
+                x = abs(s.x - origin.x),
+                t = if (time != null && originTime != null) abs(time - originTime) else null,
+            )
+        }
+    }
+
+    /** Index du premier echantillon dont le kilometrage depasse strictement [x]. */
+    private fun firstIndexAfter(samples: List<Sample>, x: Double): Int {
+        var low = 0
+        var high = samples.size
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (samples[middle].x <= x) low = middle + 1 else high = middle
+        }
+        return low
+    }
 
     /**
-     * Parcours mesure echantillonne a pas constant, du kilometrage [fromM] a [toM] : les ancres possibles
-     * de l'infobulle, du milieu vers les bords.
+     * Ce que la mesure affiche, de A vers B.
      *
-     * Le nombre de points est toujours IMPAIR, si bien que l'element central est exactement le milieu du
-     * parcours - la ou l'infobulle pointe tant qu'il est a l'ecran. Les autres sont ses replis : le milieu
-     * sorti de l'emprise, l'ancre glisse dans cette liste jusqu'au premier point encore visible, et comme
-     * le pas est constant, s'ecarter d'un index c'est s'ecarter d'autant de parcours (cf. MeasureAnchor).
-     *
-     * Le pas vise 25 m - assez fin pour qu'un bout de trace visible au zoom le plus serre contienne
-     * toujours une ancre - mais s'etire au-dela de 800 intervalles : sur une mesure de plusieurs dizaines
-     * de kilometres, projeter la liste entiere couterait plus que la finesse ne rapporte.
+     * [ascentM] et [descentM] sont nuls pour une trace sans altitude : un denivele de zero y serait faux,
+     * pas seulement inutile. [seconds] est le temps mesure quand la trace est horodatee ([estimated] faux),
+     * sinon l'estimation de Tobler ([estimated] vrai), et rien pour une trace sans altitude, ou Tobler
+     * verrait un immense plat (cf. TrackMath.toblerSeconds).
      */
-    fun portion(samples: List<Sample>, fromM: Double, toM: Double): List<Pair<Double, Double>> {
-        if (samples.isEmpty()) return emptyList()
-        if (samples.size == 1) return listOf(samples[0].lon to samples[0].lat)
-        val from = minOf(fromM, toM)
-        val to = maxOf(fromM, toM)
-        var steps = ceil((to - from) / PortionStepM).toInt().coerceIn(2, PortionMaxSteps)
-        if (steps % 2 != 0) steps++      // nombre d'intervalles pair -> nombre de points impair
-        val step = (to - from) / steps
-        val out = ArrayList<Pair<Double, Double>>(steps + 1)
-        // Un seul balayage des samples : les kilometrages demandes croissent, l'index ne recule jamais.
-        var i = 0
-        for (k in 0..steps) {
-            val alongM = from + k * step
-            while (i < samples.size - 2 && samples[i + 1].x < alongM) i++
-            val a = samples[i]
-            val b = samples[i + 1]
-            val span = b.x - a.x
-            val t = if (span <= 0.0) 0.0 else ((alongM - a.x) / span).coerceIn(0.0, 1.0)
-            out += (a.lon + (b.lon - a.lon) * t) to (a.lat + (b.lat - a.lat) * t)
-        }
-        return out
+    data class PortionStats(
+        val meters: Double,
+        val ascentM: Double?,
+        val descentM: Double?,
+        val seconds: Double?,
+        val estimated: Boolean,
+    )
+
+    /** Les chiffres d'une portion re-basee par [slice]. */
+    fun stats(portion: List<Sample>, hasZ: Boolean, hasTime: Boolean): PortionStats {
+        val meters = portion.lastOrNull()?.x ?: 0.0
+        val totals = if (hasZ) TrackMath.statsOf(portion) else null
+        val measured = portion.lastOrNull()?.t?.takeIf { hasTime }
+        val estimate = if (measured == null && hasZ) TrackMath.toblerSeconds(portion).takeIf { it > 0.0 } else null
+        return PortionStats(
+            meters = meters,
+            ascentM = totals?.ascent,
+            descentM = totals?.descent,
+            seconds = measured ?: estimate,
+            estimated = measured == null && estimate != null,
+        )
     }
 }

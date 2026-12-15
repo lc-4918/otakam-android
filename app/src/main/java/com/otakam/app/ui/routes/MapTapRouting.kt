@@ -64,7 +64,7 @@ internal fun MapTapRouting(
     // Ils ne sont jamais actifs ensemble (le tracé de bbox part du menu latéral, qui ferme la carte ; les
     // deux autres partent d'une barre ou d'une infobulle que l'autre a fait disparaître), mais l'ordre
     // reste explicite : celui qui occupe déjà l'écran garde les taps.
-    LaunchedEffect(controller, offline.drawingActive, measure.picking, measures.map { it.pickingPoint },
+    LaunchedEffect(controller, offline.drawingActive, measure.active, measures.map { it.pickingPoint },
         planner.pickingOnMap, edit.awaitingTap) {
         // La trace touchee se met en avant des le lever du doigt, sauf en retouche ou le tap designe un segment.
         controller.previewLineOnTap = !edit.awaitingTap
@@ -74,17 +74,10 @@ internal fun MapTapRouting(
             offline.drawingActive -> controller.onRawTap = { _, _ -> }
             // Le point retenu n'est pas celui du doigt mais son projeté sur la trace : le calcul passe par
             // le ViewModel, seul à savoir lire les profils des couches (cf. pickMeasureStart).
-            measure.picking -> controller.onRawTap = { lon, lat ->
-                val started = measure.start
-                if (started == null) {
-                    // Couches candidates demandées d'abord à l'index de rendu de la carte : lui seul sait
-                    // dire, sans rien lire, quelles traces passent vraiment sous le doigt.
-                    val keys = controller.lineKeysNear(lon, lat)
-                    vm.pickMeasureStart(lon, lat, keys) { p -> if (p != null && measure.picking) measure.chooseStart(p) }
-                } else {
-                    vm.pickMeasureEnd(started, lon, lat) { p, path -> if (measure.picking) measure.chooseEnd(p, path) }
-                }
-            }
+            //
+            // La mesure garde les taps tant qu'elle est ouverte, resultat compris : un tap sur une trace
+            // commence alors une nouvelle mesure (Luc, 2026-12-15). Un tap loin de toute trace le dit.
+            measure.active -> controller.onRawTap = { lon, lat -> onMeasureTap(measure, controller, vm, lon, lat) }
             measures.any { it.pickingPoint } -> controller.onRawTap = { lon, lat ->
                 measures.firstOrNull { it.pickingPoint }?.chooseRefPoint(lon, lat)
             }
@@ -176,5 +169,37 @@ private fun onEditTap(
     vm.locateOnLayer(layer, lon, lat) { hit ->
         edit.busy = false
         if (hit != null && edit.open) edit.select(EditSelection(layer.id, layer.name, hit))
+    }
+}
+
+/**
+ * Un tap pendant la mesure.
+ *
+ * - B attendu : le tap se rabat sur la trace du depart, ou qu'il tombe ;
+ * - A attendu, ou resultat affiche : il se pose sur la trace sous le doigt - sur la trace imposee par le
+ *   profil s'il y en a une -, et commence une nouvelle mesure. Loin de toute trace, rien ne change et un
+ *   message le dit : le resultat affiche n'est pas perdu sur un tap rate.
+ *
+ * Un tap pendant la lecture d'une trace est ignore : il repondrait a une question deja posee.
+ */
+private fun onMeasureTap(
+    measure: TrackMeasureState, controller: MapController, vm: MainViewModel, lon: Double, lat: Double,
+) {
+    if (measure.reading != null) return
+    val started = measure.start
+    if (measure.picking && started != null) {
+        vm.pickMeasureEnd(started, lon, lat) { p -> if (measure.picking && measure.start == started) measure.chooseEnd(p) }
+        return
+    }
+    val locked = measure.locked
+    // Couches candidates demandées d'abord à l'index de rendu de la carte : lui seul sait dire, sans rien
+    // lire, quelles traces passent vraiment sous le doigt.
+    val keys = if (locked != null) emptyList() else controller.lineKeysNear(lon, lat)
+    if (locked == null && keys.isEmpty()) { measure.noTrackHere(); return }
+    measure.beginReading(lon, lat)
+    vm.pickMeasureStart(lon, lat, keys, locked?.layerId) { p ->
+        measure.endReading()
+        if (!measure.active) return@pickMeasureStart
+        if (p == null) measure.noTrackHere() else measure.chooseStart(p)
     }
 }

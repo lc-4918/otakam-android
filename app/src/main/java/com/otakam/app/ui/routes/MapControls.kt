@@ -91,6 +91,7 @@ import com.otakam.app.ui.edit.TrackEditState
 import com.otakam.app.ui.geocode.GeocodeSearchBar
 import com.otakam.app.ui.geocode.GeocodeSearchState
 import com.otakam.app.ui.location.LocationControls
+import com.otakam.app.ui.measure.LockedTrack
 import com.otakam.app.ui.measure.TrackMeasureState
 import com.otakam.app.ui.offline.OfflineMinimizedButton
 import com.otakam.app.ui.planner.RoutePlannerState
@@ -279,23 +280,28 @@ internal fun BoxScope.MapTopLeftControls(
         }
         // Sous les points d'interet, et a leur place quand ils sont masques : la colonne se resserre
         // d'elle-meme, aucun bouton ne reserve son rang.
-        // Reste a sa place pendant le choix des points, et s'y allume en bleu comme le GPS : il disparaissait,
-        // et l'on ne savait plus ni que la mesure etait en cours, ni comment l'arreter autrement que par la
-        // croix de la bande. Un second appui l'arrete, comme cette croix.
+        // Reste a sa place pendant toute la mesure, et s'y allume en bleu comme le GPS : choix des points
+        // ET resultat, la mesure restant ouverte pour la suivante (Luc, 2026-12-15). Un second appui la
+        // referme entierement.
         if (settings.trackMeasureEnabled) {
             IconButton(onClick = {
-                if (measure.picking) {
-                    measure.closeBand()
+                if (measure.active) {
+                    measure.close()
                 } else {
+                    // La trace dont le profil est ouvert est celle qu'on regardait : on mesure dessus, sans
+                    // avoir a la viser (Luc, 2026-12-15). Retenue AVANT de fermer le profil.
+                    val openId = vm.activeLayerId.value
+                    val locked = vm.layers.value.firstOrNull { it.id == openId && it.visible && it.hasLine }
+                        ?.let { LockedTrack(it.id, it.name) }
                     // Le bas de l'écran revient à la bande de consigne : le profil se ferme, le
                     // planificateur se replie dans son coin (son trajet, lui, est conservé).
                     vm.closeProfile()
                     if (planner.open) planner.collapseOrClose()
-                    measure.open()
+                    measure.open(locked)
                 }
-            }, modifier = chrome.buttonBackground(measure.picking)) {
+            }, modifier = chrome.buttonBackground(measure.active)) {
                 MapButtonIcon(chrome, Icons.Filled.Straighten, MapGlyphs.Ruler, stringResource(R.string.measure_title),
-                    lit = measure.picking)
+                    lit = measure.active)
             }
         }
         // Retouche des traces : un bouton, et non une barre permanente. Ouvrir le mode est un

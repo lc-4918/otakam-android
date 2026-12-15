@@ -58,6 +58,7 @@ import com.otakam.app.data.repo.LayerGeoJson
 import com.otakam.app.ui.components.SlopeLines
 import com.otakam.app.ui.profile.SlopeRamp
 import com.otakam.app.ui.measure.MeasurePoint
+import com.otakam.app.ui.measure.MeasureTrack
 import com.otakam.app.map.offline.OfflineDownloadRequest
 import com.otakam.app.ui.profile.ProfileZoom
 import kotlinx.coroutines.CancellationException
@@ -498,11 +499,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * OtakamRepository.loadDetailedSamples) : le point de mesure se pose sur la trace dessinee, et non sur
      * la corde entre deux echantillons du profil decime, qui s'en ecarte de plusieurs kilometres sur une
      * tres longue trace. Le kilometrage est le meme sur les deux.
+     *
+     * [lockedLayerId] : la trace dont le profil etait ouvert a l'ouverture de la mesure. Elle seule est
+     * lue, et le tap s'y rabat ou qu'il tombe : on mesure sur ce qu'on regardait, sans avoir a viser.
      */
     fun pickMeasureStart(
-        lon: Double, lat: Double, keys: List<String>, onResult: (MeasurePoint?) -> Unit,
+        lon: Double, lat: Double, keys: List<String>, lockedLayerId: Long?, onResult: (MeasurePoint?) -> Unit,
     ) = viewModelScope.launch {
-        val ids = keys.mapNotNull { it.removePrefix("ly").toLongOrNull() }.toSet()
+        val ids = if (lockedLayerId != null) setOf(lockedLayerId)
+            else keys.mapNotNull { it.removePrefix("ly").toLongOrNull() }.toSet()
         val candidates = layers.value.filter { it.visible && it.hasLine && it.id in ids }
         if (candidates.isEmpty()) { onResult(null); return@launch }
         val best = candidates.map { ly ->
@@ -523,25 +528,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Second point, contraint au segment du premier : mesurer suppose un parcours commun, et deux traces
      * distinctes n'en offrent aucun. Le tap est donc rabattu sur CETTE trace, où qu'il tombe.
-     *
-     * Rend aussi le parcours mesuré échantillonné, calculé sur les mêmes samples : c'est là-dessus que
-     * l'infobulle s'ancre (cf. MeasureAnchor), et le demander ailleurs relirait la couche pour la même
-     * réponse.
      */
     fun pickMeasureEnd(
-        start: MeasurePoint, lon: Double, lat: Double,
-        onResult: (MeasurePoint, List<Pair<Double, Double>>) -> Unit,
+        start: MeasurePoint, lon: Double, lat: Double, onResult: (MeasurePoint) -> Unit,
     ) = viewModelScope.launch {
         val layer = layers.value.firstOrNull { it.id == start.layerId } ?: return@launch
         // Les echantillons complets, comme pour le premier point (cf. pickMeasureStart).
         val samples = repo.loadDetailedSamples(layer).getOrNull(start.trackIndex) ?: return@launch
-        val computed = withContext(Dispatchers.Default) {
-            TrackMeasure.project(samples, lon, lat)?.let { p ->
-                p to TrackMeasure.portion(samples, start.alongM, p.alongM)
-            }
-        } ?: return@launch
-        val (p, path) = computed
-        onResult(start.copy(lon = p.lon, lat = p.lat, alongM = p.alongM), path)
+        val p = withContext(Dispatchers.Default) { TrackMeasure.project(samples, lon, lat) } ?: return@launch
+        onResult(start.copy(lon = p.lon, lat = p.lat, alongM = p.alongM))
+    }
+
+    /**
+     * Le segment mesure : ses points complets (A et B s'y posent, la portion surlignee s'y prend) et ceux
+     * de son profil (le denivele et la duree s'y calculent, comme sous le profil). Les deux viennent des
+     * caches du depot : le premier tap les a deja lus.
+     */
+    suspend fun loadMeasureTrack(layer: LayerEntity, trackIndex: Int): MeasureTrack? {
+        val detailed = repo.loadDetailedSamples(layer).getOrNull(trackIndex) ?: return null
+        val profile = repo.loadProfiles(layer).getOrNull(trackIndex)
+        return MeasureTrack(
+            layerId = layer.id,
+            trackIndex = trackIndex,
+            color = layer.color,
+            detailed = detailed,
+            profile = profile?.samples ?: detailed,
+            hasZ = profile?.hasZ ?: false,
+            hasTime = profile?.hasTime ?: false,
+        )
     }
 
     fun closeProfile() {

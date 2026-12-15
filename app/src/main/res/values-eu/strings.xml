@@ -139,8 +139,20 @@
     <string name="mappoint_address_none">Helbiderik ez hemen</string>
     <string name="mappoint_address_failed">Helbidea ez dago erabilgarri</string>
     <string name="measure_title">Neurtu arrasto batean</string>
-    <string name="measure_pick_start">Aukeratu hasiera-puntua arrasto batean</string>
-    <string name="measure_pick_end">Aukeratu neurketaren amaiera-puntua %1$s arrastoan</string>
+    <string name="measure_pick_start">Ukitu hasiera-puntua arrasto batean</string>
+    <string name="measure_pick_end">Ukitu amaiera-puntua %1$s arrastoan</string>
+    <string name="measure_pick_start_on">Ukitu hasiera-puntua %1$s arrastoan</string>
+    <string name="measure_reading">Arrastoa irakurtzen...</string>
+    <string name="measure_change_start">Aldatu A</string>
+    <string name="measure_no_track">Ez dago arrastorik hemen: ukitu arrasto ikusgai bat</string>
+    <string name="measure_sheet_title">Neurketa</string>
+    <string name="measure_swap">Trukatu A eta B</string>
+    <string name="measure_new">Neurketa berria</string>
+    <string name="measure_drag_hint">Lerratu A edo B arrastoan zehar doitzeko</string>
+    <string name="measure_point_km">%1$s: km %2$s</string>
+    <string name="measure_point_mi">%1$s: mi %2$s</string>
+    <string name="measure_handle_a">Neurketaren A puntua</string>
+    <string name="measure_handle_b">Neurketaren B puntua</string>
     <string name="planner_title">Ibilbidea</string>
     <string name="planner_reset">Berrezarri</string>
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->

@@ -71,8 +71,11 @@ class MapInsetsState {
     /** Le trace de l'emprise hors-ligne. */
     var offlineBarPx by mutableIntStateOf(0)
 
-    /** Le choix des deux points d'une mesure sur trace. */
+    /** La mesure sur trace : la bande qui demande les points, puis la feuille du resultat. */
     var measureBarPx by mutableIntStateOf(0)
+
+    /** Le haut de la feuille du resultat d'une mesure en pixels de la racine ; null sans elle. */
+    var measureSheetCoverTopPx by mutableStateOf<Int?>(null)
 
     /** Le choix du point de reference d'une distance. */
     var pointBarPx by mutableIntStateOf(0)
@@ -107,7 +110,9 @@ class MapInsetsState {
      * ou null si rien ne le recouvre : les boutons qui passent dessous s'effacent (cf. coveredBy).
      */
     val bottomRightCoverPx: Int?
-        get() = listOfNotNull(bottomRightCoverTopPx, plannerCoverTopPx, dashboardCoverTopPx, editSheetCoverTopPx).minOrNull()
+        get() = listOfNotNull(
+            bottomRightCoverTopPx, plannerCoverTopPx, dashboardCoverTopPx, editSheetCoverTopPx, measureSheetCoverTopPx,
+        ).minOrNull()
 
     /**
      * Ce qui recouvre le bouton de suivi : le meme, tableau de bord excepte. La colonne remonte pour le

@@ -139,8 +139,20 @@
     <string name="mappoint_address_none">No address here</string>
     <string name="mappoint_address_failed">Address unavailable</string>
     <string name="measure_title">Measure along a track</string>
-    <string name="measure_pick_start">Pick the start point on a track</string>
-    <string name="measure_pick_end">Pick the measurement end point on track %1$s</string>
+    <string name="measure_pick_start">Tap the start point on a track</string>
+    <string name="measure_pick_end">Tap the end point on %1$s</string>
+    <string name="measure_pick_start_on">Tap the start point on %1$s</string>
+    <string name="measure_reading">Reading the track...</string>
+    <string name="measure_change_start">Change A</string>
+    <string name="measure_no_track">No track here: tap a visible track</string>
+    <string name="measure_sheet_title">Measure</string>
+    <string name="measure_swap">Swap A and B</string>
+    <string name="measure_new">New measure</string>
+    <string name="measure_drag_hint">Drag A or B along the track to adjust</string>
+    <string name="measure_point_km">%1$s: km %2$s</string>
+    <string name="measure_point_mi">%1$s: mi %2$s</string>
+    <string name="measure_handle_a">Measure point A</string>
+    <string name="measure_handle_b">Measure point B</string>
     <string name="planner_title">Route</string>
     <string name="planner_reset">Reset</string>
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->

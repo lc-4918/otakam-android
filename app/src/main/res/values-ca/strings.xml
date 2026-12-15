@@ -139,8 +139,20 @@
     <string name="mappoint_address_none">Cap adreça aquí</string>
     <string name="mappoint_address_failed">Adreça no disponible</string>
     <string name="measure_title">Mesurar sobre una traça</string>
-    <string name="measure_pick_start">Triar el punt d\'inici en una traça</string>
-    <string name="measure_pick_end">Triar el punt final del mesurament a la traça %1$s</string>
+    <string name="measure_pick_start">Toca el punt d\'inici en una traça</string>
+    <string name="measure_pick_end">Toca el punt final a %1$s</string>
+    <string name="measure_pick_start_on">Toca el punt d\'inici a %1$s</string>
+    <string name="measure_reading">Lectura de la traça...</string>
+    <string name="measure_change_start">Canvia A</string>
+    <string name="measure_no_track">Cap traça aquí: toca una traça visible</string>
+    <string name="measure_sheet_title">Mesura</string>
+    <string name="measure_swap">Inverteix A i B</string>
+    <string name="measure_new">Nova mesura</string>
+    <string name="measure_drag_hint">Llisca A o B al llarg de la traça per ajustar</string>
+    <string name="measure_point_km">%1$s: km %2$s</string>
+    <string name="measure_point_mi">%1$s: mi %2$s</string>
+    <string name="measure_handle_a">Punt A de la mesura</string>
+    <string name="measure_handle_b">Punt B de la mesura</string>
     <string name="planner_title">Itinerari</string>
     <string name="planner_reset">Reinicialitza</string>
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->

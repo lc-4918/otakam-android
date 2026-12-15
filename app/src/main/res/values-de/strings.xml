@@ -139,8 +139,20 @@
     <string name="mappoint_address_none">Keine Adresse hier</string>
     <string name="mappoint_address_failed">Adresse nicht verfügbar</string>
     <string name="measure_title">Auf einem Track messen</string>
-    <string name="measure_pick_start">Startpunkt auf einem Track wählen</string>
-    <string name="measure_pick_end">Endpunkt der Messung auf dem Track %1$s wählen</string>
+    <string name="measure_pick_start">Startpunkt auf einem Track antippen</string>
+    <string name="measure_pick_end">Endpunkt auf %1$s antippen</string>
+    <string name="measure_pick_start_on">Startpunkt auf %1$s antippen</string>
+    <string name="measure_reading">Track wird gelesen...</string>
+    <string name="measure_change_start">A ändern</string>
+    <string name="measure_no_track">Kein Track hier: einen sichtbaren Track antippen</string>
+    <string name="measure_sheet_title">Messung</string>
+    <string name="measure_swap">A und B tauschen</string>
+    <string name="measure_new">Neue Messung</string>
+    <string name="measure_drag_hint">A oder B entlang des Tracks ziehen, um anzupassen</string>
+    <string name="measure_point_km">%1$s: km %2$s</string>
+    <string name="measure_point_mi">%1$s: mi %2$s</string>
+    <string name="measure_handle_a">Messpunkt A</string>
+    <string name="measure_handle_b">Messpunkt B</string>
     <string name="planner_title">Route</string>
     <string name="planner_reset">Zurücksetzen</string>
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->

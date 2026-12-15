@@ -24,7 +24,6 @@ import com.otakam.app.ui.components.RenderLayer
 import com.otakam.app.ui.geocode.GeocodeSearchState
 import com.otakam.app.ui.location.LocationControls
 import com.otakam.app.ui.mappoint.MapPointState
-import com.otakam.app.ui.measure.TrackMeasureState
 import com.otakam.app.ui.planner.RoutePlannerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.toArgb
@@ -58,7 +57,6 @@ internal fun MapOverlayEffects(
     trackWidthDp: Int,
     trackArrows: Boolean,
     geo: GeocodeSearchState,
-    measure: TrackMeasureState,
     mapPoint: MapPointState,
     planner: RoutePlannerState,
     gpsMarker: GpsMarkerStyle,
@@ -79,10 +77,6 @@ internal fun MapOverlayEffects(
     // seul le pan et le zoom.
     LaunchedEffect(geo.place, styleTick, markerPx) {
         controller.setGeocodeMarker(false, geo.place?.lon, geo.place?.lat, markerPx)
-    }
-    // Marqueurs noirs des deux bouts d'une mesure sur trace : mêmes épingles, même calque carte.
-    LaunchedEffect(measure.markers, styleTick, markerPx) {
-        controller.setMeasureMarkers(measure.markers, markerPx)
     }
     // Épingles noires du point désigné par un appui long et de son point de référence : mêmes épingles
     // encore, sur leur propre calque - les deux fonctions peuvent être à l'écran en même temps.

@@ -67,10 +67,8 @@ internal fun MapBackHandlers(
     BackHandler(enabled = planner.expanded && planner.viewer != null) { planner.closeViewer() }
     BackHandler(enabled = geo.place != null) { geo.clear() }
     BackHandler(enabled = geo.searchOpen) { geo.closeSearch() }
-    // Mesure sur trace, du plus général au plus prioritaire : le retour ferme d'abord le résultat affiché,
-    // et sort en priorité du choix des points, qui est le mode de saisie en cours.
-    BackHandler(enabled = measure.mid != null) { measure.clear() }
-    BackHandler(enabled = measure.picking) { measure.closeBand() }
+    // Mesure sur trace : le retour la referme entierement, bande ou resultat, comme la regle.
+    BackHandler(enabled = measure.active) { measure.close() }
     // Point désigné par un appui long, même gradation : le retour ferme d'abord son infobulle, et sort en
     // priorité du choix d'un point de référence, qui est le mode de saisie en cours.
     BackHandler(enabled = mapPoint.point != null) { mapPoint.clear() }

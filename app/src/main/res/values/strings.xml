@@ -139,8 +139,20 @@
     <string name="mappoint_address_none">Aucune adresse ici</string>
     <string name="mappoint_address_failed">Adresse indisponible</string>
     <string name="measure_title">Mesurer sur une trace</string>
-    <string name="measure_pick_start">Choisir le point de départ sur une trace</string>
-    <string name="measure_pick_end">Choisir le point de fin de mesure sur la trace %1$s</string>
+    <string name="measure_pick_start">Touchez le point de départ sur une trace</string>
+    <string name="measure_pick_end">Touchez l\'arrivée sur %1$s</string>
+    <string name="measure_pick_start_on">Touchez le départ sur %1$s</string>
+    <string name="measure_reading">Lecture de la trace...</string>
+    <string name="measure_change_start">Changer A</string>
+    <string name="measure_no_track">Aucune trace ici : touchez une trace visible</string>
+    <string name="measure_sheet_title">Mesure</string>
+    <string name="measure_swap">Inverser A et B</string>
+    <string name="measure_new">Nouvelle mesure</string>
+    <string name="measure_drag_hint">Glissez A ou B le long de la trace pour ajuster</string>
+    <string name="measure_point_km">%1$s : km %2$s</string>
+    <string name="measure_point_mi">%1$s : mi %2$s</string>
+    <string name="measure_handle_a">Point A de la mesure</string>
+    <string name="measure_handle_b">Point B de la mesure</string>
     <string name="planner_title">Itinéraire</string>
     <string name="planner_reset">Réinitialiser</string>
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->

@@ -121,7 +121,6 @@ import com.otakam.app.ui.location.rememberLocationControls
 import com.otakam.app.ui.mappoint.MapPointEffects
 import com.otakam.app.ui.mappoint.PointMeasureEffects
 import com.otakam.app.ui.mappoint.PointMeasures
-import com.otakam.app.ui.measure.MeasureBubbleLayer
 import com.otakam.app.ui.measure.TrackMeasureState
 import com.otakam.app.ui.offline.BboxEditorOverlay
 import com.otakam.app.ui.offline.OfflineFlowUi
@@ -422,14 +421,13 @@ fun MainScreen(
     // La mesure désactivée dans les réglages alors qu'elle est en cours efface tout : sans cela les
     // marqueurs noirs et leur infobulle survivraient au réglage qui les a fait naître (cf. géocodage).
     LaunchedEffect(settings.trackMeasureEnabled) {
-        if (!settings.trackMeasureEnabled) measure.clear()
+        if (!settings.trackMeasureEnabled) measure.close()
     }
     // Trace masquée ou supprimée alors qu'elle portait la mesure : celle-ci n'a plus de support. La laisser
-    // afficherait deux marqueurs noirs et une distance au milieu d'une carte vide, sans rien à quoi les
-    // rapporter.
-    LaunchedEffect(layers, measure.start) {
-        val id = measure.start?.layerId ?: return@LaunchedEffect
-        if (layers.none { it.id == id && it.visible }) measure.clear()
+    // afficherait deux pastilles et une distance au milieu d'une carte vide, sans rien à quoi les rapporter.
+    LaunchedEffect(layers, measure.start, measure.locked) {
+        val id = measure.start?.layerId ?: measure.locked?.layerId ?: return@LaunchedEffect
+        if (layers.none { it.id == id && it.visible }) measure.close()
     }
 
     // ---------- services et réglages partagés (point de la carte, planificateur) ----------
@@ -760,7 +758,6 @@ fun MainScreen(
         trackWidthDp = settings.trackLineWidth,
         trackArrows = settings.expertMode && settings.trackDirectionArrows,
         geo = geo,
-        measure = measure,
         mapPoint = mapPoint,
         planner = planner,
         gpsMarker = gpsMarker,
@@ -1031,6 +1028,7 @@ fun MainScreen(
     // La trace selectionnee et la trace suivie, au premier plan : lisere, ombrage, et brillance pour la suivie.
     // En retouche, la trace choisie s'allume comme une trace selectionnee : c'est elle qu'on retouche.
     TrackEditMapEffect(edit = edit, layers = layers, controller = controller, styleTick = styleTick, vm = vm)
+    MeasureMapEffect(measure = measure, layers = layers, controller = controller, styleTick = styleTick, vm = vm)
     TrackEmphasisEffect(
         controller = controller,
         selectedLayerId = if (edit.open) edit.selection?.layerId
@@ -1436,19 +1434,7 @@ fun MainScreen(
                         },
                     )
                 }
-                if (measure.picking) {
-                    val started = measure.start
-                    MapPromptBar(
-                        text = if (started == null) stringResource(R.string.measure_pick_start)
-                            else stringResource(R.string.measure_pick_end, started.layerName),
-                        onClose = { measure.closeBand() },
-                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                            .onGloballyPositioned { insets.measureBarPx = it.size.height },
-                    )
-                    // Sa hauteur retombe a zero quand elle se retire : sans cela, l'echelle restait calee
-                    // au-dessus d'une barre disparue (cf. MapInsetsState.promptBarPx).
-                    DisposableEffect(Unit) { onDispose { insets.measureBarPx = 0 } }
-                }
+                if (measure.picking) MeasurePromptBar(measure = measure, insets = insets)
                 /*
                  * Consigne du choix d'une étape sur la carte, EN HAUT de l'écran - la seule des consignes
                  * qui n'est pas en bas.
@@ -1488,17 +1474,8 @@ fun MainScreen(
                     // au-dessus d'une barre disparue (cf. MapInsetsState.promptBarPx).
                     DisposableEffect(Unit) { onDispose { insets.pointBarPx = 0 } }
                 }
-                MeasureBubbleLayer(
-                    state = measure,
-                    controller = controller,
-                    idleTick = idleTick,
-                    // Le profil quand il est ouvert, la barre de navigation sinon.
-                    bottomCoverPx = if (activeLayerId != null) insets.profilePanelPx
-                        else WindowInsets.navigationBars.getBottom(density),
-                    imperial = imperialUnits,
-                    fontSp = settings.bubbleFont,
-                    backgroundAlpha = (settings.bubbleOpacityPct) / 100f,
-                )
+                // Pastilles A et B de la mesure, et la roue de lecture a l'endroit touche (cf. TrackMeasureUi).
+                MeasureHandlesLayer(measure = measure, controller = controller, moveTick = moveTick)
                 // Reglage de l'emprise hors-ligne : un cadre a poignees, la carte dessous.
                 if (offline.drawingActive) {
                     BboxEditorOverlay(
@@ -1625,6 +1602,18 @@ fun MainScreen(
                 // Retouche des traces : les ciseaux sur la carte, la feuille du bas, et le bandeau qui dit
                 // ce qui vient d'etre fait (cf. TrackEditUi). En DERNIER, au-dessus de tout : la feuille
                 // est un mode, ce qu'on y touche doit lui revenir.
+                // Mesure sur trace : la feuille du resultat et le message "aucune trace ici", au-dessus de
+                // tout pour la meme raison que la retouche.
+                if (measure.active) {
+                    MeasureSheet(measure = measure, layers = layers, imperial = imperialUnits, insets = insets,
+                        controller = controller)
+                    MeasureNotice(
+                        measure = measure,
+                        // La bande se pose au-dessus de la barre de navigation, la feuille la contient.
+                        bottomPx = insets.measureBarPx +
+                            if (measure.picking) WindowInsets.navigationBars.getBottom(density) else 0,
+                    )
+                }
                 if (edit.open) {
                     CutHandleLayer(
                         edit = edit, controller = controller, chromeBg = chromeBg, chromeFg = chromeFg,

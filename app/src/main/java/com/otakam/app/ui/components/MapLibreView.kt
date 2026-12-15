@@ -73,6 +73,9 @@ data class RenderLayer(
  *  la tolerance des traces, puis 4 et 12 fois plus large - de quoi couvrir l'ecran sans le balayer. */
 private val LineSearchFactors = listOf(1f, 4f, 12f)
 
+/** Opacite des traces autres que celle qu'on mesure : en retrait, encore lisibles (maquette, 45 %). */
+private const val TrackDimOpacity = 0.45f
+
 /** Ecart, en dp, en dessous duquel deux traces comptent pour confondues sous le doigt. */
 private const val LineOverlapDp = 4f
 
@@ -642,7 +645,8 @@ class MapController {
             arrowLayerId(ROUTE_KEY) + highlightStack("planner")
         val stacks = listOf(
             raised?.let { traceLayerIds(it) }.orEmpty(), emphasisStack(EMPHASIS_FOLLOWED), route, highlightStack("recording"),
-            emphasisStack(EMPHASIS_SELECTED), highlightStack("layer"), highlightStack("profile"), EDIT_STACK,
+            emphasisStack(EMPHASIS_SELECTED), highlightStack("layer"), highlightStack("profile"), highlightStack("measure"),
+            EDIT_STACK,
         )
         restackLines(s.layers.map { it.id }.toMutableList(), resting, stacks) { id, anchor ->
             s.getLayer(id)?.let { layer -> s.removeLayer(layer); s.addLayerAbove(layer, anchor) }
@@ -753,8 +757,45 @@ class MapController {
         }
         // Une couche recreee a perdu ses calques d'emphase, une couche apparue peut etre celle qu'on attendait.
         applyEmphasis(s)
+        // Une couche apparue pendant une mesure s'attenue comme les autres.
+        applyDimming(s)
         // Une couche ajoutee se pose par-dessus le parcours : il repasse devant.
         applyRouteForeground(s)
+    }
+
+    /** Attenuation des traces autres que [dimExceptKey], active pendant une mesure (cf. [setDimmedTracks]). */
+    private var dimActive = false
+    private var dimExceptKey: String? = null
+
+    /**
+     * Attenue toutes les traces sauf [exceptKey] (Luc, 2026-12-15, mesure sur trace) : la trace mesuree se
+     * detache, le reste de la carte reste lisible. [active] faux rend a toutes leur opacite.
+     *
+     * Une trace mise en avant (suivie) n'est pas attenuee : son lisere et son ombre resteraient pleins
+     * autour d'un trait pali, et c'est la trace qu'on suit sur le terrain.
+     */
+    fun setDimmedTracks(active: Boolean, exceptKey: String?) {
+        if (dimActive == active && dimExceptKey == exceptKey) return
+        dimActive = active
+        dimExceptKey = exceptKey
+        style?.let { applyDimming(it) }
+    }
+
+    private fun applyDimming(s: Style) {
+        val emphasizedKeys = emphases.values.mapNotNull { it.layerKey }.toSet()
+        layerKeys.forEach { key ->
+            val opacity = if (dimActive && key != dimExceptKey && key !in emphasizedKeys) TrackDimOpacity else 1f
+            listOf(lineLayerId(key), slopeLayerId(key)).forEach { id ->
+                (s.getLayer(id) as? LineLayer)?.setProperties(PropertyFactory.lineOpacity(opacity))
+            }
+            listOf(arrowLayerId(key), pointLayerId(key)).forEach { id ->
+                when (val layer = s.getLayer(id)) {
+                    is SymbolLayer -> layer.setProperties(PropertyFactory.iconOpacity(opacity))
+                    is LineLayer -> layer.setProperties(PropertyFactory.lineOpacity(opacity))
+                    else -> Unit
+                }
+            }
+        }
     }
 
     /**
@@ -1598,20 +1639,6 @@ class MapController {
             )
         }
 
-    /** Calque et source des marqueurs noirs de la mesure sur trace (cf. [setMeasureMarkers]). */
-    private val MEASURE_PTS = "measure-points"
-    private val MEASURE_SRC = "measure-points-src"
-
-    /**
-     * Épingles noires des deux bouts d'une mesure sur trace (zéro, une ou deux).
-     *
-     * Une seule source pour les deux : elles ont même style, apparaissent et disparaissent ensemble, et
-     * deux couches n'apporteraient qu'un ordre d'empilement à tenir. Distinctes des épingles du géocodage,
-     * qui peuvent être à l'écran en même temps et ne se ferment pas par le même geste.
-     */
-    fun setMeasureMarkers(points: List<Pair<Double, Double>>, heightPx: Float) =
-        setBlackPins(MEASURE_PTS, MEASURE_SRC, points, heightPx)
-
     /** Un groupe d'épingles noires posé au sommet du style, sous ses propres identifiants : une source et
      *  un calque par groupe, les groupes pouvant être à l'écran en même temps. Vide = tout est retiré. */
     private fun setBlackPins(
@@ -1715,7 +1742,7 @@ class MapController {
      * l'enregistrement en cours (`recording`) ont chacun les leurs, et l'un ne
      * peut pas effacer ce que l'autre vient de poser.
      */
-    private val HIGHLIGHT_KEYS = listOf("planner", "layer", "profile", "recording")
+    private val HIGHLIGHT_KEYS = listOf("planner", "layer", "profile", "recording", "measure")
     private fun hlId(key: String) = "$key-highlight"
     private fun hlCasingId(key: String) = "$key-highlight-casing"
     private fun hlOutlineId(key: String) = "$key-highlight-outline"
@@ -2418,6 +2445,20 @@ class MapController {
         if (west == 0.0 && east == 0.0) return
         val b = LatLngBounds.Builder().include(LatLng(north, east)).include(LatLng(south, west)).build()
         m.easeCamera(CameraUpdateFactory.newLatLngBounds(b, 90, 90 + topPaddingPx, 90, 90 + bottomPaddingPx))
+    }
+
+    /**
+     * Cadre l'emprise en laissant libres, a chaque bord, les pixels donnes : la portion d'une mesure se
+     * pose ainsi au-dessus de la feuille du resultat et a l'ecart des boutons (cf. MeasureFraming).
+     */
+    fun fitBoundsWithin(
+        west: Double, south: Double, east: Double, north: Double,
+        leftPx: Int, topPx: Int, rightPx: Int, bottomPx: Int,
+    ) {
+        val m = map ?: return
+        if (west == east && south == north) return
+        val b = LatLngBounds.Builder().include(LatLng(north, east)).include(LatLng(south, west)).build()
+        m.easeCamera(CameraUpdateFactory.newLatLngBounds(b, leftPx, topPx, rightPx, bottomPx), 350)
     }
 
     fun handleTap(latLng: LatLng, screen: PointF) {
