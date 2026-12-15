@@ -60,6 +60,9 @@ sealed interface DataExport {
 }
 
 /** L'issue d'une suppression de compte. */
+/** Ce qu'a donne la demande de l'essai de 7 jours des fonctions premium. */
+enum class TrialOutcome { STARTED, ALREADY_USED, SIGNED_OUT, OFFLINE, FAILED }
+
 enum class DeletionOutcome { DELETED, WRONG_PASSWORD, RECENT_SIGN_IN_REQUIRED, OFFLINE, FAILED }
 
 /**
@@ -138,6 +141,34 @@ class AccountSession(
             }
             is ApiResult.Refused -> if (result.status == 401) forget()
             ApiResult.Offline -> Unit
+        }
+    }
+
+    /**
+     * Commence l'essai de 7 jours des fonctions premium du compte connecte. Le compte rendu par le serveur
+     * remplace celui du telephone, ce qui ouvre les fonctions aussitot. Deja eu (sur un autre telephone par
+     * exemple) : le compte est relu, pour que l'application sache que l'essai est passe.
+     */
+    suspend fun startTrial(): TrialOutcome = withContext(io) {
+        val token = store.session()?.first ?: return@withContext TrialOutcome.SIGNED_OUT
+        when (val result = api.startTrial(token)) {
+            is ApiResult.Success -> {
+                store.saveAccount(result.value)
+                mutableState.value = AccountState.SignedIn(result.value)
+                TrialOutcome.STARTED
+            }
+            is ApiResult.Refused -> when {
+                result.status == 409 -> {
+                    refresh()
+                    TrialOutcome.ALREADY_USED
+                }
+                result.status == 401 -> {
+                    forget()
+                    TrialOutcome.SIGNED_OUT
+                }
+                else -> TrialOutcome.FAILED
+            }
+            ApiResult.Offline -> TrialOutcome.OFFLINE
         }
     }
 

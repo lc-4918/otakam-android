@@ -21,6 +21,10 @@ data class Account(
     val hasPassword: Boolean = true,
     /** Le compte a achete l'application de la montre : l'envoi a la montre lui est propose. */
     val watchApp: Boolean = false,
+    /** Le compte peut encore commencer l'essai de 7 jours des fonctions premium. */
+    val trialAvailable: Boolean = false,
+    /** La fin de cet essai (ISO 8601), passee ou non ; null sans essai. */
+    val trialUntil: String? = null,
 ) {
     val isAdmin: Boolean get() = role == "ADMIN"
 }
@@ -81,6 +85,10 @@ class AccountApi(
     }
 
     fun me(token: String): ApiResult<Account> = call("GET", "/api/v1/me", token, body = null, parse = ::parseAccount)
+
+    /** Commence l'essai de 7 jours des fonctions premium ; refuse (409 trial_used) s'il a deja eu lieu. */
+    fun startTrial(token: String): ApiResult<Account> =
+        call("POST", "/api/v1/me/trial", token, body = null, parse = ::parseAccount)
 
     fun signOut(token: String): ApiResult<Unit> = call("POST", "/api/v1/auth/logout", token, body = null) { }
 

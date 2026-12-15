@@ -40,9 +40,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
+import com.otakam.app.premium.PremiumStatus
 
 /** La porte des fonctions premium de l'ecran en cours ; par defaut, rien n'est ouvert et rien ne s'affiche. */
-val LocalPremiumGate = staticCompositionLocalOf { PremiumGate { false } }
+val LocalPremiumGate = staticCompositionLocalOf { PremiumGate { PremiumStatus() } }
 
 /** Les couleurs du contour, dans l'ordre de l'arc-en-ciel, la premiere reprise a la fin pour boucler. */
 private val RainbowColors = listOf(

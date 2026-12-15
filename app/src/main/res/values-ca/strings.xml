@@ -1010,4 +1010,12 @@
     <string name="premium_feature_advanced_settings">Configuració avançada</string>
     <string name="premium_feature_offline_maps">Mapes sense connexió més enllà de %1$s</string>
     <string name="premium_feature_sync">Sincronització dels recorreguts</string>
+    <string name="premium_trial_title">Prova gratuïta de 7 dies</string>
+    <string name="premium_trial_includes">La prova obre:</string>
+    <string name="premium_trial_terms">Una sola prova per compte Otakam, que demana iniciar sessió. Quan acaba, aquestes funcions es tanquen, no s\'esborra res.</string>
+    <string name="premium_trial_start">Provar 7 dies</string>
+    <string name="premium_trial_ended">La teva prova gratuïta de 7 dies ha acabat.</string>
+    <string name="premium_trial_offline">Sense connexió: la prova no ha pogut començar.</string>
+    <string name="premium_trial_failed">La prova no ha pogut començar. Torna-ho a provar més tard.</string>
+    <string name="premium_advanced_settings_hint">Més configuració a cada pestanya</string>
 </resources>

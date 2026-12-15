@@ -196,4 +196,40 @@ class AccountChangesTest {
         assertFalse(AccountRules.isValidNewPassword("012345678"))
         assertFalse(AccountRules.isValidNewPassword("a".repeat(129)))
     }
+
+    @Test fun `the trial starts on the server and the returned account opens it on the phone`() = runBlocking {
+        server.reply = {
+            HttpResponse(200, emptyMap(), """{"id":7,"username":"jeanne","email":"jeanne@example.org","trialAvailable":false,"trialUntil":"2026-12-22T10:00:00Z"}""")
+        }
+        val session = session()
+
+        assertEquals(TrialOutcome.STARTED, session.startTrial())
+
+        val request = server.requests.single()
+        assertEquals("POST", request.method)
+        assertEquals("https://otakam.test/api/v1/me/trial", request.url)
+        assertEquals("token-1", request.headers["X-Auth-Token"])
+        val account = (session.state.value as AccountState.SignedIn).account
+        assertFalse(account.trialAvailable)
+        assertEquals("2026-12-22T10:00:00Z", account.trialUntil)
+        assertEquals("2026-12-22T10:00:00Z", store.session()?.second?.trialUntil)
+    }
+
+    @Test fun `a trial already used elsewhere rereads the account`() = runBlocking {
+        server.reply = { request ->
+            if (request.method == "POST") problem(409, "trial_used")
+            else HttpResponse(200, emptyMap(), """{"id":7,"username":"jeanne","email":"jeanne@example.org","trialAvailable":false,"trialUntil":"2026-12-01T10:00:00Z"}""")
+        }
+        val session = session()
+
+        assertEquals(TrialOutcome.ALREADY_USED, session.startTrial())
+
+        assertEquals(listOf("POST", "GET"), server.requests.map { it.method })
+        assertEquals("2026-12-01T10:00:00Z", (session.state.value as AccountState.SignedIn).account.trialUntil)
+    }
+
+    @Test fun `without network the trial does not start`() = runBlocking {
+        server.offline = true
+        assertEquals(TrialOutcome.OFFLINE, session().startTrial())
+    }
 }

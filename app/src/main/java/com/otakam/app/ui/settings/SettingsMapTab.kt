@@ -148,7 +148,8 @@ internal fun LazyListScope.mapTab(
         }
         bloc {
             Spacer(Modifier.height(MapCardGap))
-            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm)) }
+            // Les parametres avances (l'ancien mode expert) s'essaient eux aussi : leur ligne presente l'essai.
+            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm) + listOf { AdvancedSettingsOffer() }) }
         }
         publier()
         return
@@ -269,6 +270,15 @@ internal val MapCardGap = 12.dp
     }
 }
 
+/** Les parametres avances, hors premium et hors essai : un appui presente l'essai ou l'offre. */
+@Composable private fun ColumnScopeMarker.AdvancedSettingsOffer() {
+    val gate = LocalPremiumGate.current
+    ChoiceBlock(
+        stringResource(R.string.premium_feature_advanced_settings),
+        stringResource(R.string.premium_advanced_settings_hint),
+    ) { gate.require(PremiumFeature.ADVANCED_SETTINGS) {} }
+}
+
 /** Les memes interrupteurs dans une seule carte, separes d'un filet : les reglages avances. */
 @Composable private fun ColumnScopeMarker.MapButtonRowsInOneCard(rows: List<@Composable ColumnScopeMarker.() -> Unit>) {
     rows.forEachIndexed { index, row ->
@@ -319,7 +329,7 @@ private fun premiumMapButtonRows(
 )
 
 /** L'etat montre de l'alerte d'eloignement : le reglage en premium, eteinte sinon (elle ne sonne pas). */
-internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.premium && value
+internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.trialFeaturesOpen && value
 
 /**
  * Le calcul d'itineraire : un interrupteur et un chevron, et dessous en accordeon ce qui le regle - la
@@ -338,7 +348,7 @@ internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.p
             with(ColumnScopeMarker) { OfflineRoutingRows(vm) }
         }
         // Libelles A, 1, 2, B devant les etapes du planificateur : reglages avances (premium) seulement.
-        if (LocalPremiumGate.current.premium) {
+        if (LocalPremiumGate.current.trialFeaturesOpen) {
             SwitchLine(stringResource(R.string.settings_sw_planner_step_numbers), cur.plannerStepNumbers) {
                 vm.save(cur.copy(plannerStepNumbers = it))
             }
@@ -405,7 +415,7 @@ internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.p
     }
     // En premium, ses champs se deplient sous lui : une ligne a interrupteur et chevron. Hors premium, il
     // n'a rien a deplier, et reste un simple interrupteur.
-    if (gate.premium) {
+    if (gate.trialFeaturesOpen) {
         ToggleAccordionLine(label, cur.offTrackAlertEnabled, onEnabledChange = onChange) {
             DashboardFieldRows(cur, vm)
         }
@@ -760,7 +770,7 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
         }
     }
     // Le choix des sources : reglages avances (premium) seulement, le complement garde sinon son reglage.
-    if (LocalPremiumGate.current.premium) {
+    if (LocalPremiumGate.current.trialFeaturesOpen) {
         RowDivider()
         SwitchLine(
             stringResource(R.string.settings_sw_poi_osm), cur.poiOsmComplement,

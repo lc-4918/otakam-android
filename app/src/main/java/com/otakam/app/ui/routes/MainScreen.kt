@@ -185,7 +185,7 @@ fun MainScreen(
     val premiumGate = rememberPremiumGate()
     val premiumStatus = rememberPremiumStatus()
     // L'alerte d'eloignement est premium : hors premium, elle ne s'arme ni ne s'affiche.
-    val offTrackAlertActive = premiumStatus.premium && settings.offTrackAlertActive
+    val offTrackAlertActive = premiumStatus.trialFeaturesOpen && settings.offTrackAlertActive
     /*
      * Le travail en cours de l'ecran, garde le temps d'une rotation (cf. MapScreenStates). Un ViewModel
      * et non des `remember` : l'activite n'annonce aucun `configChanges`, un quart de tour la recree, et
@@ -385,8 +385,8 @@ fun MainScreen(
     var dashboardCollapsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(dashboardOpen) { if (!dashboardOpen) dashboardCollapsed = false }
     // Le tableau de bord est premium : un tableau reste ouvert a la fin du premium se ferme.
-    LaunchedEffect(premiumStatus.premium, dashboardOpen) {
-        if (!premiumStatus.premium && dashboardOpen) TrackWatch.setDashboard(false)
+    LaunchedEffect(premiumStatus.trialFeaturesOpen, dashboardOpen) {
+        if (!premiumStatus.trialFeaturesOpen && dashboardOpen) TrackWatch.setDashboard(false)
     }
     // La croix a ete touchee et le panneau descend : son bouton est deja eteint quand il le decouvre.
     var dashboardClosing by remember { mutableStateOf(false) }
@@ -770,7 +770,7 @@ fun MainScreen(
         markerPx = markerPx,
         renderLayers = renderLayers,
         trackWidthDp = settings.trackLineWidth,
-        trackArrows = premiumStatus.premium && settings.trackDirectionArrows,
+        trackArrows = premiumStatus.trialFeaturesOpen && settings.trackDirectionArrows,
         geo = geo,
         mapPoint = mapPoint,
         planner = planner,
@@ -916,7 +916,7 @@ fun MainScreen(
     }
     // Les points d'interet sont premium : hors premium, le bouton reste (son appui presente l'offre), mais
     // rien ne se charge ni ne s'affiche.
-    val poiActive = premiumStatus.premium && settings.poiEnabled
+    val poiActive = premiumStatus.trialFeaturesOpen && settings.poiEnabled
     LaunchedEffect(poiFilters, poiActive) {
         poi.showLayer(poiActive && !poiFilters.noCategoryShown)
         poi.showPhotos(poiActive && poiFilters.photos)
@@ -1418,7 +1418,7 @@ fun MainScreen(
                             if (on) TrackWatch.acceptRouteAlert()
                         },
                         onDownload = {
-                            if (premiumStatus.premium) routeFormatDialog = true
+                            if (premiumStatus.trialFeaturesOpen) routeFormatDialog = true
                             else {
                                 routeExportGeoJson = false
                                 gpxSaver.launch(GpxWriter.fileName(defaultRouteName(planner.targets, currentPositionLabel)))

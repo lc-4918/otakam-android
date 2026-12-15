@@ -1010,4 +1010,12 @@
     <string name="premium_feature_advanced_settings">Ezarpen aurreratuak</string>
     <string name="premium_feature_offline_maps">Konexiorik gabeko mapak %1$s-tik aurrera</string>
     <string name="premium_feature_sync">Ibilbideen sinkronizazioa</string>
+    <string name="premium_trial_title">7 eguneko doako proba</string>
+    <string name="premium_trial_includes">Probak hau irekitzen du:</string>
+    <string name="premium_trial_terms">Proba bakarra Otakam kontu bakoitzeko, saioa hasi behar da. Amaitzean, funtzio hauek ixten dira, ez da ezer ezabatzen.</string>
+    <string name="premium_trial_start">Probatu 7 egunez</string>
+    <string name="premium_trial_ended">Zure 7 eguneko doako proba amaitu da.</string>
+    <string name="premium_trial_offline">Konexiorik ez: proba ezin izan da hasi.</string>
+    <string name="premium_trial_failed">Proba ezin izan da hasi. Saiatu berriro geroago.</string>
+    <string name="premium_advanced_settings_hint">Ezarpen gehiago fitxa bakoitzean</string>
 </resources>

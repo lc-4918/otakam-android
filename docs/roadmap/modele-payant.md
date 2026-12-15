@@ -20,14 +20,17 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V, copie dan
 
 **Decisions de Luc (15/12/2026) : fonctions premium dans l'app**
 - Passent en premium : l'itineraire hors ligne et le telechargement des zones regionales, la retouche des traces, les points d'interet, l'alerte d'eloignement, la recherche de lieu et d'adresse (le bouton de la carte, les champs d'etape du planificateur restent gratuits) et le tableau de bord.
-- Le mode expert devient les reglages avances du premium. Il n'existe plus hors premium, et les 7 appuis sur le titre des reglages sont retires.
-- Hors premium, les boutons et les interrupteurs restent visibles. Chaque appui ouvre une popup "Otakam Premium" dont le bouton mene au compte (connexion, ou onglet Profil). L'achat lui-meme viendra avec TL-33.
+- Le mode expert devient les parametres avances du premium. Il n'existe plus hors premium, et les 7 appuis sur le titre des parametres sont retires.
+- Essai gratuit de 7 jours pour l'alerte d'eloignement, le tableau de bord, la recherche de lieux, les points d'interet, la retouche des traces et les parametres avances. Pas d'essai pour l'itineraire hors ligne (zones). Les cartes telechargees n'ont pas d'essai : la limite de 1 Go reste.
+- Un seul essai par compte, controle par le serveur (droit FEATURE_TRIAL, source TRIAL). Il demarre au premier appui sur une de ces fonctions, depuis la popup ("Essayer 7 jours"), apres la connexion s'il le faut. Il n'ouvre ni la synchronisation, ni les cartes au-dela de 1 Go.
+- Hors premium, les boutons et les interrupteurs restent visibles. Chaque appui ouvre une popup : l'essai tant qu'il n'a pas eu lieu, sinon "Otakam Premium" dont le bouton mene au compte (connexion, ou onglet Profil). L'achat lui-meme viendra avec TL-33.
 - Dans les reglages, les fonctions premium sont reunies dans une zone a contour arc-en-ciel anime, avec une puce "Premium". L'itineraire hors ligne garde sa place dans l'accordeon du calcul d'itineraire, avec un contour fin.
 - "Envoyer a la montre" n'apparait que pour un compte qui a l'application de la montre : droit WATCH_APP du serveur, accorde a la main dans l'administration du site en attendant la verification des achats Garmin.
 - La sauvegarde et la restauration sortent du mode expert : elles sont pour tous.
 
 **Ce que couvre chaque formule**
-- Abonnement (annee ou mois) : cartes hors ligne au-dela de 1 Go, synchronisation du compte entre l'app et le site, itineraire hors ligne et zones regionales, retouche des traces, points d'interet, alerte d'eloignement, recherche de lieu, tableau de bord, reglages avances. Sauvegarde en ligne plus tard.
+- Abonnement (annee ou mois) : cartes hors ligne au-dela de 1 Go, synchronisation du compte entre l'app et le site, itineraire hors ligne et zones regionales, retouche des traces, points d'interet, alerte d'eloignement, recherche de lieu, tableau de bord, parametres avances. Sauvegarde en ligne plus tard.
+- Essai de 7 jours, une fois par compte : alerte, tableau de bord, recherche de lieux, points d'interet, retouche, parametres avances.
 - App montre : achat unique, qui ouvre aussi l'envoi a la montre depuis l'app Android.
 - Gratuit : fond Otakam et courbes de niveau en ligne, hors ligne jusqu'a 1 Go au total, satellite, import, suivi de la position, enregistrement, calcul d'itineraire en ligne, mesure sur trace, sauvegarde et restauration, fonds libres, index de lieux et de photos, tout le site.
 

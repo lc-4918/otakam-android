@@ -1010,4 +1010,12 @@
     <string name="premium_feature_advanced_settings">Erweiterte Einstellungen</string>
     <string name="premium_feature_offline_maps">Offline-Karten über %1$s hinaus</string>
     <string name="premium_feature_sync">Synchronisierung der Touren</string>
+    <string name="premium_trial_title">7 Tage kostenlos testen</string>
+    <string name="premium_trial_includes">Der Test öffnet:</string>
+    <string name="premium_trial_terms">Ein Test pro Otakam-Konto, Anmeldung erforderlich. Danach werden diese Funktionen wieder geschlossen, nichts wird gelöscht.</string>
+    <string name="premium_trial_start">7 Tage testen</string>
+    <string name="premium_trial_ended">Ihr kostenloser 7-Tage-Test ist beendet.</string>
+    <string name="premium_trial_offline">Keine Verbindung: Der Test konnte nicht starten.</string>
+    <string name="premium_trial_failed">Der Test konnte nicht starten. Bitte später erneut versuchen.</string>
+    <string name="premium_advanced_settings_hint">Mehr Einstellungen in jedem Tab</string>
 </resources>

@@ -1010,4 +1010,12 @@
     <string name="premium_feature_advanced_settings">Ajustes avanzados</string>
     <string name="premium_feature_offline_maps">Mapas sin conexión más allá de %1$s</string>
     <string name="premium_feature_sync">Sincronización de recorridos</string>
+    <string name="premium_trial_title">Prueba gratuita de 7 días</string>
+    <string name="premium_trial_includes">La prueba abre:</string>
+    <string name="premium_trial_terms">Una sola prueba por cuenta Otakam, que requiere iniciar sesión. Al terminar, estas funciones se cierran, no se borra nada.</string>
+    <string name="premium_trial_start">Probar 7 días</string>
+    <string name="premium_trial_ended">Tu prueba gratuita de 7 días ha terminado.</string>
+    <string name="premium_trial_offline">Sin conexión: la prueba no ha podido empezar.</string>
+    <string name="premium_trial_failed">La prueba no ha podido empezar. Inténtalo más tarde.</string>
+    <string name="premium_advanced_settings_hint">Más ajustes en cada pestaña</string>
 </resources>

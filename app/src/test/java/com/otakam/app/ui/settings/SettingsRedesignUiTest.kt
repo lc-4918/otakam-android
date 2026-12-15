@@ -104,6 +104,39 @@ class SettingsRedesignUiTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty() }
     }
 
+    /**
+     * Sans compte, la popup d'une fonction qui s'essaie propose l'essai de 7 jours ; les parametres avances ont
+     * leur ligne dans la zone Premium pour le proposer.
+     */
+    @Test fun `hors premium, les parametres avances proposent l'essai de 7 jours`() {
+        open(premium = false) { it }
+        val advanced = app.getString(R.string.premium_feature_advanced_settings)
+        scrollTo(advanced)
+        compose.onNodeWithText(advanced).performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("bouton de l'essai", compose.onAllNodesWithTag("premium_offer_trial").fetchSemanticsNodes().isNotEmpty())
+        assertTrue("titre de l'essai", present(R.string.premium_trial_title))
+    }
+
+    /** En essai, les fonctions qui s'essaient s'ouvrent ; l'itineraire hors ligne reste au premium, sans essai. */
+    @Test fun `en essai, l'alerte s'allume et les parametres avances sont la`() {
+        app.setTrialActive()
+        runBlocking {
+            app.repository.ensureSeed()
+            app.repository.settings.upsert(settings().copy(offTrackAlertEnabled = true, offTrackAlertActive = false))
+        }
+        compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("settings_logo", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertFalse("plus de ligne d'offre", present(R.string.premium_advanced_settings_hint))
+        val alert = app.getString(R.string.settings_section_off_track)
+        scrollTo(alert)
+        compose.onNodeWithTag("settings_switch_$alert", useUnmergedTree = true).performScrollTo().performClick()
+        compose.waitUntil(5_000) { settings().offTrackAlertActive }
+        assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
+    }
+
     /** Hors premium, l'interrupteur des points d'interet garde sa valeur (le bouton reste sur la carte). */
     @Test fun `hors premium, eteindre les points d'interet ouvre la popup sans rien changer`() {
         open(premium = false) { it.copy(poiEnabled = true) }

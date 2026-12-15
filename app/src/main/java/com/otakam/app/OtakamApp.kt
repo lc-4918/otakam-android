@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import com.otakam.app.premium.PremiumStatus
 import org.maplibre.android.module.http.HttpRequestUtil
 import com.otakam.app.update.UpdateManager
@@ -155,10 +156,20 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
      * Ce que le compte ouvre : le premium (d'apres le droit au fond, que le serveur donne) et l'application
      * de la montre (d'apres le compte). Ouverte pour que les tests d'ecran posent le leur.
      */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     open val premiumStatus: StateFlow<PremiumStatus> by lazy {
-        combine(basemapAccess.state, accountSession.state) { access, account ->
-            PremiumStatus.of(access, account, System.currentTimeMillis())
-        }.stateIn(
+        combine(basemapAccess.state, accountSession.state) { access, account -> access to account }
+            .transformLatest { (access, account) ->
+                emit(PremiumStatus.of(access, account, System.currentTimeMillis()))
+                // L'essai se ferme a son heure, application ouverte ou non.
+                val trialEnd = PremiumStatus.trialEndOf(account)
+                val now = System.currentTimeMillis()
+                if (trialEnd != null && trialEnd > now) {
+                    kotlinx.coroutines.delay(trialEnd - now + 1)
+                    emit(PremiumStatus.of(access, account, System.currentTimeMillis()))
+                }
+            }
+            .stateIn(
             scope, SharingStarted.Eagerly,
             PremiumStatus.of(basemapAccess.state.value, accountSession.state.value, System.currentTimeMillis()),
         )

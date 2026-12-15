@@ -55,6 +55,11 @@ class TestOtakamApp : OtakamApp() {
         testPremiumStatus.value = PremiumStatus(premium = premium, watchApp = watchApp)
     }
 
+    /** Un compte connecte en essai de 7 jours : les fonctions qui s'essaient, pas l'itineraire hors ligne. */
+    fun setTrialActive() {
+        testPremiumStatus.value = PremiumStatus(signedIn = true, trialActive = true, trialUntilMs = Long.MAX_VALUE)
+    }
+
     /**
      * Un compte administrateur connecte, comme sur le telephone de Luc : l'onglet Parcours n'existe qu'avec lui
      * (cf. SettingsAccess). A appeler avant le premier usage de [accountSession].

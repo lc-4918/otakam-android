@@ -1014,4 +1014,12 @@
     <string name="premium_feature_advanced_settings">Paramètres avancés</string>
     <string name="premium_feature_offline_maps">Cartes hors ligne au-delà de %1$s</string>
     <string name="premium_feature_sync">Synchronisation des parcours</string>
+    <string name="premium_trial_title">Essai gratuit de 7 jours</string>
+    <string name="premium_trial_includes">L\'essai ouvre :</string>
+    <string name="premium_trial_terms">Un seul essai par compte Otakam, qui demande la connexion. À sa fin, ces fonctions se referment, rien n\'est effacé.</string>
+    <string name="premium_trial_start">Essayer 7 jours</string>
+    <string name="premium_trial_ended">Votre essai gratuit de 7 jours est terminé.</string>
+    <string name="premium_trial_offline">Pas de connexion : l\'essai n\'a pas pu commencer.</string>
+    <string name="premium_trial_failed">L\'essai n\'a pas pu commencer. Réessayez plus tard.</string>
+    <string name="premium_advanced_settings_hint">Plus de paramètres dans chaque onglet</string>
 </resources>

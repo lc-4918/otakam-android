@@ -260,7 +260,7 @@ fun RoutePlannerBand(
     imperial: Boolean,
     settings: SettingsEntity,
     /** L'alerte d'eloignement est premium : sans lui, pas de son d'alerte a regler (cf. PremiumStatus). */
-    premium: Boolean = rememberPremiumStatus().premium,
+    premium: Boolean = rememberPremiumStatus().trialFeaturesOpen,
     lastLabelInsetPx: Float,
     maxHeight: Dp,
     /** La hauteur que le doigt peut donner a la bande au-dessus de [maxHeight] (cf. DetentSheet). */

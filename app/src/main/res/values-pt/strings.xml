@@ -1010,4 +1010,12 @@
     <string name="premium_feature_advanced_settings">Definições avançadas</string>
     <string name="premium_feature_offline_maps">Mapas offline além de %1$s</string>
     <string name="premium_feature_sync">Sincronização dos percursos</string>
+    <string name="premium_trial_title">Teste gratuito de 7 dias</string>
+    <string name="premium_trial_includes">O teste abre:</string>
+    <string name="premium_trial_terms">Um só teste por conta Otakam, que exige iniciar sessão. No fim, estas funções fecham-se, nada é apagado.</string>
+    <string name="premium_trial_start">Experimentar 7 dias</string>
+    <string name="premium_trial_ended">O seu teste gratuito de 7 dias terminou.</string>
+    <string name="premium_trial_offline">Sem ligação: o teste não pôde começar.</string>
+    <string name="premium_trial_failed">O teste não pôde começar. Tente mais tarde.</string>
+    <string name="premium_advanced_settings_hint">Mais definições em cada separador</string>
 </resources>

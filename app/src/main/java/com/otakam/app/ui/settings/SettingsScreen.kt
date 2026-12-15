@@ -187,7 +187,7 @@ fun SettingsScreen(
     // Le premium ouvre les reglages avances (l'ancien mode expert) et ses fonctions ; hors premium, leurs
     // interrupteurs presentent l'offre (cf. PremiumGate).
     val premiumGate = rememberPremiumGate()
-    val expert = premiumGate.premium
+    val expert = premiumGate.trialFeaturesOpen
     // Le menu du logo : "A propos" et "Aide".
     var logoMenuOpen by remember { mutableStateOf(false) }
     var aboutOuvert by remember { mutableStateOf(false) }

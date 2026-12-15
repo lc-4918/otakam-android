@@ -1010,4 +1010,12 @@
     <string name="premium_feature_advanced_settings">Advanced settings</string>
     <string name="premium_feature_offline_maps">Offline maps beyond %1$s</string>
     <string name="premium_feature_sync">Route synchronisation</string>
+    <string name="premium_trial_title">7-day free trial</string>
+    <string name="premium_trial_includes">The trial opens:</string>
+    <string name="premium_trial_terms">One trial per Otakam account, which requires signing in. When it ends, these features close again, nothing is deleted.</string>
+    <string name="premium_trial_start">Try for 7 days</string>
+    <string name="premium_trial_ended">Your 7-day free trial has ended.</string>
+    <string name="premium_trial_offline">No connection: the trial could not start.</string>
+    <string name="premium_trial_failed">The trial could not start. Please try again later.</string>
+    <string name="premium_advanced_settings_hint">More settings in every tab</string>
 </resources>

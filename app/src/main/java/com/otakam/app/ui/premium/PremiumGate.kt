@@ -18,11 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.otakam.app.OtakamApp
 import com.otakam.app.R
 import com.otakam.app.account.AccountState
+import com.otakam.app.account.TrialOutcome
 import com.otakam.app.map.offline.OfflineQuota
 import com.otakam.app.map.offline.TileMath
 import com.otakam.app.premium.PremiumStatus
@@ -43,16 +46,25 @@ import com.otakam.app.ui.account.rememberAccountSession
 import com.otakam.app.ui.theme.brandedText
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
+import kotlinx.coroutines.launch
 
-/** Les fonctions premium qu'un appui peut demander, chacune avec le nom que lui donnent les reglages. */
-enum class PremiumFeature(@StringRes val label: Int) {
-    OFFLINE_ROUTING(R.string.premium_feature_offline_routing),
-    TRACK_EDIT(R.string.settings_sw_track_edit),
-    POI(R.string.settings_sw_poi),
-    OFF_TRACK_ALERT(R.string.settings_section_off_track),
-    PLACE_SEARCH(R.string.settings_sw_geocoding),
-    DASHBOARD(R.string.settings_sw_track_follow),
+/**
+ * Les fonctions premium qu'un appui peut demander, chacune avec le nom que lui donnent les reglages.
+ * [trial] : elle s'ouvre aussi pendant l'essai de 7 jours ; l'itineraire hors ligne, non (decision de Luc du
+ * 2026-12-15).
+ */
+enum class PremiumFeature(@StringRes val label: Int, val trial: Boolean) {
+    OFFLINE_ROUTING(R.string.premium_feature_offline_routing, trial = false),
+    TRACK_EDIT(R.string.settings_sw_track_edit, trial = true),
+    POI(R.string.settings_sw_poi, trial = true),
+    OFF_TRACK_ALERT(R.string.settings_section_off_track, trial = true),
+    PLACE_SEARCH(R.string.settings_sw_geocoding, trial = true),
+    DASHBOARD(R.string.settings_sw_track_follow, trial = true),
+    ADVANCED_SETTINGS(R.string.premium_feature_advanced_settings, trial = true),
 }
+
+/** Le premium, ou l'essai en cours pour une fonction qui s'essaie. */
+fun PremiumStatus.unlocks(feature: PremiumFeature): Boolean = premium || (feature.trial && trialActive)
 
 /** Ce que le compte connecte ouvre, suivi en direct ; rien d'ouvert hors de l'application (tests isoles). */
 @Composable
@@ -63,35 +75,58 @@ fun rememberPremiumStatus(): PremiumStatus {
 }
 
 /**
- * La porte des fonctions premium : en premium, l'action passe ; sinon la popup d'Otakam Premium s'ouvre a sa
- * place (cf. [PremiumOfferHost]). Les boutons et les interrupteurs restent visibles hors premium : c'est
- * leur appui qui presente l'offre, choix de Luc (2026-12-15).
+ * La porte des fonctions premium : ouverte (premium, ou essai en cours pour une fonction qui s'essaie),
+ * l'action passe ; sinon la popup d'Otakam Premium s'ouvre a sa place (cf. [PremiumOfferHost]). Les boutons
+ * et les interrupteurs restent visibles hors premium : c'est leur appui qui presente l'offre, ou l'essai,
+ * choix de Luc (2026-12-15).
  */
 @Stable
-class PremiumGate(private val isPremium: () -> Boolean) {
+class PremiumGate(private val currentStatus: () -> PremiumStatus) {
     /** La fonction dont la popup parle, ou null quand elle est fermee. */
     var offered by mutableStateOf<PremiumFeature?>(null)
         private set
 
-    val premium: Boolean get() = isPremium()
+    /** L'action demandee, a lancer si l'essai commence depuis la popup. */
+    internal var pendingAction: (() -> Unit)? = null
+        private set
+
+    val status: PremiumStatus get() = currentStatus()
+
+    /** L'abonnement seul (itineraire hors ligne). */
+    val premium: Boolean get() = status.premium
+
+    /** Le premium ou l'essai en cours : les fonctions qui s'essaient, et les parametres avances. */
+    val trialFeaturesOpen: Boolean get() = status.trialFeaturesOpen
+
+    fun unlocks(feature: PremiumFeature): Boolean = status.unlocks(feature)
 
     fun require(feature: PremiumFeature, action: () -> Unit) {
-        if (isPremium()) action() else offered = feature
+        if (unlocks(feature)) {
+            action()
+        } else {
+            pendingAction = action
+            offered = feature
+        }
     }
 
     fun dismiss() {
         offered = null
+        pendingAction = null
     }
 }
 
 @Composable
 fun rememberPremiumGate(): PremiumGate {
     val status by rememberUpdatedState(rememberPremiumStatus())
-    return remember { PremiumGate { status.premium } }
+    return remember { PremiumGate { status } }
 }
 
 /**
- * La popup de [gate], quand elle a une fonction a presenter. "Ouvrir mon compte" mene au compte : la
+ * La popup de [gate], quand elle a une fonction a presenter.
+ *
+ * Pour une fonction qui s'essaie, tant que l'essai du compte n'a pas eu lieu (ou sans connexion, qui seule
+ * permet de le savoir), elle propose l'essai de 7 jours : "Essayer 7 jours" le commence sur le serveur, apres
+ * la connexion s'il le faut, puis lance l'action demandee. Sinon, "Ouvrir mon compte" mene au compte : la
  * connexion si on ne l'est pas, sinon [onProfile] (l'onglet Profil des reglages). L'achat lui-meme viendra
  * avec l'abonnement dans l'application (TL-33).
  */
@@ -99,33 +134,96 @@ fun rememberPremiumGate(): PremiumGate {
 fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit) {
     val session = rememberAccountSession()
     val accountState = session?.state?.collectAsState()?.value
+    val scope = rememberCoroutineScope()
     var signInOpen by remember { mutableStateOf(false) }
+    // La connexion demandee pour commencer l'essai : il commence des qu'elle aboutit.
+    var trialAfterSignIn by remember { mutableStateOf(false) }
+    var trialStarting by remember { mutableStateOf(false) }
+    var trialProblem by remember { mutableStateOf<TrialOutcome?>(null) }
+
+    fun startTrial() {
+        val currentSession = session ?: return
+        val action = gate.pendingAction
+        trialStarting = true
+        trialProblem = null
+        scope.launch {
+            val outcome = currentSession.startTrial()
+            trialStarting = false
+            if (outcome == TrialOutcome.STARTED) {
+                gate.dismiss()
+                action?.invoke()
+            } else {
+                trialProblem = outcome
+            }
+        }
+    }
+
+    LaunchedEffect(accountState, trialAfterSignIn) {
+        if (trialAfterSignIn && accountState is AccountState.SignedIn) {
+            trialAfterSignIn = false
+            signInOpen = false
+            if (gate.offered != null && gate.status.trialAvailable) startTrial()
+        }
+    }
+
     gate.offered?.let { feature ->
+        val status = gate.status
+        val offersTrial = feature.trial && session != null && !status.trialActive &&
+            (!status.signedIn || status.trialAvailable)
         PremiumOfferDialog(
             feature = feature,
+            offersTrial = offersTrial,
+            trialEnded = feature.trial && status.trialEnded,
+            trialStarting = trialStarting,
+            trialProblem = trialProblem,
+            onStartTrial = {
+                if (accountState is AccountState.SignedIn) {
+                    startTrial()
+                } else {
+                    trialAfterSignIn = true
+                    signInOpen = true
+                }
+            },
             onOpenAccount = {
                 gate.dismiss()
+                trialProblem = null
                 if (accountState is AccountState.SignedIn || session == null) onProfile() else signInOpen = true
             },
-            onDismiss = { gate.dismiss() },
+            onDismiss = {
+                gate.dismiss()
+                trialProblem = null
+                trialAfterSignIn = false
+            },
         )
     }
-    if (signInOpen && session != null) SignInDialog(session, onDismiss = { signInOpen = false })
+    if (signInOpen && session != null) {
+        SignInDialog(session, onDismiss = {
+            signInOpen = false
+            trialAfterSignIn = false
+        })
+    }
 }
 
 @Composable
-private fun PremiumOfferDialog(feature: PremiumFeature, onOpenAccount: () -> Unit, onDismiss: () -> Unit) {
-    val included = listOf(
-        stringResource(R.string.premium_feature_offline_routing),
-        stringResource(R.string.settings_sw_track_edit),
-        stringResource(R.string.settings_sw_poi),
-        stringResource(R.string.settings_section_off_track),
-        stringResource(R.string.settings_sw_geocoding),
-        stringResource(R.string.settings_sw_track_follow),
-        stringResource(R.string.premium_feature_advanced_settings),
-        stringResource(R.string.premium_feature_offline_maps, TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES)),
-        stringResource(R.string.premium_feature_sync),
-    )
+private fun PremiumOfferDialog(
+    feature: PremiumFeature,
+    offersTrial: Boolean,
+    trialEnded: Boolean,
+    trialStarting: Boolean,
+    trialProblem: TrialOutcome?,
+    onStartTrial: () -> Unit,
+    onOpenAccount: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val trialFeatures = PremiumFeature.entries.filter { it.trial }.map { stringResource(it.label) }
+    val included = if (offersTrial) {
+        trialFeatures
+    } else {
+        listOf(stringResource(R.string.premium_feature_offline_routing)) + trialFeatures + listOf(
+            stringResource(R.string.premium_feature_offline_maps, TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES)),
+            stringResource(R.string.premium_feature_sync),
+        )
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("premium_offer"),
@@ -137,7 +235,9 @@ private fun PremiumOfferDialog(feature: PremiumFeature, onOpenAccount: () -> Uni
                 Icon(Icons.Filled.AutoAwesome, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
             }
         },
-        title = { Text(brandedText(stringResource(R.string.premium_offer_title))) },
+        title = {
+            Text(brandedText(stringResource(if (offersTrial) R.string.premium_trial_title else R.string.premium_offer_title)))
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -145,18 +245,49 @@ private fun PremiumOfferDialog(feature: PremiumFeature, onOpenAccount: () -> Uni
                     style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
                     modifier = Modifier.testTag("premium_offer_feature"),
                 )
-                Text(stringResource(R.string.premium_offer_includes), style = MaterialTheme.typography.bodyMedium)
+                if (trialEnded) {
+                    Text(
+                        stringResource(R.string.premium_trial_ended), style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("premium_trial_ended"),
+                    )
+                }
+                Text(
+                    stringResource(if (offersTrial) R.string.premium_trial_includes else R.string.premium_offer_includes),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 included.forEach { line ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                         Text(line, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
+                if (offersTrial) {
+                    Text(stringResource(R.string.premium_trial_terms), style = MaterialTheme.typography.bodySmall)
+                }
+                trialProblem?.let { problem ->
+                    Text(
+                        stringResource(
+                            when (problem) {
+                                TrialOutcome.OFFLINE -> R.string.premium_trial_offline
+                                TrialOutcome.ALREADY_USED -> R.string.premium_trial_ended
+                                else -> R.string.premium_trial_failed
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("premium_trial_problem"),
+                    )
+                }
             }
         },
         confirmButton = {
-            Button(onClick = onOpenAccount, modifier = Modifier.testTag("premium_offer_account")) {
-                Text(stringResource(R.string.premium_offer_open_account))
+            if (offersTrial && trialProblem != TrialOutcome.ALREADY_USED) {
+                Button(onClick = onStartTrial, enabled = !trialStarting, modifier = Modifier.testTag("premium_offer_trial")) {
+                    Text(stringResource(R.string.premium_trial_start))
+                }
+            } else {
+                Button(onClick = onOpenAccount, modifier = Modifier.testTag("premium_offer_account")) {
+                    Text(stringResource(R.string.premium_offer_open_account))
+                }
             }
         },
         dismissButton = {

@@ -664,7 +664,7 @@ internal fun DrawerContent(
         if (geoJson) vm.layerGeoJson(layer, ready) else vm.layerGpx(layer, ready)
     }
     // Le choix du format est un reglage avance : premium seulement (l'ancien mode expert).
-    val premium = rememberPremiumStatus().premium
+    val premium = rememberPremiumStatus().trialFeaturesOpen
     val onExportLayer: (LayerEntity) -> Unit = { layer ->
         if (premium) exportTarget = layer else exportLayer(layer, false)
     }
