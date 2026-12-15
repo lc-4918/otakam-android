@@ -1784,4 +1784,22 @@ class MigrationsTest {
         assertEquals("auto", SettingsEntity().bubblePosition)
         db.close()
     }
+
+    /** Rallume seulement les reglages que la v0.54.0 avait eteints, et laisse les autres choix. */
+    @Test fun `102 vers 103 rallume tableau de bord, alerte et recherche eteints par la v0_54_0`() {
+        val db = freshDb("m102103")
+        db.execSQL(
+            "CREATE TABLE settings (id INTEGER PRIMARY KEY, offTrackAlertEnabled INTEGER, offTrackAlertActive INTEGER," +
+                " geocodingEnabled INTEGER)",
+        )
+        // 1 : eteint par la v0.54.0. 2 : choix d'avant, alerte allumee. 3 : dashboard allume seul.
+        db.execSQL("INSERT INTO settings VALUES (1, 0, 0, 0), (2, 0, 1, 0), (3, 1, 0, 0)")
+        db.execSQL(MigrationSql.FREE_FEATURES_BACK_ON)
+        assertEquals(
+            "1:1,1,1|2:0,1,0|3:1,0,0",
+            scalar(db, "SELECT group_concat(id || ':' || offTrackAlertEnabled || ',' || offTrackAlertActive || ',' ||" +
+                " geocodingEnabled, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) },
+        )
+        db.close()
+    }
 }
