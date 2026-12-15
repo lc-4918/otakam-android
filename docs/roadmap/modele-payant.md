@@ -1,6 +1,6 @@
 # Modele payant et rentabilite
 
-Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
+Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V, copie dans docs/depenses-rentabilite-otakam.html
 
 **Decisions de Luc (08/12/2026, toujours valables)**
 - Android et iOS gratuites pour l'essentiel, avec un abonnement vendu dans l'app. Remplace "iOS payante au telechargement".
@@ -26,21 +26,21 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V
 **Hypotheses de calcul, a regler dans la maquette**
 - Prix mensuel 1,49 EUR. 30 % des abonnes paient au mois, 5 mois par an (la saison de rando).
 - App montre a 4,99 EUR.
-- Part d'abonnes a revoir : sans essai, l'hypothese de 3,2 % des utilisateurs (40 % lancaient l'essai, 8 % s'abonnaient ensuite) ne tient plus. Ce qui pousse a s'abonner est desormais la synchro et le hors ligne au-dela de 1 Go.
-- Il reste par abonne et par an : 5,43 EUR a l'annee, 4,05 EUR au mois. En moyenne 5,12 EUR avec l'option Scan 25, environ 5,02 EUR sans elle (a recalculer dans la maquette).
+- Part d'utilisateurs qui s'abonnent : 2 %, hypothese prudente a mesurer apres la sortie. Sans essai, l'ancien calcul de 3,2 % (40 % lancaient l'essai, 8 % s'abonnaient ensuite) ne tient plus. Ce qui pousse a s'abonner est desormais la synchro et le hors ligne au-dela de 1 Go.
+- Il reste par abonne et par an : 5,43 EUR a l'annee, 4,05 EUR au mois, 5,02 EUR en moyenne.
 
-**Depenses par an (abonnes pour rembourser chacune, a 5,12 EUR nets, chiffres d'avant la suppression de l'option Scan 25)**
+**Depenses par an (abonnes pour rembourser chacune, a 5,02 EUR nets)**
 - VPS-3 OVH : 149,76 EUR (30)
 - Domaines otacam.com, otakam.com et otacam.fr : 36,37 EUR (8)
 - Google Play, 25 dollars une fois : 6,25 EUR (2)
 - Compte Apple : 99 EUR (20)
 - Compte marchand Garmin : 100 EUR (20)
 - Micro-entreprise et domiciliation : 60 EUR (12)
-- Mac mini M6, 1 049 EUR : 262,25 EUR (52)
-- Total : 713,63 EUR (140). Sans le Mac ni Apple : 352,38 EUR.
+- Mac mini M6, 1 049 EUR : 262,25 EUR (53)
+- Total : 713,63 EUR (143). Sans le Mac ni Apple : 352,38 EUR (71).
 
 **Seuils, sans vente de montre**
-- Equilibre : 140 abonnes. 1 000 EUR de benefice par an : 335 abonnes, environ 10 469 utilisateurs.
+- Equilibre : 143 abonnes. 1 000 EUR de benefice par an : 342 abonnes, environ 17 100 utilisateurs a 2 %.
 
 **Bareme IGN (decision 2021-295, validite en 2026 a confirmer), garde pour memoire**
 - Sans objet depuis le 14/12/2026 : le Scan 25 est retire de l'app.

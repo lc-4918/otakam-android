@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rentabilité de Tunturo</title>
-<meta name="claude:search" content="Tableau de bord des dépenses et de la rentabilité de Tunturo, en français. On règle les prix, les ventes et les dépenses, et la page donne le nombre d'abonnés nécessaire pour rembourser chaque dépense ou atteindre un bénéfice annuel. Simulateur de seuil de rentabilité, palette vert mousse.">
+<title>Rentabilité d&#39;Otakam</title>
+<meta name="claude:search" content="Tableau de bord des dépenses et de la rentabilité d'Otakam, en français. On règle les prix, la part d'utilisateurs qui s'abonnent, les ventes et les dépenses, et la page donne le nombre d'abonnés et d'utilisateurs nécessaire pour rembourser chaque dépense ou atteindre un bénéfice annuel. Simulateur de seuil de rentabilité et de modèle freemium, palette vert mousse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE travail, outil de décision
@@ -89,67 +89,59 @@ a{color:var(--main)}
 <section class="band tint"><h2>Combien d'abonnés remboursent chaque dépense</h2>
 <p>Chaque barre prend la dépense seule. Le cumul additionne les lignes de haut en bas. Le Mac est en dernier : la ligne juste au-dessus donne donc le total sans lui. Sur téléphone, fais glisser le tableau vers la gauche pour voir toutes les colonnes.</p>
 <div class="scroll"><table><thead><tr><th>Dépense</th><th class="n">Par an</th><th class="barcell">Abonnés, dépense seule</th><th class="n">Abonnés,<br>cumul</th><th class="n">Utilisateurs<br>au total, seule</th><th class="n">Ou ventes<br>de montre</th></tr></thead><tbody id="thresholds"></tbody></table></div>
-<p class="note" style="margin-top:12px">Utilisateurs au total = abonnés divisés par la part qui s'abonne. Ce tableau ne déduit pas les ventes de montre réglées plus haut. La dernière colonne indique combien de ventes de l'app montre rembourseraient la dépense sans aucun abonné.</p></section>
+<p class="note" style="margin-top:12px">Utilisateurs au total = abonnés divisés par la part des utilisateurs qui s'abonnent. Ce tableau ne déduit pas les ventes de montre réglées plus haut. La dernière colonne indique combien de ventes de l'app montre rembourseraient la dépense sans aucun abonné.</p></section>
 
 <section class="band exp" id="depenses"><h2>Les dépenses</h2><p>Décoche une ligne ou change son montant : toute la page se recalcule.</p>
 <table class="stack"><thead><tr><th>Dépense</th><th>Montant TTC</th><th class="n">Par an</th><th>D'où vient le chiffre</th></tr></thead><tbody id="expenses"></tbody></table>
 <p style="margin-top:16px" id="upfront"></p></section>
 
-<section class="band tint"><h2>Ce qui peut devenir payant</h2><p>Le principe : on paie ce qui coûte en serveur ou en organisation. Ce qui tourne sur le téléphone reste gratuit, et rien n'est payant sur le site.</p>
+<section class="band tint"><h2>Ce qui est payant</h2><p>Le principe : on paie ce qui coûte en serveur au-delà d'un usage courant. Ce qui tourne sur le téléphone reste gratuit, et rien n'est payant sur le site.</p><p>Le fond Otakam est gratuit dans l'app, sans essai ni compte, et c'est le fond par défaut. Sans abonnement, les cartes téléchargées sont limitées à 1 Go au total : zones du fond Otakam et cartes téléchargées d'un fond en ligne. Les MBTiles importés ne comptent pas. Ce qui est déjà téléchargé reste, seul un nouveau téléchargement est refusé.</p><p>Les formules : un abonnement à l'année ou au mois, sans essai, qui lève la limite de 1 Go et ouvre la synchronisation. Quand il prend fin, la synchro s'arrête, rien n'est effacé, et la limite revient pour les nouveaux téléchargements. L'app montre se vend à part chez Garmin, en achat unique sans essai : Garmin Pay ne propose qu'un remboursement sous 48 heures.</p><p>Plus d'option Scan 25 : le Scan 25 et les autres fonds à clé personnelle (Mapbox, Google, Finlande, Grande-Bretagne) sont retirés de l'app. Le satellite (Sentinel-2 d'EOX, couche 2016) est en affichage seul, les photos aériennes de l'IGN se téléchargent.</p>
 <table class="stack"><thead><tr><th>Fonctionnalité</th><th>Ce qu'elle te coûte</th><th>Proposition</th></tr></thead><tbody id="features"></tbody></table></section>
 
-<section class="band"><h2>Ce que coûte le Scan 25</h2><p>Le barème de l'IGN (décision 2021-295) vise les apps grand public, gratuites ou payantes. Le Plan IGN n'entre pas dans ce barème : il est en licence ouverte.</p>
-<table class="stack"><thead><tr><th>Usage</th><th>Tarif IGN</th><th>Pour Tunturo</th></tr></thead><tbody>
-<tr><th>En ligne seulement, sans cache ni téléchargement</th><td data-l="Tarif">Gratuit sous 10 millions de transactions par an, puis 5 000 € HT par tranche de 10 millions entamée</td><td id="quota"></td></tr>
-<tr><th>En ligne, avec cache et téléchargement</th><td data-l="Tarif">6 € HT (7,20 € TTC) par utilisateur et par an</td><td id="minimum"></td></tr>
-<tr><th>Téléchargement de lots seulement</th><td data-l="Tarif">5 € HT sous un département, 20 € HT au-delà de la moitié de la France, 10 € entre les deux</td><td>À chaque téléchargement : trop cher pour des zones prises avant chaque sortie, et pour une app montre à petit prix</td></tr></tbody></table></section>
-
 <section class="band tint"><h2>À régler avant de vendre</h2><ul class="todo">
-<li><b>Le VPS-3 est trop petit pour l'Europe</b>Il a 100 Go de disque. Le document du fond de plan en prévoit environ 200 pour l'Europe entière. Il faut commencer par une zone réduite ou prévoir un VPS plus grand (ligne à cocher dans les dépenses).</li>
-<li><b>Les fonds IGN, Google et Mapbox</b>L'app les utilise avec des clés personnelles ou des accès directs. Pour le Scan 25, il faut une licence de l'IGN même si l'app est gratuite, et l'offre sans frais interdit le cache. Les conditions de Google et Mapbox restent à vérifier.</li>
-<li><b>Les serveurs publics gratuits</b>Recherche de lieux, calcul d'itinéraire et points d'intérêt passent par des serveurs partagés (Photon, Valhalla, Overpass). Avec des milliers d'utilisateurs, ils peuvent limiter l'app. Les héberger augmenterait la dépense du VPS.</li>
-<li><b>Le contrôle de l'abonnement se fait sur le serveur</b>Le code Android est public, sous GPLv3 : un verrou placé dans l'app peut être retiré. Le serveur doit vérifier l'abonnement avant de synchroniser ou d'envoyer le fond.</li>
-<li><b>Un accès au fond séparé pour le site et l'app</b>Le fond reste gratuit sur le site. Sans accès distinct, l'app pourrait lire l'adresse du site sans abonnement.</li>
+<li><b>Le VPS-3 porte tout le fond gratuit</b>Il a 96 Go de disque. Le fond est publié sur la zone de départ (France et bande frontalière, 4,6 Go) avec les courbes de toute l'Europe (16 Go). Gratuit pour tous, il fait du trafic : surveiller la bande passante. Pour l'Europe entière, prévoir un VPS plus grand (ligne à cocher dans les dépenses).</li>
+<li><b>La part d'utilisateurs qui s'abonnent</b>Sans essai, l'ancien calcul (40 % lançaient l'essai, 8 % s'abonnaient ensuite, soit 3,2 %) ne tient plus. Ce qui pousse à s'abonner est désormais la synchro et le hors ligne au-delà de 1 Go. Les 2 % de départ sont une hypothèse prudente, à mesurer après la sortie.</li>
+<li><b>Les serveurs publics gratuits</b>Recherche de lieux, calcul d'itinéraire et points d'intérêt passent par des serveurs partagés (Photon, Valhalla, Overpass), et le satellite par ceux d'EOX, qui demandent un trafic raisonnable. Avec des milliers d'utilisateurs, ils peuvent limiter l'app. Les héberger augmenterait la dépense du VPS.</li>
+<li><b>L'achat dans l'app</b>Le droit premium est contrôlé par le serveur (TM-22, fait), car le code de l'app est public. Reste l'achat avec Google Play Billing (TL-33), qui attend la Play Console d'Otacam, ouverte après la micro-entreprise.</li>
+<li><b>Le fond reste ouvert, mais pas aspirable</b>Le serveur donne un jeton de tuiles à tout appareil et plafonne la lecture du fond à 2 400 tuiles par minute et par titulaire. Les tuiles du site sont limitées dans Caddy à 1 500 lectures par minute et par adresse. Seuils tirés d'une mesure : un visiteur très actif lit au plus 480 tuiles par minute.</li>
 <li><b>Le taux de cotisations</b>Calcul fait en prestations de services (BIC). En libéral (BNC), compte environ 28 % au lieu de 23,2 %. La base (somme reversée ou prix avant commission) est aussi à confirmer avec un comptable, tout comme la CFE.</li></ul></section>
 
 <section class="band"><h2>Calcul et sources</h2>
 <p id="formula"></p>
-<p>La part d'utilisateurs qui s'abonnent (3 % au départ) et les prix de vente sont des hypothèses, pas des prévisions. La commission Garmin de 15 % n'a pas été confirmée. Les montants en dollars sont comptés à peu près un pour un, par prudence. Le calcul prend la TVA française et suppose que les stores la retirent du prix affiché.</p>
+<p>Décidé le 14 décembre 2026 : fond Otakam gratuit sans essai, limite de 1 Go des cartes téléchargées sans abonnement, abonnement à l'année à 9,99 € ou au mois sans essai, app montre en achat unique par Garmin Pay sans essai, Scan 25 retiré de l'app. Restent des hypothèses, pas des prévisions : le prix mensuel (1,49 €), la part d'abonnés au mois (30 %) et leurs mois payés (5, la saison de rando), le prix de l'app montre (4,99 €) et la part d'utilisateurs qui s'abonnent (2 %). La commission Garmin de 15 % n'a pas été confirmée. Les montants en dollars sont comptés à peu près un pour un, par prudence. Le calcul prend la TVA française et suppose que les stores la retirent du prix affiché.</p>
 <p>Pour situer le prix, d'après une recherche du 8 décembre 2026 à revérifier : IGNrando Plus à 16,99 € par an, Visorando entre 19,99 et 25 € selon les sources.</p>
-<p>Sources : <a href="https://www.ovhcloud.com/fr/vps/">OVH, VPS</a>, <a href="https://developer.garmin.com/connect-iq/monetization/merchant-onboarding">Garmin, compte marchand</a>, <a href="https://developer.apple.com/fr/support/compare-memberships/">Apple, adhésions</a>, <a href="https://android-developers.googleblog.com/2026/06/play-expanded-billing.html">Google, commissions 2026</a>, <a href="https://www.blog-nouvelles-technologies.fr/produit/apple-mac-mini-m6/">prix du Mac mini M6</a>, <a href="https://geoservices.ign.fr/cgu-licences">IGN, licences</a>, décision IGN 2021-295 (barème de juin 2021, à faire confirmer pour 2026), étude du statut d'entreprise du 14 novembre 2026.</p></section>
+<p>Sources : <a href="https://www.ovhcloud.com/fr/vps/">OVH, VPS</a>, <a href="https://developer.garmin.com/connect-iq/monetization/merchant-onboarding">Garmin, compte marchand</a>, <a href="https://developer.apple.com/fr/support/compare-memberships/">Apple, adhésions</a>, <a href="https://android-developers.googleblog.com/2026/06/play-expanded-billing.html">Google, commissions 2026</a>, <a href="https://www.blog-nouvelles-technologies.fr/produit/apple-mac-mini-m6/">prix du Mac mini M6</a>, FAQ de s2cloudless d'EOX (conditions de la couche 2016), étude du statut d'entreprise du 14 novembre 2026.</p></section>
 </main>
 <script>
 {
-const $=id=>document.getElementById(id), KEY='tunturo-rentabilite-2';
+const $=id=>document.getElementById(id), KEY='otakam-rentabilite-3';
 const EXPENSES=[
- ['vps','VPS-3 OVH',12.48,'month',1,'Ta demande, confirmé chez OVH : 10,40 € HT'],
- ['domains','Domaines .com et .fr',26.50,'year',1,'Ta demande : 14,29 + 7,79 € au renouvellement, supposés HT. Moins cher la première année'],
+ ['vps','VPS-3 OVH',12.48,'month',1,'Acheté le 13/12/2026 : 10,40 € HT par mois'],
+ ['domains','Domaines otacam.com, otakam.com et otacam.fr',36.37,'year',1,'Achetés le 12/12/2026 chez OVH : 2 x 14,29 + 7,79 € au renouvellement, supposés HT. Moins cher la première année'],
  ['google','Compte Google Play',25,'once',1,'25 $, payé une seule fois'],
  ['apple','Compte Apple Developer',99,'year',1,'99 $ par an, prix en euros à confirmer'],
  ['garmin','Compte marchand Garmin',100,'year',1,'100 $ par an, page officielle de Garmin'],
  ['business','Micro-entreprise et domiciliation',60,'year',1,'Ta demande'],
  ['biggervps','Supplément pour un VPS plus grand',0,'month',0,'En option, montant à saisir'],
- ['ign','Scan 25 en ligne, au-delà du gratuit',6000,'year',0,'Par tranche de 10 millions de transactions entamée : 5 000 € HT. Gratuit en dessous'],
  ['brand','Dépôt de marque',0,'once',0,'En option, montant à saisir'],
  ['mac','Mac mini M6, 16 / 256 Go',1049,'once',1,'Modèle de base, prix relevé le 8 décembre 2026']];
-const IGN_USER_FEE=7.2, IGN_FREE_TRANSACTIONS=1e7;
 const PERIOD={month:'€ par mois',year:'€ par an',once:'€ une fois'};
 const CONTROLS=[
- ['price','Prix de l\'abonnement annuel',0,40,.01,9.99,'€',0],['conversion','Utilisateurs qui s\'abonnent',.5,20,.5,3,'%',0],
+ ['price','Prix de l\'abonnement annuel',0,40,.01,9.99,'€',0],['subscribeRate','Utilisateurs qui s\'abonnent',.5,20,.1,2,'%',0],
  ['subscribers','Abonnés à simuler',0,2000,5,150,'',0],['goal','Bénéfice visé par an',0,10000,100,1000,'€',0],
+ ['monthlyPrice','Prix de l\'abonnement mensuel',0,5,.01,1.49,'€',0],['monthlyShare','Abonnés qui paient au mois',0,100,5,30,'%',0],['monthlyMonths','Mois payés par an, pour un abonné au mois',1,12,1,5,'',0],
  ['watchPrice','Prix de l\'app montre',0,20,.01,4.99,'€',0],['watchSales','Ventes de montre par an',0,1000,5,0,'',0],
- ['scanShare','Abonnés avec Scan 25 hors ligne',0,100,5,0,'%',0],
  ['commission','Commission Google et Apple',0,30,1,15,'%',1],['watchCommission','Commission Garmin (hypothèse)',0,30,1,15,'%',1],
  ['vat','TVA',0,27,.5,20,'%',1],['charges','Cotisations et impôt',0,50,.1,23.2,'%',1],['years','Étalement des achats uniques',1,6,1,4,'ans',1]];
 const FEATURES=[
- ['Synchronisation du compte entre l\'app et le site','VPS, sauvegardes, support, RGPD','Abonnement',1],
- ['Fond de plan Tunturo dans l\'app','Disque et trafic du VPS','Abonnement',1],
- ['Courbes de niveau','25 à 40 Go sur le VPS','Abonnement, avec le fond',1],
- ['Fond Tunturo et courbes hors ligne','Gros téléchargements','Abonnement',1],
+ ['Synchronisation du compte entre l\'app et le site','VPS, sauvegardes, photos (2 Go par compte), support, RGPD','Abonnement, sans essai',1],
+ ['Cartes hors ligne au-delà de 1 Go au total','Disque et trafic du VPS pour les zones Otakam','Abonnement',1],
  ['Sauvegarde en ligne des parcours et des photos','Disque, qui grossit avec les utilisateurs','Abonnement, plus tard',1],
- ['App montre Garmin','Compte marchand Garmin','Achat unique',1],
- ['Envoi du fond Tunturo à la montre','Un peu de trafic','Inclus dans la montre',1],
- ['Scan 25 hors ligne','7,20 € TTC par utilisateur et par an à l\'IGN','Option plus chère, ou à retirer',1],
+ ['App montre Garmin','Compte marchand Garmin','Achat unique sans essai, remboursable 48 heures',1],
+ ['Envoi du fond Otakam à la montre','Un peu de trafic','Inclus dans la montre',1],
+ ['Fond de plan Otakam et courbes de niveau dans l\'app','Disque et trafic du VPS (4,6 Go de fond, 16 Go de courbes)','Gratuit, fond par défaut, sans compte',0],
+ ['Cartes hors ligne jusqu\'à 1 Go au total','Trafic du VPS pour les zones Otakam','Gratuit. Les MBTiles importés ne comptent pas',0],
+ ['Satellite Sentinel-2 d\'EOX (2016) et photos aériennes IGN','Rien : serveurs d\'EOX et de l\'IGN','Gratuit. Satellite en affichage seul',0],
  ['Index de lieux et de photos','Faible : fichiers statiques','Gratuit',0],
  ['Import, suivi, alerte, enregistrement, calcul d\'itinéraire, fonds libres','Rien aujourd\'hui','Gratuit',0],
  ['Site : consultation, planificateur, compte','VPS','Gratuit',0]];
@@ -157,12 +149,12 @@ const defaults=()=>({c:Object.fromEntries(CONTROLS.map(c=>[c[0],c[5]])),e:Object
 let state=defaults();
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){for(const k in state.c)if(Number.isFinite(saved.c?.[k]))state.c[k]=saved.c[k];for(const k in state.e)if(Number.isFinite(saved.e?.[k]?.amount))state.e[k]={amount:saved.e[k].amount,on:!!saved.e[k].on}}}catch{}
 const fmt=(v,d=0)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const euro=(v,d=0)=>fmt(v,d)+' €', count=v=>Number.isFinite(v)?fmt(v):'impossible';
+const euro=(v,d=0)=>fmt(v,d)+' €', count=v=>Number.isFinite(v)?fmt(v):'impossible';
 const needed=(amount,net)=>amount<=1e-9?0:net<=0?Infinity:Math.ceil(amount/net-1e-9);
 const yearly=e=>{const {amount,on}=state.e[e[0]];return on?amount*(e[3]=='month'?12:e[3]=='once'?1/state.c.years:1):0};
 function compute(){const c=state.c,keep=(p,com)=>p/(1+c.vat/100)*(1-com/100)*(1-c.charges/100);
- const scanFee=IGN_USER_FEE*c.scanShare/100,net=keep(c.price,c.commission)-scanFee,watchNet=keep(c.watchPrice,c.watchCommission),cost=EXPENSES.reduce((s,e)=>s+yearly(e),0),watch=watchNet*c.watchSales;
- return{net,scanFee,watchNet,cost,watch,even:needed(cost-watch,net),target:needed(cost+c.goal-watch,net),users:n=>n>0&&Number.isFinite(n)?Math.ceil(n/(c.conversion/100)-1e-9):n,profit:n=>n*net+watch-cost}}
+ const annualNet=keep(c.price,c.commission),monthlyNet=keep(c.monthlyPrice,c.commission)*c.monthlyMonths,net=(1-c.monthlyShare/100)*annualNet+c.monthlyShare/100*monthlyNet,watchNet=keep(c.watchPrice,c.watchCommission),cost=EXPENSES.reduce((s,e)=>s+yearly(e),0),watch=watchNet*c.watchSales;
+ return{net,annualNet,monthlyNet,watchNet,cost,watch,even:needed(cost-watch,net),target:needed(cost+c.goal-watch,net),rate:c.subscribeRate/100,users:n=>n>0&&Number.isFinite(n)?Math.ceil(n/(c.subscribeRate/100)-1e-9):n,profit:n=>n*net+watch-cost}}
 const control=([id,label,min,max,step])=>`<div class="ctl"><label for="c-${id}">${label}</label><output id="o-${id}" for="c-${id}"></output><input type="range" id="c-${id}" min="${min}" max="${max}" step="${step}"></div>`;
 $('main-controls').innerHTML=CONTROLS.filter(c=>!c[7]).map(control).join('');$('more-controls').innerHTML=CONTROLS.filter(c=>c[7]).map(control).join('');
 $('expenses').innerHTML=EXPENSES.map(([id,name,,period,,note])=>`<tr id="r-${id}"><th><label><input type="checkbox" id="on-${id}">${name}</label></th><td><input type="number" id="a-${id}" min="0" step="0.01" aria-label="Montant : ${name}"> <span style="white-space:nowrap">${PERIOD[period]}</span></td><td class="n" data-l="Par an" id="y-${id}"></td><td class="note">${note}</td></tr>`).join('');
@@ -189,17 +181,15 @@ function draw(hover){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||
 function render(){const m=compute(),c=state.c;
  $('headline').textContent=!Number.isFinite(m.target)?'Avec ces réglages, l\'objectif est hors d\'atteinte':m.target==0?(c.goal?`Les ventes de montre suffisent pour ${euro(c.goal)} de bénéfice par an`:'Les dépenses sont couvertes sans abonné'):c.goal?`Il faut ${fmt(m.target)} abonnés pour gagner ${euro(c.goal)} par an`:`Il faut ${fmt(m.target)} abonnés pour couvrir les dépenses`;
  $('k-even').textContent=count(m.even);$('k-users').textContent=count(m.users(m.target));$('k-cost').textContent=euro(m.cost);$('k-net').textContent=euro(m.net,2);
- const now=m.profit(c.subscribers);$('current').textContent=`Avec ${fmt(c.subscribers)} abonnés (rond évidé) et ${fmt(c.watchSales)} ventes de montre : ${now<0?'perte':'bénéfice'} de ${euro(Math.abs(now))} par an.`;
- for(const k of CONTROLS){const v=c[k[0]],d=k[4]==.01?2:k[4]<1?1:0;$('o-'+k[0]).textContent=fmt(v,d)+(k[6]?' '+k[6]:'')}
+ const now=m.profit(c.subscribers);$('current').textContent=`Avec ${fmt(c.subscribers)} abonnés (rond évidé) et ${fmt(c.watchSales)} ventes de montre : ${now<0?'perte':'bénéfice'} de ${euro(Math.abs(now))} par an. Pour l'objectif : ${count(m.users(m.target))} utilisateurs au total.`;
+ for(const k of CONTROLS){const v=c[k[0]],d=k[4]==.01?2:k[4]<1?1:0;$('o-'+k[0]).textContent=fmt(v,d)+(k[6]?' '+k[6]:'')}
  const active=EXPENSES.filter(e=>yearly(e)>0),biggest=Math.max(1,...active.map(yearly));let total=0;
  $('thresholds').innerHTML=(active.map(e=>{const y=yearly(e),n=needed(y,m.net);total+=y;return`<tr><th>${e[1]}</th><td class="n">${euro(y,2)}</td><td><div class="bar"><span><i style="width:${y/biggest*100}%"></i></span><b>${count(n)}</b></div></td><td class="n">${count(needed(total,m.net))}</td><td class="n">${count(m.users(n))}</td><td class="n">${count(needed(y,m.watchNet))}</td></tr>`}).join('')||'<tr><td colspan="6">Aucune dépense cochée.</td></tr>')
  +`<tr class="sum"><th>Toutes les dépenses</th><td class="n">${euro(m.cost,2)}</td><td><div class="bar"><span></span><b>${count(needed(m.cost,m.net))}</b></div></td><td class="n">${count(needed(m.cost,m.net))}</td><td class="n">${count(m.users(needed(m.cost,m.net)))}</td><td class="n">${count(needed(m.cost,m.watchNet))}</td></tr>`;
  for(const e of EXPENSES){$('y-'+e[0]).textContent=euro(yearly(e),2);$('r-'+e[0]).classList.toggle('off',!state.e[e[0]].on)}
  const first=EXPENSES.reduce((s,e)=>s+(state.e[e[0]].on?state.e[e[0]].amount*(e[3]=='month'?12:1):0),0);
  $('upfront').textContent=`Total : ${euro(m.cost,2)} par an, achats uniques étalés sur ${c.years} an${c.years>1?'s':''}. À sortir réellement la première année : ${euro(first,2)}.`;
- $('formula').textContent=`Ce qui te reste par abonné : ${euro(c.price,2)} / ${fmt(1+c.vat/100,3)} (TVA) x ${fmt(1-c.commission/100,2)} (après commission) x ${fmt(1-c.charges/100,3)} (après cotisations et impôt)${m.scanFee?` - ${euro(m.scanFee,2)} (licence Scan 25 hors ligne)`:''} = ${euro(m.net,2)}. Pour une vente de l'app montre : ${euro(m.watchNet,2)}. Chaque seuil est arrondi à l'abonné supérieur.`;
- const users=m.users(m.target);$('quota').textContent=Number.isFinite(users)&&users>0?`Avec les ${fmt(users)} utilisateurs de l'objectif, le quota gratuit donne environ ${fmt(Math.floor(IGN_FREE_TRANSACTIONS/users))} transactions par personne et par an. L'IGN doit préciser ce que compte une transaction : une tuile ou un groupe de tuiles.`:'';
- const minimum=IGN_USER_FEE/((1-c.commission/100)*(1-c.charges/100)/(1+c.vat/100));$('minimum').textContent=`Avec tes réglages, un abonnement qui comprend le Scan 25 hors ligne perd de l'argent en dessous de ${euro(Math.ceil(minimum*100-1e-9)/100,2)} par an.`;
+ $('formula').textContent=`Ce qui te reste par abonné à l'année : ${euro(c.price,2)} / ${fmt(1+c.vat/100,3)} (TVA) x ${fmt(1-c.commission/100,2)} (après commission) x ${fmt(1-c.charges/100,3)} (après cotisations et impôt) = ${euro(m.annualNet,2)}. Par abonné au mois : ${euro(m.monthlyNet,2)} pour ${fmt(c.monthlyMonths)} mois payés dans l'année. En moyenne, avec ${fmt(c.monthlyShare)} % d'abonnés au mois : ${euro(m.net,2)} par abonné et par an. Pour une vente de l'app montre : ${euro(m.watchNet,2)}. Utilisateurs nécessaires : abonnés / ${fmt(m.rate*100,1)} % des utilisateurs qui s'abonnent. Chaque seuil est arrondi à l'abonné supérieur.`;
  const ios=state.e.mac.on||state.e.apple.on,preset=c.years==1&&ios?'first':c.years==4?(ios?(state.e.mac.on&&state.e.apple.on?'full':''):'noios'):'';
  for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.p==preset);
  draw();try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
