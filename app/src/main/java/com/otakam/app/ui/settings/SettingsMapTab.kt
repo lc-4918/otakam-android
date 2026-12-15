@@ -157,9 +157,16 @@ internal fun LazyListScope.mapTab(
 
     bloc(R.string.settings_section_map_controls) {
         GroupTitle(stringResource(R.string.settings_section_map_controls))
-        SettingsCard { MapButtonRowsInOneCard(freeMapButtonRows(cur, vm, revealRoutingZones)) }
-        Spacer(Modifier.height(MapCardGap))
-        PremiumZone { SettingsCard { MapButtonRowsInOneCard(premiumMapButtonRows(cur, vm)) } }
+        if (LocalPremiumGate.current.premium) {
+            // Un compte premium n'a rien a qui presenter l'offre : ni zone ni contour, les interrupteurs
+            // reprennent leur ordre d'avant le premium, dans une seule carte (Luc, 2026-12-15).
+            SettingsCard { MapButtonRowsInOneCard(classicMapButtonRows(cur, vm, revealRoutingZones)) }
+        } else {
+            // En essai, la zone reste : elle rappelle ce qui se refermera a la fin de l'essai.
+            SettingsCard { MapButtonRowsInOneCard(freeMapButtonRows(cur, vm, revealRoutingZones)) }
+            Spacer(Modifier.height(MapCardGap))
+            PremiumZone { SettingsCard { MapButtonRowsInOneCard(premiumMapButtonRows(cur, vm)) } }
+        }
     }
 
     /*
@@ -202,7 +209,8 @@ internal fun LazyListScope.mapTab(
 
     // GPS : le recentrage a l'allumage, le repere qu'on voit, puis l'alerte d'eloignement.
     bloc(R.string.settings_group_gps) {
-        GpsMarkerSettings(cur, vm, expert = true)
+        // En premium, l'alerte d'eloignement retrouve sa place d'avant, dans la carte du repere de position.
+        GpsMarkerSettings(cur, vm, expert = true, withAlert = LocalPremiumGate.current.premium)
     }
 
     bloc(R.string.settings_group_pois) {
@@ -302,6 +310,19 @@ private fun freeMapButtonRows(
 )
 
 /**
+ * Tous les interrupteurs des boutons de la carte dans leur ordre d'avant le premium, pour un compte premium :
+ * le calcul d'itineraire, puis ce qui sert pendant la sortie (enregistrement, tableau de bord, points
+ * d'interet, recherche de lieu), puis les outils (mesure, retouche). L'alerte va avec le repere de position.
+ */
+private fun classicMapButtonRows(
+    cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean,
+): List<@Composable ColumnScopeMarker.() -> Unit> {
+    val (planner, recording, measure) = freeMapButtonRows(cur, vm, revealRoutingZones)
+    val (dashboard, _, poi, geocoding, trackEdit) = premiumMapButtonRows(cur, vm)
+    return listOf(planner, recording, dashboard, poi, geocoding, measure, trackEdit)
+}
+
+/**
  * Les interrupteurs premium, dans l'ordre de la maquette validee : tableau de bord, alerte d'eloignement,
  * points d'interet, recherche de lieu, retouche des traces. Hors premium, un appui presente l'offre au lieu
  * de changer le reglage (cf. [PremiumGate]). Ceux qui posent un bouton sur la carte gardent leur valeur : le
@@ -343,9 +364,16 @@ internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.t
         reveal = reveal,
     ) {
         DefaultDisciplineRow(RoutingProfile.of(cur.routingProfile)) { vm.save(cur.copy(routingProfile = it.key)) }
-        // L'itineraire hors ligne est premium : son bloc garde sa place, dans un contour fin (cf. PremiumZone).
-        PremiumZone(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), thin = true) {
-            with(ColumnScopeMarker) { OfflineRoutingRows(vm) }
+        // L'itineraire hors ligne est premium : hors premium, son bloc garde sa place dans un contour fin
+        // (cf. PremiumZone) ; en premium, il se range comme avant, entre deux filets.
+        if (LocalPremiumGate.current.premium) {
+            RowDivider()
+            OfflineRoutingRows(vm)
+            RowDivider()
+        } else {
+            PremiumZone(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), thin = true) {
+                with(ColumnScopeMarker) { OfflineRoutingRows(vm) }
+            }
         }
         // Libelles A, 1, 2, B devant les etapes du planificateur : reglages avances (premium) seulement.
         if (LocalPremiumGate.current.trialFeaturesOpen) {
@@ -594,7 +622,9 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
  * La couleur affichee est la couleur EFFECTIVE - celle reglee, ou celle propre au symbole tant qu'on n'a
  * rien choisi -, si bien que la pastille dit toujours ce qu'on verra sur la carte.
  */
-@Composable private fun GpsMarkerSettings(cur: SettingsEntity, vm: SettingsViewModel, expert: Boolean) {
+@Composable private fun GpsMarkerSettings(
+    cur: SettingsEntity, vm: SettingsViewModel, expert: Boolean, withAlert: Boolean = false,
+) {
     val marker = GpsMarkerStyle.of(cur.gpsMarkerStyle)
     val color = cur.gpsMarkerColor.takeIf { it.isNotBlank() } ?: marker.defaultColor
     var pickColor by remember { mutableStateOf(false) }
@@ -657,7 +687,12 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
                 }
             }
         }
-        // L'alerte d'eloignement a rejoint la zone Premium, avec les autres fonctions premium (2026-12-15).
+        // Hors premium, l'alerte d'eloignement est dans la zone Premium, avec les autres fonctions premium
+        // (2026-12-15) ; en premium, elle suit le repere de position, comme avant.
+        if (withAlert) {
+            RowDivider()
+            OffTrackAlertSwitch(cur, vm)
+        }
     }
     if (pickColor) {
         ColorPickerDialog(

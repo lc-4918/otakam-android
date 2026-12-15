@@ -23,6 +23,7 @@ import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.ui.routes.TestOtakamApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -298,9 +299,13 @@ class ExpertModeUiTest {
         assertTrue("premium $premium", premium.zipWithNext().all { (a, b) -> a < b })
     }
 
-    /** Les fonctions premium sont sous la puce de la zone Premium, avec ou sans premium. */
-    private fun fonctionsDansLaZone(premium: Boolean) {
-        reglagesEnMode(expert = premium)
+    /** Les fonctions premium sont sous la puce de la zone Premium, hors premium comme en essai. */
+    private fun fonctionsDansLaZone(trial: Boolean) {
+        reglagesEnMode(expert = false)
+        if (trial) {
+            app.setTrialActive()
+            compose.waitForIdle()
+        }
         defileVers(app.getString(R.string.settings_section_off_track))
         fun top(res: Int) = compose.onAllNodesWithText(app.getString(res), useUnmergedTree = true)
             .fetchSemanticsNodes().first().positionInRoot.y
@@ -311,9 +316,32 @@ class ExpertModeUiTest {
         assertTrue("puce $puce, tableau $tableau, alerte $alerte", puce < tableau && tableau < alerte)
     }
 
-    @Test fun `hors premium, les fonctions premium sont dans la zone Premium`() = fonctionsDansLaZone(premium = false)
+    @Test fun `hors premium, les fonctions premium sont dans la zone Premium`() = fonctionsDansLaZone(trial = false)
 
-    @Test fun `en premium, les fonctions premium restent dans la zone Premium`() = fonctionsDansLaZone(premium = true)
+    @Test fun `en essai, les fonctions premium restent dans la zone Premium`() = fonctionsDansLaZone(trial = true)
+
+    /**
+     * Un compte premium n'a ni zone ni contour : les interrupteurs reprennent leur ordre d'avant le premium,
+     * et l'alerte d'eloignement sa place dans la carte du repere de position (Luc, 2026-12-15).
+     */
+    @Test fun `en premium, plus de contour et l'ordre d'avant revient`() {
+        reglagesEnMode(expert = true)
+        assertTrue(
+            "ni zone ni puce",
+            compose.onAllNodesWithTag("premium_zone", useUnmergedTree = true).fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("premium_chip", useUnmergedTree = true).fetchSemanticsNodes().isEmpty(),
+        )
+        fun top(res: Int) = compose.onAllNodesWithText(app.getString(res), substring = true, useUnmergedTree = true)
+            .fetchSemanticsNodes().first().positionInRoot.y
+        defileVers(app.getString(R.string.settings_sw_track_edit))
+        val ordre = listOf(
+            R.string.settings_sw_recording, R.string.settings_sw_track_follow, R.string.settings_sw_poi,
+            R.string.settings_sw_geocoding, R.string.settings_sw_measure, R.string.settings_sw_track_edit,
+        ).map { top(it) }
+        assertTrue("ordre $ordre", ordre.zipWithNext().all { (a, b) -> a < b })
+        defileVers(app.getString(R.string.settings_section_off_track))
+        assertTrue("alerte sous le repere", top(R.string.settings_section_off_track) > top(R.string.settings_sw_gps_recenter))
+    }
 
     /** Systeme : le groupe Bibliotheque regle les statistiques des traces du menu lateral, distance et D+ par defaut. */
     @Test fun `le groupe Bibliotheque regle les statistiques de trace du menu lateral`() {
@@ -401,6 +429,20 @@ class ExpertModeUiTest {
         assertTrue(present(R.string.settings_section_default_discipline))
         assertTrue(presentTitle(R.string.settings_section_offline_routing))
     }
+
+    /** En premium, l'itineraire hors ligne se range dans l'accordeon sans contour ; hors premium, il a le sien. */
+    private fun contourDeLItineraireHorsLigne(premium: Boolean) {
+        reglagesEnMode(expert = premium)
+        compose.onNodeWithText(app.getString(R.string.settings_sw_planner)).performScrollTo().performClick()
+        compose.waitUntil(5_000) { present(R.string.settings_section_default_discipline) }
+        defileVers(app.getString(R.string.routing_zones_add))
+        val zones = compose.onAllNodesWithTag("premium_zone", useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals("premium=$premium", !premium, zones.isNotEmpty())
+    }
+
+    @Test fun `hors premium, l'itineraire hors ligne a son contour`() = contourDeLItineraireHorsLigne(premium = false)
+
+    @Test fun `en premium, l'itineraire hors ligne n'a pas de contour`() = contourDeLItineraireHorsLigne(premium = true)
 
     /** L'affichage de la carte (echelle, rotation, fonds) n'apparait qu'en mode expert. */
     @Test fun `l'affichage de la carte ne s'ouvre qu'en mode expert`() {
