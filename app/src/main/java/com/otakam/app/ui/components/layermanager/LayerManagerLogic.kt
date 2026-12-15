@@ -40,7 +40,7 @@ internal object LayerPanelMotion {
     const val SLIDE_DURATION_MS = 256
 }
 
-/** Les trois destinations de la barre inferieure des pages de cartes. */
+/** Les trois onglets des pages de cartes. */
 internal enum class CatalogTab { ONLINE, OFFLINE, COMPOSITES }
 
 /** Les deux puces des cartes en ligne. */
@@ -174,7 +174,7 @@ internal fun describe(item: LayerItem, offlineSizeBytes: Long? = null): MapDescr
 
 /**
  * Des libelles tiennent-ils cote a cote, chacun dans sa part egale de [availablePx] ? C'est la regle de la
- * barre inferieure : ses trois libelles s'affichent des qu'ils tiennent sur une ligne, sinon les icones
+ * rangee d'onglets : ses trois libelles s'affichent des qu'ils tiennent sur une ligne, sinon les icones
  * restent seules. Decide sur la largeur reelle du panneau, mesuree, et sur les libelles de la langue.
  *
  * @param itemPaddingPx la marge que chaque part garde autour de son libelle.

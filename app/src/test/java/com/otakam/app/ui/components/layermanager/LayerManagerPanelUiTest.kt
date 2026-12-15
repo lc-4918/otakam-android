@@ -138,13 +138,13 @@ class LayerManagerPanelUiTest {
         panel()
         listOf(LayerManagerTags.Relief, LayerManagerTags.Add, LayerManagerTags.ViewToggle).forEach { assertTrue(it, exists(it)) }
         compose.onNodeWithContentDescription(string(R.string.action_close)).assertIsDisplayed()
-        listOf(LayerManagerTags.Back, LayerManagerTags.BottomBar).forEach { assertFalse(it, exists(it)) }
+        listOf(LayerManagerTags.Back, LayerManagerTags.TabRow).forEach { assertFalse(it, exists(it)) }
     }
 
-    @Test fun `les pages de cartes portent retour et bascule, sans curseurs, et la barre du bas`() {
+    @Test fun `les pages de cartes portent retour et bascule, sans curseurs, et les onglets`() {
         panel()
         openCatalog()
-        listOf(LayerManagerTags.Back, LayerManagerTags.ViewToggle, LayerManagerTags.BottomBar).forEach { assertTrue(it, exists(it)) }
+        listOf(LayerManagerTags.Back, LayerManagerTags.ViewToggle, LayerManagerTags.TabRow).forEach { assertTrue(it, exists(it)) }
         // L'opacite et la largeur se reglent dans l'onglet Parcours des reglages, plus dans l'en-tete.
         listOf(string(R.string.settings_label_panel_opacity), string(R.string.settings_label_panel_width)).forEach {
             assertTrue(it, compose.onAllNodesWithContentDescription(it).fetchSemanticsNodes().isEmpty())
@@ -391,7 +391,7 @@ class LayerManagerPanelUiTest {
         assertTrue("l'interrupteur est ecrase", switchBounds.width > 30f)
     }
 
-    @Test fun `les libelles de la barre du bas tombent quand le panneau est etroit`() {
+    @Test fun `les libelles des onglets tombent quand le panneau est etroit`() {
         settings = settings.copy(catalogWidthPct = 40)
         panel()
         openCatalog()
@@ -412,7 +412,7 @@ class LayerManagerPanelUiTest {
     }
 
     /** Les libelles tiennent des qu'ils entrent sur une ligne, avec une petite marge : a 75 % sur 360 dp, oui. */
-    @Test fun `les libelles de la barre du bas s'affichent tant qu'ils tiennent sur une ligne`() {
+    @Test fun `les libelles des onglets s'affichent tant qu'ils tiennent sur une ligne`() {
         settings = settings.copy(catalogWidthPct = 75)
         panel()
         openCatalog()
@@ -438,17 +438,34 @@ class LayerManagerPanelUiTest {
         compose.onNodeWithTag("layer_details_delete").assertContentDescriptionEquals(string(R.string.action_delete))
     }
 
-    /** L'onglet actif porte un fond, exactement sur sa case (l'etendue de son onde), et lui seul. */
-    @Test fun `l'onglet actif a un fond qui couvre toute sa case`() {
+    /** L'onglet choisi est souligne d'un trait, au bas de sa case, et lui seul. */
+    @Test fun `l'onglet choisi est souligne`() {
         panel()
         openCatalog()
-        fun activeFillBounds() = shownNodes(LayerManagerTags.ActiveTabFill).single().boundsInRoot
-        val onlineTab = compose.onNodeWithTag(LayerManagerTags.tab(CatalogTab.ONLINE)).fetchSemanticsNode().boundsInRoot
-        assertEquals(onlineTab, activeFillBounds())
+        fun indicator() = shownNodes(LayerManagerTags.ActiveTabIndicator).single().boundsInRoot
+        fun tabBounds(tab: CatalogTab) = compose.onNodeWithTag(LayerManagerTags.tab(tab)).fetchSemanticsNode().boundsInRoot
+        val online = tabBounds(CatalogTab.ONLINE)
+        assertEquals("au bas de l'onglet", online.bottom, indicator().bottom, 0.5f)
+        assertTrue("dans l'onglet", indicator().left >= online.left && indicator().right <= online.right)
         compose.onNodeWithTag(LayerManagerTags.tab(CatalogTab.COMPOSITES)).performClick()
         compose.waitForIdle()
-        val hybridTab = compose.onNodeWithTag(LayerManagerTags.tab(CatalogTab.COMPOSITES)).fetchSemanticsNode().boundsInRoot
-        assertEquals(hybridTab, activeFillBounds())
+        val hybrid = tabBounds(CatalogTab.COMPOSITES)
+        assertTrue("suit l'onglet choisi", indicator().left >= hybrid.left && indicator().right <= hybrid.right)
+    }
+
+    /** Les onglets en 2e ligne, sous l'en-tete, puis les puces Monde et Pays ; plus rien en bas du panneau. */
+    @Test fun `les onglets sont en deuxieme ligne, sous l'en-tete`() {
+        panel()
+        openCatalog()
+        fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        val back = bounds(LayerManagerTags.Back)
+        val tabs = bounds(LayerManagerTags.TabRow)
+        val world = bounds(LayerManagerTags.scope(OnlineScope.WORLD))
+        val panelBounds = bounds(LayerManagerTags.Panel)
+        assertTrue("sous l'en-tete", tabs.top >= back.bottom - 0.5f)
+        assertTrue("juste sous l'en-tete", with(compose.density) { (tabs.top - back.bottom).toDp().value } < 12f)
+        assertTrue("les puces dessous", world.top >= tabs.bottom)
+        assertTrue("dans le haut du panneau", tabs.bottom < panelBounds.top + panelBounds.height / 3)
     }
 
     @Test fun `les cartes composites s'appellent hybrides`() {

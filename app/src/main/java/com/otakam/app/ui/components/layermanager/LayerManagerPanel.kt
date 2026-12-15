@@ -147,11 +147,11 @@ internal object LayerManagerTags {
     const val ViewToggle = "layer_header_view_toggle"
     /** La page composee mais cachee (cf. shownPage) : ce qu'elle contient n'est pas a l'ecran. */
     const val HiddenPage = "layer_hidden_page"
-    const val BottomBar = "layer_bottom_bar"
+    const val TabRow = "layer_tab_row"
     fun tab(tab: CatalogTab) = "layer_tab_${tab.name.lowercase()}"
     fun tabLabel(tab: CatalogTab) = "layer_tab_label_${tab.name.lowercase()}"
-    /** Le fond de l'onglet actif de la barre du bas. */
-    const val ActiveTabFill = "layer_tab_active_fill"
+    /** Le trait sous l'onglet choisi. */
+    const val ActiveTabIndicator = "layer_tab_active_indicator"
     fun tabIndicator(tab: CatalogTab) = "layer_tab_indicator_${tab.name.lowercase()}"
     const val EmptyMessage = "layer_empty_message"
     /** Les cartes d'action d'une page vide, sous son message. */
@@ -302,7 +302,7 @@ internal fun LayerManagerPanel(
             LocalLayerPanelPalette provides palette,
         ) {
             /*
-             * Chaque page porte son en-tete et sa barre du bas, et les deux sont composees ensemble (cf.
+             * Chaque page porte son en-tete (et ses onglets pour les pages de cartes), et les deux sont composees ensemble (cf.
              * catalogComposed) : celle qu'on ne montre pas n'est pas posee (cf. [shownPage]). Au « + », rien
              * ne se compose : l'appui ne fait que changer la page posee, et le mouvement part aussitot.
              */
@@ -327,10 +327,12 @@ internal fun LayerManagerPanel(
                                 onAddOnlineMap = { creatingOnlineMap = true },
                             )
                         }
+                        CatalogTabRow(tab) { tab = it }
                         if (tab == CatalogTab.ONLINE) ScopeRow(scope) { scope = it }
                         val zonesShown = tab == CatalogTab.OFFLINE && settings.otakamZones.isNotEmpty()
                         if (zonesShown) OtakamZonesSection(settings.otakamZones, actions.onDeleteOtakamZone)
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                        // La barre de navigation du telephone : les onglets ne sont plus en bas pour la reserver.
+                        Box(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding()) {
                             if (catalogPageItems.isEmpty() && tab != CatalogTab.ONLINE && !zonesShown) {
                                 EmptyCatalogPage(tab, onImport = actions.onImportMbtiles, onDownload = downloadArea,
                                     onCreate = createComposite)
@@ -343,7 +345,6 @@ internal fun LayerManagerPanel(
                                 )
                             }
                         }
-                        CatalogBottomBar(tab) { tab = it }
                     }
                 }
                 Column(Modifier.fillMaxSize().shownPage(!catalogOpen, mainPageConstraints)) {
@@ -615,7 +616,7 @@ private fun ReliefToggle(on: Boolean, onToggle: () -> Unit) {
 }
 
 /* ------------------------------------------------------------------------------------------------ */
-/* Rangee d'actions et barre inferieure des pages de cartes                                         */
+/* Actions, onglets et puces des pages de cartes                                                    */
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
@@ -663,8 +664,8 @@ private val ChipShape = RoundedCornerShape(12.dp)
 
 /**
  * Une puce du panneau (Monde, Pays) : un fond opaque qui suit exactement son contour arrondi, une
- * bordure fine, sans halo exterieur. La puce choisie prend le fond de l'onglet actif de la barre du bas
- * (cf. [LayerPanelPalette.activeFill]), son libelle n'a pas de halo ; les graisses sont celles de la barre.
+ * bordure fine, sans halo exterieur. La puce choisie prend le fond d'accent clair
+ * (cf. [LayerPanelPalette.activeFill]), son libelle n'a pas de halo ; les graisses sont celles des onglets.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -690,16 +691,24 @@ private fun LayerChip(label: String, selected: Boolean, role: Role, onClick: () 
 /** Le contour d'une puce : le trait fin des boutons secondaires de l'application (cf. secondaryButtonBorder). */
 internal val ChipBorderWidth = 1.dp
 
-/** Hauteur fixe de la barre du bas, libelles ou non. */
-private val BottomBarHeight = 56.dp
+/** Hauteur fixe de la rangee d'onglets, libelles ou non. */
+private val TabRowHeight = 52.dp
+
+/** L'icone d'un onglet, au-dessus de son libelle. */
+private val TabIconSize = 22.dp
+
+/** Le trait sous l'onglet choisi. */
+private val TabIndicatorHeight = 3.dp
 
 /**
- * La barre du bas des pages de cartes : En ligne, Hors ligne, Composites. Hauteur fixe ; les libelles,
- * sur une seule ligne, s'affichent des que les trois tiennent dans la largeur reelle du panneau - sinon
- * les icones restent seules.
+ * Les onglets des pages de cartes, en 2e ligne sous l'en-tete (demande de Luc, 2026-12-14 : c'etait une barre en
+ * bas du panneau) : En ligne, Hors ligne, Hybride, en parts egales. Dans chaque onglet, l'icone au-dessus de
+ * son libelle (cote a cote, les libelles tombaient des 75 % de largeur) ; les libelles, sur une seule ligne, s'affichent des que les trois tiennent dans la largeur reelle du
+ * panneau, sinon les icones restent seules. L'onglet choisi est souligne d'un trait, au lieu du fond plein de
+ * l'ancienne barre, qui pesait trop en haut du panneau ; un filet fin separe les onglets de ce qu'ils montrent.
  */
 @Composable
-private fun CatalogBottomBar(selected: CatalogTab, onSelect: (CatalogTab) -> Unit) {
+private fun CatalogTabRow(selected: CatalogTab, onSelect: (CatalogTab) -> Unit) {
     val labels = CatalogTab.entries.associateWith {
         stringResource(when (it) {
             CatalogTab.ONLINE -> R.string.layer_tab_online
@@ -713,18 +722,19 @@ private fun CatalogBottomBar(selected: CatalogTab, onSelect: (CatalogTab) -> Uni
         // L'icone des couches empilees, celle des lignes de cartes composites.
         CatalogTab.COMPOSITES to painterResource(R.drawable.ic_settings_layers),
     )
-    // Ni fond ni filet propres : la barre fait partie du panneau, a sa couleur et a son opacite.
-    Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(BottomBarHeight).testTag(LayerManagerTags.BottomBar)) {
+    val palette = LocalLayerPanelPalette.current
+    // Ni fond propre : la rangee fait partie du panneau, a sa couleur et a son opacite.
+    Column(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(TabRowHeight).testTag(LayerManagerTags.TabRow)) {
             val measurer = rememberTextMeasurer()
             val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
             val showLabels = with(LocalDensity.current) {
                 labelsFitInEqualSlots(constraints.maxWidth, labels.values.map { measurer.measure(it, style).size.width },
-                    (BottomItemPaddingH * 2).roundToPx())
+                    (TabItemPaddingH * 2).roundToPx())
             }
             Row(Modifier.fillMaxSize()) {
                 CatalogTab.entries.forEach { tab ->
-                    BottomBarItem(
+                    CatalogTabItem(
                         icon = icons.getValue(tab), label = labels.getValue(tab), showLabel = showLabels,
                         selected = tab == selected, onClick = { onSelect(tab) },
                         modifier = Modifier.weight(1f).testTag(LayerManagerTags.tab(tab)),
@@ -734,49 +744,58 @@ private fun CatalogBottomBar(selected: CatalogTab, onSelect: (CatalogTab) -> Uni
                 }
             }
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.content.copy(alpha = TabDividerAlpha)))
     }
 }
 
-/** La petite marge laissee de part et d'autre d'un libelle de la barre du bas, pour juger s'il tient. */
-private val BottomItemPaddingH = 4.dp
+/** Le filet sous les onglets : a peine visible, il ne fait que poser la rangee. */
+private const val TabDividerAlpha = 0.14f
+
+/** La petite marge laissee de part et d'autre du contenu d'un onglet, pour juger si son libelle tient. */
+private val TabItemPaddingH = 4.dp
 
 /**
- * Un element de la barre du bas. L'actif prend un fond, celui de la puce Monde ou Pays retenue, sur toute sa
- * case : exactement l'etendue de l'onde qu'un appui y dessine, de la meme couleur. Sur ce fond, icone et
- * libelle se lisent sans halo ; les autres, sans fond, gardent leur halo.
+ * Un onglet : l'icone au-dessus du libelle, au centre de sa part. Le choisi prend la couleur pleine du panneau,
+ * en gras, et un trait dessous sur toute sa largeur ; les autres restent dans la couleur secondaire. Tous gardent
+ * leur halo : sans fond, ils se lisent sur la carte que le panneau laisse voir.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BottomBarItem(
+private fun CatalogTabItem(
     icon: Painter, label: String, showLabel: Boolean, selected: Boolean, onClick: () -> Unit,
     modifier: Modifier, labelTag: String, indicatorTag: String,
 ) {
     val palette = LocalLayerPanelPalette.current
-    val content = if (selected) palette.onActive else palette.inactiveContent
+    val content = if (selected) palette.content else palette.inactiveContent
     val look = LocalLayerPanelLook.current
-    val textHalo = if (selected) 0.dp else look.textHalo
-    val iconHalo = if (selected) 0.dp else look.iconHalo
     CompositionLocalProvider(LocalRippleConfiguration provides layerPanelRipple(palette)) {
         Box(
             modifier.fillMaxHeight().selectable(selected = selected, role = Role.Tab, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            // Le fond epouse la case, comme l'onde dessinee par-dessus a l'appui.
-            if (selected) Box(Modifier.matchParentSize().background(palette.activeFill).testTag(LayerManagerTags.ActiveTabFill))
             Column(
-                Modifier.padding(horizontal = BottomItemPaddingH, vertical = 4.dp).testTag(indicatorTag),
+                Modifier.padding(start = TabItemPaddingH, end = TabItemPaddingH, bottom = TabIndicatorHeight)
+                    .testTag(indicatorTag),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                HaloIcon(icon, if (showLabel) null else label, Modifier.size(24.dp), tint = content, haloRadius = iconHalo)
+                HaloIcon(icon, if (showLabel) null else label, Modifier.size(TabIconSize), tint = content, haloRadius = look.iconHalo)
                 if (showLabel) {
                     HaloText(
                         label, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                        color = content, haloRadius = textHalo,
-                        modifier = Modifier.padding(top = 2.dp).testTag(labelTag),
+                        color = content, haloRadius = look.textHalo,
+                        modifier = Modifier.padding(top = 1.dp).testTag(labelTag),
                     )
                 }
+            }
+            if (selected) {
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 10.dp)
+                        .height(TabIndicatorHeight)
+                        .background(palette.content, RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
+                        .testTag(LayerManagerTags.ActiveTabIndicator),
+                )
             }
         }
     }

@@ -105,8 +105,8 @@ internal data class LayerPanelPalette(
     val chipFill: Color,
     val chipBorder: Color,
     /**
-     * Le fond de ce qui est choisi : la puce Monde ou Pays retenue et l'onglet actif de la barre du bas, une
-     * meme couleur, la secondaire claire du theme (secondaryContainer, la secondaire pleine etait trop sombre,
+     * Le fond de ce qui est choisi : la puce Monde ou Pays retenue (l'onglet actif de l'ancienne barre du bas
+     * avait la meme), la secondaire claire du theme (secondaryContainer, la secondaire pleine etait trop sombre,
      * choix de Luc, 2026-12-10), qui est aussi celle de leur onde (cf. [layerPanelRipple]).
      */
     val activeFill: Color = Color.Unspecified,
