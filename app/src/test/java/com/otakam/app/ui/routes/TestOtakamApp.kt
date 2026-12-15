@@ -5,6 +5,8 @@ import com.otakam.app.OtakamApp
 import com.otakam.app.account.Account
 import com.otakam.app.account.AccountStore
 import com.otakam.app.data.db.AppDatabase
+import com.otakam.app.premium.PremiumStatus
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * La vraie application, moins les trois choses qu'un test JVM ne peut pas subir.
@@ -41,6 +43,17 @@ class TestOtakamApp : OtakamApp() {
     override fun checkZoneUpdates() { /* pas de serveur sous test */ }
 
     override fun accountStore() = AccountStore(this, com.otakam.app.account.ReversibleCipher())
+
+    /**
+     * Ce que le compte ouvre, pose par le test : ni serveur ni droit au fond sous test. Sans premium par
+     * defaut, comme une installation neuve ; [setPremium] ouvre les fonctions premium et les reglages avances.
+     */
+    private val testPremiumStatus = MutableStateFlow(PremiumStatus())
+    override val premiumStatus get() = testPremiumStatus
+
+    fun setPremium(premium: Boolean, watchApp: Boolean = false) {
+        testPremiumStatus.value = PremiumStatus(premium = premium, watchApp = watchApp)
+    }
 
     /**
      * Un compte administrateur connecte, comme sur le telephone de Luc : l'onglet Parcours n'existe qu'avec lui

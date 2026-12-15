@@ -84,6 +84,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.otakam.app.R
+import com.otakam.app.ui.premium.PremiumFeature
+import com.otakam.app.ui.premium.PremiumGate
 import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.map.offline.OfflineDownloadState
 import com.otakam.app.ui.components.MapController
@@ -130,6 +132,8 @@ class MapChromeState {
 @Composable
 internal fun BoxScope.MapTopLeftControls(
     settings: SettingsEntity,
+    /** Recherche et points d'interet sont premium : hors premium, leur appui presente l'offre. */
+    premiumGate: PremiumGate,
     chrome: MapChrome,
     insets: MapInsetsState,
     controller: MapController,
@@ -207,7 +211,7 @@ internal fun BoxScope.MapTopLeftControls(
         // La recherche de lieu ouvre sa barre de saisie juste dessous : elle reste donc dans la
         // colonne du haut, là où la barre a la place de se déplier.
         if (settings.geocodingEnabled) {
-            IconButton(onClick = onGeocodeTap, modifier = chrome.buttonBackground) {
+            IconButton(onClick = { premiumGate.require(PremiumFeature.PLACE_SEARCH, onGeocodeTap) }, modifier = chrome.buttonBackground) {
                 // Loupe posée sur un globe, et non la cible de visée d'avant : celle-ci disait
                 // "se repérer", quand ce bouton cherche un lieu par son nom. Le globe distingue
                 // au passage cette recherche-là d'une recherche de texte dans l'application.
@@ -245,7 +249,7 @@ internal fun BoxScope.MapTopLeftControls(
              * que la pointe vise son centre.
              */
             IconButton(
-                onClick = { poi.toggleBubble() },
+                onClick = { premiumGate.require(PremiumFeature.POI) { poi.toggleBubble() } },
                 modifier = chrome.buttonBackground(poi.anyLayerOn || poi.bubbleOpen).onGloballyPositioned {
                     val p = it.positionInRoot()
                     poiButtonRightPx = p.x.toInt() + it.size.width
@@ -309,6 +313,7 @@ internal fun BoxScope.MapTopLeftControls(
         // qu'un outil attend son point. Dans la colonne de gauche, sous le burger, avec les
         // deux autres fonctions qui s'ouvrent en mode.
         if (settings.trackEditEnabled) {
+            // La barre s'ouvre pour tous ; ce sont ses outils qui sont premium (cf. TrackEditSheet).
             IconButton(onClick = {
                 if (!edit.open) {
                     // Le bas de l'ecran revient a la feuille de retouche, comme pour la mesure : le profil

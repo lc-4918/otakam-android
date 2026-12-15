@@ -50,6 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import com.otakam.app.R
+import com.otakam.app.ui.premium.LocalPremiumGate
+import com.otakam.app.ui.premium.PremiumFeature
+import com.otakam.app.ui.premium.PremiumGate
+import com.otakam.app.ui.premium.PremiumZone
 import com.otakam.app.ui.alert.DashboardField
 import com.otakam.app.ui.alert.DashboardFontDefaultSp
 import com.otakam.app.ui.alert.DashboardFontMaxSp
@@ -113,6 +117,8 @@ internal fun LazyListScope.mapTab(
     cur: SettingsEntity, vm: SettingsViewModel, groupes: TabGroups,
     /** On arrive pour les zones de l'itineraire hors ligne : le calcul d'itineraire s'ouvre d'office. */
     revealRoutingZones: Boolean = false,
+    /** Les reglages avances, ouverts par le premium (l'ancien mode expert). */
+    expert: Boolean = false,
 ) {
     val onglet = SettingsTabScope(this, groupes)
     onglet.run {
@@ -129,12 +135,20 @@ internal fun LazyListScope.mapTab(
      * Le suivi de la carte ("Suivre ma position") a quitte la liste sans retour : il se commande depuis la
      * carte, au bouton a trois etats du coin bas-droit (cf. MapBottomRightControls).
      */
-    if (!cur.expertMode) {
+    /*
+     * Les fonctions premium sont reunies dans la zone Premium (cf. PremiumZone), sous les boutons gratuits :
+     * hors premium, leurs interrupteurs y restent visibles et presentent l'offre (Luc, 2026-12-15).
+     */
+    if (!expert) {
         // Premier bloc de l'onglet : pas d'ecart au-dessus.
-        bloc { MapButtonCards(cur, vm, revealRoutingZones) }
+        bloc { MapButtonCards(freeMapButtonRows(cur, vm, revealRoutingZones)) }
         bloc {
             Spacer(Modifier.height(MapCardGap))
             GpsMarkerSettings(cur, vm, expert = false)
+        }
+        bloc {
+            Spacer(Modifier.height(MapCardGap))
+            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm)) }
         }
         publier()
         return
@@ -142,12 +156,9 @@ internal fun LazyListScope.mapTab(
 
     bloc(R.string.settings_section_map_controls) {
         GroupTitle(stringResource(R.string.settings_section_map_controls))
-        SettingsCard {
-            mapButtonRows(cur, vm, revealRoutingZones).forEachIndexed { index, row ->
-                if (index > 0) RowDivider()
-                row()
-            }
-        }
+        SettingsCard { MapButtonRowsInOneCard(freeMapButtonRows(cur, vm, revealRoutingZones)) }
+        Spacer(Modifier.height(MapCardGap))
+        PremiumZone { SettingsCard { MapButtonRowsInOneCard(premiumMapButtonRows(cur, vm)) } }
     }
 
     /*
@@ -249,40 +260,66 @@ internal fun LazyListScope.mapTab(
 internal val MapCardGap = 12.dp
 
 /**
- * Les boutons de la carte, hors mode expert : une carte par interrupteur, espacees de [MapCardGap] - rien
- * avant la premiere, rien apres la derniere.
+ * Des interrupteurs de boutons de la carte, hors reglages avances : une carte par interrupteur, espacees de
+ * [MapCardGap] - rien avant la premiere, rien apres la derniere.
  */
-@Composable private fun MapButtonCards(cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean) {
+@Composable private fun MapButtonCards(rows: List<@Composable ColumnScopeMarker.() -> Unit>) {
     Column(verticalArrangement = Arrangement.spacedBy(MapCardGap)) {
-        mapButtonRows(cur, vm, revealRoutingZones).forEach { row -> SettingsCard { row() } }
+        rows.forEach { row -> SettingsCard { row() } }
+    }
+}
+
+/** Les memes interrupteurs dans une seule carte, separes d'un filet : les reglages avances. */
+@Composable private fun ColumnScopeMarker.MapButtonRowsInOneCard(rows: List<@Composable ColumnScopeMarker.() -> Unit>) {
+    rows.forEachIndexed { index, row ->
+        if (index > 0) RowDivider()
+        row()
     }
 }
 
 /**
- * Les interrupteurs des boutons de la carte, dans l'ordre ou on les lit - une carte chacun hors mode
- * expert, une seule carte en mode expert. Le calcul d'itineraire d'abord, puis ce qui sert pendant la
- * sortie (enregistrement, tableau de bord, points d'interet), puis les outils.
+ * Les interrupteurs gratuits des boutons de la carte, dans l'ordre ou on les lit : le calcul d'itineraire,
+ * l'enregistrement, puis la mesure.
  */
-private fun mapButtonRows(
+private fun freeMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean,
 ): List<@Composable ColumnScopeMarker.() -> Unit> = listOf(
     { PlannerSwitch(cur, vm, revealRoutingZones) },
     { RecordingSwitch(cur, vm) },
-    { DashboardSwitch(cur, vm) },
-    { PoiSwitch(cur, vm) },
-    {
-        SwitchLine(stringResource(R.string.settings_sw_geocoding), cur.geocodingEnabled) { vm.save(cur.copy(geocodingEnabled = it)) }
-    },
     {
         SwitchLine(stringResource(R.string.settings_sw_measure), cur.trackMeasureEnabled) { vm.save(cur.copy(trackMeasureEnabled = it)) }
     },
+)
+
+/**
+ * Les interrupteurs premium, dans l'ordre de la maquette validee : tableau de bord, alerte d'eloignement,
+ * points d'interet, recherche de lieu, retouche des traces. Hors premium, un appui presente l'offre au lieu
+ * de changer le reglage (cf. [PremiumGate]). Ceux qui posent un bouton sur la carte gardent leur valeur : le
+ * bouton y reste visible, et son appui presente aussi l'offre. L'alerte, sans bouton, se montre eteinte.
+ */
+private fun premiumMapButtonRows(
+    cur: SettingsEntity, vm: SettingsViewModel,
+): List<@Composable ColumnScopeMarker.() -> Unit> = listOf(
+    { DashboardSwitch(cur, vm) },
+    { OffTrackAlertSwitch(cur, vm) },
+    { PoiSwitch(cur, vm) },
     {
+        val gate = LocalPremiumGate.current
+        SwitchLine(stringResource(R.string.settings_sw_geocoding), cur.geocodingEnabled) {
+            gate.require(PremiumFeature.PLACE_SEARCH) { vm.save(cur.copy(geocodingEnabled = it)) }
+        }
+    },
+    {
+        val gate = LocalPremiumGate.current
         SwitchLine(
             stringResource(R.string.settings_sw_track_edit), cur.trackEditEnabled,
             info = stringResource(R.string.settings_sw_track_edit_sub),
-        ) { vm.save(cur.copy(trackEditEnabled = it)) }
+        ) { gate.require(PremiumFeature.TRACK_EDIT) { vm.save(cur.copy(trackEditEnabled = it)) } }
     },
 )
+
+/** L'etat montre de l'alerte d'eloignement : le reglage en premium, eteinte sinon (elle ne sonne pas). */
+internal fun premiumChecked(gate: PremiumGate, value: Boolean): Boolean = gate.premium && value
 
 /**
  * Le calcul d'itineraire : un interrupteur et un chevron, et dessous en accordeon ce qui le regle - la
@@ -296,11 +333,12 @@ private fun mapButtonRows(
         reveal = reveal,
     ) {
         DefaultDisciplineRow(RoutingProfile.of(cur.routingProfile)) { vm.save(cur.copy(routingProfile = it.key)) }
-        RowDivider()
-        OfflineRoutingRows(vm)
-        RowDivider()
-        // Libelles A, 1, 2, B devant les etapes du planificateur : mode expert seulement.
-        if (cur.expertMode) {
+        // L'itineraire hors ligne est premium : son bloc garde sa place, dans un contour fin (cf. PremiumZone).
+        PremiumZone(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), thin = true) {
+            with(ColumnScopeMarker) { OfflineRoutingRows(vm) }
+        }
+        // Libelles A, 1, 2, B devant les etapes du planificateur : reglages avances (premium) seulement.
+        if (LocalPremiumGate.current.premium) {
             SwitchLine(stringResource(R.string.settings_sw_planner_step_numbers), cur.plannerStepNumbers) {
                 vm.save(cur.copy(plannerStepNumbers = it))
             }
@@ -361,10 +399,13 @@ private fun mapButtonRows(
     // Le tableau de bord suit la position du telephone : il n'a pas de bouton de localisation a allumer
     // ni a couper, le capteur du telephone en est la seule condition.
     val label = stringResource(R.string.settings_sw_track_follow)
-    val onChange: (Boolean) -> Unit = { vm.save(cur.copy(offTrackAlertEnabled = it)) }
-    // En mode expert, ses champs se deplient sous lui : une ligne a interrupteur et chevron. Hors mode
-    // expert, il n'a rien a deplier, et reste un simple interrupteur.
-    if (cur.expertMode) {
+    val gate = LocalPremiumGate.current
+    val onChange: (Boolean) -> Unit = { on ->
+        gate.require(PremiumFeature.DASHBOARD) { vm.save(cur.copy(offTrackAlertEnabled = on)) }
+    }
+    // En premium, ses champs se deplient sous lui : une ligne a interrupteur et chevron. Hors premium, il
+    // n'a rien a deplier, et reste un simple interrupteur.
+    if (gate.premium) {
         ToggleAccordionLine(label, cur.offTrackAlertEnabled, onEnabledChange = onChange) {
             DashboardFieldRows(cur, vm)
         }
@@ -378,9 +419,10 @@ private fun mapButtonRows(
  * reglages en accordeon. Elle vivait dans l'accordeon du tableau de bord ; elle a desormais sa carte.
  */
 @Composable private fun ColumnScopeMarker.OffTrackAlertSwitch(cur: SettingsEntity, vm: SettingsViewModel) {
+    val gate = LocalPremiumGate.current
     ToggleAccordionLine(
-        stringResource(R.string.settings_section_off_track), cur.offTrackAlertActive,
-        onEnabledChange = { vm.save(cur.copy(offTrackAlertActive = it)) },
+        stringResource(R.string.settings_section_off_track), premiumChecked(gate, cur.offTrackAlertActive),
+        onEnabledChange = { on -> gate.require(PremiumFeature.OFF_TRACK_ALERT) { vm.save(cur.copy(offTrackAlertActive = on)) } },
     ) {
         OffTrackAlertRows(cur, vm)
     }
@@ -395,9 +437,10 @@ private fun mapButtonRows(
  */
 @Composable private fun ColumnScopeMarker.PoiSwitch(cur: SettingsEntity, vm: SettingsViewModel) {
     // Interrupteur et chevron, comme le calcul d'itineraire : allume, un tap ouvre ou ferme ses reglages.
+    val gate = LocalPremiumGate.current
     ToggleAccordionLine(
         stringResource(R.string.settings_sw_poi), cur.poiEnabled,
-        onEnabledChange = { vm.save(cur.copy(poiEnabled = it)) },
+        onEnabledChange = { on -> gate.require(PremiumFeature.POI) { vm.save(cur.copy(poiEnabled = on)) } },
         info = stringResource(R.string.settings_sw_poi_sub),
     ) {
         PoiRows(cur, vm)
@@ -604,16 +647,7 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
                 }
             }
         }
-        // L'alerte d'eloignement suit le repere de position : c'est elle aussi une affaire de GPS. En mode
-        // expert elle rejoint la carte du groupe GPS ; sinon elle a sa propre carte, juste dessous.
-        if (expert) {
-            RowDivider()
-            OffTrackAlertSwitch(cur, vm)
-        }
-    }
-    if (!expert) {
-        Spacer(Modifier.height(MapCardGap))
-        SettingsCard { OffTrackAlertSwitch(cur, vm) }
+        // L'alerte d'eloignement a rejoint la zone Premium, avec les autres fonctions premium (2026-12-15).
     }
     if (pickColor) {
         ColorPickerDialog(
@@ -725,8 +759,8 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
             }
         }
     }
-    // Le choix des sources : mode expert seulement, le complement garde sinon son reglage.
-    if (cur.expertMode) {
+    // Le choix des sources : reglages avances (premium) seulement, le complement garde sinon son reglage.
+    if (LocalPremiumGate.current.premium) {
         RowDivider()
         SwitchLine(
             stringResource(R.string.settings_sw_poi_osm), cur.poiOsmComplement,

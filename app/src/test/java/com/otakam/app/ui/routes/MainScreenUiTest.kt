@@ -137,6 +137,9 @@ class MainScreenUiTest {
         LocationHub.stopRequestedByUser()
         // Objet de processus lui aussi : un tableau de bord laisse ouvert par un test ne passe pas au suivant.
         TrackWatch.setDashboard(false)
+        // Les fonctions de la carte (tableau de bord, points d'interet...) sont premium : ouvertes ici, sauf
+        // dans les tests du premium, qui posent le leur.
+        app.setPremium(true)
     }
 
     /** @param fontScale les polices simulees sont basses : les grossir rend aux panneaux une hauteur reelle. */
@@ -986,11 +989,11 @@ class MainScreenUiTest {
 
     private fun insertFolder(name: String): Long = runBlocking { app.repository.folders.insert(FolderEntity(name = name)) }
 
-    private fun insertLibraryLayer(name: String, folderId: Long?, visible: Boolean = true): Long = runBlocking {
+    private fun insertLibraryLayer(name: String, folderId: Long?, visible: Boolean = true, hasLine: Boolean = false): Long = runBlocking {
         val fileName = "drawer-${name.hashCode()}.geojson"
         java.io.File(java.io.File(app.filesDir, "layers").apply { mkdirs() }, fileName)
             .writeText("""{"type":"FeatureCollection","features":[]}""")
-        app.repository.layers.insert(LayerEntity(name = name, folderId = folderId, geometryFile = fileName, visible = visible))
+        app.repository.layers.insert(LayerEntity(name = name, folderId = folderId, geometryFile = fileName, visible = visible, hasLine = hasLine))
     }
 
     /**
@@ -1076,5 +1079,43 @@ class MainScreenUiTest {
         attend { texte(R.string.dialog_move_to_title) }
         compose.onNode(hasText("Projets") and hasAnyAncestor(isDialog())).performClick()
         attend { runBlocking { app.repository.layers.byId(id)?.folderId } == folderId }
+    }
+
+    // ---------- Le premium (demande du 2026-12-15) ----------
+
+    /** Hors premium, le bouton du tableau de bord reste, et son appui presente l'offre au lieu d'ouvrir. */
+    @Test fun `hors premium, le tableau de bord presente l'offre`() {
+        app.setPremium(false)
+        reglages { it.copy(offTrackAlertEnabled = true, recordingButtonEnabled = false) }
+        ecran()
+        attend { affiche(R.string.content_desc_dashboard) }
+        compose.onNodeWithContentDescription(libelle(R.string.content_desc_dashboard)).performClick()
+        attend { present("premium_offer") }
+        assertFalse("le tableau reste ferme", TrackWatch.dashboard.value)
+        assertFalse(panneauDuTableauDeBord())
+    }
+
+    /** "Envoyer a la montre" n'apparait que pour un compte qui a achete l'application de la montre. */
+    @Test fun `send to watch only shows with the watch app`() {
+        app.setPremium(premium = true, watchApp = false)
+        val id = insertLibraryLayer("Tour du Vercors", null, hasLine = true)
+        openDrawer()
+        waitForTag("layer_menu_$id")
+        compose.onNodeWithTag("layer_menu_$id").performClick()
+        // Le menu est ouvert quand "Supprimer" y parait ; l'envoi a la montre, lui, n'y est pas.
+        attend {
+            compose.onAllNodes(hasText(libelle(R.string.action_delete)) and hasAnyAncestor(isPopup()))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertFalse(present("menu_send_to_watch"))
+    }
+
+    @Test fun `send to watch shows once the watch app is bought`() {
+        app.setPremium(premium = false, watchApp = true)
+        val id = insertLibraryLayer("Tour du Vercors", null, hasLine = true)
+        openDrawer()
+        waitForTag("layer_menu_$id")
+        compose.onNodeWithTag("layer_menu_$id").performClick()
+        attend { present("menu_send_to_watch") }
     }
 }

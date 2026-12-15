@@ -684,8 +684,6 @@
     <string name="offline_config_section_label">Arrasto-zatia</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Sarerik gabeko ibilbide-kalkuluaren eskualdeko datuak</string>
-    <string name="settings_expert_on">Aditu modua aktibatuta</string>
-    <string name="settings_expert_off">Aditu modua desaktibatuta</string>
     <string name="settings_clear_map_cache">Maparen cachea ezabatu</string>
     <string name="settings_map_cache_empty">Hutsik</string>
     <string name="settings_map_cache_hint">Behin ikusitako lauzak azkarrago erakusteko gordetzen dira, ezarritako mugaren barruan. Ezabatzeak berriro deskargatzea eragingo du. Lineaz kanpoko mapak ez dira ukitzen.</string>
@@ -1002,4 +1000,14 @@
         <item quantity="one">%1$s, segmentu %2$d</item>
         <item quantity="other">%1$s, %2$d segmentu</item>
     </plurals>
+    <string name="premium_chip">Premium</string>
+    <string name="premium_offer_title">Otakam Premium</string>
+    <string name="premium_offer_feature">%1$s: premiumerako funtzioa.</string>
+    <string name="premium_offer_includes">Premiumak hau barne hartzen du:</string>
+    <string name="premium_offer_open_account">Ireki nire kontua</string>
+    <string name="premium_offer_later">Geroago</string>
+    <string name="premium_feature_offline_routing">Konexiorik gabeko ibilbideak eta eskualde-eremuak</string>
+    <string name="premium_feature_advanced_settings">Ezarpen aurreratuak</string>
+    <string name="premium_feature_offline_maps">Konexiorik gabeko mapak %1$s-tik aurrera</string>
+    <string name="premium_feature_sync">Ibilbideen sinkronizazioa</string>
 </resources>

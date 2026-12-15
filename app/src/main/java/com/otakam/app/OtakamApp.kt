@@ -46,7 +46,12 @@ import com.otakam.app.location.TrackRecorder
 import com.otakam.app.map.offline.TileHttp
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import com.otakam.app.premium.PremiumStatus
 import org.maplibre.android.module.http.HttpRequestUtil
 import com.otakam.app.update.UpdateManager
 import com.otakam.app.watch.WatchExportService
@@ -143,6 +148,19 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
             deviceId = { DeviceIdentity.of(this) },
             session = { accountSession.currentSession()?.first },
             offlineZones = offlineZones,
+        )
+    }
+
+    /**
+     * Ce que le compte ouvre : le premium (d'apres le droit au fond, que le serveur donne) et l'application
+     * de la montre (d'apres le compte). Ouverte pour que les tests d'ecran posent le leur.
+     */
+    open val premiumStatus: StateFlow<PremiumStatus> by lazy {
+        combine(basemapAccess.state, accountSession.state) { access, account ->
+            PremiumStatus.of(access, account, System.currentTimeMillis())
+        }.stateIn(
+            scope, SharingStarted.Eagerly,
+            PremiumStatus.of(basemapAccess.state.value, accountSession.state.value, System.currentTimeMillis()),
         )
     }
 

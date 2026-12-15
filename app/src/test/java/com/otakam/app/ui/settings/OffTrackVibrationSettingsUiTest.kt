@@ -40,6 +40,8 @@ class OffTrackVibrationSettingsUiTest {
     @Test fun `la vibration s'allume sans le son, et s'enregistre`() {
         runBlocking {
             app.repository.ensureSeed()
+            // L'alerte est premium : ses reglages ne s'ouvrent qu'en premium.
+            app.setPremium(true)
             app.repository.settings.upsert(reglages().copy(offTrackAlertEnabled = true, offTrackAlertSound = false))
         }
         assertFalse(reglages().offTrackAlertVibrate)

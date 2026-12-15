@@ -74,6 +74,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.otakam.app.R
+import com.otakam.app.ui.premium.PremiumFeature
+import com.otakam.app.ui.premium.PremiumOfferHost
+import com.otakam.app.ui.premium.rememberPremiumGate
+import com.otakam.app.ui.premium.rememberPremiumStatus
 import com.otakam.app.data.db.offTrackAlertVisible
 import com.otakam.app.domain.geo.OffTrack
 import com.otakam.app.data.db.routePrefs
@@ -176,6 +180,12 @@ fun MainScreen(
     val providers by vm.providers.collectAsState()
     val composites by vm.composites.collectAsState()
     val settings by vm.settings.collectAsState()
+    // Le premium : hors premium, ses fonctions presentent l'offre (cf. PremiumGate) ; il ouvre aussi les
+    // reglages avances, l'ancien mode expert, et l'envoi a la montre suit l'achat de son application.
+    val premiumGate = rememberPremiumGate()
+    val premiumStatus = rememberPremiumStatus()
+    // L'alerte d'eloignement est premium : hors premium, elle ne s'arme ni ne s'affiche.
+    val offTrackAlertActive = premiumStatus.premium && settings.offTrackAlertActive
     /*
      * Le travail en cours de l'ecran, garde le temps d'une rotation (cf. MapScreenStates). Un ViewModel
      * et non des `remember` : l'activite n'annonce aucun `configChanges`, un quart de tour la recree, et
@@ -374,6 +384,10 @@ fun MainScreen(
      */
     var dashboardCollapsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(dashboardOpen) { if (!dashboardOpen) dashboardCollapsed = false }
+    // Le tableau de bord est premium : un tableau reste ouvert a la fin du premium se ferme.
+    LaunchedEffect(premiumStatus.premium, dashboardOpen) {
+        if (!premiumStatus.premium && dashboardOpen) TrackWatch.setDashboard(false)
+    }
     // La croix a ete touchee et le panneau descend : son bouton est deja eteint quand il le decouvre.
     var dashboardClosing by remember { mutableStateOf(false) }
     val armed by TrackWatch.armed.collectAsState()
@@ -409,7 +423,7 @@ fun MainScreen(
         FollowProgressMath.of(f.samples, along, null, 0L, 0L, direction)
     }
     // L'alerte eteinte dans les reglages ne montre rien, meme si la cloche est restee armee.
-    val alertBanner = alerting && !silenced && settings.offTrackAlertActive
+    val alertBanner = alerting && !silenced && offTrackAlertActive
 
     // ---------- recherche de lieu / adresse (géocodage) ----------
     val geo = screen.geo
@@ -756,7 +770,7 @@ fun MainScreen(
         markerPx = markerPx,
         renderLayers = renderLayers,
         trackWidthDp = settings.trackLineWidth,
-        trackArrows = settings.expertMode && settings.trackDirectionArrows,
+        trackArrows = premiumStatus.premium && settings.trackDirectionArrows,
         geo = geo,
         mapPoint = mapPoint,
         planner = planner,
@@ -900,20 +914,23 @@ fun MainScreen(
     val corridorTracks = remember(trackCorridor, routeCorridor) {
         if (routeCorridor == null) trackCorridor else trackCorridor + listOf(routeCorridor)
     }
-    LaunchedEffect(poiFilters, settings.poiEnabled) {
-        poi.showLayer(settings.poiEnabled && !poiFilters.noCategoryShown)
-        poi.showPhotos(settings.poiEnabled && poiFilters.photos)
+    // Les points d'interet sont premium : hors premium, le bouton reste (son appui presente l'offre), mais
+    // rien ne se charge ni ne s'affiche.
+    val poiActive = premiumStatus.premium && settings.poiEnabled
+    LaunchedEffect(poiFilters, poiActive) {
+        poi.showLayer(poiActive && !poiFilters.noCategoryShown)
+        poi.showPhotos(poiActive && poiFilters.photos)
     }
     // La mise de cote est un reglage : l'ecran la recopie a chaque changement, lancement compris.
     LaunchedEffect(settings.poiMasked) { poi.restoreMask(settings.poiMasked) }
     // Le reglage qui pose le bouton sur la carte s'eteint : la bulle qu'il ouvrait n'a plus de bouton pour
     // la refermer.
-    LaunchedEffect(settings.poiEnabled) { if (!settings.poiEnabled) poi.closeBubble() }
+    LaunchedEffect(poiActive) { if (!poiActive) poi.closeBubble() }
     PoiEffects(
         state = poi,
         controller = controller,
         repo = vm.poiRepository,
-        enabled = settings.poiEnabled,
+        enabled = poiActive,
         osmComplement = settings.poiOsmComplement,
         osmUrl = settings.poiOsmUrl,
         filters = poiFilters,
@@ -1113,7 +1130,8 @@ fun MainScreen(
                     onFailure = { message -> dialogs.failed(message) },
                     // La geometrie se relit du disque, comme pour "Telecharger la carte" : le rond d'attente
                     // dit que la fenetre vient.
-                    onSendToWatch = { l ->
+                    // Seulement pour un compte qui a achete l'application de la montre (Luc, 2026-12-15).
+                    onSendToWatch = if (!premiumStatus.watchApp) null else { l ->
                         scope.launch { drawerState.close() }
                         watchSendPreparing = true
                         vm.trackPointsOf(l) { pts ->
@@ -1199,6 +1217,7 @@ fun MainScreen(
                 }
                 MapTopLeftControls(
                     settings = settings,
+                    premiumGate = premiumGate,
                     chrome = chrome,
                     insets = insets,
                     controller = controller,
@@ -1301,7 +1320,7 @@ fun MainScreen(
                     routingUrl = routingUrl,
                     dashboardEnabled = alertEnabled,
                     dashboardOpen = dashboardOpen && !dashboardClosing,
-                    alerting = alerting && settings.offTrackAlertActive && !dashboardClosing,
+                    alerting = alerting && offTrackAlertActive && !dashboardClosing,
                     dashboardPx = insets.dashboardPx,
                     recording = recording,
                     moveTick = moveTick,
@@ -1316,7 +1335,7 @@ fun MainScreen(
                      * le rendra (cf. OffTrackAlertEffects). Le CAPTEUR du telephone coupe, on propose
                      * d'aller l'allumer.
                      */
-                    onDashboardTap = {
+                    onDashboardTap = { premiumGate.require(PremiumFeature.DASHBOARD) {
                         if (dashboardOpen && dashboardCollapsed) dashboardCollapsed = false
                         else if (dashboardOpen) TrackWatch.setDashboard(false)
                         else {
@@ -1326,7 +1345,7 @@ fun MainScreen(
                             alert.onOpen(location.sensorEnabled)
                             if (location.sensorEnabled && !location.gpsActive) location.startGps(forFollow = true)
                         }
-                    },
+                    } },
                     onNoRouteData = { dialogs.noRouteData = true },
                     bottomPanelOpen = layerViewer.isOpen,
                     coverTopPx = insets.bottomRightCoverPx,
@@ -1399,7 +1418,7 @@ fun MainScreen(
                             if (on) TrackWatch.acceptRouteAlert()
                         },
                         onDownload = {
-                            if (settings.expertMode) routeFormatDialog = true
+                            if (premiumStatus.premium) routeFormatDialog = true
                             else {
                                 routeExportGeoJson = false
                                 gpxSaver.launch(GpxWriter.fileName(defaultRouteName(planner.targets, currentPositionLabel)))
@@ -1505,9 +1524,9 @@ fun MainScreen(
                         speedMps = dashboardSpeed,
                         progress = followProgress,
                         trackName = nomSuivi,
-                        armed = OffTrack.armedWhenActive(settings.offTrackAlertActive, armed),
-                        alerting = alerting && settings.offTrackAlertActive,
-                        bellShown = settings.offTrackAlertActive,
+                        armed = OffTrack.armedWhenActive(offTrackAlertActive, armed),
+                        alerting = alerting && offTrackAlertActive,
+                        bellShown = offTrackAlertActive,
                         hidden = remember(settings.dashboardHidden) { DashboardField.hidden(settings.dashboardHidden) },
                         fontSizes = remember(settings.dashboardFontSizes) {
                             DashboardField.fontSizes(settings.dashboardFontSizes)
@@ -1621,7 +1640,7 @@ fun MainScreen(
                     )
                     TrackEditSheet(
                         edit = edit, layers = layers, canUndo = canUndo, imperial = imperialUnits,
-                        insets = insets, vm = vm,
+                        insets = insets, vm = vm, premiumGate = premiumGate,
                     )
                     TrackEditNotice(edit = edit, bottomPx = insets.editSheetPx, canUndo = canUndo, vm = vm)
                 }
@@ -1820,7 +1839,7 @@ fun MainScreen(
                 styleJson = style?.styleJson,
                 // La case n'apparait que si la couche des points d'interet est allumee : proposer
                 // d'emporter ce qu'on ne peut pas afficher n'aurait aucun sens.
-                poiAvailable = settings.poiEnabled,
+                poiAvailable = poiActive,
                 onReturnToLibrary = returnToLibrary,
             )
             watchSendTarget?.let { (layer, points) ->
@@ -1907,6 +1926,8 @@ fun MainScreen(
         onDismiss = { recording.onFinishDismissed() },
         onDiscard = { recording.onFinishDiscarded() },
     )
+    // La popup du premium, quand une fonction premium a ete touchee : "Ouvrir mon compte" mene au profil.
+    PremiumOfferHost(premiumGate, onProfile = onProfile)
 }
 
 /** Propositions demandées au géocodeur. Plus que les 4 visibles : le défilement de la liste n'a de sens

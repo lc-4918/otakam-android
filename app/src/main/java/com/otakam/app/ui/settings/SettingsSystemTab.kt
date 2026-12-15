@@ -76,6 +76,8 @@ import com.otakam.app.ui.theme.OtakamIcons
 
 @Composable internal fun SystemTab(
     cur: SettingsEntity, vm: SettingsViewModel,
+    /** Les reglages avances, ouverts par le premium (l'ancien mode expert). */
+    expert: Boolean = false,
     onPickImportDir: () -> Unit, onPickMbtilesFolder: () -> Unit,
     onPickBrouterFolder: () -> Unit = {},
     onBackup: () -> Unit, onRestore: () -> Unit,
@@ -125,7 +127,7 @@ import com.otakam.app.ui.theme.OtakamIcons
         }
         // Les unites et les boutons de carte : mode expert seulement - le metrique et la taille par defaut
         // conviennent a qui ne les cherche pas.
-        if (cur.expertMode) {
+        if (expert) {
             RowDivider()
             PickRow(
                 stringResource(R.string.settings_label_units), cur.units, listOf("meters", "imperial"),
@@ -173,7 +175,7 @@ import com.otakam.app.ui.theme.OtakamIcons
         ) { vm.save(cur.copy(selectionVibration = it)) }
         // Deux tolerances : les marqueurs sont interroges avant les traces et l'emportent, une valeur large
         // sur eux rend une trace qui passe a cote difficile a atteindre.
-        if (cur.expertMode) {
+        if (expert) {
             RowDivider()
             AccordionLine(stringResource(R.string.settings_section_tap_tolerance)) {
                 SliderRow(
@@ -220,7 +222,7 @@ import com.otakam.app.ui.theme.OtakamIcons
      * question a chaque reprise - on reprend dix fois dans une sortie, et la reponse est toujours la meme.
      */
     // Mode expert seulement : la reprise dans le meme segment convient a qui ne la cherche pas.
-    if (cur.expertMode) {
+    if (expert) {
     GroupTitle(stringResource(R.string.settings_group_recording))
     SettingsCard {
         // Allume par defaut : la reprise continue le meme segment. Eteint, elle en ouvre un nouveau.
@@ -242,26 +244,26 @@ import com.otakam.app.ui.theme.OtakamIcons
     GroupTitle(stringResource(R.string.settings_group_storage))
     SettingsCard {
         AccordionLine(stringResource(R.string.settings_section_cache)) { CacheRows(cur, vm) }
-        // Dossiers et sauvegarde : mode expert seulement. Les emplacements par defaut conviennent a qui ne
-        // les a jamais regardes, et sauvegarder ou restaurer reste un geste d'entretien.
-        if (cur.expertMode) {
+        // Les dossiers : reglages avances (premium) seulement. Les emplacements par defaut conviennent a qui
+        // ne les a jamais regardes.
+        if (expert) {
             RowDivider()
             AccordionLine(stringResource(R.string.settings_section_folders)) {
                 FolderRows(cur, vm, onPickImportDir, onPickMbtilesFolder, onPickBrouterFolder)
             }
+        }
+        RowDivider()
+        // La sauvegarde, pour tous (Luc, 2026-12-15) : sans compte premium ni synchronisation, c'est elle
+        // qui evite qu'un telephone change emporte tout.
+        AccordionLine(stringResource(R.string.settings_section_backup)) {
+            // Meme sens de fleche que partout ailleurs : la montante charge dans l'application
+            // (restaurer), la descendante en sort un fichier (enregistrer).
+            SetRow(stringResource(R.string.settings_backup_create)) {
+                InlineButton(stringResource(R.string.action_save), Icons.Filled.FileDownload, onBackup)
+            }
             RowDivider()
-            // La contrepartie du "aucun compte, aucune synchronisation" : sans elle, un telephone change
-            // emporte tout.
-            AccordionLine(stringResource(R.string.settings_section_backup)) {
-                // Meme sens de fleche que partout ailleurs : la montante charge dans l'application
-                // (restaurer), la descendante en sort un fichier (enregistrer).
-                SetRow(stringResource(R.string.settings_backup_create)) {
-                    InlineButton(stringResource(R.string.action_save), Icons.Filled.FileDownload, onBackup)
-                }
-                RowDivider()
-                SetRow(stringResource(R.string.settings_backup_restore), info = stringResource(R.string.settings_backup_hint)) {
-                    InlineButton(stringResource(R.string.action_restore), Icons.Filled.FileUpload, onRestore)
-                }
+            SetRow(stringResource(R.string.settings_backup_restore), info = stringResource(R.string.settings_backup_hint)) {
+                InlineButton(stringResource(R.string.action_restore), Icons.Filled.FileUpload, onRestore)
             }
         }
     }

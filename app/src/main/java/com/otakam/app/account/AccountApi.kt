@@ -19,6 +19,8 @@ data class Account(
     val email: String,
     val role: String = "USER",
     val hasPassword: Boolean = true,
+    /** Le compte a achete l'application de la montre : l'envoi a la montre lui est propose. */
+    val watchApp: Boolean = false,
 ) {
     val isAdmin: Boolean get() = role == "ADMIN"
 }

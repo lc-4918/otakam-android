@@ -684,8 +684,6 @@
     <string name="offline_config_section_label">Parte della traccia</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Dati regionali per il calcolo dell\'itinerario senza rete</string>
-    <string name="settings_expert_on">Modalità esperto attivata</string>
-    <string name="settings_expert_off">Modalità esperto disattivata</string>
     <string name="settings_clear_map_cache">Svuota la cache della mappa</string>
     <string name="settings_map_cache_empty">Vuota</string>
     <string name="settings_map_cache_hint">Le tessere viste una volta sono conservate per una visualizzazione più rapida, entro il limite impostato. Svuotarle le farà riscaricare. Le mappe offline non sono toccate.</string>
@@ -1002,4 +1000,14 @@
         <item quantity="one">%1$s, %2$d segmento</item>
         <item quantity="other">%1$s, %2$d segmenti</item>
     </plurals>
+    <string name="premium_chip">Premium</string>
+    <string name="premium_offer_title">Otakam Premium</string>
+    <string name="premium_offer_feature">%1$s: funzione riservata a premium.</string>
+    <string name="premium_offer_includes">Premium comprende:</string>
+    <string name="premium_offer_open_account">Apri il mio account</string>
+    <string name="premium_offer_later">Più tardi</string>
+    <string name="premium_feature_offline_routing">Percorsi offline e zone regionali</string>
+    <string name="premium_feature_advanced_settings">Impostazioni avanzate</string>
+    <string name="premium_feature_offline_maps">Mappe offline oltre %1$s</string>
+    <string name="premium_feature_sync">Sincronizzazione dei percorsi</string>
 </resources>

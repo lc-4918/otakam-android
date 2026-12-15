@@ -684,8 +684,6 @@
     <string name="offline_config_section_label">Part of the track</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Regional data for route calculation without a network</string>
-    <string name="settings_expert_on">Expert mode on</string>
-    <string name="settings_expert_off">Expert mode off</string>
     <string name="settings_clear_map_cache">Clear map cache</string>
     <string name="settings_map_cache_empty">Empty</string>
     <string name="settings_map_cache_hint">Tiles seen once are kept for faster display, within the configured limit. Clearing them makes them download again. Offline maps are not affected.</string>
@@ -1002,4 +1000,14 @@
         <item quantity="one">%1$s, %2$d segment</item>
         <item quantity="other">%1$s, %2$d segments</item>
     </plurals>
+    <string name="premium_chip">Premium</string>
+    <string name="premium_offer_title">Otakam Premium</string>
+    <string name="premium_offer_feature">%1$s: a premium feature.</string>
+    <string name="premium_offer_includes">Premium includes:</string>
+    <string name="premium_offer_open_account">Open my account</string>
+    <string name="premium_offer_later">Later</string>
+    <string name="premium_feature_offline_routing">Offline routing and regional areas</string>
+    <string name="premium_feature_advanced_settings">Advanced settings</string>
+    <string name="premium_feature_offline_maps">Offline maps beyond %1$s</string>
+    <string name="premium_feature_sync">Route synchronisation</string>
 </resources>

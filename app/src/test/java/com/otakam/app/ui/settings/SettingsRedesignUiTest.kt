@@ -56,7 +56,8 @@ class SettingsRedesignUiTest {
     private fun present(res: Int) =
         compose.onAllNodesWithText(app.getString(res), substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    private fun open(edit: (SettingsEntity) -> SettingsEntity) {
+    private fun open(premium: Boolean = false, edit: (SettingsEntity) -> SettingsEntity) {
+        app.setPremium(premium)
         runBlocking {
             app.repository.ensureSeed()
             app.repository.settings.upsert(edit(settings()))
@@ -80,7 +81,7 @@ class SettingsRedesignUiTest {
     // ---------- Onglet Carte ----------
 
     @Test fun `l'alerte eteinte s'allume d'un tap sur sa ligne, puis s'ouvre`() {
-        open { it.copy(expertMode = false, offTrackAlertEnabled = true, offTrackAlertActive = false) }
+        open(premium = true) { it.copy(offTrackAlertEnabled = true, offTrackAlertActive = false) }
         val alert = app.getString(R.string.settings_section_off_track)
         scrollTo(alert)
         compose.onNodeWithText(alert).performScrollTo().performClick()
@@ -89,8 +90,32 @@ class SettingsRedesignUiTest {
         compose.waitUntil(5_000) { present(R.string.settings_sw_off_track_vibrate) }
     }
 
+    /** Hors premium, l'alerte est premium : un tap presente l'offre, et rien ne change en base. */
+    @Test fun `hors premium, un tap sur l'alerte ouvre la popup du premium`() {
+        open(premium = false) { it.copy(offTrackAlertEnabled = true, offTrackAlertActive = false) }
+        val alert = app.getString(R.string.settings_section_off_track)
+        scrollTo(alert)
+        compose.onNodeWithText(alert).performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
+        assertFalse("rien d'enregistre", settings().offTrackAlertActive)
+        assertFalse("rien a regler", present(R.string.settings_sw_off_track_vibrate))
+        // "Plus tard" referme la popup.
+        compose.onNodeWithText(app.getString(R.string.premium_offer_later)).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty() }
+    }
+
+    /** Hors premium, l'interrupteur des points d'interet garde sa valeur (le bouton reste sur la carte). */
+    @Test fun `hors premium, eteindre les points d'interet ouvre la popup sans rien changer`() {
+        open(premium = false) { it.copy(poiEnabled = true) }
+        val poi = app.getString(R.string.settings_sw_poi)
+        scrollTo(poi)
+        compose.onNodeWithTag("settings_switch_$poi", useUnmergedTree = true).performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("toujours allume", settings().poiEnabled)
+    }
+
     @Test fun `le calcul d'itineraire allume s'ouvre et se referme sans s'eteindre`() {
-        open { it.copy(expertMode = false, routePlannerEnabled = true) }
+        open(premium = false) { it.copy(routePlannerEnabled = true) }
         val planner = app.getString(R.string.settings_sw_planner)
         scrollTo(planner)
         val discipline = app.getString(R.string.settings_section_default_discipline)
@@ -105,7 +130,7 @@ class SettingsRedesignUiTest {
 
     /** La discipline par defaut est une ligne a select, dont le menu offre les cinq disciplines du planificateur. */
     @Test fun `la discipline par defaut se choisit dans un select sur une ligne`() {
-        open { it.copy(expertMode = false, routePlannerEnabled = true, routingProfile = "foot") }
+        open(premium = false) { it.copy(routePlannerEnabled = true, routingProfile = "foot") }
         val planner = app.getString(R.string.settings_sw_planner)
         scrollTo(planner)
         compose.onNodeWithText(planner).performScrollTo().performClick()
@@ -128,7 +153,7 @@ class SettingsRedesignUiTest {
      * numeros des etapes (mode expert), et le texte sans zone qui nomme Otakam et non BRouter.
      */
     @Test fun `les numeros des etapes viennent sous l'itineraire hors ligne`() {
-        open { it.copy(expertMode = true, routePlannerEnabled = true) }
+        open(premium = true) { it.copy(routePlannerEnabled = true) }
         val planner = app.getString(R.string.settings_sw_planner)
         scrollTo(planner)
         compose.onNodeWithText(planner).performScrollTo().performClick()
@@ -147,7 +172,7 @@ class SettingsRedesignUiTest {
     }
 
     @Test fun `en mode expert, la carte porte Affichage des boutons et Habillage de la carte`() {
-        open { it.copy(expertMode = true) }
+        open(premium = true) { it }
         scrollTo(app.getString(R.string.settings_section_map_controls))
         assertTrue(app.getString(R.string.settings_section_map_controls) == "Affichage des boutons")
         assertTrue(app.getString(R.string.settings_section_map_dressing) == "Présentation")
@@ -157,7 +182,7 @@ class SettingsRedesignUiTest {
 
     /** Le chevron se pose a gauche de l'interrupteur, qui garde sa place au bout de la ligne. */
     @Test fun `le chevron du calcul d'itineraire est a gauche de son interrupteur`() {
-        open { it.copy(expertMode = false, routePlannerEnabled = true) }
+        open(premium = false) { it.copy(routePlannerEnabled = true) }
         scrollTo(app.getString(R.string.settings_sw_planner))
         val row = compose.onNodeWithText(app.getString(R.string.settings_sw_planner)).fetchSemanticsNode()
         val switch = compose.onNodeWithTag("settings_switch_${app.getString(R.string.settings_sw_planner)}", useUnmergedTree = true)
@@ -169,7 +194,7 @@ class SettingsRedesignUiTest {
 
     /** En mode expert, le tableau de bord a son chevron, et ses champs se deplient dessous. */
     @Test fun `en mode expert le tableau de bord deplie ses champs`() {
-        open { it.copy(expertMode = true, offTrackAlertEnabled = true) }
+        open(premium = true) { it.copy(offTrackAlertEnabled = true) }
         val dashboard = app.getString(R.string.settings_sw_track_follow)
         val fields = app.getString(R.string.settings_section_dashboard_fields).uppercase()
         fun fieldsShown() = compose.onAllNodesWithText(fields).fetchSemanticsNodes().isNotEmpty()
@@ -181,7 +206,7 @@ class SettingsRedesignUiTest {
     }
 
     @Test fun `la ligne Symbole n'a plus de bouton d'information`() {
-        open { it.copy(expertMode = false) }
+        open(premium = false) { it }
         scrollTo(app.getString(R.string.settings_label_gps_marker_style))
         val hint = app.getString(R.string.settings_gps_marker_heading_hint)
         // Le "i" portait l'explication pour description (cf. InfoTip) : plus aucun noeud ne la porte.
@@ -190,7 +215,7 @@ class SettingsRedesignUiTest {
 
     /** Points d'interet : la distance a une trace se regle dans une bulle, le complement OSM vient dessous. */
     @Test fun `la distance a une trace s'ouvre en bulle, le complement OSM sous elle`() {
-        open { it.copy(expertMode = true, poiEnabled = true) }
+        open(premium = true) { it.copy(poiEnabled = true) }
         val poi = app.getString(R.string.settings_sw_poi)
         scrollTo(poi)
         // Fermee a l'arrivee, la ligne a son chevron : un tap dans sa marge l'ouvre.
@@ -210,7 +235,7 @@ class SettingsRedesignUiTest {
 
     /** Points d'interet : la taille des marqueurs se regle dans une bulle, comme les autres valeurs. */
     @Test fun `la taille des marqueurs se regle dans une bulle`() {
-        open { it.copy(expertMode = true) }
+        open(premium = true) { it }
         scrollTo(app.getString(R.string.settings_label_marker_size))
         compose.onAllNodesWithTag("marker_size_bubble").assertCountEquals(0)
         compose.onNodeWithTag("marker_size_value").performScrollTo().performClick()
@@ -222,7 +247,7 @@ class SettingsRedesignUiTest {
      * ligne [tag].
      */
     private fun openPoiBubbleRow(tag: String) {
-        open { it.copy(expertMode = true) }
+        open(premium = true) { it }
         val section = app.getString(R.string.settings_section_bubbles)
         scrollTo(section)
         compose.onNodeWithText(section, substring = true).performScrollTo().performClick()
@@ -260,7 +285,7 @@ class SettingsRedesignUiTest {
 
     /** Les mises a jour se choisissent dans un select : Auto ou Manuel, et non plus deux puces. */
     @Test fun `les mises a jour se choisissent dans un select`() {
-        open { it.copy(expertMode = false, updateCheckMode = "auto") }
+        open(premium = false) { it.copy(updateCheckMode = "auto") }
         tab(R.string.settings_tab_general)
         val manual = app.getString(R.string.update_mode_manual)
         // Deux noeuds portent "Mises a jour" : le titre du groupe, puis la ligne a select.
@@ -275,7 +300,7 @@ class SettingsRedesignUiTest {
 
     @Test fun `le systeme regroupe l'affichage et les interactions, sans titre du menu lateral`() {
         // En aplat : l'opacite n'a sa ligne que dans ce style (le relief, par defaut, la masque).
-        open { it.copy(expertMode = true, mapButtonStyle = "flat") }
+        open(premium = true) { it.copy(mapButtonStyle = "flat") }
         tab(R.string.settings_tab_general)
         assertTrue(present(R.string.settings_section_map_buttons))
         compose.onNodeWithTag("map_buttons_size").assertExists()
@@ -289,7 +314,7 @@ class SettingsRedesignUiTest {
     }
 
     @Test fun `le cache se deplie, les mises a jour ont leur groupe et la reinitialisation sa carte`() {
-        open { it.copy(expertMode = false) }
+        open(premium = false) { it }
         tab(R.string.settings_tab_general)
         val cache = app.getString(R.string.settings_section_cache)
         compose.onNodeWithText(cache).performScrollTo()
@@ -302,7 +327,7 @@ class SettingsRedesignUiTest {
     }
 
     @Test fun `la taille des boutons de la carte se regle dans une bulle`() {
-        open { it.copy(expertMode = true) }
+        open(premium = true) { it }
         tab(R.string.settings_tab_general)
         compose.onNodeWithTag("map_buttons_size").performScrollTo().performClick()
         compose.waitUntil(5_000) {

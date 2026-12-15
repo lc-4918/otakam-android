@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import com.otakam.app.R
+import com.otakam.app.ui.premium.PremiumFeature
+import com.otakam.app.ui.premium.PremiumGate
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.repo.OtakamRepository
 import com.otakam.app.domain.geo.Format
@@ -498,6 +500,7 @@ internal fun BoxWithConstraintsScope.TrackEditSheet(
     imperial: Boolean,
     insets: MapInsetsState,
     vm: MainViewModel,
+    premiumGate: PremiumGate,
 ) {
     DisposableEffect(Unit) {
         onDispose { insets.editSheetPx = 0; insets.editSheetCoverTopPx = null }
@@ -525,12 +528,14 @@ internal fun BoxWithConstraintsScope.TrackEditSheet(
         HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             val chosen = edit.selection != null && !edit.busy
+            // Les outils sont premium : hors premium, chaque appui presente l'offre (Luc, 2026-12-15).
+            val premiumTool: (() -> Unit) -> Unit = { action -> premiumGate.require(PremiumFeature.TRACK_EDIT, action) }
             EditTab(Icons.Filled.SyncAlt, stringResource(R.string.edit_tool_reverse), active = false,
-                enabled = chosen, tag = "edit_reverse") { reverseSelected(edit, layers, texts, vm) }
+                enabled = chosen, tag = "edit_reverse") { premiumTool { reverseSelected(edit, layers, texts, vm) } }
             EditTab(Icons.Filled.ContentCut, stringResource(R.string.edit_tool_cut),
-                active = edit.tool == EditTool.CUT, enabled = chosen, tag = "edit_cut") { edit.startCut() }
+                active = edit.tool == EditTool.CUT, enabled = chosen, tag = "edit_cut") { premiumTool { edit.startCut() } }
             EditTab(Icons.Filled.Link, stringResource(R.string.edit_tool_join),
-                active = edit.tool == EditTool.JOIN, enabled = chosen, tag = "edit_join") { edit.startJoin() }
+                active = edit.tool == EditTool.JOIN, enabled = chosen, tag = "edit_join") { premiumTool { edit.startJoin() } }
             // Un filet entre les outils et l'annulation : celle-ci n'attend rien, elle s'applique.
             Box(Modifier.padding(horizontal = 2.dp).size(width = 1.dp, height = 36.dp)
                 .background(MaterialTheme.colorScheme.outlineVariant))

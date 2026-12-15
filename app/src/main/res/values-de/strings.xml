@@ -684,8 +684,6 @@
     <string name="offline_config_section_label">Abschnitt der Spur</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Regionale Daten für die Routenberechnung ohne Netz</string>
-    <string name="settings_expert_on">Expertenmodus aktiviert</string>
-    <string name="settings_expert_off">Expertenmodus deaktiviert</string>
     <string name="settings_clear_map_cache">Kartenspeicher leeren</string>
     <string name="settings_map_cache_empty">Leer</string>
     <string name="settings_map_cache_hint">Einmal gesehene Kacheln werden im eingestellten Rahmen für eine schnellere Anzeige behalten. Beim Leeren werden sie erneut heruntergeladen. Offline-Karten sind nicht betroffen.</string>
@@ -1002,4 +1000,14 @@
         <item quantity="one">%1$s, %2$d Segment</item>
         <item quantity="other">%1$s, %2$d Segmente</item>
     </plurals>
+    <string name="premium_chip">Premium</string>
+    <string name="premium_offer_title">Otakam Premium</string>
+    <string name="premium_offer_feature">%1$s: eine Premium-Funktion.</string>
+    <string name="premium_offer_includes">Premium umfasst:</string>
+    <string name="premium_offer_open_account">Mein Konto öffnen</string>
+    <string name="premium_offer_later">Später</string>
+    <string name="premium_feature_offline_routing">Offline-Routing und regionale Gebiete</string>
+    <string name="premium_feature_advanced_settings">Erweiterte Einstellungen</string>
+    <string name="premium_feature_offline_maps">Offline-Karten über %1$s hinaus</string>
+    <string name="premium_feature_sync">Synchronisierung der Touren</string>
 </resources>

@@ -9,11 +9,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.CompositionLocalProvider
-import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import android.os.SystemClock
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -81,6 +78,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.otakam.app.R
+import com.otakam.app.ui.premium.LocalPremiumGate
+import com.otakam.app.ui.premium.PremiumOfferHost
+import com.otakam.app.ui.premium.rememberPremiumGate
 import androidx.compose.material3.MaterialTheme
 import com.otakam.app.data.backup.BackupFileName
 import com.otakam.app.data.backup.BackupKind
@@ -184,12 +184,13 @@ fun SettingsScreen(
 
     // ---------- sauvegarde et restauration ----------
     val scope = rememberCoroutineScope()
-    val expertTaps = remember { ExpertTaps() }
+    // Le premium ouvre les reglages avances (l'ancien mode expert) et ses fonctions ; hors premium, leurs
+    // interrupteurs presentent l'offre (cf. PremiumGate).
+    val premiumGate = rememberPremiumGate()
+    val expert = premiumGate.premium
     // Le menu du logo : "A propos" et "Aide".
     var logoMenuOpen by remember { mutableStateOf(false) }
     var aboutOuvert by remember { mutableStateOf(false) }
-    val expertOn = stringResource(R.string.settings_expert_on)
-    val expertOff = stringResource(R.string.settings_expert_off)
     val backupOk = stringResource(R.string.backup_written)
     val backupFailed = stringResource(R.string.backup_failed)
     // Le contenu choisi dans la boite « Que voulez-vous inclure ? », le temps que le selecteur revienne.
@@ -329,29 +330,13 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 /*
-                 * Sept appuis rapproches sur le titre allument ou eteignent le mode expert (cf. ExpertTaps),
-                 * et une alerte le dit trois secondes : un geste cache doit au moins dire ce qu'il a fait.
-                 * Sans ondulation : ce n'est pas un bouton qu'on propose. Le geste a quitte l'avatar le jour
-                 * ou celui-ci a porte un menu : chaque appui l'ouvrait.
+                 * Le titre seul. Les sept appuis qui y allumaient le mode expert ont disparu le 2026-12-15 :
+                 * les reglages avances sont desormais ceux du premium (choix de Luc).
                  */
                 title = {
                     Text(
                         stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.testTag("settings_title").clickable(
-                            interactionSource = remember { MutableInteractionSource() }, indication = null,
-                        ) {
-                            if (expertTaps.tap(SystemClock.elapsedRealtime())) {
-                                val on = !cur.expertMode
-                                vm.save(cur.copy(expertMode = on))
-                                val texte = if (on) expertOn else expertOff
-                                scope.launch {
-                                    snackbar.currentSnackbarData?.dismiss()
-                                    withTimeoutOrNull(ExpertAlertMs) {
-                                        snackbar.showSnackbar(texte, duration = SnackbarDuration.Indefinite)
-                                    }
-                                }
-                            }
-                        },
+                        modifier = Modifier.testTag("settings_title"),
                     )
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), Modifier.size(22.dp)) } },
@@ -489,7 +474,7 @@ fun SettingsScreen(
                  * et non a l'onglet vise : pendant la transition, les deux se chevauchent.
                  */
                 val barreDuContenu = etatsGroupes.getOrPut(currentTab) { GroupBarState() }
-                CompositionLocalProvider(LocalGroupBar provides barreDuContenu) {
+                CompositionLocalProvider(LocalGroupBar provides barreDuContenu, LocalPremiumGate provides premiumGate) {
                     LazyColumn(
                         state = etatsListe.getOrPut(currentTab) { LazyListState() },
                         modifier = Modifier.fillMaxSize().testTag("settings_list")
@@ -501,7 +486,7 @@ fun SettingsScreen(
                         when (currentTab) {
                             SETTINGS_TAB_MAP -> mapTab(
                                 cur, vm, groupesParOnglet.getOrPut(currentTab) { TabGroups() },
-                                revealRoutingZones,
+                                revealRoutingZones, expert = expert,
                             )
                             // Les deux autres onglets restent d'une piece pour l'instant : un seul
                             // element de liste, donc composes en entier comme avant.
@@ -511,7 +496,7 @@ fun SettingsScreen(
                                 }
                             }
                             else -> item {
-                                SystemTab(cur, vm,
+                                SystemTab(cur, vm, expert = expert,
                                     onPickImportDir = { importDirPicker.launch(null) },
                                     onPickMbtilesFolder = { treePicker.launch(null) },
                                     onPickBrouterFolder = { brouterDirPicker.launch(null) },
@@ -549,13 +534,12 @@ fun SettingsScreen(
         }
     }
     if (aboutOuvert) AboutDialog(onDismiss = { aboutOuvert = false })
+    // "Ouvrir mon compte" : l'onglet Profil, ou la connexion si on ne l'est pas.
+    PremiumOfferHost(premiumGate, onProfile = { tab = SETTINGS_TAB_PROFILE })
     }
 }
 
 /* --------------- Onglets --------------- */
-
-/** Duree de l'alerte du mode expert : trois secondes, le temps de la lire sans avoir a la fermer. */
-private const val ExpertAlertMs = 3_000L
 
 /** Hauteur de la barre du groupe courant : le titre lui passe dessous, elle prend alors le relais. */
 private val GroupBarHeight = 36.dp

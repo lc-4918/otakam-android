@@ -18,10 +18,18 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V, copie dan
 - App montre en achat unique chez Garmin (Garmin Pay), envoi du fond Otakam compris, sans essai. Garmin Pay ne propose pas d'essai, seulement un remboursement sous 48 heures (forum Garmin, fil 436796, sans reponse officielle).
 - Le controle du droit premium reste sur le serveur (TM-22), car le code de l'app est public.
 
+**Decisions de Luc (15/12/2026) : fonctions premium dans l'app**
+- Passent en premium : l'itineraire hors ligne et le telechargement des zones regionales, la retouche des traces, les points d'interet, l'alerte d'eloignement, la recherche de lieu et d'adresse (le bouton de la carte, les champs d'etape du planificateur restent gratuits) et le tableau de bord.
+- Le mode expert devient les reglages avances du premium. Il n'existe plus hors premium, et les 7 appuis sur le titre des reglages sont retires.
+- Hors premium, les boutons et les interrupteurs restent visibles. Chaque appui ouvre une popup "Otakam Premium" dont le bouton mene au compte (connexion, ou onglet Profil). L'achat lui-meme viendra avec TL-33.
+- Dans les reglages, les fonctions premium sont reunies dans une zone a contour arc-en-ciel anime, avec une puce "Premium". L'itineraire hors ligne garde sa place dans l'accordeon du calcul d'itineraire, avec un contour fin.
+- "Envoyer a la montre" n'apparait que pour un compte qui a l'application de la montre : droit WATCH_APP du serveur, accorde a la main dans l'administration du site en attendant la verification des achats Garmin.
+- La sauvegarde et la restauration sortent du mode expert : elles sont pour tous.
+
 **Ce que couvre chaque formule**
-- Abonnement (annee ou mois) : cartes hors ligne au-dela de 1 Go, synchronisation du compte entre l'app et le site. Sauvegarde en ligne plus tard.
-- App montre : achat unique.
-- Gratuit : fond Otakam et courbes de niveau en ligne, hors ligne jusqu'a 1 Go au total, satellite, import, suivi, alerte, enregistrement, calcul d'itineraire, fonds libres, index de lieux et de photos, tout le site.
+- Abonnement (annee ou mois) : cartes hors ligne au-dela de 1 Go, synchronisation du compte entre l'app et le site, itineraire hors ligne et zones regionales, retouche des traces, points d'interet, alerte d'eloignement, recherche de lieu, tableau de bord, reglages avances. Sauvegarde en ligne plus tard.
+- App montre : achat unique, qui ouvre aussi l'envoi a la montre depuis l'app Android.
+- Gratuit : fond Otakam et courbes de niveau en ligne, hors ligne jusqu'a 1 Go au total, satellite, import, suivi de la position, enregistrement, calcul d'itineraire en ligne, mesure sur trace, sauvegarde et restauration, fonds libres, index de lieux et de photos, tout le site.
 
 **Hypotheses de calcul, a regler dans la maquette**
 - Prix mensuel 1,49 EUR. 30 % des abonnes paient au mois, 5 mois par an (la saison de rando).

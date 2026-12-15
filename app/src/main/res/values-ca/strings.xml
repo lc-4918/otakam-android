@@ -684,8 +684,6 @@
     <string name="offline_config_section_label">Part de la traça</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Dades regionals del càlcul d\'itineraris sense xarxa</string>
-    <string name="settings_expert_on">Mode expert activat</string>
-    <string name="settings_expert_off">Mode expert desactivat</string>
     <string name="settings_clear_map_cache">Esborra la memòria cau del mapa</string>
     <string name="settings_map_cache_empty">Buida</string>
     <string name="settings_map_cache_hint">Les tessel·les vistes un cop es guarden per mostrar-les més ràpid, dins del límit configurat. Esborrar-les farà que es tornin a descarregar. Els mapes fora de línia no es toquen.</string>
@@ -1002,4 +1000,14 @@
         <item quantity="one">%1$s, %2$d segment</item>
         <item quantity="other">%1$s, %2$d segments</item>
     </plurals>
+    <string name="premium_chip">Premium</string>
+    <string name="premium_offer_title">Otakam Premium</string>
+    <string name="premium_offer_feature">%1$s: funció reservada al prèmium.</string>
+    <string name="premium_offer_includes">El prèmium inclou:</string>
+    <string name="premium_offer_open_account">Obrir el meu compte</string>
+    <string name="premium_offer_later">Més tard</string>
+    <string name="premium_feature_offline_routing">Itineraris sense connexió i zones regionals</string>
+    <string name="premium_feature_advanced_settings">Configuració avançada</string>
+    <string name="premium_feature_offline_maps">Mapes sense connexió més enllà de %1$s</string>
+    <string name="premium_feature_sync">Sincronització dels recorreguts</string>
 </resources>

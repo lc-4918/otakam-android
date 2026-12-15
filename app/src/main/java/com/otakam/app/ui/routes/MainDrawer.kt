@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import com.otakam.app.R
+import com.otakam.app.ui.premium.rememberPremiumStatus
 import com.otakam.app.data.db.FolderEntity
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.db.SettingsEntity
@@ -652,7 +653,7 @@ internal fun DrawerContent(
     // L'export se fait en DEUX temps : on choisit d'abord le format, on nomme le fichier ensuite. Les deux
     // formats ne portent pas la meme chose (cf. ExportFormatDialog), et ce choix ne se devine pas depuis le
     // selecteur de fichier du systeme, qui ne montre qu'un nom et un dossier.
-    // Hors mode expert, le format ne se demande pas : GPX, celui que tout lecteur de trace sait ouvrir.
+    // Hors premium, le format ne se demande pas : GPX, celui que tout lecteur de trace sait ouvrir.
     var exportTarget by remember { mutableStateOf<LayerEntity?>(null) }
     val exportLayer: (LayerEntity, Boolean) -> Unit = { layer, geoJson ->
         val extension = if (geoJson) "geojson" else "gpx"
@@ -662,8 +663,10 @@ internal fun DrawerContent(
         }
         if (geoJson) vm.layerGeoJson(layer, ready) else vm.layerGpx(layer, ready)
     }
+    // Le choix du format est un reglage avance : premium seulement (l'ancien mode expert).
+    val premium = rememberPremiumStatus().premium
     val onExportLayer: (LayerEntity) -> Unit = { layer ->
-        if (settings.expertMode) exportTarget = layer else exportLayer(layer, false)
+        if (premium) exportTarget = layer else exportLayer(layer, false)
     }
     // Les traces d'un dossier : une archive ZIP, ecrite directement dans le fichier choisi plutot que
     // montee en memoire. Meme logique de format que pour une couche.
@@ -684,7 +687,7 @@ internal fun DrawerContent(
         folderZipExporter.launch(GpxWriter.fileName(folder.name, "zip"))
     }
     val onExportFolder: (FolderEntity) -> Unit = { folder ->
-        if (settings.expertMode) folderExportTarget = folder else exportFolder(folder, false)
+        if (premium) folderExportTarget = folder else exportFolder(folder, false)
     }
     val shareLabel = stringResource(R.string.action_share)
     val onShareLayer: (LayerEntity) -> Unit = { layer ->

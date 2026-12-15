@@ -55,20 +55,6 @@ class ExpertModeUiTest {
     private fun presentLiteral(text: String) =
         compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    /**
-     * Sept appuis sur le titre "Reglages".
-     *
-     * **Le titre s'attend avant de le viser.** `setContent` puis `waitForIdle` ne garantissent pas que
-     * l'ecran soit la : ses reglages viennent de la base, et la barre du haut ne parait qu'a leur arrivee.
-     * Taper aussitot visait un noeud qui n'existait pas encore, une fois sur deux.
-     */
-    private fun septAppuis() {
-        compose.waitUntil(5_000) { avatars().isNotEmpty() }
-        repeat(ExpertTaps.TAPS) {
-            compose.onNodeWithTag("settings_title", useUnmergedTree = true).performClick()
-        }
-    }
-
     private fun avatars() =
         compose.onAllNodesWithTag("settings_logo", useUnmergedTree = true).fetchSemanticsNodes()
 
@@ -85,37 +71,37 @@ class ExpertModeUiTest {
         compose.waitForIdle()
     }
 
-    /** Un appui sur l'avatar, une fois l'ecran compose : meme attente, meme raison (cf. [septAppuis]). */
+    /** Un appui sur l'avatar, une fois l'ecran compose : meme attente, meme raison (cf. [defileVers]). */
     private fun unAppui() {
         compose.waitUntil(5_000) { avatars().isNotEmpty() }
         compose.onNodeWithTag("settings_logo", useUnmergedTree = true).performClick()
     }
 
-    @Test fun `sept appuis sur le titre montrent puis cachent les options expertes`() {
+    @Test fun `le premium montre les reglages avances, sans geste cache sur le titre`() {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = false))
+            app.setPremium(false)
+            app.repository.settings.upsert(s)
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
-        // Le recentrage a l'allumage est un reglage expert : on se place sur le repere de position, toujours
-        // visible (sans titre hors mode expert).
+        // Le recentrage a l'allumage est un reglage avance : on se place sur le repere de position, toujours
+        // visible.
         val expert = R.string.settings_sw_gps_recenter
         defileVers(app.getString(R.string.settings_label_gps_marker_style))
-        assertTrue("cache hors mode expert", !present(expert))
+        assertTrue("cache hors premium", !present(expert))
 
-        septAppuis()
-        // L'alerte ne dure que trois secondes : on la lit avant de defiler.
-        compose.waitUntil(5_000) { present(R.string.settings_expert_on) }
+        // Le titre n'allume plus rien.
+        compose.waitUntil(5_000) { avatars().isNotEmpty() }
+        repeat(7) { compose.onNodeWithTag("settings_title", useUnmergedTree = true).performClick() }
+        compose.waitForIdle()
+        assertTrue("le titre ne bascule plus rien", !present(expert))
+
+        // Le premium arrive : les reglages avances paraissent, sans relancer l'ecran.
+        app.setPremium(true)
         defileVers(app.getString(R.string.settings_sw_gps_recenter))
         compose.waitUntil(5_000) { present(expert) }
-        assertTrue("enregistre en base", runBlocking { app.repository.settings.get()!!.expertMode })
-
-        septAppuis()
-        compose.waitUntil(5_000) { present(R.string.settings_expert_off) }
-        defileVers(app.getString(R.string.settings_label_gps_marker_style))
-        compose.waitUntil(5_000) { !present(expert) }
     }
 
     /** Ecran des reglages avec le tableau de bord allume (ses champs ne s'affichent que dans ce cas). */
@@ -123,7 +109,8 @@ class ExpertModeUiTest {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = expert, offTrackAlertEnabled = true))
+            app.setPremium(expert)
+            app.repository.settings.upsert(s.copy(offTrackAlertEnabled = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -173,11 +160,12 @@ class ExpertModeUiTest {
      * L'alerte d'eloignement est une carte a elle, apres celle du tableau de bord : elle se voit tableau de
      * bord eteint, et son accordeon s'ouvre d'un tap.
      */
-    @Test fun `l'alerte d'eloignement a sa carte, apres le tableau de bord`() {
+    @Test fun `en premium, l'alerte d'eloignement s'ouvre sans allumer le tableau de bord`() {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = false, offTrackAlertEnabled = false))
+            app.setPremium(true)
+            app.repository.settings.upsert(s.copy(offTrackAlertEnabled = false))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -208,7 +196,8 @@ class ExpertModeUiTest {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = expert, poiEnabled = true))
+            app.setPremium(expert)
+            app.repository.settings.upsert(s.copy(poiEnabled = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -260,7 +249,8 @@ class ExpertModeUiTest {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = true, fillMissingElevation = true))
+            app.setPremium(true)
+            app.repository.settings.upsert(s.copy(fillMissingElevation = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -292,33 +282,38 @@ class ExpertModeUiTest {
      *  L'alerte d'eloignement n'en est plus : elle est descendue sous le symbole du repere. */
     @Test fun `les interrupteurs de la carte suivent l'ordre voulu`() {
         reglagesEnMode(expert = false)
-        defileVers(app.getString(R.string.settings_sw_planner))
         fun top(res: Int) = compose.onAllNodesWithText(app.getString(res), substring = true, useUnmergedTree = true)
             .fetchSemanticsNodes().first().positionInRoot.y
-        val ordre = listOf(
-            R.string.settings_sw_planner, R.string.settings_sw_recording, R.string.settings_sw_track_follow,
-            R.string.settings_sw_poi, R.string.settings_sw_geocoding,
-        ).map { top(it) }
-        assertTrue("ordre $ordre", ordre.zipWithNext().all { (a, b) -> a < b })
+        // Les boutons gratuits d'abord.
+        defileVers(app.getString(R.string.settings_sw_planner))
+        val gratuits = listOf(R.string.settings_sw_planner, R.string.settings_sw_recording, R.string.settings_sw_measure)
+            .map { top(it) }
+        assertTrue("gratuits $gratuits", gratuits.zipWithNext().all { (a, b) -> a < b })
+        // Puis la zone Premium, dans l'ordre de la maquette validee.
         defileVers(app.getString(R.string.settings_sw_track_edit))
-        assertTrue(top(R.string.settings_sw_measure) < top(R.string.settings_sw_track_edit))
+        val premium = listOf(
+            R.string.settings_sw_track_follow, R.string.settings_section_off_track, R.string.settings_sw_poi,
+            R.string.settings_sw_geocoding, R.string.settings_sw_track_edit,
+        ).map { top(it) }
+        assertTrue("premium $premium", premium.zipWithNext().all { (a, b) -> a < b })
     }
 
-    private fun alerteSousLeSymbole(expert: Boolean) {
-        reglagesEnMode(expert = expert)
+    /** Les fonctions premium sont sous la puce de la zone Premium, avec ou sans premium. */
+    private fun fonctionsDansLaZone(premium: Boolean) {
+        reglagesEnMode(expert = premium)
         defileVers(app.getString(R.string.settings_section_off_track))
         fun top(res: Int) = compose.onAllNodesWithText(app.getString(res), useUnmergedTree = true)
             .fetchSemanticsNodes().first().positionInRoot.y
-        val symbole = top(R.string.settings_label_gps_marker_style)
+        val puce = compose.onAllNodesWithTag("premium_chip", useUnmergedTree = true).fetchSemanticsNodes()
+            .maxOf { it.positionInRoot.y }
+        val tableau = top(R.string.settings_sw_track_follow)
         val alerte = top(R.string.settings_section_off_track)
-        assertTrue("symbole $symbole, alerte $alerte", symbole < alerte)
+        assertTrue("puce $puce, tableau $tableau, alerte $alerte", puce < tableau && tableau < alerte)
     }
 
-    /** Hors mode expert : l'alerte d'eloignement a quitte les boutons de la carte, elle vient sous "Symbole". */
-    @Test fun `l'alerte d'eloignement vient sous le symbole hors mode expert`() = alerteSousLeSymbole(expert = false)
+    @Test fun `hors premium, les fonctions premium sont dans la zone Premium`() = fonctionsDansLaZone(premium = false)
 
-    /** En mode expert : elle rejoint le groupe GPS, sous "Symbole". */
-    @Test fun `l'alerte d'eloignement rejoint le groupe GPS en mode expert`() = alerteSousLeSymbole(expert = true)
+    @Test fun `en premium, les fonctions premium restent dans la zone Premium`() = fonctionsDansLaZone(premium = true)
 
     /** Systeme : le groupe Bibliotheque regle les statistiques des traces du menu lateral, distance et D+ par defaut. */
     @Test fun `le groupe Bibliotheque regle les statistiques de trace du menu lateral`() {
@@ -357,7 +352,8 @@ class ExpertModeUiTest {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = true, recordingResumeMode = "same_segment"))
+            app.setPremium(true)
+            app.repository.settings.upsert(s.copy(recordingResumeMode = "same_segment"))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -411,14 +407,15 @@ class ExpertModeUiTest {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = false))
+            app.setPremium(false)
+            app.repository.settings.upsert(s)
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
         defileVers(app.getString(R.string.settings_sw_track_follow))
         assertFalse("cachee hors mode expert", present(R.string.settings_sw_scale))
 
-        septAppuis()
+        app.setPremium(true)
         defileVers(app.getString(R.string.settings_sw_scale))
         assertTrue("affichee en mode expert", present(R.string.settings_sw_scale))
     }
@@ -432,7 +429,8 @@ class ExpertModeUiTest {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = true))
+            app.setPremium(true)
+            app.repository.settings.upsert(s)
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -468,20 +466,5 @@ class ExpertModeUiTest {
         compose.waitForIdle()
         compose.onNodeWithText(app.getString(R.string.about_version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
         compose.onNodeWithTag("about_issues_link").assertIsDisplayed()
-    }
-
-    /** L'avatar n'allume plus le mode expert : ses appuis ouvrent son menu, et rien d'autre. */
-    @Test fun `sept appuis sur l'avatar ne touchent pas au mode expert`() {
-        runBlocking {
-            app.repository.ensureSeed()
-            val s = app.repository.settings.get() ?: SettingsEntity()
-            app.repository.settings.upsert(s.copy(expertMode = false))
-        }
-        compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
-        compose.waitForIdle()
-        repeat(ExpertTaps.TAPS) { unAppui() }
-        compose.waitForIdle()
-        assertTrue(!runBlocking { app.repository.settings.get()!!.expertMode })
-        assertTrue(!present(R.string.settings_expert_on))
     }
 }

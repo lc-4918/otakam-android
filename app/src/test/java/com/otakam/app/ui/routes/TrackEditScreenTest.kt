@@ -99,6 +99,8 @@ class TrackEditScreenTest {
     }
 
     private fun open(): TrackEditStateHolder {
+        // Les outils de la retouche sont premium.
+        app.setPremium(true)
         compose.setContent { MaterialTheme { MainScreen(onSettings = {}, map = surface) } }
         compose.waitForIdle()
         waitFor { surface.controller != null }
