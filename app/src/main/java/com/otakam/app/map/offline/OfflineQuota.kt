@@ -4,14 +4,14 @@ import com.otakam.app.data.db.ProviderEntity
 import java.io.File
 
 /**
- * La limite de taille des cartes telechargees sans compte premium (decision du 14/12/2026) : 1 Go au total, les
+ * La limite de taille des cartes telechargees sans compte premium (decision du 14/12/2026, portee de 1 a 4 Go le 21/12/2026) : 4 Go au total, les
  * zones du fond Otakam et les cartes telechargees d'un fond en ligne ensemble. Les cartes importees (MBTiles
  * venus d'ailleurs) ne comptent pas. Ce qui est deja sur le telephone reste : seul un nouveau telechargement qui
  * ferait passer la limite est refuse.
  */
 object OfflineQuota {
-    /** 1 Go, en octets decimaux comme les tailles affichees (cf. TileMath.formatSize). */
-    const val FREE_LIMIT_BYTES = 1_000_000_000L
+    /** 4 Go, en octets decimaux comme les tailles affichees (cf. TileMath.formatSize). */
+    const val FREE_LIMIT_BYTES = 4_000_000_000L
 
     /**
      * Le debut de l'identifiant d'une carte telechargee dans l'application, qui la distingue d'une carte importee.
@@ -37,8 +37,8 @@ object OfflineQuota {
         if (premium) null else (FREE_LIMIT_BYTES - usedBytes).coerceAtLeast(0)
 
     /**
-     * Ce que dit le texte sous une taille qui ne tient pas : null pour "Maximum 1 Go" (rien n'est encore
-     * telecharge), sinon ce qui reste, a dire avec la limite totale ("Maximum 400 Mo (1 Go au total)"). Decision
+     * Ce que dit le texte sous une taille qui ne tient pas : null pour "Maximum 4 Go" (rien n'est encore
+     * telecharge), sinon ce qui reste, a dire avec la limite totale ("Maximum 400 Mo (4 Go au total)"). Decision
      * de Luc du 21/12/2026 : la limite porte toujours sur le total, le texte s'adapte.
      */
     fun remainingToMention(remainingBytes: Long): Long? =

@@ -277,17 +277,17 @@ class OfflineDownloadConfigScreenTest {
         assertTrue(compose.onAllNodesWithTag("offline_quota_gauge").fetchSemanticsNodes().isEmpty())
     }
 
-    /** Rien de telecharge et une zone de plus de 1 Go : "Maximum 1 Go" en rouge, et le bouton ferme. */
-    @Test fun `a zone over 1 GB says maximum 1 GB in red`() {
+    /** Rien de telecharge et une zone de plus de 4 Go : "Maximum 4 Go" en rouge, et le bouton ferme. */
+    @Test fun `a zone over the limit says the maximum in red`() {
         compose.setContent {
             OfflineDownloadConfigScreen(
-                bbox = Bbox.of(5.0, 44.0, 7.0, 46.0), providerMinZoom = 8, providerMaxZoom = 18, dark = false,
+                bbox = Bbox.of(0.0, 40.0, 10.0, 50.0), providerMinZoom = 8, providerMaxZoom = 18, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = null, corridorName = "Alpes",
                 overview = { _, _, _, _ -> }, remainingBytes = { OfflineQuota.FREE_LIMIT_BYTES },
             )
         }
         waitForHint()
-        hint().assertTextEquals(ctx.getString(R.string.offline_quota_maximum, "1 Go"))
+        hint().assertTextEquals(ctx.getString(R.string.offline_quota_maximum, "4 Go"))
         val error = textColor(hint())
         assertEquals("la taille estimee passe au rouge", error, textColor(estimatedSize()))
         downloadButton().assertIsNotEnabled()
@@ -297,7 +297,7 @@ class OfflineDownloadConfigScreenTest {
     @Test fun `a download past the limit is refused and says what is left`() {
         ecranAvecLimite(1_000L)
         waitForHint()
-        hint().assertTextEquals(ctx.getString(R.string.offline_quota_maximum_total, "1 Ko", "1 Go"))
+        hint().assertTextEquals(ctx.getString(R.string.offline_quota_maximum_total, "1 Ko", "4 Go"))
         downloadButton().assertIsNotEnabled()
     }
 

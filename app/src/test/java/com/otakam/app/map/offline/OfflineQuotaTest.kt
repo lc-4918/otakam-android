@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** La limite de 1 Go des cartes telechargees sans compte premium. */
+/** La limite de 4 Go des cartes telechargees sans compte premium. */
 class OfflineQuotaTest {
 
     @get:Rule val folder = TemporaryFolder()
@@ -36,8 +36,8 @@ class OfflineQuotaTest {
     }
 
     @Test fun `what is left never goes below zero and a premium account has no limit`() {
-        assertEquals(600_000_000L, OfflineQuota.remainingBytes(400_000_000L, premium = false))
-        assertEquals(0L, OfflineQuota.remainingBytes(1_300_000_000L, premium = false))
+        assertEquals(600_000_000L, OfflineQuota.remainingBytes(3_400_000_000L, premium = false))
+        assertEquals(0L, OfflineQuota.remainingBytes(4_300_000_000L, premium = false))
         assertNull(OfflineQuota.remainingBytes(1_300_000_000L, premium = true))
     }
 
@@ -45,20 +45,21 @@ class OfflineQuotaTest {
         assertTrue(OfflineQuota.fits(600_000_000L, 600_000_000L))
         assertFalse(OfflineQuota.fits(600_000_001L, 600_000_000L))
         assertTrue(OfflineQuota.fits(5_000_000_000L, null))
-        assertEquals("1.0 Go", TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES).replace(',', '.'))
+        assertEquals("4.0 Go", TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES).replace(',', '.'))
     }
 
     @Test fun `the maximum mentions what is left only once maps are downloaded`() {
-        // Rien de telecharge : "Maximum 1 Go", sans reste a dire.
+        // Rien de telecharge : "Maximum 4 Go", sans reste a dire.
         assertNull(OfflineQuota.remainingToMention(OfflineQuota.FREE_LIMIT_BYTES))
-        // 600 Mo deja telecharges : il reste 400 Mo, a dire avec la limite totale.
+        // 3,6 Go deja telecharges : il reste 400 Mo, a dire avec la limite totale.
         assertEquals(400_000_000L, OfflineQuota.remainingToMention(400_000_000L))
         // Tout est pris : il ne reste rien.
         assertEquals(0L, OfflineQuota.remainingToMention(0L))
     }
 
     @Test fun `a round size is written without a zero decimal`() {
-        assertEquals("1 Go", TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES))
+        assertEquals("4 Go", TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES))
+        assertEquals("1 Go", TileMath.formatSizeRound(1_000_000_000L))
         assertEquals("400 Mo", TileMath.formatSizeRound(400_000_000L))
         assertEquals("1.5 Go", TileMath.formatSizeRound(1_500_000_000L).replace(',', '.'))
         assertEquals("12 Ko", TileMath.formatSizeRound(12_000L))

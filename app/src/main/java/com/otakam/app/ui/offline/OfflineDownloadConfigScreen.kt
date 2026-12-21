@@ -406,7 +406,7 @@ fun OfflineDownloadConfigScreen(
 }
 
 /**
- * Sous une taille qui ne tient pas dans la limite hors premium : "Maximum 1 Go", ou, des cartes etant deja
+ * Sous une taille qui ne tient pas dans la limite hors premium : "Maximum 4 Go", ou, des cartes etant deja
  * telechargees, ce qui reste avec la limite totale (cf. [OfflineQuota.remainingToMention]).
  */
 @Composable

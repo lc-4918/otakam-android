@@ -14,7 +14,7 @@ import java.time.format.DateTimeParseException
  *
  * [trialActive] : l'essai de 7 jours du compte est en cours (decision de Luc du 2026-12-15). Il ouvre
  * l'alerte d'eloignement, le tableau de bord, la recherche de lieux, les points d'interet, la retouche des
- * traces et les parametres avances, pas l'itineraire hors ligne ni les cartes au-dela de 1 Go.
+ * traces et les parametres avances, pas l'itineraire hors ligne ni les cartes au-dela de 4 Go.
  *
  * [trialAvailable] : le compte connecte n'a encore jamais commence son essai.
  *

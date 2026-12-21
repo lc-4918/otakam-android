@@ -32,7 +32,7 @@ fun rememberBasemapAccess(): BasemapAccess? {
 internal fun otakamStatusText(state: BasemapAccessState, nowMs: Long): String {
     val until = state.untilMs
     return when {
-        !state.premiumAt(nowMs) -> stringResource(R.string.otakam_status_free, TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES))
+        !state.premiumAt(nowMs) -> stringResource(R.string.otakam_status_free, TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES))
         until != null -> stringResource(R.string.otakam_status_premium_until,
             DateFormat.getDateInstance(DateFormat.LONG).format(Date(until)))
         else -> stringResource(R.string.otakam_status_premium)

@@ -310,6 +310,6 @@ object TileMath {
         }
     }
 
-    /** Comme [formatSize], sans decimale nulle : "1 Go" plutot que "1,0 Go", pour une limite ronde. */
+    /** Comme [formatSize], sans decimale nulle : "4 Go" plutot que "4,0 Go", pour une limite ronde. */
     fun formatSizeRound(bytes: Long): String = formatSize(bytes).replace(Regex("""[.,]0 """), " ")
 }

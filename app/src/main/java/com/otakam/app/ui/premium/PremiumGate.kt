@@ -218,7 +218,7 @@ private fun PremiumOfferDialog(
         trialFeatures
     } else {
         listOf(stringResource(R.string.premium_feature_offline_routing)) + trialFeatures + listOf(
-            stringResource(R.string.premium_feature_offline_maps, TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES)),
+            stringResource(R.string.premium_feature_offline_maps, TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES)),
             stringResource(R.string.premium_feature_sync),
         )
     }
