@@ -44,10 +44,10 @@ class PremiumGateTest {
         assertEquals(1, runs)
     }
 
-    /** Le tableau de bord, l'alerte d'eloignement et la recherche de lieu sont gratuits (Luc, 2026-12-15). */
+    /** Le tableau de bord, l'alerte d'eloignement et la recherche de lieu sont gratuits (Luc, 2026-12-15), le mode expert aussi (2026-12-21). */
     @Test fun `dashboard, off-track alert and place search are not premium features`() {
         val names = PremiumFeature.entries.map { it.name }
-        listOf("DASHBOARD", "OFF_TRACK_ALERT", "PLACE_SEARCH").forEach { assertFalse(it, it in names) }
+        listOf("DASHBOARD", "OFF_TRACK_ALERT", "PLACE_SEARCH", "ADVANCED_SETTINGS").forEach { assertFalse(it, it in names) }
     }
 
     /** L'essai ouvre les fonctions qui s'essaient, pas l'itineraire hors ligne (Luc, 2026-12-15). */
@@ -55,7 +55,7 @@ class PremiumGateTest {
         val gate = PremiumGate { trial }
         val trialFeatures = PremiumFeature.entries.filter { it.trial }
         assertEquals(
-            listOf(PremiumFeature.TRACK_EDIT, PremiumFeature.POI, PremiumFeature.ADVANCED_SETTINGS),
+            listOf(PremiumFeature.TRACK_EDIT, PremiumFeature.POI),
             trialFeatures,
         )
         var runs = 0

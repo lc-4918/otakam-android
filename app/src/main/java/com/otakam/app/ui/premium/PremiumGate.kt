@@ -58,7 +58,13 @@ enum class PremiumFeature(@StringRes val label: Int, val trial: Boolean) {
     OFFLINE_ROUTING(R.string.premium_feature_offline_routing, trial = false),
     TRACK_EDIT(R.string.settings_sw_track_edit, trial = true),
     POI(R.string.settings_sw_poi, trial = true),
-    ADVANCED_SETTINGS(R.string.premium_feature_advanced_settings, trial = true),
+    /**
+     * La synchronisation des parcours avec le site, sans essai : le serveur la refuse sans abonnement (402
+     * subscription_required, cf. SyncEngine), et l'essai du compte ne l'ouvre pas (otakam-web,
+     * PremiumEntitlements). Seule fonction premium entre l'app et le site, le compte restant gratuit (Luc,
+     * 2026-12-21).
+     */
+    SYNC(R.string.premium_feature_sync, trial = false),
 }
 
 /** Le premium, ou l'essai en cours pour une fonction qui s'essaie. */

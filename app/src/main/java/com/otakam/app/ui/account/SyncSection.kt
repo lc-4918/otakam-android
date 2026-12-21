@@ -27,6 +27,8 @@ import com.otakam.app.R
 import com.otakam.app.data.sync.SyncCoordinator
 import com.otakam.app.data.sync.SyncEngine
 import com.otakam.app.data.sync.SyncState
+import com.otakam.app.ui.premium.LocalPremiumGate
+import com.otakam.app.ui.premium.PremiumFeature
 import com.otakam.app.ui.settings.ColumnScopeMarker
 import com.otakam.app.ui.settings.RowDivider
 import com.otakam.app.ui.settings.SetRow
@@ -72,7 +74,13 @@ private fun entitlementText(state: SyncState): String = when (state.entitled) {
 fun ColumnScopeMarker.SyncRows(coordinator: SyncCoordinator) {
     val scope = rememberCoroutineScope()
     val state by coordinator.state.collectAsState()
-    SetRow(stringResource(R.string.profile_sync), sub = entitlementText(state))
+    val gate = LocalPremiumGate.current
+    // Refusee par le serveur faute d'abonnement : un appui presente l'offre premium, et un passage se lance
+    // si le premium est deja la (abonnement pris depuis le dernier refus).
+    SetRow(
+        stringResource(R.string.profile_sync), sub = entitlementText(state),
+        onClick = if (state.entitled == false) ({ gate.require(PremiumFeature.SYNC) { scope.launch { coordinator.runNow() } } }) else null,
+    )
     if (state.entitled == false) return
     RowDivider()
     val last = state.lastSuccessAt?.let { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)) }
