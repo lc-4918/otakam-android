@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -67,6 +68,7 @@ class RoutePlannerBandUiTest {
         state: RoutePlannerState, settings: SettingsEntity = SettingsEntity(),
         maxHeight: androidx.compose.ui.unit.Dp = 600.dp, stretchMaxHeight: androidx.compose.ui.unit.Dp = maxHeight,
         onAlertSound: (Boolean) -> Unit = {},
+        onImport: () -> Unit = {},
     ) = compose.setContent {
         MaterialTheme {
             // Dans une Box, en bas, comme sur la carte : Surface seule lui imposerait toute la hauteur.
@@ -87,7 +89,7 @@ class RoutePlannerBandUiTest {
                     history = PlannerHistory(),
                     onPlaceChosen = {},
                     onPlaceForgotten = {},
-                    onImport = {},
+                    onImport = onImport,
                     onDownload = {},
                     onAlertSound = onAlertSound,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
@@ -350,22 +352,53 @@ class RoutePlannerBandUiTest {
         compose.onNodeWithText(ctx.getString(R.string.profile_hybrid_bike)).assertDoesNotExist()
     }
 
-    /** Enregistrer et le menu des autres gestes n'apparaissent qu'une fois un parcours calcule. */
-    @Test fun `actions hidden until route is computed`() {
-        affiche(planificateurOuvert())
-        assertFalse(existe("planner_save"))
+    /**
+     * Avant tout calcul, Enregistrer est deja sur la ligne d'ajout, mais grise et sans effet ; le menu des
+     * autres gestes n'apparait qu'une fois un parcours calcule.
+     */
+    @Test fun `save is disabled until route is computed`() {
+        var saved = 0
+        affiche(planificateurOuvert(), onImport = { saved++ })
+        compose.onNodeWithTag("planner_save").assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithTag("planner_save").performClick()
+        compose.waitForIdle()
+        assertEquals(0, saved)
         assertFalse(existe("planner_more"))
     }
 
-    /** Enregistrer reste visible dans l'en-tete ; Exporter et Reinitialiser sont dans le menu 3 points. */
+    /** Parcours calcule : Enregistrer s'active sur la ligne d'ajout, et ouvre l'import. */
+    @Test fun `save button on the add row opens the import`() {
+        var saved = 0
+        affiche(calcule(), onImport = { saved++ })
+        compose.onNodeWithTag("planner_add_step").assertIsDisplayed()
+        compose.onNodeWithTag("planner_save").assertIsEnabled()
+            .assert(hasText(ctx.getString(R.string.planner_action_save)))
+            .performClick()
+        compose.waitForIdle()
+        assertEquals(1, saved)
+    }
+
+    /** L'en-tete n'a plus d'icone de dossier : Enregistrer, Exporter et Reinitialiser sont dans le menu. */
     @Test fun `actions shown once route is computed`() {
-        affiche(calcule())
-        compose.onNodeWithContentDescription(ctx.getString(R.string.planner_action_save)).assertIsEnabled()
+        var saved = 0
+        affiche(calcule(), onImport = { saved++ })
         compose.onNodeWithText(ctx.getString(R.string.planner_action_export)).assertDoesNotExist()
         compose.onNodeWithTag("planner_more").performClick()
         compose.waitForIdle()
         compose.onNodeWithText(ctx.getString(R.string.planner_action_export)).assertIsDisplayed()
         compose.onNodeWithText(ctx.getString(R.string.planner_reset)).assertIsDisplayed()
+        compose.onNodeWithTag("planner_menu_save").performClick()
+        compose.waitForIdle()
+        assertEquals(1, saved)
+    }
+
+    /** Planificateur plein : la ligne d'ajout disparait, Enregistrer reste. */
+    @Test fun `save stays when the planner is full`() {
+        val state = calcule()
+        while (state.canAddStep) state.addStep()
+        affiche(state)
+        assertFalse(existe("planner_add_step"))
+        compose.onNodeWithTag("planner_save").performScrollTo().assertIsEnabled()
     }
 
     /** Actualiser est retire du menu, meme quand une etape est sur la position actuelle (cf. RefreshMenuShown). */
@@ -382,7 +415,7 @@ class RoutePlannerBandUiTest {
     /** Le son de l'alerte se regle dans le menu : un appui demande l'inverse de ce qui est regle. */
     @Test fun `alert sound toggles from the menu`() {
         var requested: Boolean? = null
-        affiche(calcule(), SettingsEntity(offTrackAlertSound = true)) { requested = it }
+        affiche(calcule(), SettingsEntity(offTrackAlertSound = true), onAlertSound = { requested = it })
         compose.onNodeWithTag("planner_more").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("planner_alert_sound").performClick()

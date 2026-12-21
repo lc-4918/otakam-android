@@ -92,7 +92,8 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.ui.res.painterResource
+import com.otakam.app.ui.components.ImportButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -538,7 +539,7 @@ fun RoutePlannerBand(
             ResultsBlock(state, imperial, settings, lastLabelInsetPx, sheet)
             StepList(
                 state, onPickCurrentPosition, onPickOnMap, sensorEnabled, geocoding, history, onPlaceChosen,
-                onPlaceForgotten, slopeLegend = slopeLegend, stepLabels = railLabels, stepFieldAreas = stepFieldAreas,
+                onPlaceForgotten, onSave = onImport, slopeLegend = slopeLegend, stepLabels = railLabels, stepFieldAreas = stepFieldAreas,
                 sheet = sheet, rowPositions = rowPositions, highlight = highlight,
                 modifier = Modifier.padding(top = Spacing.s),
             )
@@ -590,14 +591,16 @@ private const val QuickHighlightMs = 1000
 
 /**
  * En-tete : la poignee, le titre et la pastille de la discipline ; puis, une fois le parcours calcule,
- * Enregistrer et le menu des autres gestes (Exporter, Reinitialiser) ; enfin la croix.
+ * le menu des gestes (Enregistrer, Exporter, Reinitialiser) ; enfin la croix.
  *
  * **La discipline en pastille, et non sur une ligne a elle.** Elle se regle une fois par trajet et se
  * change rarement apres : 60 dp de ligne pleine pour elle repoussaient les etapes. Elle reste visible a
  * cote du titre - elle conditionne tout le calcul.
  *
- * **Enregistrer reste visible**, c'est le geste attendu une fois le parcours calcule ; Actualiser, Exporter, le
- * son de l'alerte et Reinitialiser, plus rares, passent dans le menu. Reinitialiser, seul geste qui efface, demande toujours
+ * **Enregistrer est mis en avant sous les etapes** (cf. GhostAddRow), et non plus par une icone de dossier
+ * ici, qu'on ne remarquait pas (choix de Luc du 2026-12-21, maquette docs/test-import-itineraire.html). Il
+ * reste en tete du menu, pour l'atteindre au cran le plus bas. Actualiser, Exporter, le son de l'alerte et
+ * Reinitialiser, plus rares, sont aussi dans le menu. Reinitialiser, seul geste qui efface, demande toujours
  * confirmation.
  *
  * La poignee et la croix rangent la bande (cf. collapseOrClose) : toutes deux gardent le trajet.
@@ -640,10 +643,6 @@ private fun BandHeader(
         if (state.recomputing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         if (done) {
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                IconButton(onClick = onSave, modifier = Modifier.size(40.dp).testTag("planner_save")) {
-                    Icon(Icons.Outlined.Folder, stringResource(R.string.planner_action_save), Modifier.size(22.dp),
-                        tint = scheme.onSurfaceVariant)
-                }
                 Box {
                     IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(40.dp).testTag("planner_more")) {
                         Icon(Icons.Filled.MoreVert, stringResource(R.string.planner_more_actions), Modifier.size(22.dp),
@@ -655,6 +654,12 @@ private fun BandHeader(
                         shape = MaterialTheme.shapes.medium,
                         containerColor = scheme.surfaceContainer,
                     ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.planner_action_save)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_settings_import), null, Modifier.size(20.dp)) },
+                            onClick = { menuOpen = false; onSave() },
+                            modifier = Modifier.testTag("planner_menu_save"),
+                        )
                         // Le parcours part d'ou l'on etait : le refaire d'ou l'on est ne se fait que d'ici.
                         if (RefreshMenuShown && state.canRefreshPosition) DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_refresh)) },
@@ -741,6 +746,8 @@ private fun StepList(
     history: PlannerHistory,
     onPlaceChosen: (GeocodePlace) -> Unit,
     onPlaceForgotten: (GeocodePlace) -> Unit,
+    /** Enregistrer le parcours calcule dans la bibliotheque, au bout de la ligne d'ajout. */
+    onSave: () -> Unit,
     /** Les reglages de la legende des pentes, quand son "i" doit se poser au bout de la ligne d'ajout. */
     slopeLegend: SettingsEntity? = null,
     /** Libelle des pastilles par etape ; nul quand le reglage les masque. */
@@ -835,14 +842,29 @@ private fun StepList(
                 }
             }
         }
+        // Grise tant qu'aucun parcours n'est calcule : la ligne garde sa forme quand le resultat arrive.
+        val saveButton: @Composable () -> Unit = {
+            ImportButton(onSave, Modifier.testTag("planner_save"),
+                label = stringResource(R.string.planner_action_save), enabled = state.route is RouteState.Done)
+        }
         if (state.canAddStep) {
             GhostAddRow(
                 onAdd = { state.addStep() },
                 modifier = if (anchorRow == state.steps.size) Modifier.detentAnchor(sheet, AnchorStepsRow) else Modifier,
-                trailing = legendButton,
+                action = saveButton,
+                trailing = if (slopeLegend != null) legendButton else null,
             )
-        } else if (slopeLegend != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { legendButton() }
+        } else {
+            // Planificateur plein : plus de ligne d'ajout, Enregistrer reste seul a droite.
+            Row(Modifier.fillMaxWidth().padding(vertical = FieldGap), horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically) {
+                saveButton()
+                if (slopeLegend != null) {
+                    Box(Modifier.width(TrashSlotWidth).offset(x = Spacing.s), contentAlignment = Alignment.Center) {
+                        legendButton()
+                    }
+                }
+            }
         }
         // Sous la ligne, et non dans une fenetre : le trace colorie reste visible au-dessus de la bande,
         // et la legende se lit a cote de lui.
@@ -859,11 +881,17 @@ private val TrashSlotWidth = 36.dp
 
 /**
  * "Ajouter une etape" : une etape a venir. Un rond pointille portant un "+" sur le rail, puis un champ au
- * contour pointille portant le libelle ; l'un et l'autre ajoutent l'etape. A droite, la place de la
- * corbeille des etapes (ou le "i" de la legende des pentes), pour que le champ s'aligne sur les leurs.
+ * contour pointille portant le libelle ; l'un et l'autre ajoutent l'etape. Le champ partage la ligne avec
+ * [action] (Enregistrer), qui prend la place de la corbeille des etapes : la ligne ne gagne pas de hauteur.
+ * [trailing] (le "i" de la legende des pentes) se pose apres, dans la colonne des corbeilles.
  */
 @Composable
-private fun GhostAddRow(onAdd: () -> Unit, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
+private fun GhostAddRow(
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: @Composable () -> Unit = {},
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val scheme = MaterialTheme.colorScheme
     val primary = scheme.primary
     val dashed = scheme.outline
@@ -908,7 +936,11 @@ private fun GhostAddRow(onAdd: () -> Unit, modifier: Modifier = Modifier, traili
             Text(addLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                 color = primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Box(Modifier.width(TrashSlotWidth).offset(x = Spacing.s), contentAlignment = Alignment.Center) { trailing() }
+        Spacer(Modifier.width(Spacing.s))
+        action()
+        if (trailing != null) {
+            Box(Modifier.width(TrashSlotWidth).offset(x = Spacing.s), contentAlignment = Alignment.Center) { trailing() }
+        }
     }
 }
 

@@ -24,13 +24,22 @@ internal val ImportButtonHeight = 42.dp
 
 /**
  * Le bouton "Importer" : une pilule pleine a la couleur d'accent, l'icone d'import et le libelle en gras.
- * Celui de la barre du bas du menu lateral (la bibliotheque).
+ * Celui de la barre du bas du menu lateral (la bibliotheque), et "Enregistrer" du calcul d'itineraire, qui
+ * range le parcours dans la bibliotheque : un seul aspect pour ce geste dans toute l'app.
+ *
+ * [enabled] faux : grise a sa place, sans ombre (le calcul d'itineraire, tant qu'aucun parcours n'est calcule).
  */
 @Composable
-internal fun ImportButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ImportButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = stringResource(R.string.action_import),
+    enabled: Boolean = true,
+) {
     val scheme = MaterialTheme.colorScheme
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.height(ImportButtonHeight),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
@@ -39,6 +48,6 @@ internal fun ImportButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Icon(painterResource(R.drawable.ic_settings_import), null, Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.action_import), fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
