@@ -169,7 +169,14 @@ internal fun BoxScope.MapTopLeftControls(
     // colonne. Leurs variantes "Outlined" remettent tout le monde au meme poids.
     Column(
         Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp)
-            .onGloballyPositioned { insets.topControlsPx = it.size.height },
+            .onGloballyPositioned {
+                insets.topControlsPx = it.size.height
+                // La colonne commence sous la barre de statut et sa marge : sa premiere rangee finit un bouton
+                // plus bas (cf. MapInsetsState.topRowBottomPx).
+                val position = it.positionInRoot()
+                insets.topRowBottomPx = position.y.roundToInt() + with(density) { chrome.buttonSize.roundToPx() }
+                insets.sideControlsPx = (position.x + it.size.width).roundToInt()
+            },
         verticalArrangement = Arrangement.spacedBy(MapControlSpacing),
     ) {
         /*

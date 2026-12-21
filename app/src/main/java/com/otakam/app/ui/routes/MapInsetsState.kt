@@ -31,6 +31,21 @@ class MapInsetsState {
      */
     var topControlsPx by mutableIntStateOf(0)
 
+    /**
+     * Le bas de la PREMIERE rangee de boutons (menu a gauche, couches a droite), en pixels de la racine, barre de
+     * statut comprise. C'est ce qu'un cadrage degage en haut : la colonne de gauche descend bien plus bas, mais
+     * n'occupe qu'une bande etroite, que [sideControlsPx] degage sur les cotes. Degager toute la colonne en haut
+     * ne laissait au trajet qu'un tiers de la carte (retour de Luc du 21/12/2026 : 792 px pris en haut, 345 px
+     * laisses au trajet).
+     */
+    var topRowBottomPx by mutableIntStateOf(0)
+
+    /** Du bord gauche de l'ecran au bord droit de la colonne de boutons de gauche, en pixels. */
+    var sideControlsPx by mutableIntStateOf(0)
+
+    /** Ce qu'un cadrage sur emprise degage en haut : la premiere rangee de boutons, ou la barre de statut. */
+    fun framingTopPx(statusBarPx: Int): Int = maxOf(statusBarPx, topRowBottomPx)
+
     /** Le panneau de profil, superpose a la carte, qui garde toujours sa taille pleine. */
     var profilePanelPx by mutableIntStateOf(0)
 

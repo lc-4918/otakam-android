@@ -77,6 +77,22 @@ private val LineSearchFactors = listOf(1f, 4f, 12f)
 /** Opacite des traces autres que celle qu'on mesure : en retrait, encore lisibles (maquette, 45 %). */
 private const val TrackDimOpacity = 0.45f
 
+/** La marge laissee autour d'un contenu cadre (cf. MapController.fitTo), en pixels : la place des marqueurs. */
+internal const val FitMarginPx = 90
+
+/** Les marges laterales d'un cadrage. */
+internal object FitFrame {
+    /** L'air laisse entre une colonne de boutons et le contenu cadre. */
+    const val ColumnGapPx = 16
+
+    /**
+     * La marge de chaque cote : la colonne de boutons et un peu d'air ([sideControlsPx] + [ColumnGapPx]), au
+     * moins [FitMarginPx]. La meme des deux cotes, pour que le contenu reste centre.
+     */
+    fun sidePx(sideControlsPx: Int): Int =
+        if (sideControlsPx <= 0) FitMarginPx else maxOf(FitMarginPx, sideControlsPx + ColumnGapPx)
+}
+
 /** Ecart, en dp, en dessous duquel deux traces comptent pour confondues sous le doigt. */
 private const val LineOverlapDp = 4f
 
@@ -2429,15 +2445,18 @@ class MapController {
      * [topPaddingPx] / [bottomPaddingPx] : hauteurs masquees en haut (barre de statut, la carte passant
      * dessous en mode bord-a-bord) et en bas (bande du planificateur). A laisser libres pour que le
      * contenu cadre tienne dans ce qu'on voit REELLEMENT, et non sous une barre ou un panneau.
+     * [sidePaddingPx] : la largeur des colonnes de boutons, degagee des DEUX cotes pour que le contenu reste
+     * centre ; la marge de [FitMarginPx] reste le minimum.
      */
     fun fitTo(
         west: Double, south: Double, east: Double, north: Double,
-        topPaddingPx: Int = 0, bottomPaddingPx: Int = 0,
+        topPaddingPx: Int = 0, bottomPaddingPx: Int = 0, sidePaddingPx: Int = 0,
     ) {
         val m = map ?: return
         if (west == 0.0 && east == 0.0) return
         val b = LatLngBounds.Builder().include(LatLng(north, east)).include(LatLng(south, west)).build()
-        m.easeCamera(CameraUpdateFactory.newLatLngBounds(b, 90, 90 + topPaddingPx, 90, 90 + bottomPaddingPx))
+        val side = FitFrame.sidePx(sidePaddingPx)
+        m.easeCamera(CameraUpdateFactory.newLatLngBounds(b, side, FitMarginPx + topPaddingPx, side, FitMarginPx + bottomPaddingPx))
     }
 
     /**

@@ -66,6 +66,8 @@ fun PlannerEffects(
     /** Le reglage qui autorise le planificateur : l'eteindre pendant qu'il est ouvert le referme. */
     enabled: Boolean?,
     topPaddingPx: Int,
+    /** La largeur des colonnes de boutons, degagee des deux cotes d'un cadrage (cf. MapController.fitTo). */
+    sidePaddingPx: Int = 0,
     bandHeightPx: Int,
     routeTracks: List<ComputedTrack>,
     routeRevision: Int,
@@ -234,7 +236,7 @@ fun PlannerEffects(
         delay(RouteFraming.settleDelayMs(state.expanded, bandHeightPx))
         controller.fitTo(
             s.minOf { it.lon }, s.minOf { it.lat }, s.maxOf { it.lon }, s.maxOf { it.lat },
-            topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx,
+            topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx, sidePaddingPx = sidePaddingPx,
         )
         // Le recadrage de suivi ne rouvre pas la fenetre : il n'a lieu qu'une fois par cadrage.
         framedAtMs = if (framePending) SystemClock.uptimeMillis() else Long.MIN_VALUE
@@ -256,7 +258,7 @@ fun PlannerEffects(
         if (s.size < 2) return@LaunchedEffect
         controller.fitTo(
             s.minOf { it.lon }, s.minOf { it.lat }, s.maxOf { it.lon }, s.maxOf { it.lat },
-            topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx,
+            topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx, sidePaddingPx = sidePaddingPx,
         )
     }
     /*
@@ -272,7 +274,7 @@ fun PlannerEffects(
         delay(150)
         controller.fitTo(
             s.minOf { it.lon }, s.minOf { it.lat }, s.maxOf { it.lon }, s.maxOf { it.lat },
-            topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx,
+            topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx, sidePaddingPx = sidePaddingPx,
         )
     }
     // La categorie choisie dans un VIEWER des surfaces ou des types de voies, mise en evidence sur le trace.

@@ -200,6 +200,8 @@ internal fun BoxScope.LayerWaysViewerLayer(
     controller: MapController,
     styleTick: Int,
     topPaddingPx: Int,
+    /** La largeur des colonnes de boutons, degagee des deux cotes du cadrage (cf. MapController.fitTo). */
+    sidePaddingPx: Int = 0,
     imperial: Boolean,
     settings: SettingsEntity,
 ) {
@@ -216,7 +218,8 @@ internal fun BoxScope.LayerWaysViewerLayer(
         val l = layer ?: return@LaunchedEffect
         if (hauteur == 0) return@LaunchedEffect
         delay(150)
-        controller.fitTo(l.west, l.south, l.east, l.north, topPaddingPx = topPaddingPx, bottomPaddingPx = hauteur)
+        controller.fitTo(l.west, l.south, l.east, l.north, topPaddingPx = topPaddingPx, bottomPaddingPx = hauteur,
+            sidePaddingPx = sidePaddingPx)
     }
     // Les voies seulement : dans le VIEWER du profil, c'est le curseur qui parle.
     LaunchedEffect(ways, state.tracks, state.detailedSamples, state.highlight, state.viewer, styleTick) {

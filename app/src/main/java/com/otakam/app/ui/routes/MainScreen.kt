@@ -547,6 +547,10 @@ fun MainScreen(
     // Ce qu'il faut degager en haut d'un cadrage : la colonne de boutons du coin haut-gauche, plus basse
     // que la barre de statut sous laquelle la carte passe en bord-a-bord (cf. MapInsetsState.topCoverPx).
     val statusBarTopPx = insets.topCoverPx(WindowInsets.statusBars.getTop(LocalDensity.current))
+    // Ce qu'un cadrage sur emprise degage : la premiere rangee de boutons en haut, la largeur de la colonne sur
+    // les cotes (cf. MapInsetsState.topRowBottomPx). Pas toute la colonne en haut, qui ecrasait le cadrage.
+    val framingTopPx = insets.framingTopPx(WindowInsets.statusBars.getTop(LocalDensity.current))
+    val framingSidePx = insets.sideControlsPx
 
     // Le tableau de bord suit l'itineraire calcule : il se montre comme une trace suivie, sans ses marqueurs
     // d'etapes. Revenir au calcul lui rend son aspect d'itineraire.
@@ -580,7 +584,8 @@ fun MainScreen(
         slopeTint = settings.routeSlopeLine,
         styleTick = styleTick,
         enabled = settings.routePlannerEnabled,
-        topPaddingPx = statusBarTopPx,
+        topPaddingPx = framingTopPx,
+        sidePaddingPx = framingSidePx,
         bandHeightPx = insets.plannerFramingPx,
         routeTracks = mapPoint.measures.routeTracks + poiMeasures.routeTracks,
         routeRevision = mapPoint.measures.revision + poiMeasures.revision,
@@ -711,7 +716,8 @@ fun MainScreen(
         }
         if (insets.profilePanelPx <= 0) return@LaunchedEffect
         val b = frame.bounds
-        controller.fitTo(b[0], b[1], b[2], b[3], topPaddingPx = statusBarTopPx, bottomPaddingPx = insets.profilePanelPx)
+        controller.fitTo(b[0], b[1], b[2], b[3], topPaddingPx = framingTopPx, bottomPaddingPx = insets.profilePanelPx,
+            sidePaddingPx = framingSidePx)
         savedRouteFrame = null
     }
     // cadrage sur les couches récemment importées à la fermeture du menu
@@ -1602,7 +1608,8 @@ fun MainScreen(
                     state = layerViewer,
                     controller = controller,
                     styleTick = styleTick,
-                    topPaddingPx = statusBarTopPx,
+                    topPaddingPx = framingTopPx,
+                    sidePaddingPx = framingSidePx,
                     imperial = imperialUnits,
                     settings = settings,
                 )
