@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: función reservada a premium.</string>
     <string name="premium_offer_open_account">Abrir mi cuenta</string>
     <string name="premium_offer_later">Más tarde</string>
-    <string name="premium_feature_offline_routing">Rutas sin conexión y zonas regionales</string>
     <string name="settings_sw_expert_mode">Modo experto</string>
     <string name="premium_feature_sync">Tus recorridos en otakam.com</string>
     <string name="premium_trial_title">Prueba gratuita de 7 días</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Una edición pensada para el dedo, directamente en el mapa: cortar, unir, invertir, mover un punto o redibujar un tramo. La mayor libertad para <b>corregir</b> una ruta o <b>mejorarla</b>.]]></string>
     <string name="premium_showcase_sync_short">Tus recorridos en el teléfono y en otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Del teléfono al ordenador</b>: las trazas grabadas o importadas en el teléfono aparecen en otakam.com, para planificar tus próximas rutas apoyándote en ellas.<br><br><b>Del ordenador al teléfono</b>: las rutas calculadas en la web llegan al teléfono, listas para seguir.]]></string>
-    <string name="premium_showcase_routing_title">Rutas sin conexión</string>
-    <string name="premium_showcase_routing_short">Calcular sin red, gracias a las zonas regionales</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Descarga los datos de una región y calcula y recalcula tus rutas <b>sin red</b>: en el fondo de un valle, en la montaña o en el extranjero.]]></string>
     <string name="premium_showcase_maps_title">Mapas sin conexión sin límite</string>
     <string name="premium_showcase_maps_short">Más allá de %1$s de mapas descargados</string>
     <string name="premium_showcase_maps_body"><![CDATA[La cuenta gratuita guarda hasta %1$s de mapas sin conexión. Premium elimina este límite: llévate todas las regiones de tus salidas.]]></string>

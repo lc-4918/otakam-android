@@ -15,7 +15,7 @@ class PremiumGateTest {
         val gate = PremiumGate { premium }
         var runs = 0
         gate.require(PremiumFeature.POI) { runs++ }
-        gate.require(PremiumFeature.OFFLINE_ROUTING) { runs++ }
+        gate.require(PremiumFeature.SYNC) { runs++ }
         assertEquals(2, runs)
         assertNull(gate.offered)
     }
@@ -65,8 +65,8 @@ class PremiumGateTest {
         assertTrue(gate.trialFeaturesOpen)
         assertFalse(gate.premium)
 
-        gate.require(PremiumFeature.OFFLINE_ROUTING) { runs++ }
+        gate.require(PremiumFeature.SYNC) { runs++ }
         assertEquals(trialFeatures.size, runs)
-        assertEquals(PremiumFeature.OFFLINE_ROUTING, gate.offered)
+        assertEquals(PremiumFeature.SYNC, gate.offered)
     }
 }

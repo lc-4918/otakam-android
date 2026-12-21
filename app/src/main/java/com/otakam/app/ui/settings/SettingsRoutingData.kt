@@ -57,8 +57,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.otakam.app.R
-import com.otakam.app.ui.premium.LocalPremiumGate
-import com.otakam.app.ui.premium.PremiumFeature
 import com.otakam.app.OtakamApp
 import com.otakam.app.map.StyleBuilder
 import com.otakam.app.map.flagAssetModel
@@ -124,11 +122,9 @@ internal fun ColumnScopeMarker.OfflineRoutingRows(vm: SettingsViewModel) {
     }
     if (telechargees.isEmpty()) RowDivider()
     // Une ligne qui ouvre une popup : le catalogue des zones est long, et chacune s'y deplie.
-    // Premium : hors premium, l'appui presente l'offre (cf. PremiumGate) ; les zones deja la restent.
-    val gate = LocalPremiumGate.current
     SetRow(
         stringResource(R.string.routing_zones_add),
-        onClick = { gate.require(PremiumFeature.OFFLINE_ROUTING) { catalogueOuvert = true } },
+        onClick = { catalogueOuvert = true },
     ) {
         RowIcon(Icons.AutoMirrored.Filled.OpenInNew, stringResource(R.string.routing_zones_add))
     }
@@ -182,7 +178,6 @@ private fun ZoneItem(
     inCard: Boolean = false,
 ) {
     val p = settingsPalette
-    val gate = LocalPremiumGate.current
     var deplie by remember(zone.id) { mutableStateOf(false) }
     var aSupprimer by remember(zone.id) { mutableStateOf(false) }
     val nom = zoneName(zone)
@@ -225,7 +220,7 @@ private fun ZoneItem(
                         }
                     } else {
                         RowIcon(Icons.Filled.FileDownload, stringResource(R.string.routing_zone_download)) {
-                            gate.require(PremiumFeature.OFFLINE_ROUTING) { data.downloadZone(zone) }
+                            data.downloadZone(zone)
                         }
                     }
                 }
@@ -250,7 +245,7 @@ private fun ZoneItem(
                     }
                     if (s.zoneOutdated(zone) && progression == null) {
                         Hint(stringResource(R.string.routing_zone_outdated))
-                        CardAction(stringResource(R.string.routing_zone_update)) { gate.require(PremiumFeature.OFFLINE_ROUTING) { data.downloadZone(zone) } }
+                        CardAction(stringResource(R.string.routing_zone_update)) { data.downloadZone(zone) }
                     }
                 }
                 progression?.let { (recu, attendu) ->
@@ -273,7 +268,7 @@ private fun ZoneItem(
                 }
                 Box(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { ZoneMap(zone, style) }
                 if (!downloaded && progression == null) {
-                    CardAction(stringResource(R.string.routing_zone_download)) { gate.require(PremiumFeature.OFFLINE_ROUTING) { data.downloadZone(zone) } }
+                    CardAction(stringResource(R.string.routing_zone_download)) { data.downloadZone(zone) }
                 }
                 if (downloaded && progression == null) {
                     CardAction(stringResource(R.string.action_delete)) { aSupprimer = true }

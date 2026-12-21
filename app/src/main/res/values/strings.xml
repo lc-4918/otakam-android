@@ -1011,7 +1011,6 @@
     <string name="premium_offer_feature">%1$s : fonction réservée au premium.</string>
     <string name="premium_offer_open_account">Ouvrir mon compte</string>
     <string name="premium_offer_later">Plus tard</string>
-    <string name="premium_feature_offline_routing">Itinéraire hors ligne et zones régionales</string>
     <string name="settings_sw_expert_mode">Mode expert</string>
     <string name="premium_feature_sync">Vos parcours sur otakam.com</string>
     <string name="premium_trial_title">Essai gratuit de 7 jours</string>
@@ -1032,9 +1031,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Une retouche pensée pour le doigt, directement sur la carte : couper, joindre, inverser, déplacer un point ou redessiner un passage. La plus grande liberté pour <b>corriger</b> un itinéraire ou l\'<b>améliorer</b>.]]></string>
     <string name="premium_showcase_sync_short">Vos parcours sur le téléphone et sur otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Du téléphone vers l\'ordinateur</b> : les traces enregistrées ou importées sur le téléphone se retrouvent sur otakam.com, pour planifier vos prochains itinéraires en vous appuyant sur elles.<br><br><b>De l\'ordinateur vers le téléphone</b> : les itinéraires calculés sur le site arrivent sur le téléphone, prêts à suivre.]]></string>
-    <string name="premium_showcase_routing_title">Itinéraire hors ligne</string>
-    <string name="premium_showcase_routing_short">Calculer sans réseau, grâce aux zones régionales</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Téléchargez les données d\'une région, puis calculez et recalculez vos itinéraires <b>sans réseau</b> : au fond d\'une vallée, en montagne ou à l\'étranger.]]></string>
     <string name="premium_showcase_maps_title">Cartes hors ligne sans limite</string>
     <string name="premium_showcase_maps_short">Au-delà de %1$s de cartes téléchargées</string>
     <string name="premium_showcase_maps_body"><![CDATA[Le compte gratuit garde jusqu\'à %1$s de cartes hors ligne. Le premium lève cette limite : emportez toutes les régions de vos sorties.]]></string>

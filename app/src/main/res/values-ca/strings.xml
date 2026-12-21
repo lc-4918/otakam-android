@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: funció reservada al prèmium.</string>
     <string name="premium_offer_open_account">Obrir el meu compte</string>
     <string name="premium_offer_later">Més tard</string>
-    <string name="premium_feature_offline_routing">Itineraris sense connexió i zones regionals</string>
     <string name="settings_sw_expert_mode">Mode expert</string>
     <string name="premium_feature_sync">Els teus recorreguts a otakam.com</string>
     <string name="premium_trial_title">Prova gratuïta de 7 dies</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Una edició pensada per al dit, directament al mapa: tallar, unir, invertir, moure un punt o redibuixar un tram. La màxima llibertat per <b>corregir</b> un itinerari o <b>millorar-lo</b>.]]></string>
     <string name="premium_showcase_sync_short">Els teus recorreguts al telèfon i a otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Del telèfon a l\'ordinador</b>: les traces enregistrades o importades al telèfon apareixen a otakam.com, per planificar els propers itineraris a partir d\'elles.<br><br><b>De l\'ordinador al telèfon</b>: els itineraris calculats al web arriben al telèfon, a punt per seguir.]]></string>
-    <string name="premium_showcase_routing_title">Itineraris sense connexió</string>
-    <string name="premium_showcase_routing_short">Calcular sense xarxa, gràcies a les zones regionals</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Descarrega les dades d\'una regió i calcula i recalcula els itineraris <b>sense xarxa</b>: al fons d\'una vall, a la muntanya o a l\'estranger.]]></string>
     <string name="premium_showcase_maps_title">Mapes sense connexió sense límit</string>
     <string name="premium_showcase_maps_short">Més enllà de %1$s de mapes descarregats</string>
     <string name="premium_showcase_maps_body"><![CDATA[El compte gratuït guarda fins a %1$s de mapes sense connexió. El prèmium elimina aquest límit: emporta\'t totes les regions de les teves sortides.]]></string>

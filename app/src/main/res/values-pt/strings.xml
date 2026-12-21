@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: função reservada ao premium.</string>
     <string name="premium_offer_open_account">Abrir a minha conta</string>
     <string name="premium_offer_later">Mais tarde</string>
-    <string name="premium_feature_offline_routing">Itinerários offline e zonas regionais</string>
     <string name="settings_sw_expert_mode">Modo especialista</string>
     <string name="premium_feature_sync">Os seus percursos em otakam.com</string>
     <string name="premium_trial_title">Teste gratuito de 7 dias</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Uma edição pensada para o dedo, diretamente no mapa: cortar, juntar, inverter, mover um ponto ou redesenhar um troço. A maior liberdade para <b>corrigir</b> um itinerário ou <b>melhorá-lo</b>.]]></string>
     <string name="premium_showcase_sync_short">Os seus percursos no telemóvel e em otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Do telemóvel para o computador</b>: os trilhos gravados ou importados no telemóvel aparecem em otakam.com, para planear os próximos itinerários com base neles.<br><br><b>Do computador para o telemóvel</b>: os itinerários calculados no site chegam ao telemóvel, prontos a seguir.]]></string>
-    <string name="premium_showcase_routing_title">Itinerários offline</string>
-    <string name="premium_showcase_routing_short">Calcular sem rede, graças às zonas regionais</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Descarregue os dados de uma região e calcule e recalcule os seus itinerários <b>sem rede</b>: no fundo de um vale, na montanha ou no estrangeiro.]]></string>
     <string name="premium_showcase_maps_title">Mapas offline sem limite</string>
     <string name="premium_showcase_maps_short">Além de %1$s de mapas descarregados</string>
     <string name="premium_showcase_maps_body"><![CDATA[A conta gratuita guarda até %1$s de mapas offline. O premium elimina este limite: leve todas as regiões das suas saídas.]]></string>

@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: premiumerako funtzioa.</string>
     <string name="premium_offer_open_account">Ireki nire kontua</string>
     <string name="premium_offer_later">Geroago</string>
-    <string name="premium_feature_offline_routing">Konexiorik gabeko ibilbideak eta eskualde-eremuak</string>
     <string name="settings_sw_expert_mode">Aditu modua</string>
     <string name="premium_feature_sync">Zure ibilbideak otakam.com-en</string>
     <string name="premium_trial_title">7 eguneko doako proba</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Hatzarentzat pentsatutako edizioa, zuzenean mapan: moztu, lotu, alderantzikatu, puntu bat mugitu edo zati bat berriro marraztu. Askatasun handiena ibilbide bat <b>zuzentzeko</b> edo <b>hobetzeko</b>.]]></string>
     <string name="premium_showcase_sync_short">Zure ibilbideak telefonoan eta otakam.com-en</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Telefonotik ordenagailura</b>: telefonoan grabatutako edo inportatutako ibilbideak otakam.com-en agertzen dira, hurrengo ibilbideak haietan oinarrituta planifikatzeko.<br><br><b>Ordenagailutik telefonora</b>: webgunean kalkulatutako ibilbideak telefonora iristen dira, jarraitzeko prest.]]></string>
-    <string name="premium_showcase_routing_title">Konexiorik gabeko ibilbideak</string>
-    <string name="premium_showcase_routing_short">Sarerik gabe kalkulatu, eskualde-eremuei esker</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Deskargatu eskualde baten datuak, eta kalkulatu eta berriro kalkulatu zure ibilbideak <b>sarerik gabe</b>: haran baten hondoan, mendian edo atzerrian.]]></string>
     <string name="premium_showcase_maps_title">Konexiorik gabeko mapak mugarik gabe</string>
     <string name="premium_showcase_maps_short">Deskargatutako %1$s mapatik aurrera</string>
     <string name="premium_showcase_maps_body"><![CDATA[Doako kontuak %1$s arte gordetzen ditu konexiorik gabeko mapak. Premiumak muga hori kentzen du: eraman zure irteeretako eskualde guztiak.]]></string>

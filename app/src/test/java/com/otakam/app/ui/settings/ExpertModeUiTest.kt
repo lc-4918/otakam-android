@@ -438,22 +438,23 @@ class ExpertModeUiTest {
         assertTrue(presentTitle(R.string.settings_section_offline_routing))
     }
 
-    /** En premium, l'itineraire hors ligne se range dans l'accordeon sans contour ; hors premium, il a le sien. */
-    private fun contourDeLItineraireHorsLigne(premium: Boolean) {
-        reglagesEnMode(expert = premium)
-        // Attendre la liste chargee, comme les autres tests (cf. [defileVers]) : sans cette attente, la ligne
-        // n'etait pas toujours composee au moment du clic.
+    /**
+     * L'itineraire hors ligne est gratuit depuis le 2026-12-21 (Luc) : hors premium, son bloc n'a plus de
+     * contour dore, et "Ajouter une zone" ouvre le catalogue des zones au lieu de l'offre premium.
+     */
+    @Test fun `hors premium, l'itineraire hors ligne est ouvert, sans contour`() {
+        reglagesEnMode(expert = false)
         defileVers(app.getString(R.string.settings_sw_planner))
         compose.onNodeWithText(app.getString(R.string.settings_sw_planner)).performClick()
         compose.waitUntil(5_000) { present(R.string.settings_section_default_discipline) }
         defileVers(app.getString(R.string.routing_zones_add))
-        val zones = compose.onAllNodesWithTag("premium_zone", useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals("premium=$premium", !premium, zones.isNotEmpty())
+        val zoneAdd = compose.onNodeWithText(app.getString(R.string.routing_zones_add)).fetchSemanticsNode().boundsInRoot
+        val goldZones = compose.onAllNodesWithTag("premium_zone", useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue("aucune zone premium autour des zones", goldZones.none { it.boundsInRoot.contains(zoneAdd.center) })
+        compose.onNodeWithText(app.getString(R.string.routing_zones_add)).performClick()
+        compose.waitUntil(5_000) { present(R.string.routing_zones_available) }
+        assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
-
-    @Test fun `hors premium, l'itineraire hors ligne a son contour`() = contourDeLItineraireHorsLigne(premium = false)
-
-    @Test fun `en premium, l'itineraire hors ligne n'a pas de contour`() = contourDeLItineraireHorsLigne(premium = true)
 
     /** L'affichage de la carte (echelle, rotation, fonds) n'apparait qu'en mode expert. */
     @Test fun `l'affichage de la carte ne s'ouvre qu'en mode expert`() {

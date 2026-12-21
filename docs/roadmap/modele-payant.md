@@ -28,11 +28,16 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V, copie dan
 - "Envoyer a la montre" n'apparait que pour un compte qui a l'application de la montre : droit WATCH_APP du serveur, accorde a la main dans l'administration du site en attendant la verification des achats Garmin.
 - La sauvegarde et la restauration sortent du mode expert : elles sont pour tous.
 
+**Decisions de Luc (21/12/2026)**
+- Redeviennent gratuits : le tableau de bord, l'alerte d'eloignement et la recherche de lieu (des le 15/12 au soir), les parametres avances (mode expert, par un interrupteur de l'onglet Systeme), et l'itineraire hors ligne avec le telechargement des zones regionales.
+- La synchronisation des parcours entre l'app et le site est premium, sans essai.
+- La fenetre premium presente chaque fonction dans un accordeon. La publication des traces y figure avec la mention "Bientot".
+
 **Ce que couvre chaque formule**
-- Abonnement (annee ou mois) : cartes hors ligne au-dela de 4 Go, synchronisation du compte entre l'app et le site, itineraire hors ligne et zones regionales, retouche des traces, points d'interet, alerte d'eloignement, recherche de lieu, tableau de bord, parametres avances. Sauvegarde en ligne plus tard.
-- Essai de 7 jours, une fois par compte : alerte, tableau de bord, recherche de lieux, points d'interet, retouche, parametres avances.
+- Abonnement (annee ou mois) : cartes hors ligne au-dela de 4 Go, synchronisation des parcours entre l'app et le site, retouche des traces, points d'interet, puis publication des traces. Sauvegarde en ligne plus tard.
+- Essai de 7 jours, une fois par compte : points d'interet et retouche des traces.
 - App montre : achat unique, qui ouvre aussi l'envoi a la montre depuis l'app Android.
-- Gratuit : fond Otakam et courbes de niveau en ligne, hors ligne jusqu'a 4 Go au total, satellite, import, suivi de la position, enregistrement, calcul d'itineraire en ligne, mesure sur trace, sauvegarde et restauration, fonds libres, index de lieux et de photos, tout le site.
+- Gratuit : fond Otakam et courbes de niveau en ligne, hors ligne jusqu'a 4 Go au total, satellite, import, suivi de la position, enregistrement, calcul d'itineraire en ligne et hors ligne (zones regionales), tableau de bord, alerte d'eloignement, recherche de lieu, parametres avances, mesure sur trace, sauvegarde et restauration, fonds libres, index de lieux et de photos, tout le site.
 
 **Hypotheses de calcul, a regler dans la maquette**
 - Prix mensuel 1,49 EUR. 30 % des abonnes paient au mois, 5 mois par an (la saison de rando).

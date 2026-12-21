@@ -2,7 +2,6 @@ package com.otakam.app.routing
 
 import android.app.ActivityManager
 import android.content.Context
-import com.otakam.app.OtakamApp
 import com.otakam.app.domain.model.RouteEngine
 import com.otakam.app.domain.model.RoutingPrefs
 import com.otakam.app.domain.model.RoutingProfile
@@ -63,8 +62,6 @@ object Router {
     suspend fun route(
         ctx: Context, engine: RouteEngine, base: String, points: List<Pair<Double, Double>>,
         profile: RoutingProfile, prefs: RoutingPrefs,
-        /** Le calcul sur le telephone est premium (Luc, 2026-12-15) : sans lui, le reseau seul. */
-        offlineAllowed: Boolean = offlineRoutingAllowed(ctx),
     ): RouteOutcome {
         /*
          * **Sur le telephone d'abord, quand les donnees sont la** (cf. BrouterLocal et les zones des
@@ -73,7 +70,8 @@ object Router {
          * trajet - une dizaine de secondes pour cent soixante kilometres, contre deux en ligne -, et c'est
          * le prix d'une application qui calcule la ou il n'y a pas de signal.
          */
-        val local = if (offlineAllowed && points.size >= 2 && BrouterLocal.covers(ctx, points)) {
+        // Gratuit pour tous depuis le 2026-12-21 (Luc), comme le telechargement des zones.
+        val local = if (points.size >= 2 && BrouterLocal.covers(ctx, points)) {
             routeLocal(ctx, points, profile, prefs)
         } else {
             null
@@ -97,10 +95,6 @@ object Router {
             localAnsweredNoRoute = local != null && !local.missingData,
         )
     }
-
-    /** Le calcul hors ligne est ouvert au compte premium seulement (cf. PremiumStatus). */
-    private fun offlineRoutingAllowed(ctx: Context): Boolean =
-        (ctx.applicationContext as? OtakamApp)?.premiumStatus?.value?.premium == true
 
     /** Un calcul sur le telephone, et s'il a echoue faute d'un carre. */
     private class Local(val outcome: RouteOutcome, val missingData: Boolean)

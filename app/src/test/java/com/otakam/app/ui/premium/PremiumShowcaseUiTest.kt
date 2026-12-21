@@ -59,7 +59,9 @@ class PremiumShowcaseUiTest {
     @Test fun `the order puts the asked feature first`() {
         assertEquals(PremiumShowcaseItem.SYNC, PremiumShowcaseItem.ordered(PremiumFeature.SYNC).first())
         assertEquals(PremiumShowcaseItem.entries.toList(), PremiumShowcaseItem.ordered(null))
-        assertEquals(6, PremiumShowcaseItem.ordered(PremiumFeature.OFFLINE_ROUTING).size)
+        assertEquals(5, PremiumShowcaseItem.ordered(PremiumFeature.TRACK_EDIT).size)
+        // L'itineraire hors ligne est gratuit depuis le 2026-12-21 : la presentation ne le montre plus.
+        assertTrue(PremiumShowcaseItem.entries.none { it.name == "OFFLINE_ROUTING" })
     }
 
     @Test fun `one feature open at a time`() {

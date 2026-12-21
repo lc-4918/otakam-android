@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: funzione riservata a premium.</string>
     <string name="premium_offer_open_account">Apri il mio account</string>
     <string name="premium_offer_later">Più tardi</string>
-    <string name="premium_feature_offline_routing">Percorsi offline e zone regionali</string>
     <string name="settings_sw_expert_mode">Modalità esperto</string>
     <string name="premium_feature_sync">I tuoi percorsi su otakam.com</string>
     <string name="premium_trial_title">Prova gratuita di 7 giorni</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Una modifica pensata per il dito, direttamente sulla mappa: tagliare, unire, invertire, spostare un punto o ridisegnare un tratto. La massima libertà per <b>correggere</b> un itinerario o <b>migliorarlo</b>.]]></string>
     <string name="premium_showcase_sync_short">I tuoi percorsi sul telefono e su otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Dal telefono al computer</b>: le tracce registrate o importate sul telefono si ritrovano su otakam.com, per pianificare i prossimi itinerari basandoti su di esse.<br><br><b>Dal computer al telefono</b>: gli itinerari calcolati sul sito arrivano sul telefono, pronti da seguire.]]></string>
-    <string name="premium_showcase_routing_title">Percorsi offline</string>
-    <string name="premium_showcase_routing_short">Calcolare senza rete, grazie alle zone regionali</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Scarica i dati di una regione, poi calcola e ricalcola i tuoi itinerari <b>senza rete</b>: in fondo a una valle, in montagna o all\'estero.]]></string>
     <string name="premium_showcase_maps_title">Mappe offline senza limiti</string>
     <string name="premium_showcase_maps_short">Oltre %1$s di mappe scaricate</string>
     <string name="premium_showcase_maps_body"><![CDATA[L\'account gratuito conserva fino a %1$s di mappe offline. Premium elimina questo limite: porta con te tutte le regioni delle tue uscite.]]></string>

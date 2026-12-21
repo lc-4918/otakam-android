@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,8 +79,6 @@ enum class PremiumShowcaseItem(
         R.string.premium_showcase_edit_short, R.string.premium_showcase_edit_body, R.drawable.premium_showcase_edit),
     SYNC(PremiumFeature.SYNC, Icons.Outlined.Sync, R.string.premium_feature_sync,
         R.string.premium_showcase_sync_short, R.string.premium_showcase_sync_body, R.drawable.premium_showcase_sync),
-    OFFLINE_ROUTING(PremiumFeature.OFFLINE_ROUTING, Icons.Outlined.Route, R.string.premium_showcase_routing_title,
-        R.string.premium_showcase_routing_short, R.string.premium_showcase_routing_body, R.drawable.premium_showcase_routing),
     OFFLINE_MAPS(null, Icons.Outlined.Map, R.string.premium_showcase_maps_title,
         R.string.premium_showcase_maps_short, R.string.premium_showcase_maps_body, R.drawable.premium_showcase_maps),
     PUBLISH(null, Icons.Outlined.Groups, R.string.premium_showcase_publish_title,

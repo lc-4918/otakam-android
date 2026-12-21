@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: eine Premium-Funktion.</string>
     <string name="premium_offer_open_account">Mein Konto öffnen</string>
     <string name="premium_offer_later">Später</string>
-    <string name="premium_feature_offline_routing">Offline-Routing und regionale Gebiete</string>
     <string name="settings_sw_expert_mode">Expertenmodus</string>
     <string name="premium_feature_sync">Deine Touren auf otakam.com</string>
     <string name="premium_trial_title">7 Tage kostenlos testen</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Eine Bearbeitung für den Finger, direkt auf der Karte: schneiden, verbinden, umkehren, einen Punkt verschieben oder einen Abschnitt neu zeichnen. Größte Freiheit, um eine Route zu <b>korrigieren</b> oder zu <b>verbessern</b>.]]></string>
     <string name="premium_showcase_sync_short">Deine Touren auf dem Handy und auf otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Vom Handy zum Computer</b>: Auf dem Handy aufgezeichnete oder importierte Spuren erscheinen auf otakam.com, damit du deine nächsten Routen darauf aufbauen kannst.<br><br><b>Vom Computer zum Handy</b>: Auf der Website geplante Routen kommen auf dein Handy, bereit zum Folgen.]]></string>
-    <string name="premium_showcase_routing_title">Offline-Routing</string>
-    <string name="premium_showcase_routing_short">Ohne Netz planen, dank regionaler Gebiete</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Lade die Daten einer Region herunter und plane und berechne deine Routen <b>ohne Netz</b>: tief im Tal, in den Bergen oder im Ausland.]]></string>
     <string name="premium_showcase_maps_title">Unbegrenzte Offline-Karten</string>
     <string name="premium_showcase_maps_short">Über %1$s heruntergeladene Karten hinaus</string>
     <string name="premium_showcase_maps_body"><![CDATA[Das kostenlose Konto speichert bis zu %1$s Offline-Karten. Premium hebt diese Grenze auf: Nimm alle Regionen deiner Touren mit.]]></string>

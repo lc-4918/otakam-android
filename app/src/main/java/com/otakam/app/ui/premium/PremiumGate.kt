@@ -54,7 +54,6 @@ import kotlinx.coroutines.launch
  * le meme jour.
  */
 enum class PremiumFeature(@StringRes val label: Int, val trial: Boolean) {
-    OFFLINE_ROUTING(R.string.premium_feature_offline_routing, trial = false),
     TRACK_EDIT(R.string.settings_sw_track_edit, trial = true),
     POI(R.string.settings_sw_poi, trial = true),
     /**

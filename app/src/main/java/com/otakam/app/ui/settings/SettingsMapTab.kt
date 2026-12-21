@@ -370,17 +370,10 @@ private fun premiumMapButtonRows(
         reveal = reveal,
     ) {
         DefaultDisciplineRow(RoutingProfile.of(cur.routingProfile)) { vm.save(cur.copy(routingProfile = it.key)) }
-        // L'itineraire hors ligne est premium : hors premium, son bloc garde sa place dans un contour fin
-        // (cf. PremiumZone) ; en premium, il se range comme avant, entre deux filets.
-        if (LocalPremiumGate.current.premium) {
-            RowDivider()
-            OfflineRoutingRows(vm)
-            RowDivider()
-        } else {
-            PremiumZone(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), thin = true) {
-                with(ColumnScopeMarker) { OfflineRoutingRows(vm) }
-            }
-        }
+        // L'itineraire hors ligne, gratuit pour tous depuis le 2026-12-21 (Luc), entre deux filets.
+        RowDivider()
+        OfflineRoutingRows(vm)
+        RowDivider()
         // Libelles A, 1, 2, B devant les etapes du planificateur : mode expert seulement.
         if (cur.expertMode) {
             SwitchLine(stringResource(R.string.settings_sw_planner_step_numbers), cur.plannerStepNumbers) {

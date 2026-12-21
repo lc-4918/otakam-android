@@ -1008,7 +1008,6 @@
     <string name="premium_offer_feature">%1$s: a premium feature.</string>
     <string name="premium_offer_open_account">Open my account</string>
     <string name="premium_offer_later">Later</string>
-    <string name="premium_feature_offline_routing">Offline routing and regional areas</string>
     <string name="settings_sw_expert_mode">Expert mode</string>
     <string name="premium_feature_sync">Your routes on otakam.com</string>
     <string name="premium_trial_title">7-day free trial</string>
@@ -1029,9 +1028,6 @@
     <string name="premium_showcase_edit_body"><![CDATA[Editing designed for your finger, right on the map: cut, join, reverse, move a point or redraw a section. The greatest freedom to <b>fix</b> a route or <b>improve</b> it.]]></string>
     <string name="premium_showcase_sync_short">Your routes on your phone and on otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>From phone to computer</b>: tracks recorded or imported on your phone show up on otakam.com, so you can plan your next routes based on them.<br><br><b>From computer to phone</b>: routes planned on the website arrive on your phone, ready to follow.]]></string>
-    <string name="premium_showcase_routing_title">Offline routing</string>
-    <string name="premium_showcase_routing_short">Plan without a network, with regional areas</string>
-    <string name="premium_showcase_routing_body"><![CDATA[Download the data for a region, then plan and recalculate your routes <b>without a network</b>: deep in a valley, in the mountains or abroad.]]></string>
     <string name="premium_showcase_maps_title">Unlimited offline maps</string>
     <string name="premium_showcase_maps_short">Beyond %1$s of downloaded maps</string>
     <string name="premium_showcase_maps_body"><![CDATA[A free account keeps up to %1$s of offline maps. Premium lifts this limit: take every region of your trips with you.]]></string>
