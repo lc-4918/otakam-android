@@ -60,7 +60,8 @@ class SettingsRedesignUiTest {
         app.setPremium(premium)
         runBlocking {
             app.repository.ensureSeed()
-            app.repository.settings.upsert(edit(settings()))
+            // Les reglages fins suivent le mode expert, pour tous ; ces tests le lient au premium, comme avant.
+            app.repository.settings.upsert(edit(settings().copy(expertMode = premium)))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitUntil(5_000) {
@@ -115,22 +116,19 @@ class SettingsRedesignUiTest {
         assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 
-    /**
-     * Sans compte, la popup d'une fonction qui s'essaie propose l'essai de 7 jours ; les parametres avances ont
-     * leur ligne dans la zone Premium pour le proposer.
-     */
-    @Test fun `hors premium, les parametres avances proposent l'essai de 7 jours`() {
-        open(premium = false) { it }
-        val advanced = app.getString(R.string.premium_feature_advanced_settings)
-        scrollTo(advanced)
-        compose.onNodeWithText(advanced).performScrollTo().performClick()
+    /** Sans compte, la popup d'une fonction qui s'essaie (la retouche) propose l'essai de 7 jours. */
+    @Test fun `hors premium, la retouche propose l'essai de 7 jours`() {
+        open(premium = false) { it.copy(trackEditEnabled = false) }
+        val trackEdit = app.getString(R.string.settings_sw_track_edit)
+        scrollTo(trackEdit)
+        compose.onNodeWithText(trackEdit, substring = true).performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
         assertTrue("bouton de l'essai", compose.onAllNodesWithTag("premium_offer_trial").fetchSemanticsNodes().isNotEmpty())
         assertTrue("titre de l'essai", present(R.string.premium_trial_title))
     }
 
     /** En essai, les fonctions qui s'essaient s'ouvrent ; l'itineraire hors ligne reste au premium, sans essai. */
-    @Test fun `en essai, la retouche s'allume et les parametres avances sont la`() {
+    @Test fun `en essai, la retouche s'allume`() {
         app.setTrialActive()
         runBlocking {
             app.repository.ensureSeed()
@@ -140,7 +138,6 @@ class SettingsRedesignUiTest {
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("settings_logo", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        assertFalse("plus de ligne d'offre", present(R.string.premium_advanced_settings_hint))
         val trackEdit = app.getString(R.string.settings_sw_track_edit)
         scrollTo(trackEdit)
         compose.onNodeWithText(trackEdit, substring = true).performScrollTo().performClick()

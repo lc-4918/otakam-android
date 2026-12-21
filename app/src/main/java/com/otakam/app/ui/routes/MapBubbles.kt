@@ -34,7 +34,6 @@ import com.otakam.app.ui.mappoint.MapPointState
 import com.otakam.app.ui.mappoint.PointMeasures
 import com.otakam.app.ui.planner.RoutePlannerState
 import com.otakam.app.ui.poi.PoiBubble
-import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.poi.PoiState
 import com.otakam.app.ui.poi.poiCategoryLabelRes
 import com.otakam.app.ui.points.AnchoredBubble
@@ -93,9 +92,9 @@ internal fun rememberBubbleFrame(
     val topInset = WindowInsets.statusBars.getTop(density)
     val margin = with(density) { 8.dp.roundToPx() }
     val gap = with(density) { 10.dp.roundToPx() }
-    // La position des infobulles est un parametre avance : hors premium et hors essai, c'est AUTO, quelle
-    // que soit la valeur gardee d'un premium passe (Luc, 2026-12-15).
-    val advancedOpen = LocalPremiumGate.current.trialFeaturesOpen
+    // La position des infobulles est un reglage du mode expert : sans lui, c'est AUTO, quelle que soit la
+    // valeur gardee (Luc, 2026-12-15, puis mode expert pour tous le 2026-12-21).
+    val advancedOpen = settings.expertMode
     return remember(topInset, margin, gap, markerPx, settings.bubblePosition, advancedOpen, controller) {
         BubbleFrame(
             geom = BubbleGeometry(topInset, margin, gap, markerPx.toInt()),

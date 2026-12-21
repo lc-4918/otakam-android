@@ -184,10 +184,11 @@ fun SettingsScreen(
 
     // ---------- sauvegarde et restauration ----------
     val scope = rememberCoroutineScope()
-    // Le premium ouvre les reglages avances (l'ancien mode expert) et ses fonctions ; hors premium, leurs
-    // interrupteurs presentent l'offre (cf. PremiumGate).
+    // Le mode expert montre les reglages fins, pour tous : un interrupteur de l'onglet Systeme, eteint par
+    // defaut (Luc, 2026-12-21 ; il etait reserve au premium depuis le 2026-12-15). Les fonctions premium,
+    // elles, presentent l'offre hors premium (cf. PremiumGate).
     val premiumGate = rememberPremiumGate()
-    val expert = premiumGate.trialFeaturesOpen
+    val expert = cur.expertMode
     // Le menu du logo : "A propos" et "Aide".
     var logoMenuOpen by remember { mutableStateOf(false) }
     var aboutOuvert by remember { mutableStateOf(false) }

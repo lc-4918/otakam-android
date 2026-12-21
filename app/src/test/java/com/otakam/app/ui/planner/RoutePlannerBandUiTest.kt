@@ -77,8 +77,6 @@ class RoutePlannerBandUiTest {
                     state = state,
                     imperial = false,
                     settings = settings,
-                    // Le son de l'alerte se regle en premium.
-                    premium = true,
                     lastLabelInsetPx = 0f,
                     maxHeight = maxHeight,
                     stretchMaxHeight = stretchMaxHeight,

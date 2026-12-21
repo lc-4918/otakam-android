@@ -1007,7 +1007,7 @@
     <string name="premium_offer_open_account">Obrir el meu compte</string>
     <string name="premium_offer_later">Més tard</string>
     <string name="premium_feature_offline_routing">Itineraris sense connexió i zones regionals</string>
-    <string name="premium_feature_advanced_settings">Configuració avançada</string>
+    <string name="settings_sw_expert_mode">Mode expert</string>
     <string name="premium_feature_offline_maps">Mapes sense connexió més enllà de %1$s</string>
     <string name="premium_feature_sync">Sincronització dels recorreguts</string>
     <string name="premium_trial_title">Prova gratuïta de 7 dies</string>
@@ -1017,5 +1017,5 @@
     <string name="premium_trial_ended">La teva prova gratuïta de 7 dies ha acabat.</string>
     <string name="premium_trial_offline">Sense connexió: la prova no ha pogut començar.</string>
     <string name="premium_trial_failed">La prova no ha pogut començar. Torna-ho a provar més tard.</string>
-    <string name="premium_advanced_settings_hint">Més configuració a cada pestanya</string>
+    <string name="settings_sw_expert_mode_info">Més configuració a cada pestanya</string>
 </resources>

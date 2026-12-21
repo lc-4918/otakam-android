@@ -1007,7 +1007,7 @@
     <string name="premium_offer_open_account">Abrir mi cuenta</string>
     <string name="premium_offer_later">Más tarde</string>
     <string name="premium_feature_offline_routing">Rutas sin conexión y zonas regionales</string>
-    <string name="premium_feature_advanced_settings">Ajustes avanzados</string>
+    <string name="settings_sw_expert_mode">Modo experto</string>
     <string name="premium_feature_offline_maps">Mapas sin conexión más allá de %1$s</string>
     <string name="premium_feature_sync">Sincronización de recorridos</string>
     <string name="premium_trial_title">Prueba gratuita de 7 días</string>
@@ -1017,5 +1017,5 @@
     <string name="premium_trial_ended">Tu prueba gratuita de 7 días ha terminado.</string>
     <string name="premium_trial_offline">Sin conexión: la prueba no ha podido empezar.</string>
     <string name="premium_trial_failed">La prueba no ha podido empezar. Inténtalo más tarde.</string>
-    <string name="premium_advanced_settings_hint">Más ajustes en cada pestaña</string>
+    <string name="settings_sw_expert_mode_info">Más ajustes en cada pestaña</string>
 </resources>

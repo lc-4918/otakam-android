@@ -1007,7 +1007,7 @@
     <string name="premium_offer_open_account">Mein Konto öffnen</string>
     <string name="premium_offer_later">Später</string>
     <string name="premium_feature_offline_routing">Offline-Routing und regionale Gebiete</string>
-    <string name="premium_feature_advanced_settings">Erweiterte Einstellungen</string>
+    <string name="settings_sw_expert_mode">Expertenmodus</string>
     <string name="premium_feature_offline_maps">Offline-Karten über %1$s hinaus</string>
     <string name="premium_feature_sync">Synchronisierung der Touren</string>
     <string name="premium_trial_title">7 Tage kostenlos testen</string>
@@ -1017,5 +1017,5 @@
     <string name="premium_trial_ended">Ihr kostenloser 7-Tage-Test ist beendet.</string>
     <string name="premium_trial_offline">Keine Verbindung: Der Test konnte nicht starten.</string>
     <string name="premium_trial_failed">Der Test konnte nicht starten. Bitte später erneut versuchen.</string>
-    <string name="premium_advanced_settings_hint">Mehr Einstellungen in jedem Tab</string>
+    <string name="settings_sw_expert_mode_info">Mehr Einstellungen in jedem Tab</string>
 </resources>

@@ -78,7 +78,11 @@ class ExpertModeUiTest {
         compose.onNodeWithTag("settings_logo", useUnmergedTree = true).performClick()
     }
 
-    @Test fun `le premium montre les reglages avances, sans geste cache sur le titre`() {
+    /**
+     * Le mode expert est pour tous (Luc, 2026-12-21) : hors premium, l'interrupteur "Mode expert" de l'onglet
+     * Systeme montre les reglages fins, sans relancer l'ecran ; le titre n'allume toujours rien.
+     */
+    @Test fun `l'interrupteur Mode expert montre les reglages fins, sans premium ni geste cache`() {
         runBlocking {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
@@ -99,8 +103,13 @@ class ExpertModeUiTest {
         compose.waitForIdle()
         assertTrue("le titre ne bascule plus rien", !present(expert))
 
-        // Le premium arrive : les reglages avances paraissent, sans relancer l'ecran.
-        app.setPremium(true)
+        // L'interrupteur de l'onglet Systeme, eteint par defaut, allume le mode expert.
+        onglet(R.string.settings_tab_general)
+        assertFalse("eteint par defaut", runBlocking { app.repository.settings.get()!!.expertMode })
+        compose.onNodeWithTag("settings_expert_mode").performScrollTo().performClick()
+        compose.waitUntil(5_000) { runBlocking { app.repository.settings.get()!!.expertMode } }
+        assertFalse("le premium n'y est pour rien", app.premiumStatus.value.trialFeaturesOpen)
+        onglet(R.string.settings_tab_map)
         defileVers(app.getString(R.string.settings_sw_gps_recenter))
         compose.waitUntil(5_000) { present(expert) }
     }
@@ -111,7 +120,7 @@ class ExpertModeUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(expert)
-            app.repository.settings.upsert(s.copy(offTrackAlertEnabled = true))
+            app.repository.settings.upsert(s.copy(expertMode = expert, offTrackAlertEnabled = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -166,7 +175,7 @@ class ExpertModeUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(true)
-            app.repository.settings.upsert(s.copy(offTrackAlertEnabled = false))
+            app.repository.settings.upsert(s.copy(expertMode = true, offTrackAlertEnabled = false))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -198,7 +207,7 @@ class ExpertModeUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(expert)
-            app.repository.settings.upsert(s.copy(poiEnabled = true))
+            app.repository.settings.upsert(s.copy(expertMode = expert, poiEnabled = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -251,7 +260,7 @@ class ExpertModeUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(true)
-            app.repository.settings.upsert(s.copy(fillMissingElevation = true))
+            app.repository.settings.upsert(s.copy(expertMode = true, fillMissingElevation = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -380,7 +389,7 @@ class ExpertModeUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(true)
-            app.repository.settings.upsert(s.copy(recordingResumeMode = "same_segment"))
+            app.repository.settings.upsert(s.copy(expertMode = true, recordingResumeMode = "same_segment"))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -459,7 +468,7 @@ class ExpertModeUiTest {
         defileVers(app.getString(R.string.settings_sw_track_follow))
         assertFalse("cachee hors mode expert", present(R.string.settings_sw_scale))
 
-        app.setPremium(true)
+        runBlocking { app.repository.settings.upsert(app.repository.settings.get()!!.copy(expertMode = true)) }
         defileVers(app.getString(R.string.settings_sw_scale))
         assertTrue("affichee en mode expert", present(R.string.settings_sw_scale))
     }
@@ -474,7 +483,7 @@ class ExpertModeUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(true)
-            app.repository.settings.upsert(s)
+            app.repository.settings.upsert(s.copy(expertMode = true))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()

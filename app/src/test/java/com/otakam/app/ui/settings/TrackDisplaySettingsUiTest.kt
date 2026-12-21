@@ -51,7 +51,7 @@ class TrackDisplaySettingsUiTest {
             app.repository.ensureSeed()
             val s = app.repository.settings.get() ?: SettingsEntity()
             app.setPremium(expert)
-            app.repository.settings.upsert(s)
+            app.repository.settings.upsert(s.copy(expertMode = expert))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitUntil(5_000) {

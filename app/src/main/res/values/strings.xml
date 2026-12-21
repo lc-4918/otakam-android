@@ -1010,7 +1010,7 @@
     <string name="premium_offer_open_account">Ouvrir mon compte</string>
     <string name="premium_offer_later">Plus tard</string>
     <string name="premium_feature_offline_routing">Itinéraire hors ligne et zones régionales</string>
-    <string name="premium_feature_advanced_settings">Paramètres avancés</string>
+    <string name="settings_sw_expert_mode">Mode expert</string>
     <string name="premium_feature_offline_maps">Cartes hors ligne au-delà de %1$s</string>
     <string name="premium_feature_sync">Synchronisation des parcours</string>
     <string name="premium_trial_title">Essai gratuit de 7 jours</string>
@@ -1020,5 +1020,5 @@
     <string name="premium_trial_ended">Votre essai gratuit de 7 jours est terminé.</string>
     <string name="premium_trial_offline">Pas de connexion : l\'essai n\'a pas pu commencer.</string>
     <string name="premium_trial_failed">L\'essai n\'a pas pu commencer. Réessayez plus tard.</string>
-    <string name="premium_advanced_settings_hint">Plus de paramètres dans chaque onglet</string>
+    <string name="settings_sw_expert_mode_info">Plus de paramètres dans chaque onglet</string>
 </resources>

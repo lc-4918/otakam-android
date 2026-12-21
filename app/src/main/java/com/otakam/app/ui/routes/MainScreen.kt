@@ -770,7 +770,8 @@ fun MainScreen(
         markerPx = markerPx,
         renderLayers = renderLayers,
         trackWidthDp = settings.trackLineWidth,
-        trackArrows = premiumStatus.trialFeaturesOpen && settings.trackDirectionArrows,
+        // Les chevrons se reglent en mode expert : sans lui, ils ne se dessinent pas.
+        trackArrows = settings.expertMode && settings.trackDirectionArrows,
         geo = geo,
         mapPoint = mapPoint,
         planner = planner,
@@ -1422,7 +1423,7 @@ fun MainScreen(
                             if (on) TrackWatch.acceptRouteAlert()
                         },
                         onDownload = {
-                            if (premiumStatus.trialFeaturesOpen) routeFormatDialog = true
+                            if (settings.expertMode) routeFormatDialog = true
                             else {
                                 routeExportGeoJson = false
                                 gpxSaver.launch(GpxWriter.fileName(defaultRouteName(planner.targets, currentPositionLabel)))

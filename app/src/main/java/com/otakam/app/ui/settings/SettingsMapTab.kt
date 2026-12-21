@@ -117,7 +117,7 @@ internal fun LazyListScope.mapTab(
     cur: SettingsEntity, vm: SettingsViewModel, groupes: TabGroups,
     /** On arrive pour les zones de l'itineraire hors ligne : le calcul d'itineraire s'ouvre d'office. */
     revealRoutingZones: Boolean = false,
-    /** Les reglages avances, ouverts par le premium (l'ancien mode expert). */
+    /** Le mode expert : les reglages fins (cf. SettingsEntity.expertMode). */
     expert: Boolean = false,
 ) {
     val onglet = SettingsTabScope(this, groupes)
@@ -148,8 +148,7 @@ internal fun LazyListScope.mapTab(
         }
         bloc {
             Spacer(Modifier.height(MapCardGap))
-            // Les parametres avances (l'ancien mode expert) s'essaient eux aussi : leur ligne presente l'essai.
-            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm) + listOf { AdvancedSettingsOffer() }) }
+            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm)) }
         }
         publier()
         return
@@ -277,15 +276,6 @@ internal val MapCardGap = 12.dp
     }
 }
 
-/** Les parametres avances, hors premium et hors essai : un appui presente l'essai ou l'offre. */
-@Composable private fun ColumnScopeMarker.AdvancedSettingsOffer() {
-    val gate = LocalPremiumGate.current
-    ChoiceBlock(
-        stringResource(R.string.premium_feature_advanced_settings),
-        stringResource(R.string.premium_advanced_settings_hint),
-    ) { gate.require(PremiumFeature.ADVANCED_SETTINGS) {} }
-}
-
 /** Les memes interrupteurs dans une seule carte, separes d'un filet : les reglages avances. */
 @Composable private fun ColumnScopeMarker.MapButtonRowsInOneCard(rows: List<@Composable ColumnScopeMarker.() -> Unit>) {
     rows.forEachIndexed { index, row ->
@@ -367,8 +357,8 @@ private fun premiumMapButtonRows(
                 with(ColumnScopeMarker) { OfflineRoutingRows(vm) }
             }
         }
-        // Libelles A, 1, 2, B devant les etapes du planificateur : reglages avances (premium) seulement.
-        if (LocalPremiumGate.current.trialFeaturesOpen) {
+        // Libelles A, 1, 2, B devant les etapes du planificateur : mode expert seulement.
+        if (cur.expertMode) {
             SwitchLine(stringResource(R.string.settings_sw_planner_step_numbers), cur.plannerStepNumbers) {
                 vm.save(cur.copy(plannerStepNumbers = it))
             }
@@ -430,9 +420,9 @@ private fun premiumMapButtonRows(
     // ni a couper, le capteur du telephone en est la seule condition.
     val label = stringResource(R.string.settings_sw_track_follow)
     val onChange: (Boolean) -> Unit = { on -> vm.save(cur.copy(offTrackAlertEnabled = on)) }
-    // Ses champs sont un parametre avance : en premium (ou en essai), ils se deplient sous lui, une ligne a
-    // interrupteur et chevron. Sinon il n'a rien a deplier, et reste un simple interrupteur.
-    if (LocalPremiumGate.current.trialFeaturesOpen) {
+    // Ses champs sont un reglage fin : en mode expert, ils se deplient sous lui, une ligne a interrupteur
+    // et chevron. Sinon il n'a rien a deplier, et reste un simple interrupteur.
+    if (cur.expertMode) {
         ToggleAccordionLine(label, cur.offTrackAlertEnabled, onEnabledChange = onChange) {
             DashboardFieldRows(cur, vm)
         }
@@ -789,8 +779,8 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
             }
         }
     }
-    // Le choix des sources : reglages avances (premium) seulement, le complement garde sinon son reglage.
-    if (LocalPremiumGate.current.trialFeaturesOpen) {
+    // Le choix des sources : mode expert seulement, le complement garde sinon son reglage.
+    if (cur.expertMode) {
         RowDivider()
         SwitchLine(
             stringResource(R.string.settings_sw_poi_osm), cur.poiOsmComplement,

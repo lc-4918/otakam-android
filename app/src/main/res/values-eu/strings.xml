@@ -1007,7 +1007,7 @@
     <string name="premium_offer_open_account">Ireki nire kontua</string>
     <string name="premium_offer_later">Geroago</string>
     <string name="premium_feature_offline_routing">Konexiorik gabeko ibilbideak eta eskualde-eremuak</string>
-    <string name="premium_feature_advanced_settings">Ezarpen aurreratuak</string>
+    <string name="settings_sw_expert_mode">Aditu modua</string>
     <string name="premium_feature_offline_maps">Konexiorik gabeko mapak %1$s-tik aurrera</string>
     <string name="premium_feature_sync">Ibilbideen sinkronizazioa</string>
     <string name="premium_trial_title">7 eguneko doako proba</string>
@@ -1017,5 +1017,5 @@
     <string name="premium_trial_ended">Zure 7 eguneko doako proba amaitu da.</string>
     <string name="premium_trial_offline">Konexiorik ez: proba ezin izan da hasi.</string>
     <string name="premium_trial_failed">Proba ezin izan da hasi. Saiatu berriro geroago.</string>
-    <string name="premium_advanced_settings_hint">Ezarpen gehiago fitxa bakoitzean</string>
+    <string name="settings_sw_expert_mode_info">Ezarpen gehiago fitxa bakoitzean</string>
 </resources>

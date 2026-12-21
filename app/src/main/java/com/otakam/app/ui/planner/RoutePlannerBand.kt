@@ -111,7 +111,6 @@ import com.otakam.app.ui.settings.routingProfileIcon
 import com.otakam.app.ui.settings.routingProfileShortLabel
 import com.otakam.app.ui.theme.Spacing
 import com.otakam.app.R
-import com.otakam.app.ui.premium.rememberPremiumStatus
 import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.domain.model.PlannerHistory
 import com.otakam.app.domain.geo.TrackMath
@@ -260,8 +259,6 @@ fun RoutePlannerBand(
     state: RoutePlannerState,
     imperial: Boolean,
     settings: SettingsEntity,
-    /** L'alerte d'eloignement est premium : sans lui, pas de son d'alerte a regler (cf. PremiumStatus). */
-    premium: Boolean = rememberPremiumStatus().trialFeaturesOpen,
     lastLabelInsetPx: Float,
     maxHeight: Dp,
     /** La hauteur que le doigt peut donner a la bande au-dessus de [maxHeight] (cf. DetentSheet). */
@@ -528,8 +525,8 @@ fun RoutePlannerBand(
             onCollapse = collapseAnimated,
             onSave = onImport,
             onExport = onDownload,
-            // L'alerte eteinte dans les reglages, ou hors premium, n'a pas de son a regler.
-            alertSound = settings.offTrackAlertSound.takeIf { settings.offTrackAlertActive && premium },
+            // L'alerte eteinte dans les reglages n'a pas de son a regler. Elle est gratuite depuis la v0.54.1.
+            alertSound = settings.offTrackAlertSound.takeIf { settings.offTrackAlertActive },
             onAlertSound = onAlertSound,
             onReset = { confirmerReset = true },
             modifier = Modifier.detentAnchor(sheet, AnchorHeader),

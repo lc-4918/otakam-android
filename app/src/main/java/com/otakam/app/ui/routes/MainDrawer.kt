@@ -53,7 +53,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import com.otakam.app.R
-import com.otakam.app.ui.premium.rememberPremiumStatus
 import com.otakam.app.data.db.FolderEntity
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.db.SettingsEntity
@@ -663,8 +662,8 @@ internal fun DrawerContent(
         }
         if (geoJson) vm.layerGeoJson(layer, ready) else vm.layerGpx(layer, ready)
     }
-    // Le choix du format est un reglage avance : premium seulement (l'ancien mode expert).
-    val premium = rememberPremiumStatus().trialFeaturesOpen
+    // Le choix du format est un reglage du mode expert ; sans lui, GPX.
+    val premium = settings.expertMode
     val onExportLayer: (LayerEntity) -> Unit = { layer ->
         if (premium) exportTarget = layer else exportLayer(layer, false)
     }

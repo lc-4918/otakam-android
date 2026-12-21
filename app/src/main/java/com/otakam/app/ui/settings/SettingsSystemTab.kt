@@ -76,7 +76,7 @@ import com.otakam.app.ui.theme.OtakamIcons
 
 @Composable internal fun SystemTab(
     cur: SettingsEntity, vm: SettingsViewModel,
-    /** Les reglages avances, ouverts par le premium (l'ancien mode expert). */
+    /** Le mode expert : les reglages fins (cf. SettingsEntity.expertMode). */
     expert: Boolean = false,
     onPickImportDir: () -> Unit, onPickMbtilesFolder: () -> Unit,
     onPickBrouterFolder: () -> Unit = {},
@@ -89,7 +89,19 @@ import com.otakam.app.ui.theme.OtakamIcons
      * Affichage : tout ce qui decide de ce que l'ecran montre, dans une seule carte - l'ecran allume, la
      * barre d'etat, le theme, la langue, les unites (expert) et l'aspect des boutons de la carte (expert).
      */
-    GroupTitle(stringResource(R.string.settings_section_display), first = true)
+    // Le mode expert, pour tous (Luc, 2026-12-21) : en tete de l'onglet, eteint par defaut. Il montre les
+    // reglages fins de chaque onglet (cf. SettingsEntity.expertMode).
+    SettingsCard {
+        Box(Modifier.testTag("settings_expert_mode")) {
+            with(ColumnScopeMarker) {
+                SwitchLine(
+                    stringResource(R.string.settings_sw_expert_mode), cur.expertMode,
+                    info = stringResource(R.string.settings_sw_expert_mode_info),
+                ) { vm.save(cur.copy(expertMode = it)) }
+            }
+        }
+    }
+    GroupTitle(stringResource(R.string.settings_section_display))
     var currentLang by remember { mutableStateOf(LocalePrefs.get(ctx)) }
     SettingsCard {
         // Garder l'ecran allume : le drapeau n'est pose que pendant le suivi (cf. KeepScreenOnEffect).
