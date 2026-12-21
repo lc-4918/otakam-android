@@ -284,6 +284,8 @@ fun ColumnScopeMarker.SetRow(
     /** Ce que montre le "i" quand ce n'est pas un texte - une legende, par exemple (cf. [InfoDialogTip]).
      *  L'emporte sur [info]. */
     infoContent: (@Composable () -> Unit)? = null,
+    /** La couleur du libelle : celle des libelles, sauf pour dire un depassement (cf. la limite hors premium). */
+    labelColor: Color = settingsPalette.label,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -296,13 +298,13 @@ fun ColumnScopeMarker.SetRow(
     ) {
         Column(Modifier.weight(1f)) {
             when {
-                infoContent != null -> TextWithInfo(label, MaterialTheme.typography.bodyMedium, settingsPalette.label) {
+                infoContent != null -> TextWithInfo(label, MaterialTheme.typography.bodyMedium, labelColor) {
                     InfoDialogTip(label, infoContent)
                 }
-                info != null -> TextWithInfo(label, MaterialTheme.typography.bodyMedium, settingsPalette.label) {
+                info != null -> TextWithInfo(label, MaterialTheme.typography.bodyMedium, labelColor) {
                     InfoTip(info)
                 }
-                else -> Text(label, style = MaterialTheme.typography.bodyMedium, color = settingsPalette.label)
+                else -> Text(label, style = MaterialTheme.typography.bodyMedium, color = labelColor)
             }
             // Le sous-titre dit un ETAT - le nombre de lieux retenus, la taille du cache, le dossier en
             // cours -, et il reste donc ecrit : le cacher derriere un "i" obligerait a toucher pour savoir
@@ -339,8 +341,8 @@ fun ColumnScopeMarker.RowTrailingBelow(content: @Composable RowScope.() -> Unit)
 
 /** Valeur affichee au bout d'une ligne : c'est elle qui porte l'accent, pas le libelle. */
 @Composable
-fun ValueText(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = settingsPalette.accent)
+fun ValueText(text: String, color: Color = settingsPalette.accent) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = color)
 }
 
 /** Texte d'aide sous une ligne : dans la carte, pas dessous, et sans filet qui l'en separe. */

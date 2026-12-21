@@ -950,9 +950,8 @@
     <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
     <string name="profile_basemap">Cartes hors ligne</string>
     <string name="otakam_status_free">Fond Otakam gratuit. Cartes téléchargées : %1$s au total sans compte premium.</string>
-    <string name="offline_quota_label">Limite gratuite</string>
-    <string name="offline_quota_desc">%1$s utilisés sur %2$s de cartes téléchargées sans compte premium</string>
-    <string name="offline_quota_value" translatable="false">%1$s / %2$s</string>
+    <string name="offline_quota_maximum">Maximum %1$s</string>
+    <string name="offline_quota_maximum_total">Maximum %1$s (%2$s au total)</string>
     <string name="otakam_status_premium">Compte premium</string>
     <string name="otakam_status_premium_until">Compte premium jusqu\'au %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

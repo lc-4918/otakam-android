@@ -947,8 +947,8 @@
     <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
     <string name="profile_basemap">Mapas offline</string>
     <string name="otakam_status_free">Mapa Otakam gratuito. Mapas transferidos: %1$s no total sem conta premium.</string>
-    <string name="offline_quota_label">Limite gratuito</string>
-    <string name="offline_quota_desc">%1$s usados de %2$s de mapas transferidos sem conta premium</string>
+    <string name="offline_quota_maximum">Máximo %1$s</string>
+    <string name="offline_quota_maximum_total">Máximo %1$s (%2$s no total)</string>
     <string name="otakam_status_premium">Conta premium</string>
     <string name="otakam_status_premium_until">Conta premium até %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

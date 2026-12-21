@@ -54,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.semantics
@@ -148,6 +149,7 @@ internal object LayerManagerTags {
     /** La page composee mais cachee (cf. shownPage) : ce qu'elle contient n'est pas a l'ecran. */
     const val HiddenPage = "layer_hidden_page"
     const val TabRow = "layer_tab_row"
+    const val Toolbar = "layer_catalog_toolbar"
     fun tab(tab: CatalogTab) = "layer_tab_${tab.name.lowercase()}"
     fun tabLabel(tab: CatalogTab) = "layer_tab_label_${tab.name.lowercase()}"
     /** Le trait sous l'onglet choisi. */
@@ -314,9 +316,11 @@ internal fun LayerManagerPanel(
                             else downloadRefused = true
                         }
                         val createComposite = { creatingComposite = true }
-                        CatalogHeader(
+                        CatalogHeader(tab, onBack = { catalogOpen = false }, onSelectTab = { tab = it })
+                        CatalogToolbar(
+                            scope = if (tab == CatalogTab.ONLINE) scope else null,
+                            onScope = { scope = it },
                             grid = settings.catalogGrid,
-                            onBack = { catalogOpen = false },
                             onToggleGrid = { actions.onGridChange(false, !settings.catalogGrid) },
                         ) {
                             CatalogActions(
@@ -327,8 +331,6 @@ internal fun LayerManagerPanel(
                                 onAddOnlineMap = { creatingOnlineMap = true },
                             )
                         }
-                        CatalogTabRow(tab) { tab = it }
-                        if (tab == CatalogTab.ONLINE) ScopeRow(scope) { scope = it }
                         val zonesShown = tab == CatalogTab.OFFLINE && settings.otakamZones.isNotEmpty()
                         if (zonesShown) OtakamZonesSection(settings.otakamZones, actions.onDeleteOtakamZone)
                         // La barre de navigation du telephone : les onglets ne sont plus en bas pour la reserver.
@@ -581,15 +583,40 @@ private fun MainHeader(
 }
 
 /**
- * L'en-tete d'une page de cartes : le retour a gauche ; a droite, les actions de la page ([actions] : Importer,
- * le « + ») juste avant la bascule mosaique / liste (demande de Luc, 2026-12-14 : elles tenaient une ligne a
- * elles seules sous l'en-tete).
+ * L'en-tete d'une page de cartes : le retour a gauche, puis les onglets sur le reste de la ligne (demande de Luc,
+ * 2026-12-21 : les onglets formaient une 2e ligne sous le retour). Le filet sous les onglets court sur toute la
+ * largeur, retour compris.
  */
 @Composable
-private fun CatalogHeader(grid: Boolean, onBack: () -> Unit, onToggleGrid: () -> Unit, actions: @Composable () -> Unit) {
-    HeaderRow {
-        HeaderIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), LayerManagerTags.Back, onClick = onBack)
-        Spacer(Modifier.weight(1f))
+private fun CatalogHeader(tab: CatalogTab, onBack: () -> Unit, onSelectTab: (CatalogTab) -> Unit) {
+    val palette = LocalLayerPanelPalette.current
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().height(TabRowHeight).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            HeaderIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), LayerManagerTags.Back, onClick = onBack)
+            CatalogTabRow(tab, onSelectTab, Modifier.weight(1f))
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.content.copy(alpha = TabDividerAlpha)))
+    }
+}
+
+/**
+ * Sous les onglets, la ligne d'outils de l'onglet choisi : a gauche les puces Monde / Pays des cartes en ligne
+ * ([scope] nul ailleurs) ; a droite les actions de l'onglet ([actions] : Importer, le « + »), puis la bascule
+ * mosaique / liste. Le « + » ouvre une fenetre differente selon l'onglet : il se place sous les onglets, dans ce
+ * qu'il concerne (demande de Luc, 2026-12-21). Les puces defilent si la largeur manque, les boutons restent.
+ */
+@Composable
+private fun CatalogToolbar(
+    scope: OnlineScope?, onScope: (OnlineScope) -> Unit, grid: Boolean, onToggleGrid: () -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().height(48.dp).padding(start = 10.dp, end = 4.dp).testTag(LayerManagerTags.Toolbar),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f)) {
+            if (scope != null) ScopeChips(scope, onScope)
+        }
         actions()
         ViewToggle(grid, onToggleGrid)
     }
@@ -620,7 +647,7 @@ private fun ReliefToggle(on: Boolean, onToggle: () -> Unit) {
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * Les actions d'une page de cartes, dans l'en-tete : sur chaque page un « + » (nouvelle carte en ligne,
+ * Les actions d'une page de cartes, dans sa ligne d'outils sous les onglets : sur chaque page un « + » (nouvelle carte en ligne,
  * telechargement d'une zone, nouveau composite), precede d'Importer sur la page des cartes hors ligne.
  */
 @Composable
@@ -642,11 +669,11 @@ private fun CatalogActions(
     }
 }
 
-/** Sous l'en-tete des cartes en ligne : les puces Monde / Pays. Les autres pages n'ont pas cette ligne. */
+/** Les puces Monde / Pays des cartes en ligne, dans la ligne d'outils. Les autres onglets n'en ont pas. */
 @Composable
-private fun ScopeRow(scope: OnlineScope, onScope: (OnlineScope) -> Unit) {
+private fun ScopeChips(scope: OnlineScope, onScope: (OnlineScope) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp).padding(start = 10.dp, end = 6.dp),
+        Modifier.horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -701,14 +728,14 @@ private val TabIconSize = 22.dp
 private val TabIndicatorHeight = 3.dp
 
 /**
- * Les onglets des pages de cartes, en 2e ligne sous l'en-tete (demande de Luc, 2026-12-14 : c'etait une barre en
- * bas du panneau) : En ligne, Hors ligne, Hybride, en parts egales. Dans chaque onglet, l'icone au-dessus de
- * son libelle (cote a cote, les libelles tombaient des 75 % de largeur) ; les libelles, sur une seule ligne, s'affichent des que les trois tiennent dans la largeur reelle du
- * panneau, sinon les icones restent seules. L'onglet choisi est souligne d'un trait, au lieu du fond plein de
+ * Les onglets des pages de cartes, dans l'en-tete a droite du retour (cf. [CatalogHeader]) : En ligne, Hors ligne,
+ * Hybride, en parts egales. Dans chaque onglet, l'icone au-dessus de son libelle (cote a cote, les libelles
+ * tombaient des 75 % de largeur) ; les libelles, sur une seule ligne, s'affichent des que les trois tiennent dans
+ * la largeur reelle de la rangee, sinon les icones restent seules. L'onglet choisi est souligne d'un trait, au lieu du fond plein de
  * l'ancienne barre, qui pesait trop en haut du panneau ; un filet fin separe les onglets de ce qu'ils montrent.
  */
 @Composable
-private fun CatalogTabRow(selected: CatalogTab, onSelect: (CatalogTab) -> Unit) {
+private fun CatalogTabRow(selected: CatalogTab, onSelect: (CatalogTab) -> Unit, modifier: Modifier = Modifier) {
     val labels = CatalogTab.entries.associateWith {
         stringResource(when (it) {
             CatalogTab.ONLINE -> R.string.layer_tab_online
@@ -722,29 +749,25 @@ private fun CatalogTabRow(selected: CatalogTab, onSelect: (CatalogTab) -> Unit) 
         // L'icone des couches empilees, celle des lignes de cartes composites.
         CatalogTab.COMPOSITES to painterResource(R.drawable.ic_settings_layers),
     )
-    val palette = LocalLayerPanelPalette.current
     // Ni fond propre : la rangee fait partie du panneau, a sa couleur et a son opacite.
-    Column(Modifier.fillMaxWidth()) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(TabRowHeight).testTag(LayerManagerTags.TabRow)) {
-            val measurer = rememberTextMeasurer()
-            val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
-            val showLabels = with(LocalDensity.current) {
-                labelsFitInEqualSlots(constraints.maxWidth, labels.values.map { measurer.measure(it, style).size.width },
-                    (TabItemPaddingH * 2).roundToPx())
-            }
-            Row(Modifier.fillMaxSize()) {
-                CatalogTab.entries.forEach { tab ->
-                    CatalogTabItem(
-                        icon = icons.getValue(tab), label = labels.getValue(tab), showLabel = showLabels,
-                        selected = tab == selected, onClick = { onSelect(tab) },
-                        modifier = Modifier.weight(1f).testTag(LayerManagerTags.tab(tab)),
-                        labelTag = LayerManagerTags.tabLabel(tab),
-                        indicatorTag = LayerManagerTags.tabIndicator(tab),
-                    )
-                }
+    BoxWithConstraints(modifier.height(TabRowHeight).testTag(LayerManagerTags.TabRow)) {
+        val measurer = rememberTextMeasurer()
+        val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
+        val showLabels = with(LocalDensity.current) {
+            labelsFitInEqualSlots(constraints.maxWidth, labels.values.map { measurer.measure(it, style).size.width },
+                (TabItemPaddingH * 2).roundToPx())
+        }
+        Row(Modifier.fillMaxSize()) {
+            CatalogTab.entries.forEach { tab ->
+                CatalogTabItem(
+                    icon = icons.getValue(tab), label = labels.getValue(tab), showLabel = showLabels,
+                    selected = tab == selected, onClick = { onSelect(tab) },
+                    modifier = Modifier.weight(1f).testTag(LayerManagerTags.tab(tab)),
+                    labelTag = LayerManagerTags.tabLabel(tab),
+                    indicatorTag = LayerManagerTags.tabIndicator(tab),
+                )
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.content.copy(alpha = TabDividerAlpha)))
     }
 }
 

@@ -9,12 +9,14 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
 import com.otakam.app.map.offline.Bbox
+import com.otakam.app.map.offline.OfflineQuota
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -253,36 +255,57 @@ class OfflineDownloadConfigScreenTest {
             androidx.compose.ui.test.hasClickAction(),
     )
 
-    private fun gauge() = compose.onNodeWithTag("offline_quota_gauge", useUnmergedTree = true)
+    private fun hint() = compose.onNodeWithTag(OfflineQuotaHintTag, useUnmergedTree = true)
 
-    /** Sans compte premium, la jauge apparait passe 100 Mo telecharges, et le bouton reste ouvert. */
-    @Test fun `without premium, the gauge shows past 100 MB`() {
+    private fun waitForHint() =
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag(OfflineQuotaHintTag).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun estimatedSize() = compose.onNodeWithText(ctx.getString(R.string.offline_config_label_size), useUnmergedTree = true)
+
+    /** La couleur d'un texte, lue dans sa mise en page. */
+    private fun textColor(node: androidx.compose.ui.test.SemanticsNodeInteraction): androidx.compose.ui.graphics.Color {
+        val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        return results.single().layoutInput.style.color
+    }
+
+    /** Sans compte premium, une zone qui tient : ni texte de maximum ni rouge, et le bouton ouvert. */
+    @Test fun `without premium, a zone that fits shows no maximum`() {
         ecranAvecLimite(700_000_000L)
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("offline_quota_gauge").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(ctx.getString(R.string.offline_quota_value, "%.1f Mo".format(300.0), "%.1f Go".format(1.0)),
-            useUnmergedTree = true).assertExists()
-        // Ouvert une fois la taille calculee.
         compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
+        hint().assertDoesNotExist()
+        assertTrue(compose.onAllNodesWithTag("offline_quota_gauge").fetchSemanticsNodes().isEmpty())
     }
 
-    /** Sous 100 Mo telecharges, et la zone tient : pas de jauge. */
-    @Test fun `under 100 MB used, no gauge`() {
-        ecranAvecLimite(950_000_000L)
-        compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
-        gauge().assertDoesNotExist()
-    }
-
-    /** Un telechargement qui passerait la limite : la jauge le montre, et le bouton se ferme. */
-    @Test fun `a download past the limit is refused`() {
-        ecranAvecLimite(1_000L)
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("offline_quota_gauge").fetchSemanticsNodes().isNotEmpty() }
+    /** Rien de telecharge et une zone de plus de 1 Go : "Maximum 1 Go" en rouge, et le bouton ferme. */
+    @Test fun `a zone over 1 GB says maximum 1 GB in red`() {
+        compose.setContent {
+            OfflineDownloadConfigScreen(
+                bbox = Bbox.of(5.0, 44.0, 7.0, 46.0), providerMinZoom = 8, providerMaxZoom = 18, dark = false,
+                styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = null, corridorName = "Alpes",
+                overview = { _, _, _, _ -> }, remainingBytes = { OfflineQuota.FREE_LIMIT_BYTES },
+            )
+        }
+        waitForHint()
+        hint().assertTextEquals(ctx.getString(R.string.offline_quota_maximum, "1 Go"))
+        val error = textColor(hint())
+        assertEquals("la taille estimee passe au rouge", error, textColor(estimatedSize()))
         downloadButton().assertIsNotEnabled()
     }
 
-    /** Un compte premium : ni jauge ni limite. */
+    /** Des cartes deja telechargees : le maximum dit ce qui reste, avec la limite totale. */
+    @Test fun `a download past the limit is refused and says what is left`() {
+        ecranAvecLimite(1_000L)
+        waitForHint()
+        hint().assertTextEquals(ctx.getString(R.string.offline_quota_maximum_total, "1 Ko", "1 Go"))
+        downloadButton().assertIsNotEnabled()
+    }
+
+    /** Un compte premium : ni maximum ni limite. */
     @Test fun `a premium account has no limit`() {
         ecranAvecLimite(null)
         compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
-        gauge().assertDoesNotExist()
+        hint().assertDoesNotExist()
     }
+
 }

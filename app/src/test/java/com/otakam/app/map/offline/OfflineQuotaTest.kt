@@ -48,17 +48,19 @@ class OfflineQuotaTest {
         assertEquals("1.0 Go", TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES).replace(',', '.'))
     }
 
-    @Test fun `the gauge shows past 100 MB used or when the download does not fit`() {
-        // 50 Mo utilises, petite zone : rien.
-        assertFalse(OfflineQuota.gaugeShown(950_000_000L, 10_000_000L))
-        // 150 Mo utilises : la jauge.
-        assertTrue(OfflineQuota.gaugeShown(850_000_000L, 10_000_000L))
-        assertTrue(OfflineQuota.gaugeShown(850_000_000L, null))
-        // Peu utilise mais la zone ne tient pas : la jauge dit pourquoi le bouton se ferme.
-        assertTrue(OfflineQuota.gaugeShown(950_000_000L, 960_000_000L))
-        // Pile au seuil : pas encore.
-        assertFalse(OfflineQuota.gaugeShown(900_000_000L, 0L))
-        // Compte premium : jamais.
-        assertFalse(OfflineQuota.gaugeShown(null, 5_000_000_000L))
+    @Test fun `the maximum mentions what is left only once maps are downloaded`() {
+        // Rien de telecharge : "Maximum 1 Go", sans reste a dire.
+        assertNull(OfflineQuota.remainingToMention(OfflineQuota.FREE_LIMIT_BYTES))
+        // 600 Mo deja telecharges : il reste 400 Mo, a dire avec la limite totale.
+        assertEquals(400_000_000L, OfflineQuota.remainingToMention(400_000_000L))
+        // Tout est pris : il ne reste rien.
+        assertEquals(0L, OfflineQuota.remainingToMention(0L))
+    }
+
+    @Test fun `a round size is written without a zero decimal`() {
+        assertEquals("1 Go", TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES))
+        assertEquals("400 Mo", TileMath.formatSizeRound(400_000_000L))
+        assertEquals("1.5 Go", TileMath.formatSizeRound(1_500_000_000L).replace(',', '.'))
+        assertEquals("12 Ko", TileMath.formatSizeRound(12_000L))
     }
 }

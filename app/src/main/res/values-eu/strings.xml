@@ -947,8 +947,8 @@
     <!-- Le fond Otakam : gratuit, comptes premium sans limite des cartes telechargees (TM-22). -->
     <string name="profile_basemap">Lineaz kanpoko mapak</string>
     <string name="otakam_status_free">Otakam mapa doan. Deskargatutako mapak: %1$s guztira premium konturik gabe.</string>
-    <string name="offline_quota_label">Doako muga</string>
-    <string name="offline_quota_desc">%1$s erabilita %2$s-etik, deskargatutako mapentzat premium konturik gabe</string>
+    <string name="offline_quota_maximum">Gehienez %1$s</string>
+    <string name="offline_quota_maximum_total">Gehienez %1$s (%2$s guztira)</string>
     <string name="otakam_status_premium">Premium kontua</string>
     <string name="otakam_status_premium_until">Premium kontua %1$s arte</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

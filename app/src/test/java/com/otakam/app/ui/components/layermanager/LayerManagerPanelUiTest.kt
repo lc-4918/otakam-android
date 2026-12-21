@@ -453,19 +453,29 @@ class LayerManagerPanelUiTest {
         assertTrue("suit l'onglet choisi", indicator().left >= hybrid.left && indicator().right <= hybrid.right)
     }
 
-    /** Les onglets en 2e ligne, sous l'en-tete, puis les puces Monde et Pays ; plus rien en bas du panneau. */
-    @Test fun `les onglets sont en deuxieme ligne, sous l'en-tete`() {
+    /**
+     * Les onglets sur la ligne du retour, a sa droite (demande de Luc du 21/12/2026), puis dessous la ligne
+     * d'outils : les puces Monde et Pays, le « + » et la bascule d'affichage.
+     */
+    @Test fun `les onglets sont sur la ligne du retour, les outils dessous`() {
         panel()
         openCatalog()
         fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
         val back = bounds(LayerManagerTags.Back)
         val tabs = bounds(LayerManagerTags.TabRow)
+        val toolbar = bounds(LayerManagerTags.Toolbar)
         val world = bounds(LayerManagerTags.scope(OnlineScope.WORLD))
+        val add = bounds(LayerManagerTags.ActionAddOnline)
+        val viewToggle = bounds(LayerManagerTags.ViewToggle)
         val panelBounds = bounds(LayerManagerTags.Panel)
-        assertTrue("sous l'en-tete", tabs.top >= back.bottom - 0.5f)
-        assertTrue("juste sous l'en-tete", with(compose.density) { (tabs.top - back.bottom).toDp().value } < 12f)
-        assertTrue("les puces dessous", world.top >= tabs.bottom)
-        assertTrue("dans le haut du panneau", tabs.bottom < panelBounds.top + panelBounds.height / 3)
+        assertEquals("meme ligne que le retour", back.center.y, tabs.center.y, 0.5f)
+        assertTrue("a droite du retour", tabs.left >= back.right - 0.5f)
+        assertEquals("jusqu'au bord droit", panelBounds.right, tabs.right, 0.5f)
+        assertTrue("les outils sous les onglets", toolbar.top >= tabs.bottom)
+        assertTrue("juste sous les onglets", with(compose.density) { (toolbar.top - tabs.bottom).toDp().value } < 4f)
+        listOf(world, add, viewToggle).forEach { assertEquals(toolbar.center.y, it.center.y, 0.5f) }
+        assertTrue("les puces a gauche", world.right < add.left)
+        assertTrue("dans le haut du panneau", toolbar.bottom < panelBounds.top + panelBounds.height / 3)
     }
 
     @Test fun `les cartes composites s'appellent hybrides`() {
@@ -578,7 +588,7 @@ class LayerManagerPanelUiTest {
         compose.onNodeWithTag(LayerManagerTags.scope(OnlineScope.WORLD)).assertIsNotSelected()
     }
 
-    @Test fun `chaque page de cartes a son plus dans l'en-tete avant la bascule, et Importer juste avant hors ligne`() {
+    @Test fun `chaque page de cartes a son plus sous les onglets avant la bascule, et Importer juste avant hors ligne`() {
         panel()
         openCatalog()
         val panelBounds = compose.onNodeWithTag(LayerManagerTags.Panel).fetchSemanticsNode().boundsInRoot
@@ -603,16 +613,17 @@ class LayerManagerPanelUiTest {
         assertTrue("a droite", import.center.x > panelBounds.center.x)
         val gapDp = with(compose.density) { (download.left - import.right).toDp().value }
         assertTrue("juste avant le plus : $gapDp dp", gapDp in 0f..12f)
-        // Dans la 1re ligne, celle de l'en-tete : a la hauteur du retour, juste a gauche de la bascule d'affichage.
-        val back = compose.onNodeWithTag(LayerManagerTags.Back).fetchSemanticsNode().boundsInRoot
+        // Dans la ligne d'outils, sous les onglets : juste a gauche de la bascule d'affichage.
+        val tabs = compose.onNodeWithTag(LayerManagerTags.TabRow).fetchSemanticsNode().boundsInRoot
         val viewToggle = compose.onNodeWithTag(LayerManagerTags.ViewToggle).fetchSemanticsNode().boundsInRoot
-        assertEquals("meme ligne que le retour", back.center.y, import.center.y, 0.5f)
-        assertEquals(back.center.y, download.center.y, 0.5f)
+        assertTrue("sous les onglets", import.top >= tabs.bottom)
+        assertEquals("meme ligne que la bascule", viewToggle.center.y, import.center.y, 0.5f)
+        assertEquals(viewToggle.center.y, download.center.y, 0.5f)
         val toggleGapDp = with(compose.density) { (viewToggle.left - download.right).toDp().value }
         assertTrue("juste avant la bascule : $toggleGapDp dp", toggleGapDp in 0f..12f)
     }
 
-    /** Hors des cartes en ligne, pas de 2e ligne : les actions sont montees dans l'en-tete. */
+    /** Hors des cartes en ligne, la ligne d'outils n'a que les actions et la bascule. */
     @Test fun `les puces Monde et Pays ne sont que sur les cartes en ligne`() {
         panel()
         openCatalog()
@@ -863,4 +874,7 @@ class LayerManagerPanelUiTest {
         compose.waitForIdle()
         assertEquals(countWhenShown + 1, measuredWidths.size)
     }
+
+
+
 }

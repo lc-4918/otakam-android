@@ -432,7 +432,10 @@ class ExpertModeUiTest {
     /** En premium, l'itineraire hors ligne se range dans l'accordeon sans contour ; hors premium, il a le sien. */
     private fun contourDeLItineraireHorsLigne(premium: Boolean) {
         reglagesEnMode(expert = premium)
-        compose.onNodeWithText(app.getString(R.string.settings_sw_planner)).performScrollTo().performClick()
+        // Attendre la liste chargee, comme les autres tests (cf. [defileVers]) : sans cette attente, la ligne
+        // n'etait pas toujours composee au moment du clic.
+        defileVers(app.getString(R.string.settings_sw_planner))
+        compose.onNodeWithText(app.getString(R.string.settings_sw_planner)).performClick()
         compose.waitUntil(5_000) { present(R.string.settings_section_default_discipline) }
         defileVers(app.getString(R.string.routing_zones_add))
         val zones = compose.onAllNodesWithTag("premium_zone", useUnmergedTree = true).fetchSemanticsNodes()

@@ -309,4 +309,7 @@ object TileMath {
             else -> "%.1f Go".format(mb / 1000.0)
         }
     }
+
+    /** Comme [formatSize], sans decimale nulle : "1 Go" plutot que "1,0 Go", pour une limite ronde. */
+    fun formatSizeRound(bytes: Long): String = formatSize(bytes).replace(Regex("""[.,]0 """), " ")
 }

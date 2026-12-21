@@ -37,21 +37,12 @@ object OfflineQuota {
         if (premium) null else (FREE_LIMIT_BYTES - usedBytes).coerceAtLeast(0)
 
     /**
-     * En dessous, la jauge de la limite ne se montre pas : quelques petites zones ne regardent personne, et le
-     * rappel d'une limite encore lointaine encombrait l'ecran (demande de Luc du 14/12/2026).
+     * Ce que dit le texte sous une taille qui ne tient pas : null pour "Maximum 1 Go" (rien n'est encore
+     * telecharge), sinon ce qui reste, a dire avec la limite totale ("Maximum 400 Mo (1 Go au total)"). Decision
+     * de Luc du 21/12/2026 : la limite porte toujours sur le total, le texte s'adapte.
      */
-    const val GAUGE_THRESHOLD_BYTES = 100_000_000L
-
-    /**
-     * La jauge se montre-t-elle ? Sans compte premium ([remainingBytes] non null), des que les cartes deja
-     * telechargees passent [GAUGE_THRESHOLD_BYTES], ou quand le telechargement regle ne tient plus : le bouton se
-     * ferme alors, et la jauge dit pourquoi.
-     */
-    fun gaugeShown(remainingBytes: Long?, estimateBytes: Long?): Boolean {
-        if (remainingBytes == null) return false
-        val used = FREE_LIMIT_BYTES - remainingBytes
-        return used > GAUGE_THRESHOLD_BYTES || (estimateBytes != null && !fits(estimateBytes, remainingBytes))
-    }
+    fun remainingToMention(remainingBytes: Long): Long? =
+        remainingBytes.takeIf { it < FREE_LIMIT_BYTES }
 
     /** Un telechargement de [estimateBytes] tient-il dans ce qui reste ([remainingBytes]) ? */
     fun fits(estimateBytes: Long, remainingBytes: Long?): Boolean = remainingBytes == null || estimateBytes <= remainingBytes
