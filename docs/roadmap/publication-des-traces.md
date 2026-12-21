@@ -1,0 +1,120 @@
+# Publication des traces a la communaute (conception, session E)
+
+Etat : conception du 2026-12-21, sans code. Decisions de Luc marquees (Luc).
+
+## 1. Ce qui existe
+
+- Site : la Bibliotheque, environ 14 000 traces publiques dans `data/<discipline>/<pays>/<dossier>/`, un
+  GeoJSON par trace, identifiant `uid` stable. L'administration les ajoute, modifie, deplace, supprime
+  (`TraceAdminService`, table `trace_change`). La chaine `59_rebuild_and_publish.sh`, lancee par le bouton
+  Publier de l'administration (`TracePublisher`), refait l'index, les tuiles PMTiles, les profils et les POI
+  proches. Elle peut durer jusqu'a 2 heures. Une seule a la fois.
+- Site : les parcours personnels (`tree_node`, `route_geometry`), synchronises avec l'application, reserves
+  au premium (`entitlement` SYNC, 402 sinon). Chaque compte a un nom d'utilisateur (`username`).
+- Application : la presentation premium porte deja la ligne "Publication des traces" marquee "Bientot"
+  (`PremiumShowcaseItem.PUBLISH`).
+
+## 2. Decisions
+
+1. Ou (Luc) : dans la Bibliotheque du site, une branche **Communaute**. Une trace publiee devient une trace de
+   la Bibliotheque comme les autres : profil, POI proches, couleur et visibilite reglables par chacun.
+2. Moderation (Luc) : **directe**, sans validation prealable. Tout compte connecte peut **signaler** une
+   trace. L'administration retire apres coup.
+3. Qui publie (Luc) : **premium seulement**. Consulter reste gratuit pour tous.
+4. Vie privee (Luc) : la trace est publiee **entiere**. La fenetre de publication **avertit** que le depart
+   et l'arrivee seront visibles de tous.
+5. Delai (Luc) : une couche **Nouveautes** servie en direct par le serveur montre tout de suite les traces
+   publiees depuis la derniere integration. Une publication automatique chaque nuit, s'il y a du nouveau
+   dans la Communaute, les fait entrer dans la Bibliotheque (profil, POI proches) et les retire des
+   Nouveautes.
+6. Licence (Luc) : **CC BY-SA 4.0**. L'auteur l'accepte a sa premiere publication, et garantit avoir le
+   droit de partager la trace. La fiche de la trace affiche la licence et l'auteur.
+7. Signalements (Luc) : **pas de masquage automatique**. Ils arrivent dans l'administration, la trace reste
+   visible tant que Luc n'a rien decide.
+
+## 3. Modele de donnees (proposition)
+
+Une publication est une **copie figee** du parcours au moment de publier, pas un lien vivant : retoucher son
+parcours ensuite ne change pas la trace publique. "Mettre a jour la publication" envoie une nouvelle copie
+sous le meme identifiant public.
+
+Table `publication` (nouvelle migration du site) :
+
+| colonne | role |
+|---|---|
+| `id` UUID | identifiant public, sert aussi d'`uid` dans la Bibliotheque |
+| `owner_id` | l'auteur |
+| `source_node_id` UUID nullable | le parcours d'origine (`tree_node`) s'il est synchronise, pour retrouver la publication depuis le parcours |
+| `name`, `description`, `discipline` | ce que l'auteur a saisi |
+| `geometry` JSONB | segments et reperes nommes (lecture `RouteGeometry`), sans les photos |
+| `length_m`, `ascent_m`, `descent_m` | statistiques calculees par le serveur |
+| `country`, `folder_key` | rangement calcule par le serveur (point de depart) |
+| `state` | `PUBLISHED`, `HIDDEN` (retiree par l'administration), `WITHDRAWN` (retiree par l'auteur) |
+| `created_at`, `updated_at`, `published_at` | dates |
+
+Table `publication_report` : `publication_id`, `reporter_id`, `reason` (`COPYRIGHT`, `PRIVACY`,
+`WRONG`, `OTHER`), `comment`, `created_at`, `handled_at`, `handled_by`. Un compte ne signale qu'une fois
+une meme trace.
+
+Fichier : a la publication, le serveur ecrit
+`data/<discipline>/<pays>/Communaute/<uid>.geojson` avec les proprietes habituelles plus `auteur`
+(le `username`), et note un `trace_change` ADDED. Retrait ou masquage : fichier supprime, `trace_change`
+DELETED. Ainsi la chaine existante n'a presque rien a apprendre.
+
+## 4. Parcours de l'utilisateur
+
+### Application
+
+- Menu d'une couche (trace) : entree **Publier sur otakam.com**. Hors premium : la porte premium sur
+  `PremiumFeature.PUBLISH` (sans essai, comme la synchro). Non connecte : connexion d'abord.
+- Fenetre de publication : nom (prerempli), discipline (deduite du profil, modifiable), description,
+  avertissement "Le depart et l'arrivee seront visibles de tous", case d'acceptation de la licence la
+  premiere fois, bouton plein **Publier**.
+- La couche retient l'identifiant de sa publication (colonne locale, migration de la base de l'app).
+  Ensuite le menu propose **Mettre a jour la publication** et **Retirer la publication**, et la ligne de la
+  couche montre une petite marque "publiee".
+- L'envoi passe par une API dediee (`POST /api/v1/publications`, `PUT`, `DELETE`) avec le document de la
+  trace, independante de la synchro : on peut publier sans avoir allume la synchro.
+
+### Site
+
+- Bibliotheque : branche Communaute dans chaque pays de chaque discipline. Fiche d'une trace : auteur,
+  date, description, bouton **Signaler** (connecte).
+- Compte : rubrique **Mes publications** (liste, retirer, mettre a jour depuis un parcours du compte).
+- Administration : onglet **Publications** : signalements en attente en tete, masquer ou laisser,
+  retirer a un auteur le droit de publier (abus).
+
+## 5. Garde-fous (proposition)
+
+- Limites : 20 publications par jour et par compte, trace de 500 m a 1 000 km, 20 000 points au plus
+  (le serveur simplifie au-dela).
+- Le serveur refuse une trace dont toute l'emprise sort des pays couverts (Espagne, France, Italie,
+  Suisse) : elle n'aurait pas de branche ou se ranger.
+- Les CGU du site recoivent un paragraphe sur la publication (licence CC BY-SA 4.0, garantie de l'auteur,
+  retrait par l'administration).
+
+## 6. Nouveautes en direct
+
+`GET /api/v1/publications/recent` rend en GeoJSON les traces `PUBLISHED` dont `published_at` est posterieur
+a la derniere integration reussie, simplifiees (une centaine de points par trace suffit a l'echelle de la
+carte). Le front les dessine dans une couche Nouveautes de la Bibliotheque. Une trace retiree ou masquee
+disparait des Nouveautes a l'instant, et de la Bibliotheque a l'integration suivante. Chaque trace a aussi
+une page publique (`/traces/<id>`) a lien partageable, des la publication.
+
+Integration de nuit : une tache planifiee lance la chaine si des `trace_change` de la Communaute attendent
+et qu'aucune publication ne tourne. A la reussite, les traces integrees quittent les Nouveautes.
+
+## 7. Points encore ouverts
+
+1. Les propositions des sections 3 a 5 (copie figee, limites, rangement par pays du depart) valent tant que
+   Luc ne dit pas autre chose.
+2. Afficher les traces de la Communaute dans l'application (consultation, suivi) : plus tard, apres le site.
+
+## 8. Decoupage en sessions
+
+1. Site, serveur : tables, API de publication, ecriture dans `data/`, signalements, Nouveautes en direct,
+   integration de nuit.
+2. Site, front : branche Communaute et couche Nouveautes, fiche avec auteur, licence et Signaler, page
+   publique, Mes publications, onglet d'administration, CGU.
+3. Application : entree du menu, fenetre de publication, colonne locale et migration, mise a jour et
+   retrait, `PremiumFeature.PUBLISH`, la ligne "Bientot" de la presentation premium devient active.
