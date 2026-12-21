@@ -291,24 +291,27 @@ class SettingsRedesignUiTest {
      */
     @Test fun `la ligne Symbole des points d interet regle la taille dans une bulle`() {
         open(premium = true) { it }
-        scrollTo(app.getString(R.string.poi_symbol_pin))
+        scrollTo(app.getString(R.string.poi_symbol_disc))
         compose.onAllNodesWithText(app.getString(R.string.settings_label_marker_size)).assertCountEquals(0)
         compose.onAllNodesWithTag("marker_size_bubble").assertCountEquals(0)
         compose.onNodeWithTag("marker_size_value").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("marker_size_bubble").fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Le symbole des points d'interet se choisit dans un menu, marqueur ou pastille, et s'enregistre. */
-    @Test fun `le symbole des points d interet passe en pastille`() {
+    /**
+     * Le symbole des points d'interet : pastille par defaut, le marqueur se choisit dans le menu et
+     * s'enregistre.
+     */
+    @Test fun `le symbole des points d interet est une pastille et passe en marqueur`() {
         open(premium = true) { it }
-        assertTrue(settings().poiSymbol == "pin")
-        scrollTo(app.getString(R.string.poi_symbol_pin))
+        assertTrue(settings().poiSymbol == "disc")
+        scrollTo(app.getString(R.string.poi_symbol_disc))
         compose.onNodeWithTag("poi_symbol_value").performScrollTo().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("poi_symbol_disc").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("poi_symbol_disc").performClick()
-        compose.waitUntil(5_000) { settings().poiSymbol == "disc" }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("poi_symbol_pin").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("poi_symbol_pin").performClick()
+        compose.waitUntil(5_000) { settings().poiSymbol == "pin" }
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText(app.getString(R.string.poi_symbol_disc)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(app.getString(R.string.poi_symbol_pin)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

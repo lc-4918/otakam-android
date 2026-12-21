@@ -1060,7 +1060,7 @@ class MapController {
      * grammaire de marqueur, et un point d'interet se distingue par sa couleur, non par une forme etrangere
      * au reste de l'application.
      */
-    suspend fun setPoiMarkers(markers: List<PoiMarker>, heightPx: Float, symbol: PoiSymbol = PoiSymbol.PIN) {
+    suspend fun setPoiMarkers(markers: List<PoiMarker>, heightPx: Float, symbol: PoiSymbol = PoiSymbol.DISC) {
         if (style == null) return
         if (markers.isEmpty()) {
             val s = style ?: return

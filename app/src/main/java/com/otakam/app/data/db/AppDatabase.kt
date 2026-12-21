@@ -756,8 +756,12 @@ internal object MigrationSql {
     /** Le mode expert des reglages : eteint, les reglages fins restent caches (cf. ExpertTaps). */
     const val ADD_EXPERT_MODE = "ALTER TABLE settings ADD COLUMN expertMode INTEGER NOT NULL DEFAULT 0"
 
-    /** 103 -> 104 : le symbole des points d'interet, marqueur (le dessin d'avant) ou pastille (cf. PoiSymbol). */
-    const val ADD_POI_SYMBOL = "ALTER TABLE settings ADD COLUMN poiSymbol TEXT NOT NULL DEFAULT 'pin'"
+    /**
+     * 103 -> 104 : le symbole des points d'interet, pastille ou marqueur (cf. PoiSymbol). La pastille pour
+     * tous, comme a l'installation : c'est le dessin par defaut (Luc, 2026-12-21), et personne ne l'avait
+     * encore choisi.
+     */
+    const val ADD_POI_SYMBOL = "ALTER TABLE settings ADD COLUMN poiSymbol TEXT NOT NULL DEFAULT 'disc'"
 
     /** Gabarit du Plan IGN, fige au moment de la migration 93->94. */
     private const val PLAN_IGN_URL = "https://data.geopf.fr/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" +

@@ -228,9 +228,9 @@ data class SettingsEntity(
     val cursorInfos: String = "dist,ele,slope",     // infos du point courant
     val statusBarTransparent: Boolean = false,      // barre de statut transparente (carte dessous)
     val markerSize: Int = 36,                       // taille des marqueurs sur la carte (dp)
-    // Le dessin des points d'interet sur la carte (cf. PoiSymbol) : "pin", la goutte des marqueurs de trace
-    // (le defaut), ou "disc", une pastille ronde centree sur le lieu (Luc, 2026-12-21).
-    val poiSymbol: String = "pin",
+    // Le dessin des points d'interet sur la carte (cf. PoiSymbol) : "disc", une pastille ronde centree sur
+    // le lieu (le defaut, Luc, 2026-12-21), ou "pin", la goutte des marqueurs de trace.
+    val poiSymbol: String = "disc",
     val importDir: String = "",                     // dossier de départ pour l'import de fichiers (tree uri)
     val lastLat: Double = 46.6,                     // dernière caméra (défaut : centre France)
     val lastLon: Double = 2.4,

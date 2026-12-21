@@ -10,10 +10,10 @@ class PoiSymbolTest {
         assertEquals(PoiSymbol.DISC, PoiSymbol.of("disc"))
     }
 
-    /** Une valeur inconnue (base venue d'une version future, ou abimee) retombe sur le marqueur. */
-    @Test fun `une valeur inconnue retombe sur le marqueur`() {
-        assertEquals(PoiSymbol.PIN, PoiSymbol.of(""))
-        assertEquals(PoiSymbol.PIN, PoiSymbol.of("square"))
+    /** Une valeur inconnue (base venue d'une version future, ou abimee) retombe sur la pastille, le defaut. */
+    @Test fun `une valeur inconnue retombe sur la pastille`() {
+        assertEquals(PoiSymbol.DISC, PoiSymbol.of(""))
+        assertEquals(PoiSymbol.DISC, PoiSymbol.of("square"))
     }
 
     @Test fun `les cles sont distinctes et la pastille tient dans l image`() {

@@ -1803,14 +1803,14 @@ class MigrationsTest {
         db.close()
     }
 
-    /** Le symbole des points d'interet arrive en marqueur, le dessin d'avant, et la base le garde. */
-    @Test fun `103 vers 104 ajoute le symbole des points d interet en marqueur`() {
+    /** Le symbole des points d'interet arrive en pastille, le defaut, comme a l'installation. */
+    @Test fun `103 vers 104 ajoute le symbole des points d interet en pastille`() {
         val db = freshDb("m103104")
         db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, markerSize INTEGER NOT NULL)")
         db.execSQL("INSERT INTO settings VALUES (1, 42)")
         db.execSQL(MigrationSql.ADD_POI_SYMBOL)
-        assertEquals("pin:42", scalar(db, "SELECT poiSymbol || ':' || markerSize FROM settings") { it.getString(0) })
-        assertEquals("pin", SettingsEntity().poiSymbol)
+        assertEquals("disc:42", scalar(db, "SELECT poiSymbol || ':' || markerSize FROM settings") { it.getString(0) })
+        assertEquals("disc", SettingsEntity().poiSymbol)
         db.close()
     }
 }

@@ -58,7 +58,7 @@ fun PoiEffects(
     idleTick: Int,
     markerPx: Float,
     /** Le dessin des marqueurs : goutte ou pastille (cf. SettingsEntity.poiSymbol). */
-    symbol: PoiSymbol = PoiSymbol.PIN,
+    symbol: PoiSymbol = PoiSymbol.DISC,
     styleTick: Int,
     /** La camera a-t-elle atteint sa place de depart (cf. rememberCameraPlacement). Tant que non, le seul
      *  arret de camera a lire est celui du cadrage PROVISOIRE ou la MapView vient de naitre. */
