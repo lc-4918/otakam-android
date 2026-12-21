@@ -1,11 +1,14 @@
 package com.otakam.app.ui.planner
 
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -214,14 +217,28 @@ fun PlannerEffects(
     LaunchedEffect(state.frameRequest) {
         if (state.frameRequest > 0 && state.done != null) framePending = true
     }
+    /*
+     * Le resultat arrive, et le panneau grandit APRES le cadrage : le bloc des totaux (distance, duree,
+     * Profil, Details) s'y ajoute, et la feuille ne donne sa nouvelle hauteur qu'une fois posee, bien apres
+     * les 120 ms. La fin du trajet restait alors sous le panneau (retour de Luc du 21/12/2026). Une hauteur
+     * qui change peu apres un cadrage le refait donc une fois (cf. RouteFraming.followsBand).
+     */
+    var framedAtMs by remember { mutableLongStateOf(Long.MIN_VALUE) }
+    var framedBandPx by remember { mutableIntStateOf(0) }
     LaunchedEffect(framePending, state.frameRequest, bandHeightPx, state.route) {
-        if (!framePending) return@LaunchedEffect
+        val follow = !framePending && RouteFraming.followsBand(
+            SystemClock.uptimeMillis(), framedAtMs, framedBandPx, bandHeightPx,
+        )
+        if (!framePending && !follow) return@LaunchedEffect
         val s = state.done?.track?.samples ?: return@LaunchedEffect
         delay(RouteFraming.settleDelayMs(state.expanded, bandHeightPx))
         controller.fitTo(
             s.minOf { it.lon }, s.minOf { it.lat }, s.maxOf { it.lon }, s.maxOf { it.lat },
             topPaddingPx = topPaddingPx, bottomPaddingPx = bandHeightPx,
         )
+        // Le recadrage de suivi ne rouvre pas la fenetre : il n'a lieu qu'une fois par cadrage.
+        framedAtMs = if (framePending) SystemClock.uptimeMillis() else Long.MIN_VALUE
+        framedBandPx = bandHeightPx
         routeFramed = true
         framePending = false
     }
@@ -323,4 +340,16 @@ internal object RouteFraming {
      */
     fun settleDelayMs(bandExpanded: Boolean, bandHeightPx: Int): Long =
         if (bandExpanded && bandHeightPx == 0) UnmeasuredMs else SettledMs
+
+    /** Le temps, apres un cadrage, pendant lequel le panneau qui change de hauteur le fait refaire. */
+    const val FollowWindowMs = 1_500L
+
+    /**
+     * La bande a-t-elle change de hauteur ([bandHeightPx], cadree avec [framedBandPx]) assez peu de temps
+     * apres le cadrage ([framedAtMs], a [nowMs]) pour qu'il faille le refaire ? C'est le panneau qui se pose a
+     * sa taille avec les totaux du parcours, et non un geste plus tard sur la feuille.
+     */
+    fun followsBand(nowMs: Long, framedAtMs: Long, framedBandPx: Int, bandHeightPx: Int): Boolean =
+        framedAtMs != Long.MIN_VALUE && bandHeightPx > 0 && bandHeightPx != framedBandPx &&
+            nowMs - framedAtMs in 0..FollowWindowMs
 }

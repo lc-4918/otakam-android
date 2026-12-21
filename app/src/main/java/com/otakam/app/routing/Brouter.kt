@@ -136,7 +136,7 @@ object Brouter {
             profileUrl(base), text.toByteArray(), "text/plain", DEPOSIT_TIMEOUT_MS, DEPOSIT_TIMEOUT_MS)
         val id = resp.body?.let {
             runCatching { json.decodeFromString<Deposit>(it.toString(Charsets.UTF_8)).profileId }.getOrNull()
-        } ?: return Deposited(null, transportFailed = resp.status == 0)
+        } ?: return Deposited(null, transportFailed = !RouteOutcome.isRefusal(resp.status))
         ids[text] = id
         return Deposited(id, transportFailed = false)
     }
@@ -196,7 +196,8 @@ object Brouter {
      * Ce qu'une tentative rend, et **pourquoi elle a echoue** quand elle echoue.
      *
      * [transportFailed] : la requete n'a pas abouti du tout - delai depasse, liaison coupee, pas de reseau
-     * (cf. `TileHttp.Response.status`, nul dans ce cas). A distinguer d'un service qui repond qu'il n'y a
+     * (cf. `TileHttp.Response.status`, nul dans ce cas) -, ou elle a abouti a autre chose qu'un refus du
+     * moteur : panne du service ou d'un relais, portail Wi-Fi (cf. RouteOutcome.isRefusal). A distinguer d'un service qui repond qu'il n'y a
      * pas d'itineraire : les deux donnent un [result] nul, et un seul des deux merite qu'on redemande.
      */
     private class Attempt(val result: RouteResult?, val transportFailed: Boolean)
@@ -205,7 +206,8 @@ object Brouter {
         base: String, points: List<Pair<Double, Double>>, id: String, timeoutMs: Int,
     ): Attempt {
         val resp = TileHttp.fetch(routeUrl(base, points, id), timeoutMs, timeoutMs)
-        return Attempt(resp.body?.let { parse(it.toString(Charsets.UTF_8)) }, resp.status == 0)
+        // Sans parcours, seul un refus du moteur (cf. RouteOutcome.isRefusal) dit quelque chose du trajet.
+        return Attempt(resp.body?.let { parse(it.toString(Charsets.UTF_8)) }, !RouteOutcome.isRefusal(resp.status))
     }
 
     @Serializable internal data class Deposit(@SerialName("profileid") val profileId: String? = null)

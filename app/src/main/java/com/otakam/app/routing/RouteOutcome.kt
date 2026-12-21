@@ -27,4 +27,31 @@ sealed interface RouteOutcome {
     /** Le parcours quand il y en a un, pour les appelants qu'une panne et un refus n'interessent pas
      *  separement - une mesure de distance affiche la meme chose dans les deux cas. */
     val routeOrNull: RouteResult? get() = (this as? Done)?.result
+
+    companion object {
+        /**
+         * Le statut HTTP d'une requete sans parcours est-il un vrai REFUS du moteur ?
+         *
+         * BRouter et Valhalla disent "pas de chemin entre ces etapes" par un 400, avec la raison. Tout le
+         * reste ne dit rien du trajet : 0 (rien n'a abouti), 408 et 429 (delai, trop de demandes), 5xx (le
+         * service ou un relais en panne, un 504 de passerelle sur un reseau faible), une page de portail
+         * Wi-Fi renvoyee en 200. Ces cas se disaient "Aucun itineraire" la ou la faute etait au reseau
+         * (retour de Luc du 21/12/2026, en zone de mauvaise couverture).
+         */
+        fun isRefusal(status: Int): Boolean = status in 400..499 && status != 408 && status != 429
+
+        /**
+         * Ce qui se dit au bout du compte, une fois connus la reponse en ligne [online], l'acces a Internet
+         * du telephone [internet] et ce qu'a repondu le calcul sur le telephone [localAnsweredNoRoute] (vrai :
+         * il avait toutes ses donnees et n'a pas trouve de chemin).
+         *
+         * Sans acces a Internet valide, un refus en ligne n'est pas cru : la reponse a pu venir d'un relais
+         * ou d'un portail, et le message doit parler du reseau. Mais le telephone qui a repondu avec toutes
+         * ses donnees l'emporte sur le reseau absent : attendre un signal n'y changerait rien.
+         */
+        fun settle(online: RouteOutcome, internet: Boolean, localAnsweredNoRoute: Boolean): RouteOutcome {
+            val classified = if (online is NoRoute && !internet) Unreachable else online
+            return if (classified is Unreachable && localAnsweredNoRoute) NoRoute else classified
+        }
+    }
 }

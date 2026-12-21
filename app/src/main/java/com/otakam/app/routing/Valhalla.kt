@@ -258,13 +258,13 @@ object Valhalla {
         val cible = url(base, points, profile, prefs)
         val premier = TileHttp.fetch(cible, delai, delai)
         premier.body?.let { parse(it.toString(Charsets.UTF_8)) }?.let { return@withContext RouteOutcome.Done(it) }
-        // Le service a REPONDU - meme par une erreur, meme par un corps qu'on ne sait pas lire : c'est un
-        // vrai non, et le redemander rendrait le meme.
-        if (premier.status != 0) return@withContext RouteOutcome.NoRoute
+        // Le moteur a REFUSE le trajet : c'est un vrai non, et le redemander rendrait le meme. Une panne du
+        // service, d'un relais, ou un corps illisible ne disent rien du trajet (cf. RouteOutcome.isRefusal).
+        if (RouteOutcome.isRefusal(premier.status)) return@withContext RouteOutcome.NoRoute
         val second = TileHttp.fetch(cible, delai, delai)
         second.body?.let { parse(it.toString(Charsets.UTF_8)) }?.let { return@withContext RouteOutcome.Done(it) }
         // Rien n'a repondu, deux fois : c'est le reseau, et l'ecran doit le dire comme tel (cf. RouteOutcome).
-        if (second.status == 0) RouteOutcome.Unreachable else RouteOutcome.NoRoute
+        if (RouteOutcome.isRefusal(second.status)) RouteOutcome.NoRoute else RouteOutcome.Unreachable
     }
 
     @Serializable internal data class Response(val trip: Trip? = null)

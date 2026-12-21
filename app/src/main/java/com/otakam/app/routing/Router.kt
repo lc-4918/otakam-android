@@ -6,6 +6,7 @@ import com.otakam.app.OtakamApp
 import com.otakam.app.domain.model.RouteEngine
 import com.otakam.app.domain.model.RoutingPrefs
 import com.otakam.app.domain.model.RoutingProfile
+import com.otakam.app.geocode.NetworkStatus
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -90,8 +91,11 @@ object Router {
          * rien. S'il lui manquait un carre, en revanche, il n'a rien dit du trajet, et le reseau reste la
          * seule cause.
          */
-        if (enLigne is RouteOutcome.Unreachable && local != null && !local.missingData) return RouteOutcome.NoRoute
-        return enLigne
+        return RouteOutcome.settle(
+            enLigne,
+            internet = enLigne !is RouteOutcome.NoRoute || NetworkStatus.hasInternet(ctx),
+            localAnsweredNoRoute = local != null && !local.missingData,
+        )
     }
 
     /** Le calcul hors ligne est ouvert au compte premium seulement (cf. PremiumStatus). */
