@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -148,7 +151,7 @@ internal fun LazyListScope.mapTab(
         }
         bloc {
             Spacer(Modifier.height(MapCardGap))
-            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm)) }
+            PremiumZone { MapButtonCards(premiumMapButtonRows(cur, vm) + listOf { DiscoverPremiumRow() }) }
         }
         publier()
         return
@@ -164,7 +167,10 @@ internal fun LazyListScope.mapTab(
             // En essai, la zone reste : elle rappelle ce qui se refermera a la fin de l'essai.
             SettingsCard { MapButtonRowsInOneCard(freeMapButtonRows(cur, vm, revealRoutingZones)) }
             Spacer(Modifier.height(MapCardGap))
-            PremiumZone { SettingsCard { MapButtonRowsInOneCard(premiumMapButtonRows(cur, vm)) } }
+            PremiumZone {
+                SettingsCard { MapButtonRowsInOneCard(premiumMapButtonRows(cur, vm)) }
+                SettingsCard { DiscoverPremiumRow() }
+            }
         }
     }
 
@@ -273,6 +279,26 @@ internal val MapCardGap = 12.dp
 @Composable private fun MapButtonCards(rows: List<@Composable ColumnScopeMarker.() -> Unit>) {
     Column(verticalArrangement = Arrangement.spacedBy(MapCardGap)) {
         rows.forEach { row -> SettingsCard { row() } }
+    }
+}
+
+/**
+ * "Decouvrir Otakam Premium", en bas de la zone doree : la meme presentation que la popup d'offre, tout
+ * replie (cf. PremiumGate.browse). Un seul contenu pour les deux (Luc, 2026-12-21).
+ */
+@Composable private fun ColumnScopeMarker.DiscoverPremiumRow() {
+    val gate = LocalPremiumGate.current
+    val primary = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { gate.browse() }
+            .padding(horizontal = 16.dp).testTag("premium_discover"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(20.dp), tint = primary)
+        Text(stringResource(R.string.premium_showcase_discover), Modifier.weight(1f),
+            color = primary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(22.dp), tint = primary)
     }
 }
 

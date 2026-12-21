@@ -5,12 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -38,8 +39,6 @@ import com.otakam.app.OtakamApp
 import com.otakam.app.R
 import com.otakam.app.account.AccountState
 import com.otakam.app.account.TrialOutcome
-import com.otakam.app.map.offline.OfflineQuota
-import com.otakam.app.map.offline.TileMath
 import com.otakam.app.premium.PremiumStatus
 import com.otakam.app.ui.account.SignInDialog
 import com.otakam.app.ui.account.rememberAccountSession
@@ -113,9 +112,23 @@ class PremiumGate(private val currentStatus: () -> PremiumStatus) {
         }
     }
 
+    /**
+     * La presentation seule, sans fonction demandee : "Decouvrir Otakam Premium" des reglages. Elle ouvre la
+     * meme popup, tout replie, sans offre d'essai.
+     */
+    var browsing by mutableStateOf(false)
+        private set
+
+    fun browse() {
+        pendingAction = null
+        offered = null
+        browsing = true
+    }
+
     fun dismiss() {
         offered = null
         pendingAction = null
+        browsing = false
     }
 }
 
@@ -170,14 +183,15 @@ fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit) {
         }
     }
 
-    gate.offered?.let { feature ->
+    if (gate.offered != null || gate.browsing) {
+        val feature = gate.offered
         val status = gate.status
-        val offersTrial = feature.trial && session != null && !status.trialActive &&
+        val offersTrial = feature != null && feature.trial && session != null && !status.trialActive &&
             (!status.signedIn || status.trialAvailable)
         PremiumOfferDialog(
             feature = feature,
             offersTrial = offersTrial,
-            trialEnded = feature.trial && status.trialEnded,
+            trialEnded = feature != null && feature.trial && status.trialEnded,
             trialStarting = trialStarting,
             trialProblem = trialProblem,
             onStartTrial = {
@@ -208,9 +222,13 @@ fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit) {
     }
 }
 
+/**
+ * La popup d'Otakam Premium : la phrase de la fonction demandee, puis l'accordeon des fonctions (cf.
+ * PremiumShowcase), qui defile. [feature] nulle : ouverte par "Decouvrir Otakam Premium", sans phrase.
+ */
 @Composable
 private fun PremiumOfferDialog(
-    feature: PremiumFeature,
+    feature: PremiumFeature?,
     offersTrial: Boolean,
     trialEnded: Boolean,
     trialStarting: Boolean,
@@ -219,15 +237,6 @@ private fun PremiumOfferDialog(
     onOpenAccount: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val trialFeatures = PremiumFeature.entries.filter { it.trial }.map { stringResource(it.label) }
-    val included = if (offersTrial) {
-        trialFeatures
-    } else {
-        listOf(stringResource(R.string.premium_feature_offline_routing)) + trialFeatures + listOf(
-            stringResource(R.string.premium_feature_offline_maps, TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES)),
-            stringResource(R.string.premium_feature_sync),
-        )
-    }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("premium_offer"),
@@ -243,9 +252,13 @@ private fun PremiumOfferDialog(
             Text(brandedText(stringResource(if (offersTrial) R.string.premium_trial_title else R.string.premium_offer_title)))
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.premium_offer_feature, stringResource(feature.label)),
+            // Tout defile, accordeon compris : une fonction depliee depasse vite la hauteur de l'ecran.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (feature != null) Text(
+                    stringResource(
+                        if (offersTrial) R.string.premium_offer_trial_lead else R.string.premium_offer_feature,
+                        stringResource(feature.label),
+                    ),
                     style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
                     modifier = Modifier.testTag("premium_offer_feature"),
                 )
@@ -255,16 +268,7 @@ private fun PremiumOfferDialog(
                         modifier = Modifier.testTag("premium_trial_ended"),
                     )
                 }
-                Text(
-                    stringResource(if (offersTrial) R.string.premium_trial_includes else R.string.premium_offer_includes),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                included.forEach { line ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text(line, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                PremiumShowcase(feature, offersTrial, Modifier.padding(top = 4.dp))
                 if (offersTrial) {
                     Text(stringResource(R.string.premium_trial_terms), style = MaterialTheme.typography.bodySmall)
                 }

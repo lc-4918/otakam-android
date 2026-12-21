@@ -128,6 +128,17 @@ class SettingsRedesignUiTest {
     }
 
     /** En essai, les fonctions qui s'essaient s'ouvrent ; l'itineraire hors ligne reste au premium, sans essai. */
+    /** "Decouvrir Otakam Premium", en bas de la zone doree, ouvre la presentation des fonctions, sans offre d'essai. */
+    @Test fun `hors premium, Decouvrir Otakam Premium ouvre la presentation`() {
+        open(premium = false) { it }
+        val discover = app.getString(R.string.premium_showcase_discover)
+        scrollTo(discover)
+        compose.onNodeWithText(discover).performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodesWithTag("premium_showcase_PUBLISH", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodesWithTag("premium_offer_trial").fetchSemanticsNodes().isEmpty())
+    }
+
     @Test fun `en essai, la retouche s'allume`() {
         app.setTrialActive()
         runBlocking {
