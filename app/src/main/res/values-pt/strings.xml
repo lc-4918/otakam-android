@@ -471,6 +471,9 @@
     <string name="settings_label_updates">Atualizações</string>
     <string name="settings_label_map_button_size">Tamanho dos botões</string>
     <string name="settings_label_marker_size">Tamanho dos marcadores</string>
+    <string name="settings_label_poi_symbol">Símbolo</string>
+    <string name="poi_symbol_pin">Marcador</string>
+    <string name="poi_symbol_disc">Pastilha</string>
     <string name="settings_label_bubble_position">Posição</string>
     <string name="settings_label_side_title">Título do menu lateral</string>
     <string name="settings_sw_planner_step_numbers">Números das etapas na lista</string>

@@ -471,6 +471,9 @@
     <string name="settings_label_updates">Eguneraketak</string>
     <string name="settings_label_map_button_size">Botoien tamaina</string>
     <string name="settings_label_marker_size">Markatzaileen tamaina</string>
+    <string name="settings_label_poi_symbol">Ikurra</string>
+    <string name="poi_symbol_pin">Markatzailea</string>
+    <string name="poi_symbol_disc">Biribila</string>
     <string name="settings_label_bubble_position">Kokapena</string>
     <string name="settings_label_side_title">Alboko menuaren izenburua</string>
     <string name="settings_sw_planner_step_numbers">Urratsen zenbakiak zerrendan</string>

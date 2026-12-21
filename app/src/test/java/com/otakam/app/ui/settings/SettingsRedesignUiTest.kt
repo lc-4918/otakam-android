@@ -285,13 +285,31 @@ class SettingsRedesignUiTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("poi_corridor_bubble").fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** Points d'interet : la taille des marqueurs se regle dans une bulle, comme les autres valeurs. */
-    @Test fun `la taille des marqueurs se regle dans une bulle`() {
+    /**
+     * Points d'interet : la ligne "Symbole" porte la taille des marqueurs au bout, reglee dans une bulle,
+     * comme celle du GPS. L'ancienne ligne "Taille des marqueurs" n'existe plus.
+     */
+    @Test fun `la ligne Symbole des points d interet regle la taille dans une bulle`() {
         open(premium = true) { it }
-        scrollTo(app.getString(R.string.settings_label_marker_size))
+        scrollTo(app.getString(R.string.poi_symbol_pin))
+        compose.onAllNodesWithText(app.getString(R.string.settings_label_marker_size)).assertCountEquals(0)
         compose.onAllNodesWithTag("marker_size_bubble").assertCountEquals(0)
         compose.onNodeWithTag("marker_size_value").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("marker_size_bubble").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Le symbole des points d'interet se choisit dans un menu, marqueur ou pastille, et s'enregistre. */
+    @Test fun `le symbole des points d interet passe en pastille`() {
+        open(premium = true) { it }
+        assertTrue(settings().poiSymbol == "pin")
+        scrollTo(app.getString(R.string.poi_symbol_pin))
+        compose.onNodeWithTag("poi_symbol_value").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("poi_symbol_disc").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("poi_symbol_disc").performClick()
+        compose.waitUntil(5_000) { settings().poiSymbol == "disc" }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(app.getString(R.string.poi_symbol_disc)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /**

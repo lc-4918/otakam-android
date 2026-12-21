@@ -57,6 +57,8 @@ fun PoiEffects(
     corridorM: Int,
     idleTick: Int,
     markerPx: Float,
+    /** Le dessin des marqueurs : goutte ou pastille (cf. SettingsEntity.poiSymbol). */
+    symbol: PoiSymbol = PoiSymbol.PIN,
     styleTick: Int,
     /** La camera a-t-elle atteint sa place de depart (cf. rememberCameraPlacement). Tant que non, le seul
      *  arret de camera a lire est celui du cadrage PROVISOIRE ou la MapView vient de naitre. */
@@ -131,7 +133,7 @@ fun PoiEffects(
      * Suivent aussi le RECHARGEMENT DU STYLE : changer de fond de carte reconstruit le style, qui emporte
      * avec lui les couches posees dessus.
      */
-    LaunchedEffect(state.pois, state.showingMarkers, filters, corridorTracks, corridorM, markerPx, styleTick) {
+    LaunchedEffect(state.pois, state.showingMarkers, filters, corridorTracks, corridorM, markerPx, symbol, styleTick) {
         val montres = if (!state.showingMarkers) emptyList() else {
             withContext(Dispatchers.Default) {
                 val retenus = state.pois.filter { filters.isShown(it.category) }
@@ -143,6 +145,7 @@ fun PoiEffects(
                 PoiMarker(it.uuid, it.lon, it.lat, poiGroupColor(it.category.group), poiIcon(it.category))
             },
             markerPx,
+            symbol,
         )
     }
     // Une categorie decochee emporte l'infobulle ouverte sur l'un de ses lieux, en meme temps que son

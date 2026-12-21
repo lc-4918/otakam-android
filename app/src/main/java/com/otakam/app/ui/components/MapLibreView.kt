@@ -3,6 +3,7 @@ package com.otakam.app.ui.components
 import com.otakam.app.map.VectorStyleStore
 import com.otakam.app.map.BasemapLayers
 import com.otakam.app.poi.Poi
+import com.otakam.app.ui.poi.PoiSymbol
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -974,6 +975,8 @@ class MapController {
     fun setSelectedMarker(
         lon: Double?, lat: Double?, belowKey: String?, colorHex: String?, heightPx: Float,
         iconRes: Int? = null,
+        /** Le dessin d'un point d'interet ([iconRes] non nul) : la pastille se centre sur le lieu. */
+        poiSymbol: PoiSymbol = PoiSymbol.PIN,
     ) {
         val s = style ?: return
         if (lon == null || lat == null) {
@@ -990,10 +993,14 @@ class MapController {
         // posee au sommet doit etre celle du marqueur qu'on vient de toucher, sans quoi il changerait de
         // dessin en s'ouvrant.
         val color = colorHex ?: "#1F6FB2"
-        val image = "sel_${color.removePrefix("#")}_${iconRes ?: 0}_${frame.pinSize}"
+        val disc = iconRes != null && poiSymbol == PoiSymbol.DISC
+        val image = "sel_${color.removePrefix("#")}_${iconRes ?: 0}_${frame.pinSize}${if (disc) "_disc" else ""}"
         if (selectedImages.add(image)) {
-            val pin = if (iconRes != null) poiBubbleBitmap(appContext, color.toColorInt(), iconRes, frame.pinSize)
-            else pinBitmap(appContext, color.toColorInt(), frame.pinSize)
+            val pin = when {
+                iconRes == null -> pinBitmap(appContext, color.toColorInt(), frame.pinSize)
+                disc -> poiDiscBitmap(appContext, color.toColorInt(), iconRes, frame.pinSize)
+                else -> poiBubbleBitmap(appContext, color.toColorInt(), iconRes, frame.pinSize)
+            }
             s.addImage(image, selectedMarkerBitmap(pin, frame, density))
             pin.recycle()
         }
@@ -1013,10 +1020,12 @@ class MapController {
             PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
             .withFilter(pointGeometryFilter)
         // L'image est ancree par son bas, marge comprise : le decalage ramene la pointe du pin sur le point.
-        // Il est mis a l'echelle avec le symbole, la pointe y reste donc pendant tout l'agrandissement.
+        // Il est mis a l'echelle avec le symbole, la pointe y reste donc pendant tout l'agrandissement. Une
+        // pastille, dont l'image a la meme marge de chaque cote, se centre simplement sur le point.
         layer.setProperties(
             PropertyFactory.iconImage(image),
-            PropertyFactory.iconOffset(arrayOf(0f, frame.anchorOffset)),
+            PropertyFactory.iconAnchor(if (disc) "center" else "bottom"),
+            PropertyFactory.iconOffset(arrayOf(0f, if (disc) 0f else frame.anchorOffset)),
             PropertyFactory.iconSize(if (newSelection) SelectedMarkerStyle.START_ICON_SIZE else 1f),
         )
         if (existing == null) {
@@ -1051,7 +1060,7 @@ class MapController {
      * grammaire de marqueur, et un point d'interet se distingue par sa couleur, non par une forme etrangere
      * au reste de l'application.
      */
-    suspend fun setPoiMarkers(markers: List<PoiMarker>, heightPx: Float) {
+    suspend fun setPoiMarkers(markers: List<PoiMarker>, heightPx: Float, symbol: PoiSymbol = PoiSymbol.PIN) {
         if (style == null) return
         if (markers.isEmpty()) {
             val s = style ?: return
@@ -1061,7 +1070,7 @@ class MapController {
         }
         // Les images d'abord, sur le fil de la carte : il n'y en a qu'une par couleur et par pictogramme.
         val icones = markers.mapTo(HashSet()) { it.colorHex to it.iconRes }.associateWith { (c, r) ->
-            ensurePoiBubble(style ?: return, appContext, c, r, heightPx)
+            ensurePoiBubble(style ?: return, appContext, c, r, heightPx, symbol)
         }
         // Le texte, a cote : une ville dense en porte des milliers - quatre mille restaurants sur une seule
         // cellule de Madrid -, et l'assembler sur le fil de l'interface figeait la carte le temps de le faire.
@@ -1076,7 +1085,7 @@ class MapController {
         // Le style a pu changer pendant l'assemblage - un fond de carte recharge : on repart du courant, et
         // ses images sont a reposer.
         val s = style ?: return
-        icones.keys.forEach { (c, r) -> ensurePoiBubble(s, appContext, c, r, heightPx) }
+        icones.keys.forEach { (c, r) -> ensurePoiBubble(s, appContext, c, r, heightPx, symbol) }
         val existing = s.getSourceAs<GeoJsonSource>(POI_SRC)
         if (existing == null) s.addSource(GeoJsonSource(POI_SRC, geojson)) else existing.setGeoJson(geojson)
         if (s.getLayer(POI_LAYER) == null) {
@@ -1093,6 +1102,9 @@ class MapController {
             val lowest = lowestHeadOverlay(s)
             if (lowest != null) s.addLayerBelow(layer, lowest) else s.addLayer(layer)
         }
+        // La pointe du pin se pose sur le lieu, le centre de la pastille aussi : l'ancre suit le reglage.
+        (s.getLayer(POI_LAYER) as? SymbolLayer)
+            ?.setProperties(PropertyFactory.iconAnchor(if (symbol == PoiSymbol.DISC) "center" else "bottom"))
     }
 
     /**
@@ -1139,11 +1151,45 @@ class MapController {
      * Le pictogramme occupe 44 % de la hauteur et se pose au centre de la TETE de la goutte, aux 38 % du
      * haut - pas au milieu de l'image, ou il tomberait sur la pointe.
      */
-    private fun ensurePoiBubble(s: Style, context: Context?, colorHex: String, iconRes: Int, heightPx: Float): String {
+    private fun ensurePoiBubble(
+        s: Style, context: Context?, colorHex: String, iconRes: Int, heightPx: Float, symbol: PoiSymbol,
+    ): String {
         val h = heightPx.toInt().coerceIn(24, 256)
-        val name = "poi_${colorHex.removePrefix("#")}_${iconRes}_$h"
-        if (poiImages.add(name)) s.addImage(name, poiBubbleBitmap(context, colorHex.toColorInt(), iconRes, h))
+        val name = "poi_${colorHex.removePrefix("#")}_${iconRes}_${h}_${symbol.key}"
+        if (poiImages.add(name)) {
+            s.addImage(name, if (symbol == PoiSymbol.DISC) poiDiscBitmap(context, colorHex.toColorInt(), iconRes, h)
+                else poiBubbleBitmap(context, colorHex.toColorInt(), iconRes, h))
+        }
         return name
+    }
+
+    /**
+     * Pastille d'un point d'interet (cf. [PoiSymbol.DISC]) : un disque plein a la couleur du groupe, borde
+     * d'un fin trait blanc qui le detache d'un fond sombre (photo aerienne), le pictogramme en blanc au
+     * centre. L'image est carree, de [h] pixels comme celle du pin, et le disque y est centre, a
+     * [PoiSymbol.DISC_SCALE] de [h] : la couche l'ancre par son centre.
+     */
+    private fun poiDiscBitmap(context: Context?, colorInt: Int, iconRes: Int, h: Int): Bitmap {
+        val bmp = createBitmap(h, h)
+        val c = AndroidCanvas(bmp)
+        val density = context?.resources?.displayMetrics?.density ?: 1f
+        val radius = h * PoiSymbol.DISC_SCALE / 2f
+        val border = 1.5f * density
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        paint.color = android.graphics.Color.WHITE
+        c.drawCircle(h / 2f, h / 2f, radius, paint)
+        paint.color = colorInt
+        c.drawCircle(h / 2f, h / 2f, radius - border, paint)
+        if (context != null) {
+            val g = (2 * radius * PoiSymbol.DISC_ICON_SCALE).toInt()
+            val left = (h - g) / 2
+            ContextCompat.getDrawable(context, iconRes)?.mutate()?.apply {
+                setBounds(left, left, left + g, left + g)
+                setTint(android.graphics.Color.WHITE)
+                draw(c)
+            }
+        }
+        return bmp
     }
 
     private fun poiBubbleBitmap(context: Context?, colorInt: Int, iconRes: Int, h: Int): Bitmap {

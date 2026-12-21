@@ -144,6 +144,7 @@ import com.otakam.app.ui.planner.stepBadgeLabels
 import com.otakam.app.ui.poi.PhotoEffects
 import com.otakam.app.ui.poi.PoiEffects
 import com.otakam.app.ui.poi.PoiStatusBanner
+import com.otakam.app.ui.poi.PoiSymbol
 import com.otakam.app.ui.poi.poiGroupColor
 import com.otakam.app.ui.poi.poiIcon
 import kotlinx.coroutines.delay
@@ -939,6 +940,7 @@ fun MainScreen(
         corridorM = settings.poiTrackCorridorM,
         idleTick = idleTick,
         markerPx = markerPx,
+        symbol = PoiSymbol.of(settings.poiSymbol),
         styleTick = styleTick,
         positioned = positioned,
     )
@@ -1023,7 +1025,7 @@ fun MainScreen(
     // chevauchent, agrandie, bordée de blanc et ombrée (cf. SelectedMarkerStyle). Position connue dès le
     // tap ; retiré à la désélection. Suit seul la carte.
     val markerLayerId by vm.markerLayerId.collectAsState()
-    LaunchedEffect(selectedMarkerPos, markerLayerId, markerPx, renderLayers, poi.selected) {
+    LaunchedEffect(selectedMarkerPos, markerLayerId, markerPx, renderLayers, poi.selected, settings.poiSymbol) {
         // Un point d'interet ouvert prend la main : les deux infobulles ne peuvent pas etre ouvertes en
         // meme temps, et les deux se disputeraient les memes calques d'ombre et de pin de tete.
         val p = poi.selected
@@ -1035,6 +1037,7 @@ fun MainScreen(
         if (p != null) {
             controller.setSelectedMarker(
                 p.lon, p.lat, null, poiGroupColor(p.category.group), markerPx, poiIcon(p.category),
+                PoiSymbol.of(settings.poiSymbol),
             )
             return@LaunchedEffect
         }

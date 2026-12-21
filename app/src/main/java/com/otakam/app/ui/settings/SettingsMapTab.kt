@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import com.otakam.app.R
+import com.otakam.app.ui.poi.PoiSymbol
 import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.premium.PremiumFeature
 import com.otakam.app.ui.premium.PremiumGate
@@ -220,10 +221,7 @@ internal fun LazyListScope.mapTab(
     bloc(R.string.settings_group_pois) {
         SectionTitle(stringResource(R.string.settings_group_pois))
         SettingsCard {
-            // Comme les autres valeurs de l'ecran : un appui sur la valeur ouvre son curseur dans une bulle.
-            FontSizeLine(stringResource(R.string.settings_label_marker_size), cur.markerSize, 16, 80, tag = "marker_size") {
-                vm.save(cur.copy(markerSize = it))
-            }
+            PoiSymbolLine(cur, vm)
             RowDivider()
             AccordionLine(stringResource(R.string.settings_section_bubbles)) {
                 // Les tailles et l'opacite se reglent chacune dans sa bulle, au bout de sa ligne. Les lignes disent
@@ -705,6 +703,50 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
         )
     }
 }
+
+/**
+ * La ligne "Symbole" des points d'interet, sur le modele de celle du GPS (cf. [GpsMarkerSettings]) : le
+ * dessin, marqueur ou pastille, choisi dans un menu, puis la taille au bout, reglee dans une bulle.
+ *
+ * Pas de couleur : chaque point d'interet prend celle de son groupe. La taille reste celle de tous les
+ * marqueurs de la carte (points d'interet, marqueurs de trace, lieu cherche), comme l'ancienne ligne
+ * "Taille des marqueurs" qu'elle remplace.
+ */
+@Composable private fun ColumnScopeMarker.PoiSymbolLine(cur: SettingsEntity, vm: SettingsViewModel) {
+    val symbol = PoiSymbol.of(cur.poiSymbol)
+    var pickSymbol by remember { mutableStateOf(false) }
+    SetRow(stringResource(R.string.settings_label_poi_symbol)) {
+        Box(Modifier.clip(MaterialTheme.shapes.small).clickable { pickSymbol = true }.testTag("poi_symbol_value")) {
+            PickValue(poiSymbolLabel(symbol), pickSymbol, { pickSymbol = false }) {
+                PoiSymbol.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(poiSymbolLabel(option)) },
+                        onClick = { pickSymbol = false; vm.save(cur.copy(poiSymbol = option.key)) },
+                        modifier = Modifier.testTag("poi_symbol_${option.key}"),
+                    )
+                }
+            }
+        }
+        BubbleValue(
+            label = stringResource(R.string.settings_label_marker_size), value = "${cur.markerSize} dp",
+            fraction = fractionOf(cur.markerSize, MinMarkerSizeDp, MaxMarkerSizeDp),
+            onFraction = { vm.save(cur.copy(markerSize = valueOf(it, MinMarkerSizeDp, MaxMarkerSizeDp))) },
+            tag = "marker_size", steps = unitSteps(MinMarkerSizeDp, MaxMarkerSizeDp),
+        )
+    }
+}
+
+/** Les bornes de la taille des marqueurs, en dp : celles de l'ancienne ligne "Taille des marqueurs". */
+private const val MinMarkerSizeDp = 16
+private const val MaxMarkerSizeDp = 80
+
+/** Libelle traduit d'un symbole de point d'interet. */
+@Composable private fun poiSymbolLabel(symbol: PoiSymbol): String = stringResource(
+    when (symbol) {
+        PoiSymbol.PIN -> R.string.poi_symbol_pin
+        PoiSymbol.DISC -> R.string.poi_symbol_disc
+    }
+)
 
 /** Libelle traduit d'un symbole de position. */
 @Composable private fun gpsMarkerLabel(m: GpsMarkerStyle): String = stringResource(
