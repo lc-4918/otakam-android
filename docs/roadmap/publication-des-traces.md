@@ -31,6 +31,12 @@ Etat : conception du 2026-12-21, sans code. Decisions de Luc marquees (Luc).
    droit de partager la trace. La fiche de la trace affiche la licence et l'auteur.
 7. Signalements (Luc) : **pas de masquage automatique**. Ils arrivent dans l'administration, la trace reste
    visible tant que Luc n'a rien decide.
+8. Chaine sur le VPS (Luc, 2026-12-21) : en production la chaine tourne aujourd'hui sur le PC
+   (`push-data.sh`, `publish-disabled.sh` sur le VPS). Luc choisit de l'installer sur le VPS pour que
+   l'integration de nuit se fasse seule. C'est une session d'infrastructure a part (place disque, donnees
+   des POI, image `otakam-ingest`, duree d'une chaine). D'ici la, l'integration de nuit est coupee
+   (`otakam.publications.nightly-integration=false`) et les traces restent dans les Nouveautes jusqu'a la
+   chaine suivante lancee depuis le PC.
 
 ## 3. Modele de donnees (proposition)
 
@@ -110,7 +116,34 @@ et qu'aucune publication ne tourne. A la reussite, les traces integrees quittent
    Luc ne dit pas autre chose.
 2. Afficher les traces de la Communaute dans l'application (consultation, suivi) : plus tard, apres le site.
 
-## 8. Decoupage en sessions
+## 8. Serveur realise (session 1, 2026-12-21)
+
+Depot otakam-web, paquet `com.otakam.web.publication`, migration V17 (`publication`, `publication_report`,
+`publication_ban`) :
+
+| route | acces | role |
+|---|---|---|
+| `POST /api/v1/publications` (et `/api/publications`) | premium | publier : `name`, `description`, `discipline` (HIKING, MOUNTAIN_BIKE, TREKKING_BIKE), `document` (GeoJSON de la synchro), `sourceNodeId`, `licenseAccepted` |
+| `PUT /api/v1/publications/{id}` | premium, auteur | mettre a jour (meme id, meme uid) |
+| `DELETE /api/v1/publications/{id}` | auteur | retirer |
+| `GET /api/v1/publications/mine` | connecte | Mes publications |
+| `GET /api/v1/publications/recent` | public | couche Nouveautes (GeoJSON, 150 points par trace) |
+| `GET /api/v1/publications/{id}` | public | page publique : la publication et son trace |
+| `POST /api/v1/publications/{id}/reports` | connecte | signaler (COPYRIGHT, PRIVACY, WRONG, OTHER), une fois |
+| `GET /api/admin/publications/reports` | admin | traces signalees |
+| `POST /api/admin/publications/{id}/hide`, `/restore`, `/dismiss` | admin | masquer, remettre, laisser |
+| `PUT` et `DELETE /api/admin/publications/authors/{ownerId}/ban` | admin | retirer ou rendre le droit de publier |
+
+Codes d'erreur : 402 `subscription_required`, 403 `publication_forbidden`, 400 `license_required`,
+`invalid_name`, `invalid_discipline`, `invalid_geometry`, `description_too_long`, 422 `too_short`, `too_long`,
+`outside_coverage`, 429 `daily_limit`, 409 `already_reported`, `withdrawn`, 404 `publication_not_found`.
+
+Detail : les temps de passage et les photos ne sont jamais publies. Le pays vient du depart (ou de
+l'arrivee), sur des contours Natural Earth grossiers avec 30 km de tolerance (CountryLocator). La
+discipline doit deja exister dans ce pays sous `data/` (pas de randonnee en Italie ni en Suisse pour
+l'instant). Le fichier porte `"source": "community"`, `auteur`, `licence`, `url` (page publique).
+
+## 9. Decoupage en sessions
 
 1. Site, serveur : tables, API de publication, ecriture dans `data/`, signalements, Nouveautes en direct,
    integration de nuit.
