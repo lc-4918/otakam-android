@@ -958,7 +958,7 @@
     <string name="profile_password_send_link">Envia l\'enllaç</string>
     <string name="profile_password_link_sent">S\'ha enviat l\'enllaç a %1$s. Obre\'l per triar la contrasenya.</string>
     <string name="profile_export">Baixa les meves dades</string>
-    <string name="profile_export_sub">Perfil, paràmetres i recorreguts (un fitxer GPX cadascun), en un arxiu ZIP. Un cop per hora.</string>
+    <string name="profile_export_info">Perfil, paràmetres i recorreguts (un fitxer GPX cadascun), en un arxiu ZIP.</string>
     <string name="profile_export_done">Arxiu desat.</string>
     <string name="profile_export_write_failed">No s\'ha pogut desar l\'arxiu en aquest lloc.</string>
     <string name="profile_error_invalid">El servidor ha rebutjat aquest valor.</string>

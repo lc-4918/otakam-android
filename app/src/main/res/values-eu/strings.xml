@@ -958,7 +958,7 @@
     <string name="profile_password_send_link">Bidali esteka</string>
     <string name="profile_password_link_sent">Esteka %1$s helbidera bidali da. Ireki ezazu pasahitza aukeratzeko.</string>
     <string name="profile_export">Deskargatu nire datuak</string>
-    <string name="profile_export_sub">Profila, ezarpenak eta ibilbideak (GPX fitxategi bana), ZIP artxibo batean. Orduko behin.</string>
+    <string name="profile_export_info">Profila, ezarpenak eta ibilbideak (GPX fitxategi bana), ZIP artxibo batean.</string>
     <string name="profile_export_done">Artxiboa gorde da.</string>
     <string name="profile_export_write_failed">Ezin izan da artxiboa leku horretan gorde.</string>
     <string name="profile_error_invalid">Zerbitzariak balio hori baztertu du.</string>

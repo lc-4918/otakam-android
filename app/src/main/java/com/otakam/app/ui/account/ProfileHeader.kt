@@ -3,6 +3,7 @@ package com.otakam.app.ui.account
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +15,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
@@ -55,11 +62,11 @@ private val PhotoTextShadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 
 /**
  * La tete de l'onglet Profil : la photo en bandeau sous les onglets, l'initiale et le pseudonyme dessus, et
  * la puce doree d'un compte premium, avec sa fin s'il en a une (maquette docs/test-profil.html, choix de Luc du
- * 2026-12-22). Le bandeau grandit avec la police du telephone plutot que de couper le texte.
+ * 2026-12-22). Toucher le pseudonyme le change : il n'a plus de ligne a lui dans l'onglet. Le bandeau grandit avec la police du telephone plutot que de couper le texte.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ProfileHeader(account: Account, premium: Boolean, premiumUntilMs: Long?) {
+internal fun ProfileHeader(account: Account, premium: Boolean, premiumUntilMs: Long?, onEditUsername: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     Box(Modifier.fillMaxWidth().heightIn(min = HeaderHeight).testTag("profile_header"), contentAlignment = Alignment.BottomStart) {
@@ -81,11 +88,21 @@ internal fun ProfileHeader(account: Account, premium: Boolean, premiumUntilMs: L
                 Text(accountInitial(account), color = scheme.onPrimary, style = typography.headlineMedium)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    account.username, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = typography.headlineSmall.copy(shadow = PhotoTextShadow),
-                    modifier = Modifier.testTag("profile_header_name"),
-                )
+                Row(
+                    Modifier.clip(RoundedCornerShape(8.dp))
+                        .clickable(onClickLabel = stringResource(R.string.profile_username_title), role = Role.Button,
+                            onClick = onEditUsername)
+                        .heightIn(min = 48.dp).testTag("profile_header_name"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        account.username, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = typography.headlineSmall.copy(shadow = PhotoTextShadow),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp), tint = Color.White)
+                }
                 if (premium) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         PremiumBadge()

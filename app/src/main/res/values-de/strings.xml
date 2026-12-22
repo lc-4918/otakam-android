@@ -958,7 +958,7 @@
     <string name="profile_password_send_link">Link senden</string>
     <string name="profile_password_link_sent">Der Link wurde an %1$s gesendet. Öffnen Sie ihn, um Ihr Passwort zu wählen.</string>
     <string name="profile_export">Meine Daten herunterladen</string>
-    <string name="profile_export_sub">Profil, Einstellungen und Routen (je eine GPX-Datei) als ZIP-Archiv. Einmal pro Stunde.</string>
+    <string name="profile_export_info">Profil, Einstellungen und Routen (je eine GPX-Datei) als ZIP-Archiv.</string>
     <string name="profile_export_done">Archiv gespeichert.</string>
     <string name="profile_export_write_failed">Das Archiv konnte dort nicht gespeichert werden.</string>
     <string name="profile_error_invalid">Der Server hat diesen Wert abgelehnt.</string>

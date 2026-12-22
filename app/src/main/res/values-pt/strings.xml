@@ -958,7 +958,7 @@
     <string name="profile_password_send_link">Enviar a ligação</string>
     <string name="profile_password_link_sent">A ligação foi enviada para %1$s. Abra-a para escolher a palavra-passe.</string>
     <string name="profile_export">Transferir os meus dados</string>
-    <string name="profile_export_sub">Perfil, definições e percursos (um ficheiro GPX cada), num arquivo ZIP. Uma vez por hora.</string>
+    <string name="profile_export_info">Perfil, definições e percursos (um ficheiro GPX cada), num arquivo ZIP.</string>
     <string name="profile_export_done">Arquivo guardado.</string>
     <string name="profile_export_write_failed">Não foi possível guardar o arquivo nesse local.</string>
     <string name="profile_error_invalid">O servidor recusou este valor.</string>

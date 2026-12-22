@@ -958,7 +958,7 @@
     <string name="profile_password_send_link">Invia il link</string>
     <string name="profile_password_link_sent">Il link è stato inviato a %1$s. Aprilo per scegliere la password.</string>
     <string name="profile_export">Scarica i miei dati</string>
-    <string name="profile_export_sub">Profilo, impostazioni e percorsi (un file GPX ciascuno), in un archivio ZIP. Una volta all\'ora.</string>
+    <string name="profile_export_info">Profilo, impostazioni e percorsi (un file GPX ciascuno), in un archivio ZIP.</string>
     <string name="profile_export_done">Archivio salvato.</string>
     <string name="profile_export_write_failed">Non è stato possibile salvare l\'archivio in quella posizione.</string>
     <string name="profile_error_invalid">Il server ha rifiutato questo valore.</string>

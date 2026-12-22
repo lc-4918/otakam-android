@@ -107,16 +107,12 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
     val premium = LocalPremiumGate.current.premium
     val premiumUntilMs = rememberBasemapAccess()?.state?.collectAsState()?.value?.untilMs
     Column {
-        ProfileHeader(account, premium, premiumUntilMs)
+        ProfileHeader(account, premium, premiumUntilMs, onEditUsername = { editing = AccountEdit.USERNAME })
         Column(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SettingsCard {
-                SetRow(stringResource(R.string.profile_username), onClick = { editing = AccountEdit.USERNAME }) {
-                    ValueText(account.username)
-                }
-                RowDivider()
                 SetRow(stringResource(R.string.profile_email), sub = account.email, onClick = { editing = AccountEdit.EMAIL })
                 RowDivider()
                 SetRow(stringResource(R.string.profile_password),
@@ -133,7 +129,8 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
             }
             SettingsCard {
                 SetRow(stringResource(R.string.profile_export),
-                    sub = exportMessage?.let { stringResource(it) } ?: stringResource(R.string.profile_export_sub),
+                    sub = exportMessage?.let { stringResource(it) },
+                    info = stringResource(R.string.profile_export_info),
                     onClick = { if (!exporting) exportLauncher.launch(AccountApi.ARCHIVE_NAME) }) {
                     if (exporting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }

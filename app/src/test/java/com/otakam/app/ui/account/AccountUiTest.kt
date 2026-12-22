@@ -155,7 +155,7 @@ class AccountUiTest {
         val signedIn = signedInSession(jeanne)
         server.reply = { HttpResponse(200, emptyMap(), jeanneJson.replace("\"jeanne\"", "\"jeanne.r\"")) }
         compose.setContent { ScrollingProfile(signedIn, jeanne, syncCoordinator = null) }
-        compose.onNodeWithText(context.getString(R.string.profile_username)).performScrollTo().performClick()
+        compose.onNodeWithTag("profile_header_name").performScrollTo().performClick()
         compose.onNodeWithTag("username_dialog_confirm").assertIsNotEnabled()
         compose.onNodeWithTag("username_field").performTextInput(".r")
         compose.onNodeWithTag("username_dialog_confirm").performClick()
@@ -214,8 +214,8 @@ class AccountUiTest {
     @Test fun `the profile no longer sends to the site`() {
         val admin = Account(1, "admin", "admin@otakam.com", role = "ADMIN")
         compose.setContent { ScrollingProfile(signedInSession(admin), admin, syncCoordinator = null) }
-        compose.onNodeWithText(context.getString(R.string.profile_export)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.profile_username)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.profile_export), substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("profile_header_name").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun `a password is hidden until the eye is touched`() {

@@ -8,8 +8,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -110,7 +114,7 @@ class ProfileTabUiTest {
     }
 
     @Test fun `the header tells when premium ends only if it does`() {
-        compose.setContent { OtakamTheme { ProfileHeader(jeanne, premium = true, premiumUntilMs = 1_813_000_000_000L) } }
+        compose.setContent { OtakamTheme { ProfileHeader(jeanne, premium = true, premiumUntilMs = 1_813_000_000_000L, onEditUsername = {}) } }
         compose.onNodeWithTag("profile_premium_until").assertIsDisplayed()
     }
 
@@ -127,6 +131,20 @@ class ProfileTabUiTest {
             assertTrue(gate.browsing)
             gate.dismiss()
         }
+    }
+
+    @Test fun `the username is only written on the photo`() {
+        showProfile(PremiumStatus(signedIn = true))
+        compose.onNodeWithText(app.getString(R.string.profile_username)).assertDoesNotExist()
+        compose.onAllNodesWithText(jeanne.username).assertCountEquals(1)
+    }
+
+    @Test fun `the content of the archive is told behind the info button`() {
+        showProfile(PremiumStatus(signedIn = true))
+        val archiveContent = app.getString(R.string.profile_export_info)
+        compose.onNodeWithText(archiveContent).assertDoesNotExist()
+        compose.onNode(hasTestTag("info_tip") and hasContentDescription(archiveContent)).performScrollTo().performClick()
+        compose.onNodeWithText(archiveContent).assertIsDisplayed()
     }
 
     @Test fun `the sign out button signs out`() {
