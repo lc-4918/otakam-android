@@ -62,7 +62,8 @@ object StyleBuilder {
             layers.put(rasterLayer(idPrefix, idPrefix, opacity))
             return
         }
-        val vectorStyle = VectorStyleStore.style(resolve(p.urlTemplate, p.apiKey)) ?: return   // style distant inaccessible : couche ignorée silencieusement
+        val vectorStyle = if (p.id == CommunityBasemap.PROVIDER_ID) CommunityBasemap.style(p.urlTemplate)
+        else VectorStyleStore.style(resolve(p.urlTemplate, p.apiKey)) ?: return   // style distant inaccessible : couche ignorée silencieusement
         val vSources = vectorStyle.optJSONObject("sources") ?: JSONObject()
         val vLayers = vectorStyle.optJSONArray("layers") ?: JSONArray()
 

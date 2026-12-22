@@ -514,12 +514,17 @@ internal fun BoxScope.MapBottomRightControls(
      * Le silence d'apres-geste est leve : le geste, c'est cet appui, et faire attendre cinq secondes celui
      * qui vient de demander a etre suivi laisserait croire que l'appui n'a rien fait. Sans position encore
      * recue (capteur qu'on vient d'allumer), le suivi continu centre a la premiere.
+     *
+     * Bouton masque dans les reglages : rien, l'enregistrement demarre sans deplacer la carte.
      */
     val followAndRecenter: () -> Unit = {
-        vm.setMapFollowPosition(true)
-        location.clearUserGesture()
-        location.recenterOnGps()
+        if (settings.autoCenterButtonShown) {
+            vm.setMapFollowPosition(true)
+            location.clearUserGesture()
+            location.recenterOnGps()
+        }
     }
+    val followButtonVisible = location.gpsActive && settings.autoCenterButtonShown
     /*
      * Ou se trouve le bouton d'enregistrement, en pixels de la racine : son bord gauche et son bord bas. Sa
      * bulle "Pause / Terminer" s'y accroche sans etre son enfant - la mettre dedans elargissait la colonne.
@@ -571,7 +576,7 @@ internal fun BoxScope.MapBottomRightControls(
     // remonter pour se poser au-dessus du tableau de bord ne depend pas du decalage deja applique.
     var followFromColumnBottomPx by remember { mutableIntStateOf(0) }
     var columnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val followLift = if (!location.gpsActive) 0 else with(density) {
+    val followLift = if (!followButtonVisible) 0 else with(density) {
         followLiftPx(
             dashboardPx = dashboardPx,
             gapPx = MapControlSpacing.roundToPx(),
@@ -626,7 +631,7 @@ internal fun BoxScope.MapBottomRightControls(
          * ne l'etait pas deja, actif mais decentre si le capteur a tourne sans que la camera n'ait pu
          * suivre, la bande deployee lui en ayant empeche l'occasion (cf. LocationControls.startGps).
          */
-        if (location.gpsActive) CoverableButton(
+        if (followButtonVisible) CoverableButton(
             followCoverTopPx,
             Modifier.onGloballyPositioned { follow ->
                 val column = columnCoordinates?.takeIf { it.isAttached } ?: return@onGloballyPositioned

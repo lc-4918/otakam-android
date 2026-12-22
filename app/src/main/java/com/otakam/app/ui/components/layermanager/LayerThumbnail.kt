@@ -43,6 +43,7 @@ import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.CommunityBasemap
 import com.otakam.app.map.VectorThumbnails
 import com.otakam.app.map.basemapFlagModel
 import com.otakam.app.map.flagCodeFor
@@ -113,7 +114,7 @@ internal sealed interface ProviderModel {
 @Composable
 internal fun rememberProviderModel(provider: ProviderEntity, mbtilesDir: File): ProviderModel {
     val context = LocalContext.current
-    OtakamBasemap.fixedThumbnail(provider.id)?.let { return ProviderModel.Ready(it) }
+    (OtakamBasemap.fixedThumbnail(provider.id) ?: CommunityBasemap.fixedThumbnail(provider.id))?.let { return ProviderModel.Ready(it) }
     if (VectorThumbnails.handles(provider)) {
         // Un style vectoriel n'a pas de tuile image : une petite carte dessinee de son style, gardee en cache.
         val model by produceState<ProviderModel>(ProviderModel.Pending, provider.id, provider.urlTemplate, provider.apiKey) {

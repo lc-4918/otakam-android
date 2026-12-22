@@ -196,4 +196,12 @@ class MapFollowTest {
         assertEquals(1000f, MapFollow.visibleCenterY(mapHeightPx = 2000, bottomCoverPx = -50), 0f)
         assertEquals(0f, MapFollow.visibleCenterY(mapHeightPx = 2000, bottomCoverPx = 5000), 0f)
     }
+
+    /** Bouton masque dans les reglages : pas de centrage automatique, meme arme (Luc, 2026-12-22). */
+    @Test fun `sans son bouton, pas de centrage automatique`() {
+        val armed = com.otakam.app.data.db.SettingsEntity(mapFollowPosition = true)
+        assertTrue(armed.autoCenters)
+        assertFalse(armed.copy(autoCenterButtonShown = false).autoCenters)
+        assertFalse(armed.copy(mapFollowPosition = false).autoCenters)
+    }
 }

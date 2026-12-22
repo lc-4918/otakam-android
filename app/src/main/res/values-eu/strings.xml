@@ -479,6 +479,8 @@
     <string name="settings_sw_planner_step_numbers">Urratsen zenbakiak zerrendan</string>
     <string name="settings_sw_gps_recenter">Kokapenean zentratu</string>
     <string name="settings_sw_gps_recenter_sub">GPS kokapena pizten denean kokapenean zentratu.</string>
+    <string name="settings_sw_auto_center_button">Zentratze automatikoaren botoia</string>
+    <string name="settings_sw_auto_center_button_sub">Zentratze automatikoaren botoia erakusten du mapan kokapena piztuta dagoenean. Ezkutatuta badago, mapa ez da automatikoki zentratzen kokapenean.</string>
     <string name="settings_sw_geocoding">Leku eta helbide bilaketa</string>
     <string name="settings_sw_planner">Ibilbidearen kalkulua</string>
     <string name="settings_sw_measure">Neurketa arrastoan</string>
@@ -1073,8 +1075,6 @@
     <string name="publication_error_name">Izen hau ezin da argitaratu.</string>
     <string name="publication_error_description">Deskribapen luzeegia: gehienez 2000 karaktere.</string>
     <string name="publication_error_other">Argitaratzeak huts egin du (%1$s).</string>
-    <string name="content_desc_community_toggle">Komunitatearen ibilbideak</string>
-    <string name="community_unavailable">Komunitatearen ibilbideak ez daude erabilgarri sarerik gabe.</string>
     <string name="community_attribution">%1$s erabiltzaileak otakam.com-en argitaratutako ibilbidea, CC BY-SA 4.0 lizentziarekin.</string>
     <string name="community_by_author">egilea: %1$s</string>
     <string name="community_license">CC BY-SA 4.0 lizentzia: berrerabil dezakezu egilea aipatuz.</string>

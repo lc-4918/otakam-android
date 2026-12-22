@@ -478,6 +478,19 @@ class MainScreenUiTest {
         attend { !texte(R.string.position_notice_centered) }
     }
 
+    /** Le reglage masque le bouton de centrage automatique ; le rallumer le rend, dans son etat d'avant. */
+    @Test fun `le bouton de centrage automatique se masque par le reglage`() {
+        reglages { it.copy(mapFollowPosition = false, autoCenterButtonShown = true) }
+        ecran()
+        attend { surface.controller != null }
+        compose.runOnUiThread { LocationHub.setTracking(true) }
+        attend { affiche(R.string.action_follow_position_on) }
+        reglages { it.copy(mapFollowPosition = false, autoCenterButtonShown = false) }
+        attend { !affiche(R.string.action_follow_position_on) }
+        reglages { it.copy(mapFollowPosition = false, autoCenterButtonShown = true) }
+        attend { affiche(R.string.action_follow_position_on) }
+    }
+
     // ---------- L'enregistrement de trace : un seul bouton, deux etats ----------
 
     /**

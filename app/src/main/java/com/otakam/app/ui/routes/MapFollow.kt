@@ -18,6 +18,12 @@ import com.otakam.app.ui.poi.PoiState
 import kotlinx.coroutines.delay
 
 /**
+ * La carte se centre-t-elle d'elle-meme : le centrage automatique est arme, et son bouton affiche. Bouton masque
+ * dans les reglages, pas de centrage automatique (Luc, 2026-12-22) : on ne pourrait plus l'eteindre depuis la carte.
+ */
+internal val SettingsEntity.autoCenters: Boolean get() = autoCenterButtonShown && mapFollowPosition
+
+/**
  * Quand la carte suit la position du porteur, et quand elle le laisse tranquille.
  *
  * En sortie, on avance : sans ce suivi, il faut faire glisser la carte tous les cent mètres pour garder
@@ -258,7 +264,7 @@ internal fun MapFollowEffect(
     // dessus quel que soit celui des deux qui s'execute en premier.
     LaunchedEffect(resumed) { if (resumed) location.clearUserGesture() }
     val followsPosition = MapFollow.follows(
-        enabled = settings.mapFollowPosition,
+        enabled = settings.autoCenters,
         gpsActive = location.gpsActive,
         resumed = resumed,
         plannerExpanded = planner.expanded,

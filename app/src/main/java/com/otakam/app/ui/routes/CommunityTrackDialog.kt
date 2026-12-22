@@ -1,6 +1,5 @@
 package com.otakam.app.ui.routes
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,14 +17,12 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +36,6 @@ import com.otakam.app.R
 import com.otakam.app.account.AccountState
 import com.otakam.app.account.ExternalBrowser
 import com.otakam.app.data.publication.CommunityOutcome
-import com.otakam.app.data.publication.CommunitySnapshot
 import com.otakam.app.data.publication.CommunityTrack
 import com.otakam.app.data.publication.CommunityTrackDetail
 import com.otakam.app.data.publication.CommunityTrackService
@@ -47,46 +43,9 @@ import com.otakam.app.data.publication.CommunityTracks
 import com.otakam.app.data.publication.PublicationDiscipline
 import com.otakam.app.domain.geo.Format
 import com.otakam.app.ui.components.CompactOutlinedTextField
-import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
 import kotlinx.coroutines.launch
-
-/**
- * Le calque Communaute sur la carte : allume ([shown]), la liste gardee s'affiche aussitot, puis celle du serveur
- * si elle a plus de dix minutes (cf. CommunityTrackStore). Un appui sur une de ses traces appelle [onPick].
- *
- * @param selectedId la trace dont la fiche est ouverte, elargie sur la carte.
- * @param styleTick compteur de styles prets : un fond de carte recharge emporte le calque avec lui.
- */
-@Composable
-internal fun CommunityLayerEffect(
-    shown: Boolean,
-    controller: MapController,
-    styleTick: Int,
-    selectedId: String?,
-    onPick: (CommunityTrack) -> Unit,
-) {
-    val context = LocalContext.current
-    val store = (context.applicationContext as? OtakamApp)?.communityTracks
-    var snapshot by remember { mutableStateOf<CommunitySnapshot?>(null) }
-    val pick by rememberUpdatedState(onPick)
-
-    LaunchedEffect(shown, store) {
-        if (!shown || store == null) return@LaunchedEffect
-        store.cached()?.let { snapshot = it }
-        val fresh = store.refresh()
-        if (fresh != null) snapshot = fresh
-        else if (snapshot == null) Toast.makeText(context, R.string.community_unavailable, Toast.LENGTH_LONG).show()
-    }
-    LaunchedEffect(shown, snapshot, styleTick, selectedId) {
-        controller.setCommunityTracks(if (shown) snapshot?.geoJson else null, selectedId)
-    }
-    DisposableEffect(controller, shown) {
-        controller.onPickCommunityTrack = if (shown) { id -> snapshot?.tracks?.get(id)?.let { pick(it) } } else null
-        onDispose { controller.onPickCommunityTrack = null }
-    }
-}
 
 /**
  * La fiche d'une trace de la Communaute : son nom, son auteur, sa discipline, sa longueur, puis, une fois le trace

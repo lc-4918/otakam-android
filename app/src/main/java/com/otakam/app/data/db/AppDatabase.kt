@@ -1,6 +1,7 @@
 package com.otakam.app.data.db
 
 import com.otakam.app.basemap.OtakamBasemap
+import com.otakam.app.map.CommunityBasemap
 import com.otakam.app.data.seed.Composites
 import com.otakam.app.data.seed.Providers
 import android.content.Context
@@ -767,14 +768,46 @@ internal object MigrationSql {
     const val ADD_LAYER_PUBLICATION = "ALTER TABLE layers ADD COLUMN publicationId TEXT"
 
     /**
-     * 106 -> 107 : la carte par defaut devient le composite livre Otakam + Af3v (Luc, 2026-12-22), pour qui
-     * avait encore le fond Otakam seul, le defaut d'avant : on ne distingue pas un choix du defaut, et le
-     * composite garde le fond Otakam dessous. Sans ce composite (supprime), rien ne change.
+     * 106 -> 107 : ne change plus rien. La version 0.56.1 faisait ici du composite Otakam + Af3v la carte par
+     * defaut, ce que Luc n'avait pas demande. La table temoin dit a la migration suivante que cette base n'est
+     * pas passee par la 0.56.1 : son choix de carte est le sien, il ne faut pas y toucher.
      */
-    const val DEFAULT_TO_OTAKAM_HYBRID = "UPDATE settings SET defaultBasemapId = 'composite_' || " + // cf. compositeBasemapId
-        "(SELECT id FROM composites WHERE backgroundProviderId = 'otakam' AND foregroundProviderId = 'af3v' " +
-        "ORDER BY id LIMIT 1) WHERE defaultBasemapId = 'otakam' AND EXISTS (SELECT 1 FROM composites " +
-        "WHERE backgroundProviderId = 'otakam' AND foregroundProviderId = 'af3v')"
+    const val MARK_DEFAULT_BASEMAP_UNTOUCHED = "CREATE TABLE IF NOT EXISTS default_basemap_untouched (id INTEGER)"
+
+    /**
+     * 107 -> 108 : le fond Otakam redevient la carte par defaut de qui a ete passe au composite Otakam + Af3v par
+     * la 0.56.1 (sans la table temoin, cf. [MARK_DEFAULT_BASEMAP_UNTOUCHED]).
+     */
+    val RESTORE_OTAKAM_DEFAULT = listOf(
+        "UPDATE settings SET defaultBasemapId = '${OtakamBasemap.PROVIDER_ID}' WHERE defaultBasemapId IN " +
+            "(SELECT 'composite_' || id FROM composites " + // cf. compositeBasemapId
+            "WHERE backgroundProviderId = '${OtakamBasemap.PROVIDER_ID}' AND foregroundProviderId = 'af3v') " +
+            "AND NOT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'default_basemap_untouched')",
+        "DROP TABLE IF EXISTS default_basemap_untouched",
+    )
+
+    /** Le bouton de centrage automatique (base 108) : affiche pour tous, comme a l'installation. */
+    const val ADD_AUTO_CENTER_BUTTON_SHOWN =
+        "ALTER TABLE settings ADD COLUMN autoCenterButtonShown INTEGER NOT NULL DEFAULT 1"
+
+    /**
+     * La carte Communaute (base 108) apres les autres cartes du monde, decochee comme au semis (cf.
+     * [CommunityBasemap]). Les cartes en ligne qui suivent reculent d'un rang. Rejouee, elle ne change rien.
+     */
+    val INSERT_COMMUNITY_MAP = listOf("providers", "composites").map { table ->
+        "UPDATE $table SET sortOrder = sortOrder + 1 WHERE sortOrder < $MbtilesSortOrder " +
+            "AND sortOrder > (SELECT sortOrder FROM providers WHERE id = 'freemap_outdoor') " +
+            "AND NOT EXISTS (SELECT 1 FROM providers WHERE id = '${CommunityBasemap.PROVIDER_ID}')"
+    }.reversed() + """
+        INSERT OR IGNORE INTO providers
+          (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom, tileSize, attribution,
+           transparent, enabled, builtin, sortOrder, folderId, legendAsset, opacityPct, countryCode, checkedOrder)
+        SELECT '${CommunityBasemap.PROVIDER_ID}', '${CommunityBasemap.NAME}', 'Monde', 'VECTOR',
+               '${CommunityBasemap.TRACKS_URL}', NULL, NULL, 0, 19, 256, '${CommunityBasemap.ATTRIBUTION}', 1, 0, 1,
+               COALESCE((SELECT sortOrder + 1 FROM providers WHERE id = 'freemap_outdoor'),
+                        (SELECT MAX(sortOrder) + 1 FROM providers WHERE sortOrder < $MbtilesSortOrder), 0),
+               NULL, NULL, $DefaultDemOpacityPct, NULL, 0
+    """.trimIndent()
 
     /** Le calque Communaute (base 106) : eteint pour tous, comme a l'installation. */
     const val ADD_COMMUNITY_TRACKS_SHOWN = "ALTER TABLE settings ADD COLUMN communityTracksShown INTEGER NOT NULL DEFAULT 0"
@@ -956,7 +989,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 107
+internal const val DB_VERSION = 108
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1684,14 +1717,23 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        /** La carte par defaut : cf. [MigrationSql.DEFAULT_TO_OTAKAM_HYBRID]. */
+        /** Plus rien, sinon un temoin : cf. [MigrationSql.MARK_DEFAULT_BASEMAP_UNTOUCHED]. */
         internal val MIGRATION_106_107 = object : Migration(106, 107) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(MigrationSql.DEFAULT_TO_OTAKAM_HYBRID)
+                db.execSQL(MigrationSql.MARK_DEFAULT_BASEMAP_UNTOUCHED)
             }
         }
 
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107)
+        /** Le fond Otakam par defaut, le bouton de centrage automatique et la carte Communaute. */
+        internal val MIGRATION_107_108 = object : Migration(107, 108) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MigrationSql.RESTORE_OTAKAM_DEFAULT.forEach { db.execSQL(it) }
+                db.execSQL(MigrationSql.ADD_AUTO_CENTER_BUTTON_SHOWN)
+                MigrationSql.INSERT_COMMUNITY_MAP.forEach { db.execSQL(it) }
+            }
+        }
+
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

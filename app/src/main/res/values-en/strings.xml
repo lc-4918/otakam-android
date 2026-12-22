@@ -479,6 +479,8 @@
     <string name="settings_sw_planner_step_numbers">Step numbers in the list</string>
     <string name="settings_sw_gps_recenter">Recentre on position</string>
     <string name="settings_sw_gps_recenter_sub">Recentre on the position when GPS location is turned on.</string>
+    <string name="settings_sw_auto_center_button">Auto-centering button</string>
+    <string name="settings_sw_auto_center_button_sub">Shows the auto-centering button on the map when location is on. When hidden, the map no longer centers on your position automatically.</string>
     <string name="settings_sw_geocoding">Place and address search</string>
     <string name="settings_sw_planner">Route planning</string>
     <string name="settings_sw_measure">Measure on track</string>
@@ -1073,8 +1075,6 @@
     <string name="publication_error_name">This name cannot be published.</string>
     <string name="publication_error_description">Description too long: 2,000 characters at most.</string>
     <string name="publication_error_other">Publishing failed (%1$s).</string>
-    <string name="content_desc_community_toggle">Community tracks</string>
-    <string name="community_unavailable">Community tracks are not available offline.</string>
     <string name="community_attribution">Track published on otakam.com by %1$s, under the CC BY-SA 4.0 licence.</string>
     <string name="community_by_author">by %1$s</string>
     <string name="community_license">CC BY-SA 4.0 licence: you may reuse it if you credit its author.</string>

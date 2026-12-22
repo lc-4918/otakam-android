@@ -76,6 +76,7 @@ import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.otakam.app.R
 import com.otakam.app.data.publication.CommunityTrack
+import com.otakam.app.data.publication.CommunityTracks
 import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.premium.PremiumOfferHost
 import com.otakam.app.ui.premium.rememberPremiumGate
@@ -267,7 +268,6 @@ fun MainScreen(
             onSelect = { id -> vm.selectBasemap(id); chromeState.basemapControlOpen = false },
             onReorder = { keys -> vm.reorderMainLayers(keys) },
             onToggleRelief = { vm.toggleHillshade() },
-            onToggleCommunity = { vm.toggleCommunityTracks() },
             onClose = { chromeState.basemapControlOpen = false },
             onGridChange = { mainPage, grid -> vm.setLayerManagerGrid(mainPage, grid) },
             onSaveProvider = { mapCatalog.saveProvider(it) },
@@ -831,7 +831,7 @@ fun MainScreen(
         // qui SUSPENDENT le suivi continu (bande deployee, profil, infobulle) ne valent pas ici - elles
         // protegent une camera que l'utilisateur a visee, et au moment du placement il n'y en a pas
         // encore : la MapView vient de naitre.
-        followsPosition = settings.mapFollowPosition && location.gpsActive,
+        followsPosition = settings.autoCenters && location.gpsActive,
         userLocation = location.lastUserLocation,
     )
 
@@ -949,9 +949,12 @@ fun MainScreen(
         positioned = positioned,
     )
     PhotoEffects(poi, controller, styleTick)
-    // Le calque Communaute (les traces publiees sur otakam.com) et la fiche de celle qu'on a touchee.
+    // La fiche de la trace touchee sur la carte Communaute (cf. CommunityBasemap).
     var communityTrack by remember { mutableStateOf<CommunityTrack?>(null) }
-    CommunityLayerEffect(settings.communityTracksShown, controller, styleTick, communityTrack?.id) { communityTrack = it }
+    DisposableEffect(controller) {
+        controller.onPickCommunityTrack = { feature -> CommunityTracks.track(feature)?.let { communityTrack = it } }
+        onDispose { controller.onPickCommunityTrack = null }
+    }
     communityTrack?.let { track ->
         CommunityTrackDialog(
             track = track,
@@ -1853,7 +1856,6 @@ fun MainScreen(
                             mainGrid = settings.layerManagerMainGrid,
                             catalogGrid = settings.layerManagerCatalogGrid,
                             reliefOn = settings.hillshadeOn,
-                            communityOn = settings.communityTracksShown,
                             otakamEntitled = otakamEntitled,
                             otakamZones = otakamZones.map { zone ->
                                 OtakamZoneItem(zone.id, zone.name, zone.bytes, vm.isOtakamZoneReadable(zone), zone.validUntilMs)

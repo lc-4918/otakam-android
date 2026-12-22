@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La miniature de la carte Communaute : des traces violettes bordees de blanc, sans fond (carte transparente). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:pathData="M-4,70 C16,62 18,34 38,36 S58,66 74,54 S86,22 100,18"
+        android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" />
+    <path android:pathData="M22,100 C26,82 44,84 50,70 S44,20 60,-4"
+        android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" />
+    <path android:pathData="M-4,70 C16,62 18,34 38,36 S58,66 74,54 S86,22 100,18"
+        android:strokeColor="#7E57C2" android:strokeWidth="4.5" android:strokeLineCap="round" />
+    <path android:pathData="M22,100 C26,82 44,84 50,70 S44,20 60,-4"
+        android:strokeColor="#7E57C2" android:strokeWidth="4.5" android:strokeLineCap="round" />
+</vector>

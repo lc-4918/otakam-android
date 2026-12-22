@@ -130,4 +130,24 @@ class StyleBuilderTest {
             p("dem", "DEM", "https://d/{z}/{x}/{y}.png"), dir)
         JSONObject(r.styleJson)   // leve si invalide
     }
+
+    /** La carte Communaute, seule ou au premier plan, porte ses traces sans rien telecharger pour son style. */
+    @Test fun `la carte Communaute pose ses traces en geojson`() = runTest {
+        val realDownload = VectorStyleStore.download
+        VectorStyleStore.download = { error("aucun style a telecharger") }
+        try {
+            val community = p(CommunityBasemap.PROVIDER_ID, "VECTOR", CommunityBasemap.TRACKS_URL, opaque = false)
+            val alone = BasemapLayers.parse(StyleBuilder.build(community, emptyList(), null, dir).styleJson)
+            assertEquals("geojson", alone.sources.single().type)
+            assertEquals(CommunityBasemap.TRACKS_URL, alone.sources.single().url)
+            assertEquals(listOf("base-community-casing", "base-community-line"), alone.layers.map { it.id })
+            assertEquals(listOf("base-community-line"), alone.layers.map { it.id }.filter { CommunityBasemap.isTracksLayer(it) })
+
+            val osm = p("osm", "XYZ", "https://t/{z}/{x}/{y}.png")
+            val above = BasemapLayers.parse(StyleBuilder.build(osm, listOf(community), null, dir).styleJson)
+            assertEquals(listOf("base", "ov_0-community-casing", "ov_0-community-line"), above.layers.map { it.id })
+        } finally {
+            VectorStyleStore.download = realDownload
+        }
+    }
 }

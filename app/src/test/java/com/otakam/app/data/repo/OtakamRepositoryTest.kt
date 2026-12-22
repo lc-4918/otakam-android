@@ -157,8 +157,8 @@ class OtakamRepositoryTest {
         assertTrue("reglages absents", db.settings().get() != null)
     }
 
-    /** A l'installation, la carte par defaut est le composite livre Otakam + Af3v (Luc, 2026-12-22). */
-    @Test fun `a l'installation la carte par defaut est le composite Otakam + Af3v`() = runTest {
+    /** A l'installation, la carte par defaut est le fond Otakam seul, pas le composite livre (Luc, 2026-12-22). */
+    @Test fun `a l'installation la carte par defaut est le fond Otakam`() = runTest {
         db.openHelper.writableDatabase.apply {
             execSQL("DELETE FROM settings")
             execSQL("DELETE FROM composites")
@@ -168,7 +168,7 @@ class OtakamRepositoryTest {
         val hybrid = db.composites().all().first().single { it.name == com.otakam.app.data.seed.Composites.DEFAULT_NAME }
         assertEquals("otakam", hybrid.backgroundProviderId)
         assertEquals("af3v", hybrid.foregroundProviderId)
-        assertEquals(com.otakam.app.map.compositeBasemapId(hybrid.id), db.settings().get()!!.defaultBasemapId)
+        assertEquals("otakam", db.settings().get()!!.defaultBasemapId)
     }
 
     /** Amorcage idempotent : il ne doit pas ressusciter les fonds que l'utilisateur a supprimes. */

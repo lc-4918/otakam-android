@@ -119,4 +119,14 @@ class ProvidersTest {
             all.filter { it.enabled }.map { it.id },
         )
     }
+
+    /** Une carte vectorielle en ligne du monde, transparente, a cocher (choix de Luc, 2026-12-22). */
+    @Test fun `la carte Communaute est une carte vectorielle du monde, transparente et decochee`() {
+        val community = all.single { it.id == "community" }
+        assertEquals("Monde", community.groupName)
+        assertEquals("VECTOR", community.type)
+        assertTrue(community.transparent)
+        assertTrue(!community.enabled)
+        assertTrue(com.otakam.app.map.offline.BulkDownloadPolicy.forbids(community))
+    }
 }

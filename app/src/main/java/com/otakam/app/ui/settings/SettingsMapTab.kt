@@ -608,8 +608,8 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
     }
 
 /**
- * GPS : en mode expert, une rubrique de trois lignes - recentrer a l'allumage, le symbole du repere, puis
- * l'alerte d'eloignement ; hors mode expert, la ligne du symbole sans titre, et l'alerte dans sa carte dessous.
+ * GPS : en mode expert, une rubrique de quatre lignes - recentrer a l'allumage, le bouton de centrage
+ * automatique, le symbole du repere, puis l'alerte d'eloignement ; hors mode expert, sans titre ni la premiere.
  *
  * Recentrer a l'allumage, ou rester ou l'on regarde : eteint par defaut, "ou suis-je" et "emmene-moi" sont
  * deux questions distinctes. Le ZOOM ne bouge jamais, recentrage demande ou non (cf. LocationControls.startGps).
@@ -634,6 +634,12 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
             ) { vm.save(cur.copy(gpsRecenterOnStart = it)) }
             RowDivider()
         }
+        // Dans les deux modes : masquer le bouton coupe aussi le centrage automatique (cf. autoCenters).
+        SwitchLine(
+            stringResource(R.string.settings_sw_auto_center_button), cur.autoCenterButtonShown,
+            info = stringResource(R.string.settings_sw_auto_center_button_sub),
+        ) { vm.save(cur.copy(autoCenterButtonShown = it)) }
+        RowDivider()
         /*
          * Une seule ligne, "Symbole" : son dessin, sa couleur et sa taille au bout, chacun se touchant a part.
          * Trois lignes pour trois proprietes d'un meme repere en faisaient une rubrique ; la taille, qui se

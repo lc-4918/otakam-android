@@ -2,6 +2,7 @@ package com.otakam.app.data.seed
 
 import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.CommunityBasemap
 
 /**
  * Cle de l'API DATAtourisme, en clair et assume, comme les cles de fonds de carte de ce fichier.
@@ -68,6 +69,9 @@ object Providers {
             // MapTiler Outdoor retire le 2026-11-29, meme raison (cf. migration 85 -> 86).
             ProviderEntity("freemap_outdoor", "Freemap Outdoor", "Monde", "XYZ",
                 "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}", enabled = false, sortOrder = n()),
+            // Les traces publiees sur otakam.com, transparente comme l'AF3V (choix de Luc, 2026-12-22).
+            ProviderEntity(CommunityBasemap.PROVIDER_ID, CommunityBasemap.NAME, "Monde", "VECTOR", CommunityBasemap.TRACKS_URL,
+                attribution = CommunityBasemap.ATTRIBUTION, transparent = true, enabled = false, sortOrder = n()),
 
             // --- Overlays (transparents) ---
             ProviderEntity("way_mtb", "Waymarked Trails VTT", "Overlays", "XYZ",

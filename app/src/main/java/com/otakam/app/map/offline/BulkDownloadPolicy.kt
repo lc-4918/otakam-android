@@ -2,6 +2,7 @@ package com.otakam.app.map.offline
 
 import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.CommunityBasemap
 
 /**
  * Les fonds dont le service refuse qu'on telecharge les tuiles en masse.
@@ -15,10 +16,13 @@ import com.otakam.app.data.db.ProviderEntity
  *
  * Le fond Otakam non plus : son hors ligne vient en zones chiffrees, decoupees par le serveur dans ses archives
  * (TL-16), et non tuile par tuile.
+ *
+ * La carte Communaute non plus : c'est une seule liste GeoJSON, sans tuiles.
  */
 object BulkDownloadPolicy {
     fun forbids(provider: ProviderEntity): Boolean =
         provider.urlTemplate.contains("tile.openstreetmap.org", ignoreCase = true) ||
             provider.urlTemplate.contains("tiles.maps.eox.at", ignoreCase = true) ||
-            provider.id == OtakamBasemap.PROVIDER_ID
+            provider.id == OtakamBasemap.PROVIDER_ID ||
+            provider.id == CommunityBasemap.PROVIDER_ID
 }

@@ -1835,27 +1835,67 @@ class MigrationsTest {
         db.close()
     }
 
-    /** Le fond Otakam seul passe au composite Otakam + Af3v ; un autre choix ne bouge pas. */
-    @Test fun `106 vers 107 fait du composite Otakam + Af3v la carte par defaut`() {
-        val db = freshDb("m106107")
+    private fun basemapDefaultsV106(name: String): SQLiteDatabase = freshDb(name).also { db ->
         db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
         db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
-        db.execSQL("INSERT INTO composites VALUES (3, 'osm', 'af3v'), (5, 'otakam', 'af3v'), (9, 'otakam', 'af3v')")
-        db.execSQL("INSERT INTO settings VALUES (0, 'otakam'), (1, 'plan_ign')")
-        db.execSQL(MigrationSql.DEFAULT_TO_OTAKAM_HYBRID)
-        assertEquals("0:composite_5|1:plan_ign", scalar(db,
-            "SELECT group_concat(id || ':' || defaultBasemapId, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
+        db.execSQL("INSERT INTO composites VALUES (3, 'osm', 'af3v'), (5, 'otakam', 'af3v')")
+        db.execSQL("INSERT INTO settings VALUES (0, 'composite_5'), (1, 'plan_ign'), (2, 'composite_3'), (3, 'otakam')")
+    }
+
+    private fun defaultBasemaps(db: SQLiteDatabase): String = scalar(db,
+        "SELECT group_concat(defaultBasemapId, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) }
+
+    /** La 0.56.1 avait impose Otakam + Af3v : le fond Otakam revient, les autres choix ne bougent pas. */
+    @Test fun `107 vers 108 rend le fond Otakam a qui a recu le composite d office`() {
+        val db = basemapDefaultsV106("m107108")
+        MigrationSql.RESTORE_OTAKAM_DEFAULT.forEach { db.execSQL(it) }
+        assertEquals("otakam|plan_ign|composite_3|otakam", defaultBasemaps(db))
         db.close()
     }
 
-    /** Sans le composite (supprime par l'utilisateur), le fond Otakam reste. */
-    @Test fun `106 vers 107 garde le fond Otakam sans le composite`() {
-        val db = freshDb("m106107b")
-        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
-        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
-        db.execSQL("INSERT INTO settings VALUES (0, 'otakam')")
-        db.execSQL(MigrationSql.DEFAULT_TO_OTAKAM_HYBRID)
-        assertEquals("otakam", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+    /** Une base restee en 106 n'a rien recu d'office : son composite est un choix, il reste. */
+    @Test fun `106 vers 108 garde le composite choisi et retire le temoin`() {
+        val db = basemapDefaultsV106("m106108")
+        db.execSQL(MigrationSql.MARK_DEFAULT_BASEMAP_UNTOUCHED)
+        MigrationSql.RESTORE_OTAKAM_DEFAULT.forEach { db.execSQL(it) }
+        assertEquals("composite_5|plan_ign|composite_3|otakam", defaultBasemaps(db))
+        assertEquals(0, scalar(db, "SELECT count(*) FROM sqlite_master WHERE name = 'default_basemap_untouched'") { it.getInt(0) })
+        db.close()
+    }
+
+    @Test fun `107 vers 108 affiche le bouton de centrage automatique`() {
+        val db = freshDb("m107108button")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY)")
+        db.execSQL("INSERT INTO settings VALUES (0)")
+        db.execSQL(MigrationSql.ADD_AUTO_CENTER_BUTTON_SHOWN)
+        assertEquals(1, scalar(db, "SELECT autoCenterButtonShown FROM settings") { it.getInt(0) })
+        assertTrue("defaut de l'entite", SettingsEntity().autoCenterButtonShown)
+        db.close()
+    }
+
+    /** La carte migree est celle du semis, a sa place, et la rejouer ne change rien. */
+    @Test fun `107 vers 108 ajoute la carte Communaute apres les cartes du monde`() {
+        val db = freshDb("m107108community")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, sortOrder INTEGER NOT NULL)")
+        db.execSQL("""CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, groupName TEXT NOT NULL,
+            type TEXT NOT NULL, urlTemplate TEXT NOT NULL, apiKey TEXT, subdomains TEXT, minZoom INTEGER NOT NULL,
+            maxZoom INTEGER NOT NULL, tileSize INTEGER NOT NULL, attribution TEXT, transparent INTEGER NOT NULL,
+            enabled INTEGER NOT NULL, builtin INTEGER NOT NULL, sortOrder INTEGER NOT NULL, folderId INTEGER,
+            legendAsset TEXT, opacityPct INTEGER NOT NULL, countryCode TEXT, checkedOrder INTEGER NOT NULL)""")
+        listOf("osm" to 1, "freemap_outdoor" to 4, "way_mtb" to 5, "importee" to 1000).forEach { (id, order) ->
+            db.execSQL("INSERT INTO providers VALUES ('$id', '$id', 'Monde', 'XYZ', 'https://t', NULL, NULL, 0, 19, 256, " +
+                "NULL, 0, 1, 1, $order, NULL, NULL, 30, NULL, 0)")
+        }
+        repeat(2) { MigrationSql.INSERT_COMMUNITY_MAP.forEach { db.execSQL(it) } }
+        assertEquals("osm:1|freemap_outdoor:4|community:5|way_mtb:6|importee:1000", scalar(db,
+            "SELECT group_concat(id || ':' || sortOrder, '|') FROM (SELECT * FROM providers ORDER BY sortOrder)") { it.getString(0) })
+        val seeded = com.otakam.app.data.seed.Providers.defaults().single { it.id == "community" }
+        assertEquals(
+            listOf(seeded.name, seeded.groupName, seeded.type, seeded.urlTemplate, seeded.attribution, seeded.minZoom,
+                seeded.maxZoom, seeded.tileSize, 1, 0, 1, seeded.opacityPct).joinToString("|"),
+            scalar(db, "SELECT name || '|' || groupName || '|' || type || '|' || urlTemplate || '|' || attribution || '|' || " +
+                "minZoom || '|' || maxZoom || '|' || tileSize || '|' || transparent || '|' || enabled || '|' || builtin || '|' || " +
+                "opacityPct FROM providers WHERE id = 'community'") { it.getString(0) })
         db.close()
     }
 }

@@ -512,9 +512,12 @@ data class SettingsEntity(
     val drawerTrackInfos: String = "dist,asc",
     // La largeur des pages de cartes du gestionnaire de couches (cf. basemapControlWidthPct).
     val layerCatalogWidthPct: Int = 74,
-    // Le calque Communaute (les traces publiees sur otakam.com), allume d'un appui dans l'en-tete du
-    // gestionnaire de couches. Eteint par defaut : il demande le reseau.
+    // N'est plus lue : la Communaute est une carte en ligne depuis la base 108 (cf. CommunityBasemap). La
+    // colonne reste (une colonne ne se retire pas sans reconstruire la table).
     val communityTracksShown: Boolean = false,
+    // Le bouton de centrage automatique sur la carte. Masque, il n'y a pas de centrage automatique, quel que
+    // soit mapFollowPosition (cf. autoCenters).
+    val autoCenterButtonShown: Boolean = true,
 )
 
 /** Les valeurs de [SettingsEntity.basemapControlMode]. */

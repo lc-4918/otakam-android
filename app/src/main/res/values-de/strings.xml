@@ -479,6 +479,8 @@
     <string name="settings_sw_planner_step_numbers">Schrittnummern in der Liste</string>
     <string name="settings_sw_gps_recenter">Auf Position zentrieren</string>
     <string name="settings_sw_gps_recenter_sub">Beim Einschalten der GPS-Ortung auf die Position zentrieren.</string>
+    <string name="settings_sw_auto_center_button">Schaltfläche für automatisches Zentrieren</string>
+    <string name="settings_sw_auto_center_button_sub">Zeigt die Schaltfläche für automatisches Zentrieren auf der Karte, wenn die Ortung eingeschaltet ist. Ist sie ausgeblendet, wird die Karte nicht mehr automatisch auf die Position zentriert.</string>
     <string name="settings_sw_geocoding">Orts- und Adresssuche</string>
     <string name="settings_sw_planner">Routenberechnung</string>
     <string name="settings_sw_measure">Messen auf Track</string>
@@ -1073,8 +1075,6 @@
     <string name="publication_error_name">Dieser Name kann nicht veröffentlicht werden.</string>
     <string name="publication_error_description">Beschreibung zu lang: höchstens 2.000 Zeichen.</string>
     <string name="publication_error_other">Veröffentlichen fehlgeschlagen (%1$s).</string>
-    <string name="content_desc_community_toggle">Community-Touren</string>
-    <string name="community_unavailable">Die Community-Touren sind ohne Netz nicht verfügbar.</string>
     <string name="community_attribution">Auf otakam.com von %1$s veröffentlichte Tour, unter der Lizenz CC BY-SA 4.0.</string>
     <string name="community_by_author">von %1$s</string>
     <string name="community_license">Lizenz CC BY-SA 4.0: Du darfst sie weiterverwenden, wenn du den Autor nennst.</string>

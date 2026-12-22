@@ -41,7 +41,7 @@ data class PublicationView(
 @Serializable
 data class ReportRequest(val reason: String, val comment: String)
 
-/** Une publication vue par tous, pour la fiche du calque Communaute. */
+/** Une publication vue par tous, pour la fiche d'une trace de la carte Communaute. */
 @Serializable
 data class PublicCommunityTrack(
     val id: String,
@@ -85,10 +85,6 @@ class PublicationApi(
     fun withdraw(token: String, id: String) {
         call("DELETE", "/api/v1/publications/$id", token, null)
     }
-
-    /** Le calque Communaute : toutes les traces publiees, en GeoJSON, une ligne allegee chacune. Sans compte. */
-    fun community(): String =
-        call("GET", "/api/v1/publications/community", null, null).body.toString(Charsets.UTF_8)
 
     /** La fiche d'une trace publiee : sa description, ses denivelees et son trace complet. Sans compte. */
     fun detail(id: String): CommunityTrackDetail =

@@ -9,13 +9,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
-import java.io.File
 import java.io.IOException
+import kotlin.math.roundToInt
 
-/** Une trace du calque Communaute, telle que la liste du serveur la decrit (sans son trace complet). */
+/** Une trace de la carte Communaute, telle que la liste du serveur la decrit (sans son trace complet). */
 data class CommunityTrack(
     val id: String,
     val name: String,
@@ -25,34 +24,29 @@ data class CommunityTrack(
     val author: String,
 )
 
-/** Ce que montre le calque : le GeoJSON a poser sur la carte et les traces qu'il contient. */
-class CommunitySnapshot(val geoJson: String, val tracks: Map<String, CommunityTrack>, val fromCache: Boolean)
-
-/** Lecture de la liste du serveur, et passage d'une trace publiee a une couche de la bibliotheque. */
+/** Lecture d'une trace de la carte, et passage d'une trace publiee a une couche de la bibliotheque. */
 object CommunityTracks {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Les traces de la liste du serveur (GET /api/v1/publications/community) ; une liste illisible est vide. */
-    fun parse(geoJson: String): Map<String, CommunityTrack> {
-        val features = try {
-            json.parseToJsonElement(geoJson).jsonObject["features"] as? JsonArray
+    /** La trace touchee sur la carte, lue dans son objet GeoJSON ; null sans identifiant ou s'il est illisible. */
+    fun track(featureJson: String): CommunityTrack? {
+        val feature = try {
+            json.parseToJsonElement(featureJson) as? JsonObject
         } catch (_: IllegalArgumentException) {
             null
-        } ?: return emptyMap()
-        return features.mapNotNull { feature ->
-            val properties = (feature as? JsonObject)?.get("properties") as? JsonObject ?: return@mapNotNull null
-            val id = properties.text("id") ?: return@mapNotNull null
-            CommunityTrack(
-                id = id,
-                name = properties.text("name").orEmpty(),
-                discipline = properties.text("discipline")?.let { name ->
-                    PublicationDiscipline.entries.firstOrNull { it.name == name }
-                },
-                country = properties.text("country"),
-                lengthMeters = (properties["lengthMeters"] as? JsonPrimitive)?.intOrNull ?: 0,
-                author = properties.text("author").orEmpty(),
-            )
-        }.associateBy { it.id }
+        }
+        val properties = feature?.get("properties") as? JsonObject ?: return null
+        return CommunityTrack(
+            id = properties.text("id") ?: return null,
+            name = properties.text("name").orEmpty(),
+            discipline = properties.text("discipline")?.let { name ->
+                PublicationDiscipline.entries.firstOrNull { it.name == name }
+            },
+            country = properties.text("country"),
+            // Le moteur de la carte peut rendre un entier en nombre a virgule.
+            lengthMeters = (properties["lengthMeters"] as? JsonPrimitive)?.doubleOrNull?.roundToInt() ?: 0,
+            author = properties.text("author").orEmpty(),
+        )
     }
 
     /** La discipline de la bibliotheque (cle de RoutingProfile) pour une discipline du site. */
@@ -104,54 +98,6 @@ object CommunityTracks {
         listOfNotNull(authorText?.trim()?.takeIf { it.isNotEmpty() }, attribution).joinToString("\n\n")
 
     private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
-}
-
-/**
- * Le calque Communaute : la liste du serveur, gardee dans [cacheFile] pour s'afficher hors ligne et a
- * l'ouverture suivante. On ne la redemande qu'au-dela de [MAX_AGE_MS] (le serveur la garde 5 minutes en cache).
- */
-class CommunityTrackStore(
-    private val fetch: () -> String,
-    private val cacheFile: File,
-    private val now: () -> Long = System::currentTimeMillis,
-) {
-    /** La liste gardee, sans reseau ; null si on ne l'a jamais recue. */
-    suspend fun cached(): CommunitySnapshot? = withContext(Dispatchers.IO) {
-        if (!cacheFile.isFile) return@withContext null
-        val text = runCatching { cacheFile.readText() }.getOrNull() ?: return@withContext null
-        CommunitySnapshot(text, CommunityTracks.parse(text), fromCache = true)
-    }
-
-    /**
-     * La liste a jour : celle du serveur si la gardee a plus de [MAX_AGE_MS] (ou si [force]), sinon la gardee.
-     * Serveur injoignable ou reponse illisible : la gardee, ou null s'il n'y en a pas.
-     */
-    suspend fun refresh(force: Boolean = false): CommunitySnapshot? = withContext(Dispatchers.IO) {
-        val fresh = cacheFile.isFile && now() - cacheFile.lastModified() < MAX_AGE_MS
-        if (fresh && !force) return@withContext cached()
-        val text = try {
-            fetch()
-        } catch (_: IOException) {
-            return@withContext cached()
-        } catch (_: PublicationRefusedException) {
-            return@withContext cached()
-        }
-        val tracks = CommunityTracks.parse(text)
-        if (tracks.isEmpty() && !text.contains("\"features\"")) return@withContext cached()
-        cacheFile.parentFile?.mkdirs()
-        val partial = File(cacheFile.path + ".part")
-        partial.writeText(text)
-        if (!partial.renameTo(cacheFile)) {
-            cacheFile.delete()
-            partial.renameTo(cacheFile)
-        }
-        cacheFile.setLastModified(now())
-        CommunitySnapshot(text, tracks, fromCache = false)
-    }
-
-    companion object {
-        const val MAX_AGE_MS = 10 * 60 * 1000L
-    }
 }
 
 /** L'issue d'une demande de la fiche (trace complet, signalement). */

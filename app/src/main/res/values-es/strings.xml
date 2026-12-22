@@ -479,6 +479,8 @@
     <string name="settings_sw_planner_step_numbers">Números de las etapas en la lista</string>
     <string name="settings_sw_gps_recenter">Recentrar en la posición</string>
     <string name="settings_sw_gps_recenter_sub">Recentrar en la posición al activar la localización GPS.</string>
+    <string name="settings_sw_auto_center_button">Botón de centrado automático</string>
+    <string name="settings_sw_auto_center_button_sub">Muestra el botón de centrado automático en el mapa cuando la localización está activada. Si está oculto, el mapa ya no se centra automáticamente en la posición.</string>
     <string name="settings_sw_geocoding">Búsqueda de lugar y dirección</string>
     <string name="settings_sw_planner">Cálculo de ruta</string>
     <string name="settings_sw_measure">Medición sobre traza</string>
@@ -1073,8 +1075,6 @@
     <string name="publication_error_name">Este nombre no se puede publicar.</string>
     <string name="publication_error_description">Descripción demasiado larga: 2000 caracteres como máximo.</string>
     <string name="publication_error_other">La publicación ha fallado (%1$s).</string>
-    <string name="content_desc_community_toggle">Rutas de la comunidad</string>
-    <string name="community_unavailable">Las rutas de la comunidad no están disponibles sin conexión.</string>
     <string name="community_attribution">Ruta publicada en otakam.com por %1$s, con licencia CC BY-SA 4.0.</string>
     <string name="community_by_author">por %1$s</string>
     <string name="community_license">Licencia CC BY-SA 4.0: puedes reutilizarla citando a su autor.</string>

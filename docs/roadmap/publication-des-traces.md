@@ -177,17 +177,17 @@ l'administration marche en production, et l'integration de nuit est allumee. Det
 
 ## 11. Les traces de la Communaute dans l'application (2026-12-22)
 
-Choix de Luc : un calque sur la carte (pas de liste dans le menu), une copie locale a l'ajout, Signaler dans la
-fiche pour les comptes connectes.
+Choix de Luc : une carte vectorielle en ligne rangee dans Monde (et non un interrupteur dans l'en-tete, premiere
+version de la v0.56.0), une copie locale a l'ajout, Signaler dans la fiche pour les comptes connectes.
 
 - Serveur : `GET /api/v1/publications/community` (public, cache 5 min) rend toutes les traces `PUBLISHED`,
   integrees ou non, une ligne allegee chacune (meme forme que `/recent`). La fiche reprend `GET /{id}`, le
   signalement `POST /{id}/reports`.
-- Application (base 106, `settings.communityTracksShown`, eteint par defaut) : interrupteur Communaute dans
-  l'en-tete du gestionnaire de couches, a cote du relief. Le calque se dessine en trait violet borde de blanc
-  sous les traces de la bibliotheque, l'itineraire, les points d'interet et les photos. La liste est gardee
-  dans `files/community/tracks.geojson` (affichage hors ligne), redemandee au-dela de dix minutes.
-- Un appui sur une trace du calque (hors trace de la bibliotheque) ouvre sa fiche : nom, auteur, discipline,
+- Application (base 108, `CommunityBasemap`) : la carte Communaute, transparente et decochee par defaut comme
+  l'AF3V. Seule, elle montre les traces sans fond ; dans une carte composite, elle se superpose a une autre
+  carte. MapLibre lit directement la liste du serveur (GeoJSON), en trait violet borde de blanc, sous les
+  traces de la bibliotheque, l'itineraire, les points d'interet et les photos. En ligne seulement.
+- Un appui sur une trace de cette carte (hors trace de la bibliotheque) ouvre sa fiche : nom, auteur, discipline,
   longueur, D+ et D-, description, licence, Voir sur otakam.com, Signaler (compte connecte), Ajouter a ma
   bibliotheque. L'ajout range une copie figee a la racine (discipline reprise, description de l'auteur suivie
   de l'attribution CC BY-SA, lien vers la page publique), cadree et ouverte au profil comme un parcours

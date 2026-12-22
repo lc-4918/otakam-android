@@ -282,7 +282,7 @@ internal fun rememberCoverageRecentering(
                 verdict
             },
             releaseFollow = {
-                if (currentSettings.mapFollowPosition) {
+                if (currentSettings.autoCenters) {
                     // Le geste d'abord : il suspend aussitot le suivi (MapFollow.waitMs), le temps que
                     // l'ecriture en base du reglage aboutisse ; sans lui, une position arrivee entre-temps
                     // ramenait la carte sur le pays qu'on vient de quitter.

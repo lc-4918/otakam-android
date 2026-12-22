@@ -479,6 +479,8 @@
     <string name="settings_sw_planner_step_numbers">Números de les etapes a la llista</string>
     <string name="settings_sw_gps_recenter">Recentra a la posició</string>
     <string name="settings_sw_gps_recenter_sub">Recentra a la posició en activar la localització GPS.</string>
+    <string name="settings_sw_auto_center_button">Botó de centratge automàtic</string>
+    <string name="settings_sw_auto_center_button_sub">Mostra el botó de centratge automàtic al mapa quan la localització està activada. Si està amagat, el mapa ja no se centra automàticament a la posició.</string>
     <string name="settings_sw_geocoding">Cerca de lloc i adreça</string>
     <string name="settings_sw_planner">Càlcul d\'itinerari</string>
     <string name="settings_sw_measure">Mesura sobre traça</string>
@@ -1073,8 +1075,6 @@
     <string name="publication_error_name">Aquest nom no es pot publicar.</string>
     <string name="publication_error_description">Descripció massa llarga: 2000 caràcters com a màxim.</string>
     <string name="publication_error_other">La publicació ha fallat (%1$s).</string>
-    <string name="content_desc_community_toggle">Traces de la comunitat</string>
-    <string name="community_unavailable">Les traces de la comunitat no estan disponibles sense xarxa.</string>
     <string name="community_attribution">Traça publicada a otakam.com per %1$s, amb llicència CC BY-SA 4.0.</string>
     <string name="community_by_author">per %1$s</string>
     <string name="community_license">Llicència CC BY-SA 4.0: la pots reutilitzar citant-ne l\'autor.</string>

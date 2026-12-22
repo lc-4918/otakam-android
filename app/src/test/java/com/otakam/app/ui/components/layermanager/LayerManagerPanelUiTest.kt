@@ -111,7 +111,6 @@ class LayerManagerPanelUiTest {
             onSaveComposite = { saved -> composites = composites.map { if (it.id == saved.id) saved else it } },
             onDeleteComposite = { deleted -> composites = composites - deleted },
             onImportMbtiles = { importRequests++ }, onDownloadArea = { downloadRequests++ },
-            onToggleCommunity = { settings = settings.copy(communityOn = !settings.communityOn) },
         )
         compose.setContent {
             MaterialTheme {
@@ -145,18 +144,6 @@ class LayerManagerPanelUiTest {
     }
 
     /** Le calque Communaute s'allume et s'eteint de l'en-tete de la page principale, sans relief requis. */
-    @Test fun `l interrupteur Communaute allume et eteint le calque`() {
-        providers = listOf(osm)
-        panel()
-        compose.onNodeWithTag(LayerManagerTags.Community).assertIsOff().performClick()
-        compose.waitForIdle()
-        assertTrue(settings.communityOn)
-        compose.onNodeWithTag(LayerManagerTags.Community).assertIsOn().performClick()
-        compose.waitForIdle()
-        assertFalse(settings.communityOn)
-        assertFalse(exists(LayerManagerTags.Relief))
-    }
-
     @Test fun `les pages de cartes portent retour et bascule, sans curseurs, et les onglets`() {
         panel()
         openCatalog()

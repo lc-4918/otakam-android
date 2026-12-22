@@ -4,7 +4,7 @@ import com.otakam.app.basemap.OtakamTileUrls
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Une source de tuiles d'un fond : raster, raster-dem ou vector. [url] designe un TileJSON, [tiles] les tuiles. */
+/** Une source d'un fond : raster, raster-dem, vector ou geojson. [url] designe un TileJSON (ou le GeoJSON), [tiles] les tuiles. */
 data class BasemapSource(
     val id: String,
     val type: String,
@@ -104,7 +104,7 @@ data class BasemapLayers(
             val tiles = json.optJSONArray("tiles") ?: JSONArray()
             val type = json.getString("type")
             val encoding = json.text("encoding")
-            var url = json.text("url")
+            var url = json.text(if (type == "geojson") "data" else "url")
             var tileUrls = (0 until tiles.length()).map { tiles.getString(it) }
             val otakamArchive = OtakamTileUrls.archiveOf(url)
             if (otakamArchive != null && tileUrls.isEmpty()) {

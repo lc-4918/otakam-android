@@ -18,11 +18,13 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PaintPropertyValue
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterDemSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.Source
 import org.maplibre.android.style.sources.TileSet
 import org.maplibre.android.style.sources.VectorSource
+import java.net.URI
 
 /** Un fond pret a poser, avec ses icones deja decoupees. */
 class PreparedBasemap(val layers: BasemapLayers, val icons: List<BasemapIcon>)
@@ -98,6 +100,7 @@ internal class BasemapPlacer {
             "raster" -> if (url != null) RasterSource(id, url, source.tileSize) else RasterSource(id, tileSet, source.tileSize)
             "raster-dem" ->
                 if (url != null) RasterDemSource(id, url, source.tileSize) else RasterDemSource(id, tileSet, source.tileSize)
+            "geojson" -> url?.let { GeoJsonSource(id, URI(it)) }
             "vector" -> if (url != null) VectorSource(id, url) else VectorSource(id, tileSet)
             else -> null
         }

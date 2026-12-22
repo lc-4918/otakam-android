@@ -12,35 +12,26 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import java.io.IOException
 
-/** Le calque Communaute : la liste du serveur, sa copie dans la bibliotheque, son cache et la fiche. */
+/** La carte Communaute : la trace touchee, sa copie dans la bibliotheque et la fiche. */
 class CommunityTracksTest {
 
-    @get:Rule val folder = TemporaryFolder()
+    private fun feature(properties: String) =
+        """{"type":"Feature","properties":$properties,"geometry":{"type":"LineString","coordinates":[[5.72,45.19],[5.73,45.20]]}}"""
 
-    private val list = """{"type":"FeatureCollection","features":[
-        {"type":"Feature","properties":{"id":"a1","uid":"u1","name":"Boucle de la Bastille","discipline":"MOUNTAIN_BIKE",
-         "country":"france","lengthMeters":12400,"author":"alice"},
-         "geometry":{"type":"LineString","coordinates":[[5.72,45.19],[5.73,45.20]]}},
-        {"type":"Feature","properties":{"id":"b2","name":"Sans discipline connue","discipline":"SKI","author":"bob"},
-         "geometry":{"type":"LineString","coordinates":[[5.7,45.1],[5.8,45.2]]}},
-        {"type":"Feature","properties":{"name":"Sans identifiant"},
-         "geometry":{"type":"LineString","coordinates":[[5.7,45.1],[5.8,45.2]]}}]}"""
-
-    @Test fun `la liste du serveur donne les traces par identifiant`() {
-        val tracks = CommunityTracks.parse(list)
-        assertEquals(setOf("a1", "b2"), tracks.keys)
-        val first = tracks.getValue("a1")
-        assertEquals("Boucle de la Bastille", first.name)
-        assertEquals(PublicationDiscipline.MOUNTAIN_BIKE, first.discipline)
-        assertEquals(12400, first.lengthMeters)
-        assertEquals("alice", first.author)
-        assertNull(tracks.getValue("b2").discipline)
-        assertTrue(CommunityTracks.parse("pas du json").isEmpty())
+    @Test fun `la trace touchee se lit dans son objet de la carte`() {
+        val track = CommunityTracks.track(feature("""{"id":"a1","uid":"u1","name":"Boucle de la Bastille",
+            "discipline":"MOUNTAIN_BIKE","country":"france","lengthMeters":12400.0,"author":"alice"}"""))!!
+        assertEquals("a1", track.id)
+        assertEquals("Boucle de la Bastille", track.name)
+        assertEquals(PublicationDiscipline.MOUNTAIN_BIKE, track.discipline)
+        assertEquals(12400, track.lengthMeters)
+        assertEquals("alice", track.author)
+        assertNull(CommunityTracks.track(feature("""{"id":"b2","discipline":"SKI"}"""))!!.discipline)
+        assertNull(CommunityTracks.track(feature("""{"name":"Sans identifiant"}""")))
+        assertNull(CommunityTracks.track("pas du json"))
     }
 
     @Test fun `chaque discipline du site a sa discipline dans la bibliotheque`() {
@@ -90,35 +81,6 @@ class CommunityTracksTest {
         assertNull(CommunityTracks.libraryDocument(pointsOnly, "CC BY-SA 4.0"))
     }
 
-    @Test fun `la liste gardee sert tant qu elle a moins de dix minutes`() = runBlocking {
-        var now = 1_000_000L
-        var fetches = 0
-        val store = CommunityTrackStore({ fetches++; list }, folder.root.resolve("community/tracks.geojson")) { now }
-        assertNull(store.cached())
-        assertEquals(setOf("a1", "b2"), store.refresh()!!.tracks.keys)
-        assertEquals(1, fetches)
-        now += CommunityTrackStore.MAX_AGE_MS - 1
-        assertTrue(store.refresh()!!.fromCache)
-        assertEquals(1, fetches)
-        now += 2
-        assertFalse(store.refresh()!!.fromCache)
-        assertEquals(2, fetches)
-        assertFalse(store.refresh(force = false)!!.tracks.isEmpty())
-    }
-
-    @Test fun `sans reseau la liste gardee reste, et rien sans liste gardee`() = runBlocking {
-        val file = folder.root.resolve("community/tracks.geojson")
-        val offline = CommunityTrackStore({ throw IOException("hors ligne") }, file)
-        assertNull(offline.refresh())
-        CommunityTrackStore({ list }, file).refresh()
-        val snapshot = CommunityTrackStore({ throw IOException("hors ligne") }, file, now = { Long.MAX_VALUE }).refresh()
-        assertTrue(snapshot!!.fromCache)
-        assertEquals(2, snapshot.tracks.size)
-        // Une reponse illisible ne remplace pas la liste gardee.
-        val garbled = CommunityTrackStore({ "<html>erreur</html>" }, file, now = { Long.MAX_VALUE }).refresh()
-        assertEquals(2, garbled!!.tracks.size)
-    }
-
     private class Request(val method: String, val path: String, val headers: Map<String, String>, val body: String?)
 
     private class FakeServer(val respond: (Request) -> BinaryResponse) : BinaryTransport {
@@ -130,15 +92,12 @@ class CommunityTracksTest {
         }
     }
 
-    @Test fun `la liste et la fiche se demandent sans compte`() = runBlocking {
-        val server = FakeServer { request ->
-            BinaryResponse(200, emptyMap(), (if (request.path.endsWith("/community")) list else detailJson).toByteArray())
-        }
+    @Test fun `la fiche se demande sans compte`() = runBlocking {
+        val server = FakeServer { BinaryResponse(200, emptyMap(), detailJson.toByteArray()) }
         val api = PublicationApi("https://otakam.test", "1.0.0", server)
-        assertEquals(list, api.community())
         val outcome = CommunityTrackService(api) { null }.detail("a1")
         assertEquals(640, (outcome as CommunityOutcome.Done).value.publication.ascentMeters)
-        assertEquals(listOf("/api/v1/publications/community", "/api/v1/publications/a1"), server.requests.map { it.path })
+        assertEquals(listOf("/api/v1/publications/a1"), server.requests.map { it.path })
         assertTrue(server.requests.none { it.headers.containsKey("X-Auth-Token") })
     }
 
