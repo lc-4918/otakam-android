@@ -92,6 +92,8 @@ class PhotonTest {
     @Test fun `une langue non servie retombe sur l'anglais`() {
         assertTrue("lang=en" in Photon.url(Photon.DEFAULT_URL, "gap", "eu", 4))
         assertTrue("lang=en" in Photon.url(Photon.DEFAULT_URL, "gap", "pt", 4))
+        // Photon a retire l'italien : le demander rendait toute recherche muette.
+        assertTrue("lang=en" in Photon.url(Photon.DEFAULT_URL, "gap", "it", 4))
         assertTrue("lang=de" in Photon.url(Photon.DEFAULT_URL, "gap", "de", 4))
     }
 
@@ -248,6 +250,7 @@ class PhotonTest {
     /** Meme repli que la recherche : Photon rejette (400) une langue qu'il ne sert pas. */
     @Test fun `l'url inverse retombe sur l'anglais pour une langue non servie`() {
         assertTrue("lang=en" in Photon.reverseUrl(Photon.DEFAULT_URL, 6.0, 44.0, "eu"))
+        assertTrue("lang=en" in Photon.reverseUrl(Photon.DEFAULT_URL, 6.0, 44.0, "it"))
     }
 
     // ---------- La commune, pour nommer un parcours enregistre ----------

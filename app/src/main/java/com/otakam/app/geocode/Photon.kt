@@ -44,8 +44,9 @@ object Photon {
     const val DEFAULT_URL = "https://photon.komoot.io/api"
 
     /** Langues que Photon sait rendre. Toute autre retombe sur l'anglais : le paramètre est rejeté par le
-     *  service (400) et non ignoré, une locale exotique rendrait donc la recherche muette. */
-    private val SUPPORTED_LANGS = setOf("de", "en", "fr", "it")
+     *  service (400) et non ignoré, une locale exotique rendrait donc la recherche muette.
+     *  L'italien n'y est plus depuis fin 2026 (constaté le 2026-12-22). */
+    private val SUPPORTED_LANGS = setOf("de", "en", "fr")
 
     /**
      * Délais d'attente. Portés de 8 à 12 s : une PREMIERE requête sur un réseau mobile paie la résolution
