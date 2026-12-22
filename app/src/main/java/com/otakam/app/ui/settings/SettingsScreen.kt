@@ -80,6 +80,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.window.PopupProperties
 import com.otakam.app.R
 import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.TourPlace
 import com.otakam.app.ui.tour.TourScene
 import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.tour.tourTarget
@@ -307,6 +308,13 @@ fun SettingsScreen(
             tab = it
             if (it == SETTINGS_TAB_ZONES) revealRoutingZones = true
             onRequestedTabShown()
+        }
+    }
+    // Une visite guidee choisit l'onglet de sa scene.
+    val tourScene = LocalGuidedTour.current?.scene
+    LaunchedEffect(tourScene) {
+        if (tourScene?.place == TourPlace.SETTINGS) {
+            tab = if (tourScene == TourScene.SETTINGS_SYSTEM) SETTINGS_TAB_SYSTEM else SETTINGS_TAB_MAP
         }
     }
     /*

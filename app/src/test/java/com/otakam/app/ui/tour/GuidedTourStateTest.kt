@@ -21,11 +21,12 @@ class GuidedTourStateTest {
     @Test fun `l'essentiel vient en tete de la liste, dans l'ordre choisi`() {
         assertEquals(TourGroup.ESSENTIAL, TourGroup.entries.first())
         assertEquals(
-            listOf(GuidedTour.BASEMAP, GuidedTour.LIBRARY, GuidedTour.ROUTE_PLANNER, GuidedTour.FOLLOW_TRACK),
+            listOf(GuidedTour.PERSONALIZE, GuidedTour.BASEMAP, GuidedTour.LIBRARY, GuidedTour.ROUTE_PLANNER, GuidedTour.RECORDING,
+                GuidedTour.FOLLOW_TRACK),
             GuidedTour.entries.filter { it.group == TourGroup.ESSENTIAL },
         )
         assertEquals("groupes d'un seul tenant", GuidedTour.listed, GuidedTour.listed.sortedBy { it.group })
-        assertEquals("la mini-visite de l'accueil n'est pas dans la liste", 9, GuidedTour.listed.size)
+        assertEquals("la mini-visite de l'accueil n'est pas dans la liste", 11, GuidedTour.listed.size)
     }
 
     @Test fun `un geste qui montre un resultat le laisse lire, puis Suivant continue`() {

@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.LocalGuidedTour
 import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.foundation.background
@@ -486,14 +487,19 @@ private fun DrawerItemRow(
             onAccessibleMove = { callbacks.onMove(DrawerItem.KIND_FOLDER, item.folder.id) },
             menu = { folderMenu(item) },
         )
-        is DrawerItem.Layer -> LayerRow(
-            item = item, look = look, lifted = lifted, imperial = imperial,
-            onZoom = { callbacks.onZoomLayer(item.layer) },
-            onVisibleChange = { callbacks.onLayerVisible(item.layer, it) },
-            onColor = { callbacks.onLayerColor(item.layer) },
-            onAccessibleMove = { callbacks.onMove(DrawerItem.KIND_LAYER, item.layer.id) },
-            menu = { layerMenu(item.layer) },
-        )
+        is DrawerItem.Layer -> {
+            val shownByTour = LocalGuidedTour.current?.demoTrack?.layer?.id == item.layer.id
+            Box(if (shownByTour) Modifier.tourTarget(TourTarget.LIBRARY_TRACK) else Modifier) {
+                LayerRow(
+                    item = item, look = look, lifted = lifted, imperial = imperial,
+                    onZoom = { callbacks.onZoomLayer(item.layer) },
+                    onVisibleChange = { callbacks.onLayerVisible(item.layer, it) },
+                    onColor = { callbacks.onLayerColor(item.layer) },
+                    onAccessibleMove = { callbacks.onMove(DrawerItem.KIND_LAYER, item.layer.id) },
+                    menu = { layerMenu(item.layer) },
+                )
+            }
+        }
         is DrawerItem.Importing -> ImportSpinnerRow(item.depth, item.elevation)
     }
 }

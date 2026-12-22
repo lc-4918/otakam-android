@@ -166,7 +166,7 @@ class OnboardingUiTest {
         openMapFromOnboarding()
         compose.onNodeWithTag("tour_quit").performClick()
         waitFor { tour.running == null }
-        assertEquals(app.getString(R.string.tour_end_text), ShadowToast.getTextOfLatestToast())
+        assertEquals(app.getString(R.string.tour_quit_message), ShadowToast.getTextOfLatestToast())
     }
 
     @Test fun `le retour du telephone revient des visites au compte`() {

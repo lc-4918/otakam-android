@@ -882,7 +882,8 @@ Une installation neuve s'ouvre sur un accueil en deux pages, une seule fois. Une
 
 1. **Le compte**, sur une photo en plein écran : *Continuer avec Google*, *Créer un compte* (sur le site),
    *J'ai déjà un compte*, *Continuer sans compte*. Le voile sombre suit la hauteur du texte.
-2. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 9 visites*, *Aller à la carte*.
+2. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 11 visites*, *Aller à la carte*. Une phrase y dit
+   ce qu'est une visite guidée et à quoi elle sert.
 
 *Aller à la carte* enchaîne sur une mini-visite de trois étapes, qui montre où retrouver les autres : le menu, le
 bouton des paramètres, puis le logo Otakam. Elle n'est pas dans la liste et n'a pas de fenêtre de fin.
@@ -892,3 +893,10 @@ attend sa fin. Un fichier ouvert depuis une autre application passe d'abord : l'
 lancement suivant. Quitté en route, il revient aussi au lancement suivant.
 
 Dans les réglages, *Visites guidées*, au menu du logo, ouvre la même page « Par où commencer ? » en fenêtre.
+
+L'essentiel, dans l'ordre : personnalisation de l'application, changer de carte, bibliothèque, calculer un itinéraire,
+enregistrement, suivre une trace. La visite de l'enregistrement n'en démarre aucun : bouton, parcours en rouge, bulle et
+fenêtre de fin sont ceux d'un exemple. Celle de la personnalisation montre tous les boutons de la carte, même masqués,
+puis demande s'il faut personnaliser ou revenir à la carte, ce qui termine la visite. La suite ouvre les vrais
+paramètres (boutons, accès au menu latéral et aux cartes, écran allumé, barre de statut, statistiques des traces) : c'est la seule dont
+les changements sont conservés.

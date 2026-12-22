@@ -29,6 +29,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +75,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.otakam.app.R
 import com.otakam.app.ui.components.BusySpinner
+import com.otakam.app.ui.theme.secondaryButtonBorder
+import com.otakam.app.ui.theme.secondaryButtonColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
@@ -113,9 +117,8 @@ fun GuidedTourOverlay(tour: GuidedTourState) {
 
     fun quit() {
         tour.quit()
-        // La mini-visite de l'accueil n'est pas dans la liste : on dit ou sont les autres, ce qu'elle allait montrer.
-        val message = if (running.group == null) R.string.tour_end_text else R.string.tour_quit_message
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        // Court : Android coupe un message a deux lignes.
+        Toast.makeText(context, R.string.tour_quit_message, Toast.LENGTH_LONG).show()
     }
     BackHandler { quit() }
 
@@ -147,7 +150,7 @@ fun GuidedTourOverlay(tour: GuidedTourState) {
             while (true) {
                 val current = tour.target?.let { tour.boundsOf(it) }?.intersect(screen)?.takeIf { !it.isEmpty }
                 // Pose, et non en train de glisser : la bulle n'apparait qu'une fois l'element a sa place.
-                if ((current != null && current == previous) || waitedMs >= TargetWaitMs) shown = true
+                if (tour.target == null || (current != null && current == previous) || waitedMs >= TargetWaitMs) shown = true
                 if (shown) target = current
                 previous = current
                 delay(TargetPollMs)
@@ -174,7 +177,11 @@ fun GuidedTourOverlay(tour: GuidedTourState) {
                     step = step, index = index, count = running.steps.size,
                     finishes = index == running.steps.lastIndex && (!script.hasGesture(index) || tour.showingResult),
                     showsHint = !tour.showingResult || script.advancesAlone(index),
-                    onQuit = { quit() }, onBack = { tour.previous() }, onNext = { tour.perform() },
+                    onQuit = { quit() }, onExit = {
+                        // Un choix de la visite, et non un abandon : elle est vue, et la carte revient sans message.
+                        GuidedTourPrefs.markCompleted(context, running)
+                        tour.quit()
+                    }, onBack = { tour.previous() }, onNext = { tour.perform() },
                 )
             }
         }
@@ -289,7 +296,10 @@ private fun TourBubble(
     finishes: Boolean,
     /** Le geste reste a faire : une fois son resultat a l'ecran, le demander encore tromperait. */
     showsHint: Boolean,
-    onQuit: () -> Unit, onBack: () -> Unit, onNext: () -> Unit,
+    onQuit: () -> Unit,
+    /** S'arreter la, a une etape qui le propose (cf. [TourStep.offersExit]). */
+    onExit: () -> Unit,
+    onBack: () -> Unit, onNext: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
@@ -315,13 +325,22 @@ private fun TourBubble(
                         fontWeight = FontWeight.SemiBold, color = scheme.primary)
                 }
             }
+            if (step.offersExit) Column(Modifier.padding(top = 12.dp, end = 8.dp)) {
+                Button(onClick = onNext, modifier = Modifier.fillMaxWidth().testTag("tour_next")) {
+                    Text(stringResource(R.string.tour_perso_ask_continue))
+                }
+                OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth().testTag("tour_exit"),
+                    colors = secondaryButtonColors(), border = secondaryButtonBorder()) {
+                    Text(stringResource(R.string.tour_perso_ask_exit))
+                }
+            }
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tour_step_progress, index + 1, count), Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 if (index > 0) TextButton(onClick = onBack, modifier = Modifier.testTag("tour_back")) {
                     Text(stringResource(R.string.action_back))
                 }
-                Button(onClick = onNext, modifier = Modifier.testTag("tour_next")) {
+                if (!step.offersExit) Button(onClick = onNext, modifier = Modifier.testTag("tour_next")) {
                     Text(stringResource(if (finishes) R.string.edit_finish else R.string.action_next))
                 }
             }

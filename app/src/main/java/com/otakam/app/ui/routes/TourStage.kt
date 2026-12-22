@@ -30,6 +30,8 @@ import com.otakam.app.data.db.BasemapControlMode
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.domain.geo.RecordedPoint
+import com.otakam.app.domain.geo.RecordingPhase
 import com.otakam.app.domain.geo.Trip
 import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.Sample
@@ -40,6 +42,7 @@ import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.layermanager.CompositeEditor
 import com.otakam.app.ui.offline.OfflineDownloadConfigScreen
 import com.otakam.app.ui.offline.OfflineFlowState
+import com.otakam.app.ui.recording.RecordingFinishDialog
 import com.otakam.app.ui.settings.LocalInlinePopups
 import com.otakam.app.ui.tour.DemoMaps
 import com.otakam.app.ui.tour.DemoRoute
@@ -68,9 +71,30 @@ import java.io.IOException
 internal fun settingsDuringTour(settings: SettingsEntity, tour: GuidedTour?): SettingsEntity = when (tour) {
     GuidedTour.ROUTE_PLANNER -> settings.copy(routePlannerEnabled = true)
     GuidedTour.FOLLOW_TRACK -> settings.copy(offTrackAlertEnabled = true)
-    GuidedTour.BASEMAP -> if (BasemapControlMode.buttonVisible(settings.basemapControlMode)) settings
-        else settings.copy(basemapControlMode = BasemapControlMode.BOTH)
+    GuidedTour.RECORDING -> settings.copy(recordingButtonEnabled = true)
+    GuidedTour.BASEMAP -> withLayersButton(settings)
+    // Tous les boutons, pour choisir en connaissance de cause : les reglages, eux, montrent les vrais choix.
+    GuidedTour.PERSONALIZE -> withLayersButton(settings).copy(
+        sideMenuMode = if (settings.sideMenuMode == "swipe") "both" else settings.sideMenuMode,
+        geocodingEnabled = true, poiEnabled = true, trackMeasureEnabled = true, trackEditEnabled = true,
+        offTrackAlertEnabled = true, recordingButtonEnabled = true, routePlannerEnabled = true,
+    )
     else -> settings
+}
+
+private fun withLayersButton(settings: SettingsEntity): SettingsEntity =
+    if (BasemapControlMode.buttonVisible(settings.basemapControlMode)) settings
+    else settings.copy(basemapControlMode = BasemapControlMode.BOTH)
+
+/** Le parcours dessine en rouge : le vrai, ou le debut de la trace d'exemple pendant la visite de l'enregistrement. */
+@Composable
+internal fun recordedSegmentsDuringTour(tour: GuidedTourState?, recorded: List<List<RecordedPoint>>): List<List<RecordedPoint>> {
+    val phase = tour?.scene?.recordingPhase
+    val samples = tour?.demoTrack?.samples
+    val demo = remember(samples) {
+        samples?.let { all -> listOf(all.filter { it.x <= all.last().x * DemoProgress }.map { RecordedPoint(it.lat, it.lon, timeMs = 0L) }) }
+    }
+    return if (demo != null && phase != null && phase != RecordingPhase.IDLE) demo else recorded
 }
 
 /** Part de l'ecran laissee libre sous la trace d'exemple : la bulle de la visite s'y pose. */
@@ -177,7 +201,7 @@ internal fun TourStageEffects(
         if (scene == TourScene.AREA_FRAME) offline.drawingActive = true else offline.cancelDrawing()
         chromeState.basemapControlOpen = scene.place == TourPlace.LAYERS
         when (scene) {
-            TourScene.TRACK, TourScene.TRACK_PROFILE, TourScene.DASHBOARD -> track?.layer?.let {
+            TourScene.TRACK, TourScene.TRACK_PROFILE, TourScene.DASHBOARD, TourScene.RECORDING_READY, TourScene.RECORDING -> track?.layer?.let {
                 controller.fitTo(it.west, it.south, it.east, it.north, topPaddingPx = topPaddingPx,
                     bottomPaddingPx = (screenHeightPx * BubbleRoomFraction).toInt(), sidePaddingPx = sidePaddingPx)
             }
@@ -247,6 +271,15 @@ internal fun BoxScope.TourStageLayer(
         }
         TourScene.AREA_DOWNLOAD -> TourDownloadScreen(null, dark, styleJson, realMap)
         TourScene.TRACK_DOWNLOAD -> TourDownloadScreen(tour.demoTrack, dark, styleJson, realMap)
+        TourScene.RECORDING_FINISH -> tour.demoTrack?.let { track ->
+            CompositionLocalProvider(LocalInlinePopups provides true) {
+                RecordingFinishDialog(
+                    dark = dark, folders = emptyList(), defaultProfile = RoutingProfile.of(settings.routingProfile),
+                    smoothByDefault = settings.recordingSmoothElevation, suggestName = { track.layer.name },
+                    onSave = {}, onDismiss = {}, onDiscard = {},
+                )
+            }
+        }
         TourScene.DASHBOARD -> tour.demoTrack?.let { TourDashboard(tour, it, settings, imperial, onDashboardTop) }
         else -> Unit
     }

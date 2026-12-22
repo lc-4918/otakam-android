@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 private const val ThumbnailWidth = 96f
 
 private val TrackColor = Color(0xFFD0532F)
+private val RecordColor = Color(0xFFB3261E)
 private val PositionColor = Color(0xFF2F6FC9)
 
 /** Un bout d'ecran stylise par visite, dessine dans un cadre de 96 x 68 (maquette docs/test-visites-guidees.html). */
@@ -66,6 +67,8 @@ private class ThumbnailScope(
         GuidedTour.DOWNLOAD_AREA -> downloadArea()
         GuidedTour.DOWNLOAD_ALONG_TRACK -> downloadAlongTrack()
         GuidedTour.FOLLOW_TRACK -> followTrack()
+        GuidedTour.RECORDING -> recording()
+        GuidedTour.PERSONALIZE -> personalize()
         GuidedTour.FIND_TOURS -> Unit // hors de la liste, donc sans miniature
     }
 
@@ -140,6 +143,26 @@ private class ThumbnailScope(
         circle(48f, 22f, 10f, PositionColor.copy(alpha = 0.25f)); circle(48f, 22f, 5.5f, PositionColor, Color.White, 2f)
         box(0f, 44f, 96f, 24f, colors.surface, 0f)
         for (x in listOf(6f, 38f, 70f)) { bar(x, 50f, 20f, colors.ink); bar(x, 58f, 14f) }
+    }
+
+    private fun recording() {
+        ground()
+        line("M8 54Q24 20 46 32T66 24", RecordColor)
+        circle(66f, 24f, 5.5f, PositionColor, Color.White, 2f)
+        circle(78f, 52f, 11f, colors.surface); circle(78f, 52f, 6f, RecordColor)
+    }
+
+    /** Les boutons de la carte a gauche, leurs interrupteurs a droite : deux allumes, un eteint. */
+    private fun personalize() {
+        ground()
+        box(36f, 0f, 60f, 68f, colors.surface, 0f)
+        listOf(true, true, false).forEachIndexed { row, on ->
+            val top = row * 20f
+            circle(18f, 14f + top, 7.5f, if (on) colors.primary else colors.surface)
+            bar(43f, 12f + top, 24f, colors.ink)
+            box(74f, 9f + top, 16f, 10f, if (on) colors.primary else colors.bar, 5f)
+            circle(if (on) 85f else 79f, 14f + top, 3.5f, if (on) colors.onPrimary else colors.surface)
+        }
     }
 
     private fun ground() {

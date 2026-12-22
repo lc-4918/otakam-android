@@ -3,16 +3,24 @@ package com.otakam.app.ui.tour
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
+import com.otakam.app.R
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.domain.geo.RecordingPhase
 import com.otakam.app.location.LocationHub
+import com.otakam.app.location.TrackRecorder
 import com.otakam.app.location.TrackWatch
 import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.MapSurface
@@ -85,7 +93,7 @@ class SceneToursUiTest {
 
     private fun waitForTarget(where: String) {
         waitFor("$where : pas de bulle") { shown("tour_bubble") }
-        if (tour.target !in drawnByMap) waitFor("$where : element introuvable") {
+        if (tour.target != null && tour.target !in drawnByMap) waitFor("$where : element introuvable") {
             tour.target?.let { tour.boundsOf(it) }?.isEmpty == false
         }
     }
@@ -130,6 +138,67 @@ class SceneToursUiTest {
     @Test fun `telecharger le long d'une trace`() = play(GuidedTour.DOWNLOAD_ALONG_TRACK)
 
     @Test fun `suivre une trace`() = play(GuidedTour.FOLLOW_TRACK)
+
+    @Test fun `enregistrer un parcours, sans en demarrer un`() {
+        play(GuidedTour.RECORDING)
+        assertEquals(RecordingPhase.IDLE, TrackRecorder.recording.value.phase)
+    }
+
+    @Test fun `personnaliser l'application`() = play(GuidedTour.PERSONALIZE)
+
+    @Test fun `les parametres changes pendant la visite sont gardes`() {
+        val before = stored().settings
+        start(GuidedTour.PERSONALIZE)
+        while (tour.target != TourTarget.SETTINGS_SCREEN_ON) {
+            compose.onNodeWithTag("tour_next").performClick()
+            waitForTarget("etape ${tour.stepIndex}")
+        }
+        touchTarget(TourTarget.SETTINGS_SCREEN_ON)
+        waitFor("ecran allume") { stored().settings.keepScreenOn != before.keepScreenOn }
+        compose.onNodeWithTag("tour_next").performClick()
+        waitForTarget("barre de statut")
+        touchTarget(TourTarget.SETTINGS_STATUS_BAR)
+        waitFor("barre de statut") { stored().settings.statusBarTransparent != before.statusBarTransparent }
+        compose.onNodeWithTag("tour_quit").performClick()
+        waitFor("fermeture") { tour.running == null }
+        assertEquals("rien d'autre n'a change, boutons montres compris",
+            before.copy(keepScreenOn = !before.keepScreenOn, statusBarTransparent = !before.statusBarTransparent), stored().settings)
+    }
+
+    @Test fun `apres les boutons, on peut revenir a la carte sans rien regler`() {
+        val before = stored()
+        start(GuidedTour.PERSONALIZE)
+        while (tour.step?.offersExit != true) {
+            compose.onNodeWithTag("tour_next").performClick()
+            waitForTarget("etape ${tour.stepIndex}")
+        }
+        compose.onNodeWithTag("tour_exit").performClick()
+        waitFor("fermeture") { tour.running == null }
+        assertEquals("vue, puisque c'est un choix qu'elle propose", setOf(GuidedTour.PERSONALIZE), GuidedTourPrefs.completed(app))
+        assertEquals(before, stored())
+    }
+
+    @Test fun `l'acces au menu se choisit dans la visite`() {
+        val label = app.getString(R.string.side_menu_swipe)
+        start(GuidedTour.PERSONALIZE)
+        while (tour.target != TourTarget.SETTINGS_ACCESS) {
+            compose.onNodeWithTag("tour_next").performClick()
+            waitForTarget("etape ${tour.stepIndex}")
+        }
+        val rows = compose.runOnIdle { tour.boundsOf(TourTarget.SETTINGS_ACCESS)!! }
+        compose.onNodeWithTag("tour_overlay").performTouchInput { click(Offset(rows.center.x, rows.top + rows.height / 4)) }
+        // Le menu deroulant est une fenetre au-dessus de la visite : son choix est le dernier affiche.
+        waitFor("menu ouvert") { compose.onAllNodesWithText(label).fetchSemanticsNodes().size > 1 }
+        compose.onAllNodesWithText(label).onLast().performClick()
+        waitFor("acces au menu") { stored().settings.sideMenuMode == "swipe" }
+        assertEquals("la visite est toujours la", TourTarget.SETTINGS_ACCESS, tour.target)
+    }
+
+    /** Un vrai toucher au milieu de l'element montre : il doit passer par le trou du voile. */
+    private fun touchTarget(target: TourTarget) {
+        val center = compose.runOnIdle { tour.boundsOf(target)!!.center }
+        compose.onNodeWithTag("tour_overlay").performTouchInput { click(center) }
+    }
 
     @Test fun `quitter en pleine visite retire la trace d'exemple`() {
         val before = stored()

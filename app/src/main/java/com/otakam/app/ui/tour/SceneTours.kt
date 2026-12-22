@@ -92,6 +92,41 @@ val FollowTrackTourSteps = listOf(
         hint = null, showsGesture = false, intercepted = true, scene = TourScene.DASHBOARD),
 )
 
+val RecordingTourSteps = listOf(
+    TourStep(TourTarget.RECORD_BUTTON, R.string.tour_record_start_title, R.string.tour_record_start_text,
+        R.string.tour_basemap_open_hint, intercepted = true, scene = TourScene.RECORDING_READY),
+    TourStep(TourTarget.RECORD_BUTTON, R.string.tour_record_pause_title, R.string.tour_record_pause_text,
+        R.string.tour_record_pause_hint, intercepted = true, scene = TourScene.RECORDING,
+        result = TourScene.RECORDING_MENU, resultTarget = TourTarget.RECORDING_MENU),
+    TourStep(TourTarget.RECORDING_FINISH, R.string.tour_record_finish_title, R.string.tour_record_finish_text,
+        R.string.tour_planner_save_hint, showsGesture = false, intercepted = true, scene = TourScene.RECORDING_FINISH),
+    TourStep(TourTarget.LIBRARY_TRACK, R.string.tour_record_find_title, R.string.tour_record_find_text,
+        hint = null, showsGesture = false, intercepted = true, scene = TourScene.LIBRARY),
+)
+
+/** Les boutons de la carte, puis de vrais reglages : la, les touchers passent et les changements sont gardes. */
+val PersonalizeTourSteps = listOf(
+    TourStep(TourTarget.MAP_LEFT_BUTTONS, R.string.tour_perso_left_title, R.string.tour_perso_left_text,
+        R.string.tour_perso_left_hint, showsGesture = false, intercepted = true, scene = TourScene.MAP),
+    TourStep(TourTarget.LAYERS_BUTTON, R.string.tour_perso_layers_title, R.string.tour_perso_layers_text,
+        hint = null, showsGesture = false, intercepted = true, scene = TourScene.MAP),
+    TourStep(TourTarget.MAP_BOTTOM_BUTTONS, R.string.tour_perso_bottom_title, R.string.tour_perso_bottom_text,
+        hint = null, showsGesture = false, intercepted = true, scene = TourScene.MAP),
+    // Voir les boutons peut suffire : on demande avant d'entrer dans les parametres (demande de Luc, 2026-12-22).
+    TourStep(target = null, R.string.tour_perso_ask_title, R.string.tour_perso_ask_text,
+        hint = null, showsGesture = false, intercepted = true, scene = TourScene.MAP, offersExit = true),
+    TourStep(TourTarget.SETTINGS_MAP_BUTTONS, R.string.tour_perso_choose_title, R.string.tour_perso_choose_text,
+        R.string.tour_perso_choose_hint, scene = TourScene.SETTINGS),
+    TourStep(TourTarget.SETTINGS_ACCESS, R.string.tour_perso_access_title, R.string.tour_perso_access_text,
+        R.string.tour_perso_access_hint, scene = TourScene.SETTINGS_SYSTEM),
+    TourStep(TourTarget.SETTINGS_SCREEN_ON, R.string.settings_sw_keep_screen_on, R.string.tour_perso_screen_text,
+        R.string.tour_perso_switch_hint, scene = TourScene.SETTINGS_SYSTEM),
+    TourStep(TourTarget.SETTINGS_STATUS_BAR, R.string.tour_perso_status_title, R.string.tour_perso_status_text,
+        R.string.tour_perso_switch_hint, scene = TourScene.SETTINGS_SYSTEM),
+    TourStep(TourTarget.SETTINGS_TRACK_STATS, R.string.settings_section_drawer_track_stats, R.string.tour_perso_stats_text,
+        R.string.tour_perso_stats_hint, scene = TourScene.SETTINGS_SYSTEM),
+)
+
 /** La mini-visite qui suit "Aller a la carte", dans l'accueil du premier lancement. */
 val FindToursSteps = listOf(
     TourStep(TourTarget.MENU_BUTTON, R.string.tour_find_menu_title, R.string.tour_find_menu_text,

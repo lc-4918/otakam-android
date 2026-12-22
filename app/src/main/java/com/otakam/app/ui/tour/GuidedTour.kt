@@ -29,10 +29,14 @@ enum class GuidedTour(
     val steps: List<TourStep>,
     val needsDemoTrack: Boolean = false,
 ) {
+    /** La seule visite dont les gestes comptent : les parametres qu'on y change le restent (demande de Luc, 2026-12-22). */
+    PERSONALIZE(TourGroup.ESSENTIAL, R.string.tour_perso_title, R.string.tour_perso_summary, R.string.tour_perso_end, PersonalizeTourSteps),
     BASEMAP(TourGroup.ESSENTIAL, R.string.tour_basemap_title, R.string.tour_basemap_summary, R.string.tour_basemap_end, BasemapTourSteps),
     LIBRARY(TourGroup.ESSENTIAL, R.string.tour_library_title, R.string.tour_library_summary, R.string.tour_library_end, LibraryTourSteps,
         needsDemoTrack = true),
     ROUTE_PLANNER(TourGroup.ESSENTIAL, R.string.tour_planner_title, R.string.tour_planner_summary, R.string.tour_planner_end, RoutePlannerTourSteps),
+    RECORDING(TourGroup.ESSENTIAL, R.string.tour_record_title, R.string.tour_record_summary, R.string.tour_record_end, RecordingTourSteps,
+        needsDemoTrack = true),
     FOLLOW_TRACK(TourGroup.ESSENTIAL, R.string.tour_follow_title, R.string.tour_follow_summary, R.string.tour_follow_end, FollowTrackTourSteps,
         needsDemoTrack = true),
     TRACK(TourGroup.TRACKS, R.string.tour_track_title, R.string.tour_track_summary, R.string.tour_track_end, TrackTourSteps,
@@ -59,22 +63,25 @@ enum class GuidedTour(
 /** Ce qu'une visite peut montrer du doigt : l'element qui porte [tourTarget] avec cette valeur. */
 enum class TourTarget {
     PLANNER_BUTTON, PLANNER_DISCIPLINE, PLANNER_STEPS, PLANNER_ADD_STEP, PLANNER_SAVE,
-    LIBRARY_IMPORT, LIBRARY_SEARCH, LIBRARY_RESULTS, LIBRARY_TRACK_MENU, LIBRARY_SETTINGS, TRACK_MENU, TRACK_MENU_DOWNLOAD,
+    LIBRARY_IMPORT, LIBRARY_SEARCH, LIBRARY_RESULTS, LIBRARY_TRACK, LIBRARY_TRACK_MENU, LIBRARY_SETTINGS, TRACK_MENU, TRACK_MENU_DOWNLOAD,
     MAP_TRACK, PROFILE_CHART, PROFILE_VIEWS,
     MAP_WAYPOINT, WAYPOINT_BUBBLE, WAYPOINT_EDIT, WAYPOINT_ADD_FIELD,
     LAYERS_BUTTON, LAYERS_FIRST_MAP, LAYERS_ADD, LAYERS_TABS, HYBRID_CREATE, HYBRID_FOREGROUND, HYBRID_BACKGROUND,
     OFFLINE_DOWNLOAD, AREA_FRAME, DOWNLOAD_WIDTH, DOWNLOAD_START,
     DASHBOARD_BUTTON, DASHBOARD, DASHBOARD_TRACK, DASHBOARD_TRACK_DETAILS,
+    RECORD_BUTTON, RECORDING_MENU, RECORDING_FINISH,
+    MAP_LEFT_BUTTONS, MAP_BOTTOM_BUTTONS, SETTINGS_MAP_BUTTONS, SETTINGS_ACCESS, SETTINGS_SCREEN_ON, SETTINGS_STATUS_BAR, SETTINGS_TRACK_STATS,
     MENU_BUTTON, SETTINGS_LOGO, SETTINGS_LOGO_MENU, SETTINGS_LOGO_MENU_TOURS;
 
     /** Un bouton rond de la carte : le trou du voile l'est aussi. */
     val round: Boolean get() = this == PLANNER_BUTTON || this == LAYERS_BUTTON || this == DASHBOARD_BUTTON || this == MAP_WAYPOINT ||
-        this == MENU_BUTTON || this == SETTINGS_LOGO
+        this == MENU_BUTTON || this == SETTINGS_LOGO || this == RECORD_BUTTON
 }
 
 /**
  * Une etape d'une visite.
  *
+ * @param target l'element montre ; null si l'etape n'en montre aucun, sa bulle est alors au milieu.
  * @param hint le geste a faire, en une ligne.
  * @param showsGesture faux : [hint] n'est pas un geste mais une precision, sans la main devant.
  * @param intercepted le toucher va a la visite et non a l'element montre : ouvrir le clavier, demander le
@@ -83,9 +90,10 @@ enum class TourTarget {
  * @param result ce qu'il montre une fois le geste fait ; null si le geste mene droit a l'etape suivante.
  * @param resultTarget l'element montre avec [result], a la place de [target].
  * @param menuEntry l'entree du menu ouvert qui fait le geste : elle se colore, et les autres ne font rien.
+ * @param offersExit l'etape demande s'il faut continuer : personnaliser, ou s'arreter la et revenir a la carte.
  */
 class TourStep(
-    val target: TourTarget,
+    val target: TourTarget?,
     @StringRes val title: Int,
     @StringRes val text: Int,
     @StringRes val hint: Int?,
@@ -95,4 +103,5 @@ class TourStep(
     val result: TourScene? = null,
     val resultTarget: TourTarget? = null,
     val menuEntry: TourTarget? = null,
+    val offersExit: Boolean = false,
 )

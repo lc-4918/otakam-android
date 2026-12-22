@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,6 +35,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,6 +65,7 @@ import com.otakam.app.location.RecordingSession
 import com.otakam.app.ui.components.AnchoredBubble
 import com.otakam.app.ui.components.CompactOutlinedTextField
 import com.otakam.app.ui.settings.FieldRow
+import com.otakam.app.ui.settings.LocalInlinePopups
 import com.otakam.app.ui.settings.PickRow
 import com.otakam.app.ui.settings.ProvideSettingsPalette
 import com.otakam.app.ui.settings.RoutingProfilePicker
@@ -68,6 +73,9 @@ import com.otakam.app.ui.settings.RowDivider
 import com.otakam.app.ui.settings.SettingsCard
 import com.otakam.app.ui.settings.SwitchLine
 import com.otakam.app.ui.settings.settingsPalette
+import com.otakam.app.ui.settings.TourAwareDialog
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.tourTarget
 
 /**
  * Largeur de la bulle : la moitie de celle des points d'interet. Deux boutons cote a cote y tiennent, et
@@ -172,8 +180,8 @@ fun RecordingFinishDialog(
     val options = remember(folders) { recordingFolderOptions(folders) }
     ProvideSettingsPalette(dark = dark) {
         val palette = settingsPalette
-        AlertDialog(
-            onDismissRequest = onDismiss,
+        FinishWindow(
+            onDismiss = onDismiss,
             containerColor = palette.screen,
             title = { Text(stringResource(R.string.recording_finish_title), color = palette.label) },
             text = {
@@ -225,7 +233,7 @@ fun RecordingFinishDialog(
                     }
                 }
             },
-            confirmButton = {
+            buttons = {
                 // Les trois boutons repartis sur toute la largeur, avec le meme ecart entre eux.
                 Row(
                     Modifier.fillMaxWidth(),
@@ -257,6 +265,30 @@ fun RecordingFinishDialog(
             onConfirm = { confirmDiscard = false; onDiscard() },
             onDismiss = { confirmDiscard = false },
         )
+    }
+}
+
+/** La boite de fin ; pendant une visite guidee, la meme posee dans l'ecran (cf. LocalInlinePopups). */
+@Composable
+private fun FinishWindow(
+    onDismiss: () -> Unit, containerColor: Color,
+    title: @Composable () -> Unit, text: @Composable () -> Unit, buttons: @Composable () -> Unit,
+) {
+    if (!LocalInlinePopups.current) {
+        AlertDialog(onDismissRequest = onDismiss, containerColor = containerColor, title = title, text = text, confirmButton = buttons)
+        return
+    }
+    TourAwareDialog(onDismiss) {
+        Surface(
+            Modifier.padding(horizontal = 24.dp).widthIn(max = 560.dp).tourTarget(TourTarget.RECORDING_FINISH),
+            shape = MaterialTheme.shapes.extraLarge, color = containerColor,
+        ) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                ProvideTextStyle(MaterialTheme.typography.headlineSmall, title)
+                text()
+                buttons()
+            }
+        }
     }
 }
 

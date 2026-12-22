@@ -971,9 +971,12 @@ fun AccordionChevron(open: Boolean) {
 @Composable
 fun ColumnScopeMarker.AccordionLine(
     label: String, info: String? = null,
+    /** Ouvrir l'accordeon d'office, comme [ToggleAccordionLine]. */
+    reveal: Boolean = false,
     content: @Composable ColumnScopeMarker.() -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
+    LaunchedEffect(reveal) { if (reveal) open = true }
     SetRow(label, onClick = { open = !open }, role = Role.Button, info = info) { AccordionChevron(open) }
     CardAccordion(open) {
         RowDivider()

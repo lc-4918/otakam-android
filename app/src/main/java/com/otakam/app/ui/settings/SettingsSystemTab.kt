@@ -66,6 +66,10 @@ import androidx.compose.material3.Icon
 import com.otakam.app.data.db.MinMapButtonSizeDp
 import com.otakam.app.data.db.MaxMapButtonSizeDp
 import com.otakam.app.ui.theme.OtakamIcons
+import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.TourScene
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.tourTarget
 
 /**
  * L'onglet Systeme : langue, theme, sauvegarde et restauration, a propos.
@@ -105,17 +109,21 @@ import com.otakam.app.ui.theme.OtakamIcons
     var currentLang by remember { mutableStateOf(LocalePrefs.get(ctx)) }
     SettingsCard {
         // Garder l'ecran allume : le drapeau n'est pose que pendant le suivi (cf. KeepScreenOnEffect).
-        SwitchLine(
-            stringResource(R.string.settings_sw_keep_screen_on), cur.keepScreenOn,
-            info = stringResource(R.string.settings_sw_keep_screen_on_sub),
-        ) { vm.save(cur.copy(keepScreenOn = it)) }
+        Box(Modifier.tourTarget(TourTarget.SETTINGS_SCREEN_ON)) {
+            SwitchLine(
+                stringResource(R.string.settings_sw_keep_screen_on), cur.keepScreenOn,
+                info = stringResource(R.string.settings_sw_keep_screen_on_sub),
+            ) { vm.save(cur.copy(keepScreenOn = it)) }
+        }
         RowDivider()
         // La carte se voit-elle derriere la barre de statut : la meme question que l'ecran garde allume,
         // dessinee par le systeme plutot que par l'application.
-        SwitchLine(
-            stringResource(R.string.settings_status_bar_transparent), cur.statusBarTransparent,
-            info = stringResource(R.string.settings_sw_status_bar_sub),
-        ) { vm.save(cur.copy(statusBarTransparent = it)) }
+        Box(Modifier.tourTarget(TourTarget.SETTINGS_STATUS_BAR)) {
+            SwitchLine(
+                stringResource(R.string.settings_status_bar_transparent), cur.statusBarTransparent,
+                info = stringResource(R.string.settings_sw_status_bar_sub),
+            ) { vm.save(cur.copy(statusBarTransparent = it)) }
+        }
         RowDivider()
         PickRow(
             stringResource(R.string.settings_label_theme), cur.theme,
@@ -156,31 +164,34 @@ import com.otakam.app.ui.theme.OtakamIcons
      */
     GroupTitle(stringResource(R.string.settings_group_interaction))
     SettingsCard {
-        PickRow(
-            stringResource(R.string.settings_label_side_menu_access), cur.sideMenuMode,
-            listOf("burger", "swipe", "both"),
-            optionLabel = {
-                stringResource(when (it) {
-                    "swipe" -> R.string.side_menu_swipe
-                    "both" -> R.string.side_menu_both
-                    else -> R.string.basemap_control_mode_button
-                })
-            },
-        ) { vm.save(cur.copy(sideMenuMode = it)) }
-        RowDivider()
-        // Le gestionnaire de cartes s'ouvre comme le menu lateral, en miroir : bouton, glissement depuis le
-        // bord droit, ou les deux (cf. BasemapControlMode).
-        PickRow(
-            stringResource(R.string.settings_label_basemap_access), cur.basemapControlMode,
-            listOf(BasemapControlMode.BUTTON, BasemapControlMode.SWIPE, BasemapControlMode.BOTH),
-            optionLabel = {
-                stringResource(when (it) {
-                    BasemapControlMode.SWIPE -> R.string.side_menu_swipe
-                    BasemapControlMode.BOTH -> R.string.side_menu_both
-                    else -> R.string.basemap_control_mode_button
-                })
-            },
-        ) { vm.save(cur.copy(basemapControlMode = it)) }
+        // Les deux acces ensemble : la visite de la personnalisation les montre d'un bloc.
+        Column(Modifier.tourTarget(TourTarget.SETTINGS_ACCESS)) {
+            PickRow(
+                stringResource(R.string.settings_label_side_menu_access), cur.sideMenuMode,
+                listOf("burger", "swipe", "both"),
+                optionLabel = {
+                    stringResource(when (it) {
+                        "swipe" -> R.string.side_menu_swipe
+                        "both" -> R.string.side_menu_both
+                        else -> R.string.basemap_control_mode_button
+                    })
+                },
+            ) { vm.save(cur.copy(sideMenuMode = it)) }
+            RowDivider()
+            // Le gestionnaire de cartes s'ouvre comme le menu lateral, en miroir : bouton, glissement depuis le
+            // bord droit, ou les deux (cf. BasemapControlMode).
+            PickRow(
+                stringResource(R.string.settings_label_basemap_access), cur.basemapControlMode,
+                listOf(BasemapControlMode.BUTTON, BasemapControlMode.SWIPE, BasemapControlMode.BOTH),
+                optionLabel = {
+                    stringResource(when (it) {
+                        BasemapControlMode.SWIPE -> R.string.side_menu_swipe
+                        BasemapControlMode.BOTH -> R.string.side_menu_both
+                        else -> R.string.basemap_control_mode_button
+                    })
+                },
+            ) { vm.save(cur.copy(basemapControlMode = it)) }
+        }
         RowDivider()
         SwitchLine(
             stringResource(R.string.settings_selection_vibration), cur.selectionVibration,
@@ -213,8 +224,10 @@ import com.otakam.app.ui.theme.OtakamIcons
      * trace, un interrupteur par info, comme la ligne de titre du profil ; distance et D+ par defaut.
      */
     GroupTitle(stringResource(R.string.settings_group_library))
-    SettingsCard {
-        AccordionLine(stringResource(R.string.settings_section_drawer_track_stats)) {
+    // Ouvert des l'arrivee de la visite sur l'onglet : deplie, il a deja sa hauteur quand elle le montre.
+    val openedByTour = LocalGuidedTour.current?.scene == TourScene.SETTINGS_SYSTEM
+    Box(Modifier.tourTarget(TourTarget.SETTINGS_TRACK_STATS)) { SettingsCard {
+        AccordionLine(stringResource(R.string.settings_section_drawer_track_stats), reveal = openedByTour) {
             InfoSwitchRows(
                 listOf(
                     "dist" to stringResource(R.string.info_name_distance),
@@ -227,7 +240,7 @@ import com.otakam.app.ui.theme.OtakamIcons
                 cur.drawerTrackInfos,
             ) { vm.save(cur.copy(drawerTrackInfos = it)) }
         }
-    }
+    } }
 
     /*
      * L'enregistrement de trace : ce que fait l'appui sur le bouton en pause. Un reglage et non plus une

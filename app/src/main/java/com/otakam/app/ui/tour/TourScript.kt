@@ -3,6 +3,7 @@ package com.otakam.app.ui.tour
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.otakam.app.domain.geo.RecordingPhase
 
 /** Le deroule d'une visite : ce que l'ecran montre a chaque etape, et ce que fait son geste. */
 interface TourScript {
@@ -69,12 +70,29 @@ enum class TourScene(val place: TourPlace) {
     TRACK_DOWNLOAD(TourPlace.MAP),
     /** Le tableau de bord, nourri de chiffres d'exemple. */
     DASHBOARD(TourPlace.MAP),
+    /** L'enregistrement, joue sans en demarrer un : le bouton eteint, allume, puis sa bulle ouverte. */
+    RECORDING_READY(TourPlace.MAP),
+    RECORDING(TourPlace.MAP),
+    RECORDING_MENU(TourPlace.MAP),
+    /** La fenetre de fin d'enregistrement, au nom de la trace d'exemple. */
+    RECORDING_FINISH(TourPlace.MAP),
+    /** Les reglages, onglet Carte. */
     SETTINGS(TourPlace.SETTINGS),
+    /** Les reglages, onglet Systeme. */
+    SETTINGS_SYSTEM(TourPlace.SETTINGS),
     /** Le menu du logo ouvert, dans les reglages. */
     SETTINGS_LOGO_MENU(TourPlace.SETTINGS);
 
     val showsProfile: Boolean get() = this == TRACK_PROFILE
     val showsWaypoint: Boolean get() = this == WAYPOINT_BUBBLE || this == WAYPOINT_EDITOR
+
+    /** L'enregistrement que le bouton de la carte montre a la place du vrai ; null hors de sa visite. */
+    val recordingPhase: RecordingPhase? get() = when (this) {
+        RECORDING_READY -> RecordingPhase.IDLE
+        RECORDING, RECORDING_MENU -> RecordingPhase.RECORDING
+        RECORDING_FINISH -> RecordingPhase.PAUSED
+        else -> null
+    }
 }
 
 /**

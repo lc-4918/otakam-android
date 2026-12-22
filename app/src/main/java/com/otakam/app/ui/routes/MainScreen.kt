@@ -347,7 +347,7 @@ fun MainScreen(
     )
     // L'enregistrement de trace : un bouton de la colonne du pouce, sa boite de reprise, son trace en direct.
     val recording = rememberRecordingControls(location)
-    RecordingLineEffect(controller, recording.drawnSegments, styleTick)
+    RecordingLineEffect(controller, recordedSegmentsDuringTour(tour, recording.drawnSegments), styleTick)
     // Ecran maintenu allume tant que le suivi tourne, si le reglage le demande (cf. KeepScreenOnEffect).
     // L'annonce d'un arret subi du suivi : voir la banniere posee avec celle de l'alerte d'eloignement.
     val stopNotice by LocationHub.stopNotice.collectAsState()

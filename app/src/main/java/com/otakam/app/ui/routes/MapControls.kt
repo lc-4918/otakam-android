@@ -99,6 +99,8 @@ import com.otakam.app.ui.measure.LockedTrack
 import com.otakam.app.ui.measure.TrackMeasureState
 import com.otakam.app.ui.offline.OfflineMinimizedButton
 import com.otakam.app.ui.planner.RoutePlannerState
+import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.TourScene
 import kotlin.math.roundToInt
 
 /**
@@ -170,7 +172,7 @@ internal fun BoxScope.MapTopLeftControls(
     // sont des aplats. Melangees, trois taches pleines cotoyaient quatre traits dans la meme
     // colonne. Leurs variantes "Outlined" remettent tout le monde au meme poids.
     Column(
-        Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp)
+        Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp).tourTarget(TourTarget.MAP_LEFT_BUTTONS)
             .onGloballyPositioned {
                 insets.topControlsPx = it.size.height
                 // La colonne commence sous la barre de statut et sa marge : sa premiere rangee finit un bouton
@@ -527,6 +529,9 @@ internal fun BoxScope.MapBottomRightControls(
             location.recenterOnGps()
         }
     }
+    // La visite de l'enregistrement en montre un faux : le vrai, s'il y en a un, continue dessous.
+    val tourScene = LocalGuidedTour.current?.scene
+    val recordingPhase = tourScene?.recordingPhase ?: recording.phase
     val followButtonVisible = location.gpsActive && settings.autoCenterButtonShown
     /*
      * Ou se trouve le bouton d'enregistrement, en pixels de la racine : son bord gauche et son bord bas. Sa
@@ -595,7 +600,7 @@ internal fun BoxScope.MapBottomRightControls(
              * - c'est lui qui ramene la carte au-dessus du panneau -, qui remonte seul, juste ce qu'il faut.
              */
             .padding(end = 8.dp, bottom = columnBottomPadding)
-            .onGloballyPositioned { columnCoordinates = it },
+            .onGloballyPositioned { columnCoordinates = it }.tourTarget(TourTarget.MAP_BOTTOM_BUTTONS),
         verticalArrangement = Arrangement.spacedBy(MapControlSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -745,16 +750,16 @@ internal fun BoxScope.MapBottomRightControls(
          * servent pendant la sortie, et l'enregistrement, qu'on lance a chaque depart, est le plus pres
          * du pouce.
          */
-        if (recordButtonShown(settings.recordingButtonEnabled, recording.phase)) CoverableButton(coverTopPx) {
+        if (recordButtonShown(settings.recordingButtonEnabled, recordingPhase)) CoverableButton(coverTopPx) {
             IconButton(
                 // Demarrer un enregistrement arme le recentrage auto : on enregistre pour avancer.
                 onClick = { recording.onTap(location, onRecordingStarts = followAndRecenter) },
-                modifier = chrome.buttonBackground(recording.recording).onGloballyPositioned {
+                modifier = chrome.buttonBackground(recordingPhase == RecordingPhase.RECORDING).tourTarget(TourTarget.RECORD_BUTTON).onGloballyPositioned {
                     val p = it.positionInRoot()
                     recordButtonLeftPx = p.x.toInt()
                     recordButtonBottomPx = p.y.toInt() + it.size.height
                 },
-            ) { RecordButtonIcon(recording.phase, chrome) }
+            ) { RecordButtonIcon(recordingPhase, chrome) }
         }
         // Réduite, il reparaît et redéploie le trajet en cours : c'est le MÊME bouton qui ouvre
         // et qui rouvre. La bande réduite posait auparavant son propre bouton au coin bas-gauche,
@@ -806,8 +811,9 @@ internal fun BoxScope.MapBottomRightControls(
             ),
         ) {
             RecordingMenuBubble(
-                open = recording.menuOpen && recording.phase != RecordingPhase.IDLE,
-                paused = recording.phase == RecordingPhase.PAUSED,
+                open = if (tourScene?.recordingPhase != null) tourScene == TourScene.RECORDING_MENU
+                    else recording.menuOpen && recordingPhase != RecordingPhase.IDLE,
+                paused = recordingPhase == RecordingPhase.PAUSED,
                 tailFromBottom = PoiBubbleAnchorWidth / 2,
                 onPause = { recording.onPause() },
                 onResume = {
@@ -815,6 +821,7 @@ internal fun BoxScope.MapBottomRightControls(
                     recording.onResume(location, ResumeMode.of(settings.recordingResumeMode), followAndRecenter)
                 },
                 onFinish = { recording.onFinish() },
+                modifier = Modifier.tourTarget(TourTarget.RECORDING_MENU),
             )
         }
     }

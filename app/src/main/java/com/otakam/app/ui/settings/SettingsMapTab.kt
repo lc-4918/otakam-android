@@ -85,6 +85,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.otakam.app.data.db.MaxMapButtonSizeDp
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.data.db.MinMapButtonSizeDp
 
 /**
@@ -145,7 +147,7 @@ internal fun LazyListScope.mapTab(
      */
     if (!expert) {
         // Premier bloc de l'onglet : pas d'ecart au-dessus.
-        bloc { MapButtonCards(freeMapButtonRows(cur, vm, revealRoutingZones)) }
+        bloc { Box(Modifier.tourTarget(TourTarget.SETTINGS_MAP_BUTTONS)) { MapButtonCards(freeMapButtonRows(cur, vm, revealRoutingZones)) } }
         bloc {
             Spacer(Modifier.height(MapCardGap))
             GpsMarkerSettings(cur, vm, expert = false)
@@ -163,10 +165,14 @@ internal fun LazyListScope.mapTab(
         if (LocalPremiumGate.current.premium) {
             // Un compte premium n'a rien a qui presenter l'offre : ni zone ni contour, les interrupteurs
             // reprennent leur ordre d'avant le premium, dans une seule carte (Luc, 2026-12-15).
-            SettingsCard { MapButtonRowsInOneCard(classicMapButtonRows(cur, vm, revealRoutingZones)) }
+            Box(Modifier.tourTarget(TourTarget.SETTINGS_MAP_BUTTONS)) {
+                SettingsCard { MapButtonRowsInOneCard(classicMapButtonRows(cur, vm, revealRoutingZones)) }
+            }
         } else {
             // En essai, la zone reste : elle rappelle ce qui se refermera a la fin de l'essai.
-            SettingsCard { MapButtonRowsInOneCard(freeMapButtonRows(cur, vm, revealRoutingZones)) }
+            Box(Modifier.tourTarget(TourTarget.SETTINGS_MAP_BUTTONS)) {
+                SettingsCard { MapButtonRowsInOneCard(freeMapButtonRows(cur, vm, revealRoutingZones)) }
+            }
             Spacer(Modifier.height(MapCardGap))
             PremiumZone {
                 SettingsCard { MapButtonRowsInOneCard(premiumMapButtonRows(cur, vm)) }
