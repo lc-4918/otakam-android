@@ -1,5 +1,6 @@
 package com.otakam.app.ui.points
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -33,7 +34,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class InfoBubbleUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<android.app.Application>()
 

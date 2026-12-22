@@ -1,5 +1,6 @@
 package com.otakam.app.ui.account
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -45,7 +46,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class AccountUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val context = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val preferences = context.getSharedPreferences("account_ui_test", Context.MODE_PRIVATE)

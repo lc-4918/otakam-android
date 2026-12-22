@@ -1,5 +1,6 @@
 package com.otakam.app.ui.components.layermanager
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -22,7 +23,8 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-w360dp-h640dp", application = TestOtakamApp::class)
 class ProviderEditorDialogUiTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val google = ProviderEntity("google", "Google Street", "Monde", "XYZ", "https://mt/{z}/{x}/{y}", maxZoom = 20)
     private var deleted = 0

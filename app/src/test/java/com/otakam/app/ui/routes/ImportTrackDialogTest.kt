@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import android.net.Uri
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -33,7 +34,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class ImportTrackDialogTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val context = ApplicationProvider.getApplicationContext<android.app.Application>()
 

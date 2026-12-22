@@ -1,5 +1,6 @@
 package com.otakam.app.ui.account
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -47,7 +48,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr-w412dp-h1000dp", application = TestOtakamApp::class)
 class ProfileTabUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
     private val jeanne = Account(7, "jeanne", "jeanne@example.org", hasPassword = true)

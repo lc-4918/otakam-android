@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.compose.material3.MaterialTheme
@@ -99,7 +100,8 @@ class MainScreenUiTest {
      * `OnBackPressedDispatcher`, et c'est lui que les `BackHandler` de l'ecran interceptent (cf.
      * `MapBackHandlers`). Sans activite, ce geste-la ne serait pas jouable.
      */
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 

@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -19,7 +20,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class RenameDialogTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private fun affiche(nom: String) = compose.setContent {
         MaterialTheme { RenameDialog(value = nom, onValue = {}, onConfirm = {}, onDismiss = {}) }

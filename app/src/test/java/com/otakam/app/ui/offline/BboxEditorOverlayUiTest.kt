@@ -1,5 +1,6 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -26,7 +27,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BboxEditorOverlayUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
 

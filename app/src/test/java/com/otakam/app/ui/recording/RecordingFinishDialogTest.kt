@@ -1,5 +1,6 @@
 package com.otakam.app.ui.recording
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -20,7 +21,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class RecordingFinishDialogTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private var discarded = 0
     private var dismissed = 0

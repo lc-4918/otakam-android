@@ -1,5 +1,6 @@
 package com.otakam.app.ui.planner
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,7 +33,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr")
 class PlannerViewerPanelUiTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private fun computed(): RoutePlannerState = RoutePlannerState().apply {
         openPlanner()

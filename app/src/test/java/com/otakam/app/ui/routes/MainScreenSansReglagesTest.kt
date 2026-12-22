@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -43,7 +44,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr", application = TestOtakamApp::class)
 class MainScreenSansReglagesTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 

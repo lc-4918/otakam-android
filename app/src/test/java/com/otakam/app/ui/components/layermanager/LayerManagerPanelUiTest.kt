@@ -1,5 +1,6 @@
 package com.otakam.app.ui.components.layermanager
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.unit.Constraints
@@ -64,7 +65,8 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "fr-w360dp-h640dp", application = TestOtakamApp::class)
 class LayerManagerPanelUiTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
 
     // Des fonds vectoriels : sans tuile image, leur miniature est l'icone « Carte », sans reseau.
     private val osm = ProviderEntity("osm", "OpenStreetMap", "Monde", "VECTOR", "https://style.json", sortOrder = 0)

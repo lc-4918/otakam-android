@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -32,7 +33,8 @@ import java.io.IOException
 @Config(qualifiers = "fr", application = TestOtakamApp::class)
 class CommunityTrackDialogUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val track = CommunityTrack("a1", "Boucle de la Bastille", PublicationDiscipline.MOUNTAIN_BIKE, "france", 12400, "alice")
     private val detail = """{"publication":{"id":"a1","name":"Boucle de la Bastille","description":"Belle vue sur Grenoble",

@@ -1,5 +1,6 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -30,7 +31,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class OfflineDownloadProgressUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
 

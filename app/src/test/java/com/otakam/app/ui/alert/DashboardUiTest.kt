@@ -1,5 +1,6 @@
 package com.otakam.app.ui.alert
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -42,7 +43,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr-w411dp-h891dp")
 class DashboardUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
 

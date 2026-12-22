@@ -1,5 +1,6 @@
 package com.otakam.app.ui.theme
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -21,7 +22,8 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class BrandAccentsTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     @Test fun `les cartes des reglages sont teintees, l'entete garde leur fond`() {
         val palette = settingsPaletteOf(OtakamLight, dark = false)

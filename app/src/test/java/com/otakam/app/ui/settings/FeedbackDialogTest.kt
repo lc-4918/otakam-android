@@ -1,5 +1,6 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.ComponentActivity
@@ -44,7 +45,8 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-w411dp-h891dp", application = TestOtakamApp::class)
 class FeedbackDialogTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
     private val viewModel by lazy { ViewModelProvider(compose.activity)[FeedbackViewModel::class.java] }
 

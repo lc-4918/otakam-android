@@ -1,5 +1,6 @@
 package com.otakam.app.ui.premium
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,7 +30,8 @@ import org.robolectric.RobolectricTestRunner
 @Config(qualifiers = "fr", application = TestOtakamApp::class)
 class PremiumShowcaseUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<TestOtakamApp>()
 

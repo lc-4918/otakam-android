@@ -1,5 +1,6 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import android.view.View
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +30,8 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "fr")
 class BackupProgressDialogTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
 

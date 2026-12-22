@@ -1,5 +1,6 @@
 package com.otakam.app.ui.planner
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,7 +59,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 @Config(qualifiers = "fr")
 class RoutePlannerBandUiTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
 

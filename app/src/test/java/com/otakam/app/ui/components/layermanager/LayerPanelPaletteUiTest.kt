@@ -2,6 +2,7 @@
 
 package com.otakam.app.ui.components.layermanager
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +24,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-w360dp-h640dp", application = TestOtakamApp::class)
 class LayerPanelPaletteUiTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun paletteFor(colorScheme: ColorScheme): LayerPanelPalette {
         var palette: LayerPanelPalette? = null

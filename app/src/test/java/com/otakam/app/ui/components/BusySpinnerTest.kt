@@ -1,5 +1,6 @@
 package com.otakam.app.ui.components
 
+import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -29,7 +30,8 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class BusySpinnerTest {
 
-    @get:Rule val compose = createComposeRule()
+    @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     /** Quarante pour cent de la largeur de ce qui l'accueille : assez grand pour ne pas etre cherche. */
     @Test fun `le rond fait 40 pour cent de la largeur`() {
