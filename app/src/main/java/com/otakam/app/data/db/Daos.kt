@@ -171,6 +171,8 @@ interface CompositeDao {
     @Query("UPDATE composites SET sortOrder=:o WHERE id=:id") suspend fun setSort(id: Long, o: Int)
     @Query("UPDATE composites SET checkedOrder=:o WHERE id=:id") suspend fun setCheckedOrder(id: Long, o: Int)
     @Query("SELECT * FROM composites WHERE id=:id") suspend fun byId(id: Long): CompositeEntity?
+    @Query("SELECT id FROM composites WHERE backgroundProviderId=:background AND foregroundProviderId=:foreground ORDER BY id LIMIT 1")
+    suspend fun idOf(background: String, foreground: String): Long?
 }
 
 @Dao

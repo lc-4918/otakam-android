@@ -1834,4 +1834,28 @@ class MigrationsTest {
         assertEquals(false, SettingsEntity().communityTracksShown)
         db.close()
     }
+
+    /** Le fond Otakam seul passe au composite Otakam + Af3v ; un autre choix ne bouge pas. */
+    @Test fun `106 vers 107 fait du composite Otakam + Af3v la carte par defaut`() {
+        val db = freshDb("m106107")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
+        db.execSQL("INSERT INTO composites VALUES (3, 'osm', 'af3v'), (5, 'otakam', 'af3v'), (9, 'otakam', 'af3v')")
+        db.execSQL("INSERT INTO settings VALUES (0, 'otakam'), (1, 'plan_ign')")
+        db.execSQL(MigrationSql.DEFAULT_TO_OTAKAM_HYBRID)
+        assertEquals("0:composite_5|1:plan_ign", scalar(db,
+            "SELECT group_concat(id || ':' || defaultBasemapId, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
+        db.close()
+    }
+
+    /** Sans le composite (supprime par l'utilisateur), le fond Otakam reste. */
+    @Test fun `106 vers 107 garde le fond Otakam sans le composite`() {
+        val db = freshDb("m106107b")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
+        db.execSQL("INSERT INTO settings VALUES (0, 'otakam')")
+        db.execSQL(MigrationSql.DEFAULT_TO_OTAKAM_HYBRID)
+        assertEquals("otakam", scalar(db, "SELECT defaultBasemapId FROM settings") { it.getString(0) })
+        db.close()
+    }
 }

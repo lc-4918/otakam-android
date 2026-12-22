@@ -13,6 +13,9 @@ import com.otakam.app.data.db.CompositeSortOrder
 object Composites {
     const val DEFAULT_NAME = "Otakam + Af3v"
 
+    /** Le premier plan du composite livre, sur le fond Otakam : c'est la carte par defaut (Luc, 2026-12-22). */
+    const val DEFAULT_FOREGROUND_ID = "af3v"
+
     fun defaults(): List<CompositeEntity> = listOf(
         // Les voies cyclables de l'AF3V par-dessus le fond Otakam. Opacité 1 et non le défaut 0.5 :
         // ce tracé est déjà fin et l'atténuer le rendrait illisible sur le fond.
@@ -21,7 +24,7 @@ object Composites {
         CompositeEntity(
             name = DEFAULT_NAME,
             backgroundProviderId = OtakamBasemap.PROVIDER_ID,
-            foregroundProviderId = "af3v",
+            foregroundProviderId = DEFAULT_FOREGROUND_ID,
             foregroundOpacity = 1f,
             sortOrder = CompositeSortOrder,
         ),

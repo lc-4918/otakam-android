@@ -1,5 +1,7 @@
 package com.otakam.app.data.repo
 
+import com.otakam.app.map.compositeBasemapId
+import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.ui.theme.PlannerColorGuard
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -237,7 +239,13 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         }
         val current = settings.get()
         if (current == null) {
-            settings.upsert(SettingsEntity(customTitle = ctx.getString(R.string.drawer_default_title)))
+            // La carte par defaut est le composite livre, Otakam + Af3v (Luc, 2026-12-22) ; son id ne se
+            // connait qu'une fois semé. Sans lui (supprime avant une remise a zero des reglages), le fond Otakam.
+            val hybridId = db.composites().idOf(OtakamBasemap.PROVIDER_ID, Composites.DEFAULT_FOREGROUND_ID)
+            settings.upsert(SettingsEntity(
+                customTitle = ctx.getString(R.string.drawer_default_title),
+                defaultBasemapId = hybridId?.let { compositeBasemapId(it) } ?: SettingsEntity().defaultBasemapId,
+            ))
         } else if (current.customTitle.trim() in com.otakam.app.ui.routes.DrawerTitle.LegacyDefaults) {
             // L'ancien titre par defaut ("Bibliotheque"), ecrit en base au premier lancement : il n'a jamais
             // ete choisi, il cede la place au nouveau, "Otakam" (cf. DrawerTitle).
