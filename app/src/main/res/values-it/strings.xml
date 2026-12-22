@@ -1038,7 +1038,6 @@
     <string name="edit_join_title">Unisci a %1$s</string>
     <string name="edit_join_suggested">La più vicina. Toccane un\'altra per cambiare.</string>
     <string name="edit_join_pick">Tocca la traccia da unire.</string>
-    <string name="edit_join_routed">Lungo i sentieri</string>
     <string name="edit_join_group">Raggruppa senza collegare</string>
     <string name="edit_join_more">Altre scelte</string>
     <string name="edit_join_no_route">nessun itinerario</string>

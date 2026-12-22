@@ -99,6 +99,12 @@ class PublishedHelpTest(unittest.TestCase):
                     self.assertTrue(top == 0 or height > top + 0.02, f"{language}/{name} {height}")
                     self.assertLess(height, bottom, f"{language}/{name}")
 
+    def test_the_numbers_of_the_map_panel_header_stay_on_its_row(self):
+        for language in build.LANGUAGE_NAMES:
+            marks = json.loads((build.SOURCE / "images" / language / "marks.json").read_text())["layers"]
+            self.assertEqual(1, len({top for _, top in marks}), f"{language} {marks}")
+            self.assertEqual(sorted(left for left, _ in marks), [left for left, _ in marks], language)
+
     def test_the_parts_shown_name_real_captures(self):
         for name, (top, bottom) in build.FOCUS.items():
             self.assertTrue((build.SOURCE / "images/fr" / f"{name}.webp").exists(), name)

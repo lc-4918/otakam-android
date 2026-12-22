@@ -19,6 +19,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
+/** Le repere de la page cachee du gestionnaire de cartes (LayerManagerTags.HiddenPage). */
+private const val HiddenPageTag = "layer_hidden_page"
+
 /**
  * Pilote l'application de l'interieur, en temps reel : trouve un element par son repere de test ou son texte, le
  * touche pour de vrai, et photographie l'ecran entier, carte comprise.
@@ -52,7 +55,7 @@ class AppPilot(private val instrumentation: Instrumentation, private val outputD
         roots.flatMap { root ->
             val origin = IntArray(2)
             (root as View).getLocationOnScreen(origin)
-            root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).map { node ->
+            root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).filterNot(::isInHiddenPage).map { node ->
                 val box = node.boundsInRoot
                 Found(node, Rect(
                     box.left.toInt() + origin[0], box.top.toInt() + origin[1],
@@ -61,6 +64,13 @@ class AppPilot(private val instrumentation: Instrumentation, private val outputD
             }.filter { !it.bounds.isEmpty && Rect.intersects(it.bounds, screen) }
         }
     }
+
+    /**
+     * Le gestionnaire de cartes garde composee la page qu'il ne montre pas, avec les memes reperes de test : sans ce
+     * tri, une pastille se posait sur le bouton de la page cachee.
+     */
+    private fun isInHiddenPage(node: SemanticsNode): Boolean =
+        generateSequence(node.parent) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == HiddenPageTag }
 
     private fun textsOf(node: SemanticsNode): List<String> = buildList {
         node.config.getOrNull(SemanticsProperties.Text)?.forEach { add(it.text) }

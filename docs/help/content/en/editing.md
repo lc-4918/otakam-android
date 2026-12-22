@@ -33,7 +33,7 @@ You get two tracks. This is also how you remove the beginning of a track that st
 
 1. Tap the first track, then {{edit_tool_join}}.
 2. Otakam suggests the nearest track. Tap another one if it is not the right one.
-3. Choose how to link the two tracks: with a straight line, or {{edit_join_routed}}.
+3. Choose how to link the two tracks: with a straight line, or along a path suited to the activity shown. Tap the activity again to change it.
 4. Tap {{edit_join_confirm}}.
 
 {{edit_join_group}}, in the three dots, puts the two tracks together without drawing a link.

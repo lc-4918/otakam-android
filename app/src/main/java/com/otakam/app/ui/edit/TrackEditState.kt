@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.otakam.app.domain.geo.TrackEdit
 import com.otakam.app.domain.model.TrackPoint
+import com.otakam.app.domain.model.RoutingProfile
 
 /** Un segment designe du doigt : dans quelle couche, et lequel. */
 data class SegmentRef(val layerId: Long, val layerName: String, val segment: Int)
@@ -82,6 +83,10 @@ class TrackEditState {
         private set
 
     var joinBridge by mutableStateOf(JoinBridge.STRAIGHT)
+
+    /** La discipline choisie pour ce chemin de liaison, ou null : celle de la premiere trace (cf. [joinProfile]). */
+    var chosenJoinProfile by mutableStateOf<RoutingProfile?>(null)
+        private set
 
     /** Une lecture est en cours (geometrie d'une longue trace) : la feuille le dit. */
     var busy by mutableStateOf(false)
@@ -183,6 +188,16 @@ class TrackEditState {
         return true
     }
 
+    /** La discipline du chemin de liaison : celle qu'on a choisie, sinon [trackProfile], celle de la premiere trace. */
+    fun joinProfile(trackProfile: RoutingProfile): RoutingProfile = chosenJoinProfile ?: trackProfile
+
+    /** Choisit la discipline du chemin de liaison, et donc de relier par un chemin. L'ancien chemin est oublie. */
+    fun chooseJoinProfile(profile: RoutingProfile) {
+        if (chosenJoinProfile != profile) routed = null
+        chosenJoinProfile = profile
+        joinBridge = JoinBridge.ROUTED
+    }
+
     /** Abandonne la coupe ou la jonction en cours ; la trace reste choisie. */
     fun clearTool() {
         tool = EditTool.NONE
@@ -192,6 +207,7 @@ class TrackEditState {
         secondSuggested = false
         routed = null
         joinBridge = JoinBridge.STRAIGHT
+        chosenJoinProfile = null
     }
 
     /**

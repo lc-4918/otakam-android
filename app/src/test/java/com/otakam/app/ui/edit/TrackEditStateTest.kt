@@ -1,6 +1,7 @@
 package com.otakam.app.ui.edit
 
 import com.otakam.app.domain.geo.TrackEdit
+import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.TrackPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -122,6 +123,40 @@ class TrackEditStateTest {
         edit.routed = RoutedPreview.Failed
         edit.pickSecond(SegmentRef(3L, "Autre", 0))
         assertNull(edit.routed)
+    }
+
+    /** La discipline du chemin de liaison est celle de la trace, tant qu'on n'en a pas choisi une autre. */
+    @Test fun `choisir une discipline relie par un chemin et oublie l'ancien`() {
+        val edit = opened()
+        edit.select(selection)
+        edit.startJoin()
+        assertEquals(RoutingProfile.MOUNTAIN_BIKE, edit.joinProfile(RoutingProfile.MOUNTAIN_BIKE))
+        edit.routed = RoutedPreview.Failed
+        edit.chooseJoinProfile(RoutingProfile.FOOT)
+        assertEquals(RoutingProfile.FOOT, edit.joinProfile(RoutingProfile.MOUNTAIN_BIKE))
+        assertEquals(JoinBridge.ROUTED, edit.joinBridge)
+        assertNull(edit.routed)
+    }
+
+    @Test fun `choisir de nouveau la meme discipline garde le chemin calcule`() {
+        val edit = opened()
+        edit.select(selection)
+        edit.startJoin()
+        edit.chooseJoinProfile(RoutingProfile.FOOT)
+        edit.routed = RoutedPreview.Failed
+        edit.chooseJoinProfile(RoutingProfile.FOOT)
+        assertEquals(RoutedPreview.Failed, edit.routed)
+    }
+
+    @Test fun `une nouvelle jonction repart de la discipline de la trace`() {
+        val edit = opened()
+        edit.select(selection)
+        edit.startJoin()
+        edit.chooseJoinProfile(RoutingProfile.FOOT)
+        edit.clearTool()
+        edit.startJoin()
+        assertEquals(RoutingProfile.GRAVEL, edit.joinProfile(RoutingProfile.GRAVEL))
+        assertEquals(JoinBridge.STRAIGHT, edit.joinBridge)
     }
 
     /** Apres une inversion, les rangs des sommets changent : la selection se reprojette au meme endroit. */

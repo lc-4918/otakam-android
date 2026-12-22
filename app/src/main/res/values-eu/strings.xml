@@ -1038,7 +1038,6 @@
     <string name="edit_join_title">Lotu %1$s arrastoarekin</string>
     <string name="edit_join_suggested">Hurbilena. Ukitu beste bat aldatzeko.</string>
     <string name="edit_join_pick">Ukitu lotu nahi duzun arrastoa.</string>
-    <string name="edit_join_routed">Bideetatik</string>
     <string name="edit_join_group">Taldekatu lotu gabe</string>
     <string name="edit_join_more">Aukera gehiago</string>
     <string name="edit_join_no_route">biderik ez</string>

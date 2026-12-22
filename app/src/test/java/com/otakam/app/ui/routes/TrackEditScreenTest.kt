@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,7 +15,9 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
@@ -24,8 +27,10 @@ import com.otakam.app.location.LocationHub
 import com.otakam.app.location.TrackWatch
 import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.MapSurface
+import com.otakam.app.ui.edit.JoinBridge
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -35,6 +40,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.URLDecoder
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.thread
 
 /**
  * La retouche des traces, l'ecran entier compose pour de vrai (meme montage que MainScreenUiTest) : la
@@ -83,7 +93,8 @@ class TrackEditScreenTest {
     }
 
     /** Une trace d'un segment, ecrite pour de vrai, du sud au nord, a la longitude [lon]. */
-    private fun track(name: String, file: String, lon: Double, fromLat: Double, toLat: Double, hasTime: Boolean = false): Long =
+    private fun track(name: String, file: String, lon: Double, fromLat: Double, toLat: Double, hasTime: Boolean = false,
+                      routingProfile: String? = null): Long =
         runBlocking {
             val geojson = """{"type":"FeatureCollection","features":[{"type":"Feature","geometry":""" +
                 """{"type":"LineString","coordinates":[[$lon,$fromLat],[$lon,${(fromLat + toLat) / 2}],[$lon,$toLat]]},""" +
@@ -91,6 +102,7 @@ class TrackEditScreenTest {
             java.io.File(java.io.File(app.filesDir, "layers").apply { mkdirs() }, file).writeText(geojson)
             app.repository.layers.insert(
                 LayerEntity(name = name, folderId = null, geometryFile = file, hasLine = true, hasTime = hasTime,
+                    routingProfile = routingProfile,
                     west = lon, east = lon, south = minOf(fromLat, toLat), north = maxOf(fromLat, toLat))
             )
         }
@@ -132,7 +144,7 @@ class TrackEditScreenTest {
         }
         val e = ViewModelProvider(compose.activity)[MapScreenStates::class.java].edit
         throw AssertionError("condition jamais remplie : tool=${e.tool} cut=${e.cut != null} geo=${e.geometryLayerId} " +
-            "second=${e.second} notice=${e.notice} busy=${e.busy} sheet=${present("edit_sheet")} confirm=${present("edit_cut_confirm")}")
+            "second=${e.second} bridge=${e.joinBridge} routed=${e.routed} notice=${e.notice} busy=${e.busy} sheet=${present("edit_sheet")} confirm=${present("edit_cut_confirm")}")
     }
 
     private fun present(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -219,5 +231,65 @@ class TrackEditScreenTest {
         assertEquals(1, joined.size)
         assertEquals(6, joined[0].size)
         assertNull("la seconde couche, videe, disparait", runBlocking { app.repository.layers.byId(b) })
+    }
+
+    private var routingServer: ServerSocket? = null
+
+    @After fun stopRoutingServer() { routingServer?.close() }
+
+    /** Un faux Valhalla, qui note chaque demande recue et ne trouve jamais de chemin. */
+    private fun recordRoutingRequests(): List<String> {
+        val requests = CopyOnWriteArrayList<String>()
+        val socket = ServerSocket(0, 50, InetAddress.getLoopbackAddress())
+        routingServer = socket
+        thread(isDaemon = true) {
+            while (!socket.isClosed) {
+                val client = runCatching { socket.accept() }.getOrNull() ?: break
+                client.use { connection ->
+                    val reader = connection.getInputStream().bufferedReader()
+                    val head = generateSequence { reader.readLine() }.takeWhile { it.isNotEmpty() }.toList()
+                    val length = head.firstOrNull { it.startsWith("Content-Length:", ignoreCase = true) }
+                        ?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
+                    val body = CharArray(length).also { if (length > 0) reader.read(it) }.concatToString()
+                    requests += URLDecoder.decode(head.firstOrNull().orEmpty() + body, "UTF-8")
+                    connection.getOutputStream().write("HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                }
+            }
+        }
+        runBlocking {
+            val current = app.repository.settings.get()!!
+            app.repository.settings.upsert(current.copy(routeEngine = "valhalla", routingUrl = "http://127.0.0.1:${socket.localPort}"))
+        }
+        return requests
+    }
+
+    /**
+     * Le chemin de liaison part de la discipline de la premiere trace, et un appui de plus en propose une autre. Les
+     * vrais touchers de ces boutons sont dans JoinBridgeChoiceTest : leur forme les arrete ici, sans dessin natif.
+     */
+    @Test fun `joindre propose la discipline de la trace et en laisse choisir une autre`() {
+        settings()
+        val requests = recordRoutingRequests()
+        val a = track("Montee", "edit-f.geojson", 6.0, 45.0, 45.01, routingProfile = "mtb")
+        track("Descente", "edit-g.geojson", 6.0, 45.011, 45.02, routingProfile = "road")
+        val holder = open()
+        tap(a, 6.0, 45.005)
+        waitFor { holder.edit.selection != null }
+        compose.onNodeWithTag("edit_join").performClick()
+        waitFor { present("edit_join_confirm") }
+        assertTrue("la discipline de la premiere trace", shown("VTT"))
+        assertTrue("aucune demande tant qu'on reste en ligne droite", requests.isEmpty())
+
+        compose.onNodeWithTag("edit_join_routed").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor { requests.isNotEmpty() }
+        assertEquals(JoinBridge.ROUTED, holder.edit.joinBridge)
+        assertTrue(requests.last(), "\"costing\":\"bicycle\"" in requests.last())
+        assertTrue("le premier appui n'ouvre pas le menu", !shown("Gravel"))
+
+        compose.onNodeWithTag("edit_join_routed").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor { shown("Gravel") }
+        compose.onNodeWithText("Randonnée").performSemanticsAction(SemanticsActions.OnClick)
+        waitFor { "\"costing\":\"pedestrian\"" in requests.last() }
+        assertTrue("la discipline choisie s'affiche", shown("Randonnée"))
     }
 }

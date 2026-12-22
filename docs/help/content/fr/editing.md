@@ -33,7 +33,7 @@ Vous obtenez deux traces. C'est aussi la façon de retirer le début d'une trace
 
 1. Touchez la première trace, puis {{edit_tool_join}}.
 2. Otakam propose la trace la plus proche. Touchez-en une autre si ce n'est pas la bonne.
-3. Choisissez comment relier les deux traces : en ligne droite, ou {{edit_join_routed}}.
+3. Choisissez comment relier les deux traces : en ligne droite, ou par un chemin adapté à la discipline affichée. Touchez encore la discipline pour en changer.
 4. Touchez {{edit_join_confirm}}.
 
 {{edit_join_group}}, dans les trois points, réunit les deux traces sans tracer de liaison.

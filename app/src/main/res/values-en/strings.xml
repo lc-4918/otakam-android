@@ -1038,7 +1038,6 @@
     <string name="edit_join_title">Join to %1$s</string>
     <string name="edit_join_suggested">The nearest one. Tap another to change.</string>
     <string name="edit_join_pick">Tap the track to join.</string>
-    <string name="edit_join_routed">Along paths</string>
     <string name="edit_join_group">Group without connecting</string>
     <string name="edit_join_more">More choices</string>
     <string name="edit_join_no_route">no route</string>

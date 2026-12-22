@@ -1129,7 +1129,8 @@ fun MainScreen(
     }
     // La trace selectionnee et la trace suivie, au premier plan : lisere, ombrage, et brillance pour la suivie.
     // En retouche, la trace choisie s'allume comme une trace selectionnee : c'est elle qu'on retouche.
-    TrackEditMapEffect(edit = edit, layers = layers, controller = controller, styleTick = styleTick, vm = vm)
+    TrackEditMapEffect(edit = edit, layers = layers, defaultProfile = routingProfile, controller = controller,
+        styleTick = styleTick, vm = vm)
     MeasureMapEffect(measure = measure, layers = layers, controller = controller, styleTick = styleTick, vm = vm)
     TrackEmphasisEffect(
         controller = controller,
@@ -1764,8 +1765,8 @@ fun MainScreen(
                         moveTick = moveTick, idleTick = idleTick, bottomCoverPx = insets.editSheetPx,
                     )
                     TrackEditSheet(
-                        edit = edit, layers = layers, canUndo = canUndo, imperial = imperialUnits,
-                        insets = insets, vm = vm,
+                        edit = edit, layers = layers, defaultProfile = routingProfile, canUndo = canUndo,
+                        imperial = imperialUnits, insets = insets, vm = vm,
                     )
                     TrackEditNotice(edit = edit, bottomPx = insets.editSheetPx, canUndo = canUndo, vm = vm)
                 }

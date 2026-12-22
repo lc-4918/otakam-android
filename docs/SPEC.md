@@ -161,8 +161,8 @@ restent choisis après une retouche, et **Terminer** ferme le mode.
   morceaux se voient en deux couleurs, avec leur longueur, avant de toucher **Couper ici**. Le premier morceau
   reste dans la couche, le second devient sa voisine.
 - **Joindre** : la trace la plus proche est proposée, une autre se choisit du doigt. La liaison se fait **en ligne
-  droite** ou **par les chemins** (le moteur d'itinéraire, dans la discipline réglée), avec un aperçu en
-  pointillés avant de confirmer. **Regrouper sans relier**, dans les trois points, réunit les deux segments
+  droite** ou par un chemin de la **discipline** affichée (celle de la première trace, sinon celle des réglages, un
+  nouvel appui ouvrant le menu des cinq), avec un aperçu en pointillés avant de confirmer. **Regrouper sans relier**, dans les trois points, réunit les deux segments
   dans la même couche. Les extrémités les plus proches sont raccordées, celui qui a été enregistré à l'envers
   étant retourné pour l'occasion.
 - **Défaire** : la **dernière** retouche, y compris une couche créée ou supprimée, qui retrouve son identité. Un

@@ -1041,7 +1041,6 @@
     <string name="edit_join_title">Joindre à %1$s</string>
     <string name="edit_join_suggested">La plus proche. Touchez-en une autre pour changer.</string>
     <string name="edit_join_pick">Touchez la trace à joindre.</string>
-    <string name="edit_join_routed">Par les chemins</string>
     <string name="edit_join_group">Regrouper sans relier</string>
     <string name="edit_join_more">Autres choix</string>
     <string name="edit_join_no_route">aucun chemin</string>

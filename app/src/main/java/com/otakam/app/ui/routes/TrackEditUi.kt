@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SyncAlt
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -49,6 +51,7 @@ import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.repo.OtakamRepository
 import com.otakam.app.domain.geo.Format
 import com.otakam.app.domain.geo.TrackEdit
+import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.TrackPoint
 import com.otakam.app.ui.components.EditOverlay
 import com.otakam.app.ui.components.MapController
@@ -58,6 +61,9 @@ import com.otakam.app.ui.edit.JoinBridge
 import com.otakam.app.ui.edit.RoutedPreview
 import com.otakam.app.ui.edit.SegmentRef
 import com.otakam.app.ui.edit.TrackEditState
+import com.otakam.app.ui.settings.DisciplineMenu
+import com.otakam.app.ui.settings.routingProfileIcon
+import com.otakam.app.ui.settings.routingProfileShortLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -181,7 +187,7 @@ internal fun CutMarkerBubble(
  *   les ciseaux et la selection se reprojetant aussitot dessus ;
  * - la couleur que prendra le second morceau d'une coupe ;
  * - la trace voisine a proposer pour une jonction, et la geometrie du second morceau ;
- * - le chemin "par les chemins", demande au moteur d'itineraire quand on choisit ce mode.
+ * - le chemin de liaison, demande au moteur d'itineraire quand on choisit une discipline.
  *
  * Deux sources sur la carte (cf. MapController.setEditOverlay et setEditPreview) : la trace choisie, posee
  * une fois ; et ce qui suit le doigt, renvoye au plus toutes les [LivePreviewThrottleMs] pendant un
@@ -191,6 +197,7 @@ internal fun CutMarkerBubble(
 internal fun TrackEditMapEffect(
     edit: TrackEditState,
     layers: List<LayerEntity>,
+    defaultProfile: RoutingProfile,
     controller: MapController,
     styleTick: Int,
     vm: MainViewModel,
@@ -227,8 +234,9 @@ internal fun TrackEditMapEffect(
         val name = candidate?.let { c -> currentLayers.firstOrNull { it.id == c.key }?.name }
         edit.suggestSecond(candidate?.let { c -> name?.let { SegmentRef(c.key, it, c.segment) } })
     }
-    // Le pont "par les chemins" n'est demande qu'une fois ce mode choisi : c'est un appel reseau.
-    LaunchedEffect(edit.joinBridge, edit.first, edit.second) {
+    // Le chemin de liaison n'est demande qu'une fois ce mode choisi : c'est un appel reseau.
+    val joinProfile = edit.joinProfile(trackProfile(layers.firstOrNull { it.id == edit.first?.layerId }, defaultProfile))
+    LaunchedEffect(edit.joinBridge, edit.first, edit.second, joinProfile) {
         val first = edit.first; val second = edit.second
         if (edit.joinBridge != JoinBridge.ROUTED || first == null || second == null) {
             edit.routed = null; return@LaunchedEffect
@@ -237,7 +245,7 @@ internal fun TrackEditMapEffect(
         val lb = currentLayers.firstOrNull { it.id == second.layerId }
         if (la == null || lb == null) { edit.routed = null; return@LaunchedEffect }
         edit.routed = RoutedPreview.Loading
-        val bridge = vm.routedBridge(la, first.segment, lb, second.segment)
+        val bridge = vm.routedBridge(la, first.segment, lb, second.segment, joinProfile)
         edit.routed = if (bridge != null) RoutedPreview.Ready(bridge) else RoutedPreview.Failed
     }
 
@@ -494,6 +502,7 @@ internal fun BoxWithConstraintsScope.CutHandleLayer(
 internal fun BoxWithConstraintsScope.TrackEditSheet(
     edit: TrackEditState,
     layers: List<LayerEntity>,
+    defaultProfile: RoutingProfile,
     canUndo: Boolean,
     imperial: Boolean,
     insets: MapInsetsState,
@@ -521,7 +530,7 @@ internal fun BoxWithConstraintsScope.TrackEditSheet(
             .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp)
             .testTag("edit_sheet"),
     ) {
-        EditContext(edit, layers, imperial, texts, vm)
+        EditContext(edit, layers, defaultProfile, imperial, texts, vm)
         HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             val chosen = edit.selection != null && !edit.busy
@@ -612,7 +621,8 @@ private fun RowScope.EditTab(
 /** Le haut de la feuille, selon ce qui est en cours. */
 @Composable
 private fun EditContext(
-    edit: TrackEditState, layers: List<LayerEntity>, imperial: Boolean, texts: EditTexts, vm: MainViewModel,
+    edit: TrackEditState, layers: List<LayerEntity>, defaultProfile: RoutingProfile, imperial: Boolean,
+    texts: EditTexts, vm: MainViewModel,
 ) {
     val cut = edit.cut
     val first = edit.first
@@ -623,7 +633,8 @@ private fun EditContext(
             FinishButton(edit)
         }
         cut != null -> CutContext(edit, layers, imperial, texts, vm)
-        edit.tool == EditTool.JOIN && first != null && second != null -> JoinContext(edit, layers, imperial, texts, vm)
+        edit.tool == EditTool.JOIN && first != null && second != null ->
+            JoinContext(edit, layers, defaultProfile, imperial, texts, vm)
         edit.tool == EditTool.JOIN && first != null -> ContextRow(title = null, subtitle = stringResource(R.string.edit_join_pick)) {
             TextButton(onClick = { edit.clearTool() }) { Text(stringResource(R.string.action_cancel)) }
         }
@@ -745,12 +756,17 @@ private fun ActionRow(
 }
 
 /**
- * La jonction : la trace proposee (ou touchee), deux facons de relier avec la longueur qu'elles ajoutent,
- * puis Joindre. "Regrouper sans relier", rare, attend dans le menu.
+ * La jonction : la trace proposee (ou touchee), deux facons de relier avec la longueur qu'elles ajoutent - en
+ * ligne droite, ou par un chemin de la discipline affichee -, puis Joindre. "Regrouper sans relier", rare, attend
+ * dans le menu.
+ *
+ * La discipline est celle de la premiere trace. Un premier appui la retient et montre le chemin, un appui de plus
+ * ouvre le menu des cinq disciplines (choix de Luc, 2026-12-22).
  */
 @Composable
 private fun JoinContext(
-    edit: TrackEditState, layers: List<LayerEntity>, imperial: Boolean, texts: EditTexts, vm: MainViewModel,
+    edit: TrackEditState, layers: List<LayerEntity>, defaultProfile: RoutingProfile, imperial: Boolean,
+    texts: EditTexts, vm: MainViewModel,
 ) {
     val first = edit.first ?: return
     val second = edit.second ?: return
@@ -768,35 +784,21 @@ private fun JoinContext(
         title = stringResource(R.string.edit_join_title, second.layerName),
         subtitle = if (edit.secondSuggested) stringResource(R.string.edit_join_suggested) else "",
     )
+    val profile = edit.joinProfile(trackProfile(la, defaultProfile))
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-            SegmentedButton(
-                selected = edit.joinBridge == JoinBridge.STRAIGHT,
-                onClick = { edit.joinBridge = JoinBridge.STRAIGHT },
-                shape = SegmentedButtonDefaults.itemShape(0, 2),
-                modifier = Modifier.testTag("edit_join_straight"),
-                icon = {},
-            ) {
-                BridgeLabel(stringResource(R.string.join_straight), straightM?.let { "+ " + Format.shortDistance(it, imperial) })
-            }
-            SegmentedButton(
-                selected = edit.joinBridge == JoinBridge.ROUTED,
-                onClick = { edit.joinBridge = JoinBridge.ROUTED },
-                shape = SegmentedButtonDefaults.itemShape(1, 2),
-                modifier = Modifier.testTag("edit_join_routed"),
-                icon = {},
-            ) {
-                val detail = when {
-                    edit.joinBridge != JoinBridge.ROUTED -> null
-                    routed is RoutedPreview.Loading -> "..."
-                    routed is RoutedPreview.Failed -> stringResource(R.string.edit_join_no_route)
-                    routedM != null -> "+ " + Format.shortDistance(routedM, imperial)
-                    else -> null
-                }
-                BridgeLabel(stringResource(R.string.edit_join_routed), detail)
-            }
+        val routedDetail = when {
+            edit.joinBridge != JoinBridge.ROUTED -> null
+            routed is RoutedPreview.Loading -> "..."
+            routed is RoutedPreview.Failed -> stringResource(R.string.edit_join_no_route)
+            routedM != null -> "+ " + Format.shortDistance(routedM, imperial)
+            else -> null
         }
+        JoinBridgeChoice(
+            bridge = edit.joinBridge, profile = profile,
+            straightDetail = straightM?.let { "+ " + Format.shortDistance(it, imperial) }, routedDetail = routedDetail,
+            onBridge = { edit.joinBridge = it }, onProfile = edit::chooseJoinProfile, modifier = Modifier.weight(1f),
+        )
         Box {
             IconButton(onClick = { menu = true }, modifier = Modifier.testTag("edit_join_more")) {
                 Icon(Icons.Filled.MoreVert, stringResource(R.string.edit_join_more))
@@ -806,7 +808,7 @@ private fun JoinContext(
                     text = { Text(stringResource(R.string.edit_join_group)) },
                     onClick = {
                         menu = false
-                        if (la != null && lb != null) applyJoin(edit, la, first, lb, second, OtakamRepository.JoinMode.NONE, null, 0.0, imperial, texts, vm)
+                        if (la != null && lb != null) applyJoin(edit, la, first, lb, second, OtakamRepository.JoinMode.NONE, profile, null, 0.0, imperial, texts, vm)
                     },
                     modifier = Modifier.testTag("edit_join_group"),
                 )
@@ -824,27 +826,75 @@ private fun JoinContext(
         val routedChosen = edit.joinBridge == JoinBridge.ROUTED
         val mode = if (routedChosen) OtakamRepository.JoinMode.ROUTED else OtakamRepository.JoinMode.STRAIGHT
         val added = (if (routedChosen) routedM else straightM) ?: 0.0
-        applyJoin(edit, la, first, lb, second, mode, routedPoints.takeIf { routedChosen }, added, imperial, texts, vm)
+        applyJoin(edit, la, first, lb, second, mode, profile, routedPoints.takeIf { routedChosen }, added, imperial, texts, vm)
+    }
+}
+
+/**
+ * Les deux facons de relier : en ligne droite, ou par un chemin de la discipline [profile]. Un premier appui sur la
+ * discipline la retient, un appui de plus ouvre le menu des cinq.
+ */
+@Composable
+internal fun JoinBridgeChoice(
+    bridge: JoinBridge, profile: RoutingProfile, straightDetail: String?, routedDetail: String?,
+    onBridge: (JoinBridge) -> Unit, onProfile: (RoutingProfile) -> Unit, modifier: Modifier = Modifier,
+) {
+    var disciplineMenu by remember { mutableStateOf(false) }
+    val routed = bridge == JoinBridge.ROUTED
+    // Une seule hauteur : la longueur ajoutee, sous un seul des deux libelles, faisait deborder son bouton.
+    SingleChoiceSegmentedButtonRow(modifier.height(IntrinsicSize.Min)) {
+        SegmentedButton(
+            selected = !routed,
+            onClick = { onBridge(JoinBridge.STRAIGHT) },
+            shape = SegmentedButtonDefaults.itemShape(0, 2),
+            modifier = Modifier.fillMaxHeight().testTag("edit_join_straight"),
+            icon = {},
+        ) {
+            BridgeLabel(stringResource(R.string.join_straight), straightDetail)
+        }
+        SegmentedButton(
+            selected = routed,
+            onClick = { if (routed) disciplineMenu = true else onBridge(JoinBridge.ROUTED) },
+            shape = SegmentedButtonDefaults.itemShape(1, 2),
+            modifier = Modifier.fillMaxHeight().testTag("edit_join_routed"),
+            icon = {},
+        ) {
+            val label = routingProfileShortLabel(profile)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(routingProfileIcon(profile), null, Modifier.size(18.dp))
+                BridgeLabel(label, routedDetail, Modifier.weight(1f, fill = false),
+                    description = stringResource(R.string.planner_discipline, label))
+                Icon(Icons.Filled.ExpandMore, null, Modifier.size(16.dp))
+            }
+            DisciplineMenu(expanded = disciplineMenu, current = profile, onDismiss = { disciplineMenu = false },
+                onSelect = onProfile)
+        }
     }
 }
 
 @Composable
-private fun BridgeLabel(label: String, detail: String?) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+private fun BridgeLabel(label: String, detail: String?, modifier: Modifier = Modifier, description: String = label) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            // "Bicicleta hibrida" ne tient pas sur une ligne a cote de son icone.
+            textAlign = TextAlign.Center, modifier = Modifier.semantics { contentDescription = description })
         if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
+/** La discipline d'une trace, celle des reglages si elle n'en a pas (cf. [layerDiscipline]). */
+private fun trackProfile(layer: LayerEntity?, defaultProfile: RoutingProfile): RoutingProfile =
+    layer?.let { layerDiscipline(it, defaultProfile) } ?: defaultProfile
+
 /** Fait la jonction, puis le dit - y compris quand le moteur, muet, l'a ramenee a une ligne droite. */
 private fun applyJoin(
     edit: TrackEditState, la: LayerEntity, first: SegmentRef, lb: LayerEntity, second: SegmentRef,
-    mode: OtakamRepository.JoinMode, bridge: List<TrackPoint>?, addedM: Double, imperial: Boolean,
+    mode: OtakamRepository.JoinMode, profile: RoutingProfile, bridge: List<TrackPoint>?, addedM: Double, imperial: Boolean,
     texts: EditTexts, vm: MainViewModel,
 ) {
     edit.clearTool()
-    vm.joinSegments(la, first.segment, lb, second.segment, mode, bridge) { applied ->
+    vm.joinSegments(la, first.segment, lb, second.segment, mode, profile, bridge) { applied ->
         val added = Format.shortDistance(addedM, imperial)
         val text = when {
             applied == OtakamRepository.JoinMode.NONE -> texts.grouped.format(la.name, lb.name)

@@ -33,7 +33,7 @@ Du erhältst zwei Tracks. So entfernst du auch den Anfang eines Tracks, der bei 
 
 1. Tippe auf den ersten Track und dann auf {{edit_tool_join}}.
 2. Otakam schlägt den nächstgelegenen Track vor. Tippe auf einen anderen, wenn es der falsche ist.
-3. Wähle die Art der Verbindung: gerade Linie oder {{edit_join_routed}}.
+3. Wähle die Art der Verbindung: gerade Linie oder ein Weg, der zur angezeigten Disziplin passt. Tippe noch einmal auf die Disziplin, um sie zu ändern.
 4. Tippe auf {{edit_join_confirm}}.
 
 {{edit_join_group}} in den drei Punkten fasst die beiden Tracks zusammen, ohne eine Verbindung zu zeichnen.

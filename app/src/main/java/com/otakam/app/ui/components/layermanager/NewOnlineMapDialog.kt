@@ -1,11 +1,7 @@
 package com.otakam.app.ui.components.layermanager
 
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.border
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -189,11 +186,14 @@ internal fun NewOnlineMapDialog(
                 )
                 RowDivider()
                 FieldRow(stringResource(R.string.layer_new_map_extent)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ExtentChip(stringResource(R.string.layer_scope_world), !country,
-                            Modifier.testTag(NewOnlineMapTags.ScopeWorld)) { country = false }
-                        ExtentChip(stringResource(R.string.layer_scope_country), country,
-                            Modifier.testTag(NewOnlineMapTags.ScopeCountry)) { country = true }
+                    // Les puces Monde / Pays du catalogue, elles-memes (demande de Luc).
+                    CompositionLocalProvider(LocalLayerPanelPalette provides layerPanelPalette()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LayerChip(stringResource(R.string.layer_scope_world), selected = !country, role = Role.RadioButton,
+                                onClick = { country = false }, modifier = Modifier.testTag(NewOnlineMapTags.ScopeWorld))
+                            LayerChip(stringResource(R.string.layer_scope_country), selected = country, role = Role.RadioButton,
+                                onClick = { country = true }, modifier = Modifier.testTag(NewOnlineMapTags.ScopeCountry))
+                        }
                     }
                 }
                 if (country) {
@@ -204,27 +204,6 @@ internal fun NewOnlineMapDialog(
                 }
             }
         }
-    }
-}
-
-/**
- * Une puce d'emprise. Aux couleurs du theme, comme les puces Monde / Pays du gestionnaire : la retenue en
- * primaryContainer bordee de primary, l'autre sur le fond, bordee du contour.
- */
-@Composable
-private fun ExtentChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.small
-    Box(
-        modifier.clip(shape)
-            .background(if (selected) colors.primaryContainer else Color.Transparent, shape)
-            .border(1.dp, if (selected) colors.primary else colors.outlineVariant, shape)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 

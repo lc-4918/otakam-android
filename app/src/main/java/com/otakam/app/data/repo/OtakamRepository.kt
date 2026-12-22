@@ -699,7 +699,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     enum class JoinMode {
         /** Rien entre les deux : leurs extrémités se suivent, la distance compte la corde. */
         STRAIGHT,
-        /** Un chemin praticable calculé par le moteur d'itinéraire, dans la discipline réglée. */
+        /** Un chemin praticable calculé par le moteur d'itinéraire, dans la discipline choisie. */
         ROUTED,
         /** Aucune jonction : les deux segments se retrouvent dans la même couche, distincts. */
         NONE,
@@ -721,6 +721,8 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         layer: LayerEntity, segmentA: Int,
         other: LayerEntity, segmentB: Int,
         mode: JoinMode,
+        /** La discipline du chemin de liaison, en mode [JoinMode.ROUTED]. */
+        profile: RoutingProfile,
         /** Pont deja calcule pour l'apercu (cf. [routedBridgeBetween]) : repris tel quel plutot que de
          *  redemander au moteur un chemin qui pourrait differer de celui qu'on a vu. */
         precomputedBridge: List<TrackPoint>? = null,
@@ -735,7 +737,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         val lines = if (sameLayer) a.lines else a.lines + listOf(b.lines.getOrNull(segmentB) ?: return mode)
         var applied = mode
         val bridge = if (mode != JoinMode.ROUTED) emptyList() else {
-            val computed = precomputedBridge ?: routedBridge(lines.getOrNull(segmentA), lines.getOrNull(movedIndex))
+            val computed = precomputedBridge ?: routedBridge(lines.getOrNull(segmentA), lines.getOrNull(movedIndex), profile)
             if (computed == null) applied = JoinMode.STRAIGHT
             computed ?: emptyList()
         }
@@ -756,19 +758,18 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     /**
      * Le chemin praticable entre les deux extrémités les plus proches de deux segments, ou null.
      *
-     * Le moteur est interrogé sur les mêmes réglages que le planificateur - même instance, même discipline
-     * par défaut : joindre deux morceaux de trace et composer un itinéraire, c'est la même question posée
-     * au même service.
+     * Le moteur est interrogé sur les mêmes réglages que le planificateur - même instance, mêmes préférences
+     * pour la discipline [profile] : joindre deux morceaux de trace et composer un itinéraire, c'est la même
+     * question posée au même service.
      */
     private suspend fun routedBridge(
-        first: List<TrackPoint>?, second: List<TrackPoint>?,
+        first: List<TrackPoint>?, second: List<TrackPoint>?, profile: RoutingProfile,
     ): List<TrackPoint>? {
         // Les extrémités que TrackEdit.join va effectivement mettre face à face (même règle, même code).
         val (from, to) = TrackEdit.joinPoints(first.orEmpty(), second.orEmpty()) ?: return null
         val s = settings.get()
         val engine = RouteEngine.of(s?.routeEngine)
         val base = Router.baseOf(engine, s?.routeUrl(engine))
-        val profile = RoutingProfile.of(s?.routingProfile)
         // Le pont emprunte les mêmes préférences que les mesures de la carte : c'est un bout de trajet
         // réel, qui rejoint deux traces sur le terrain, pas une ligne droite de raccord.
         val prefs = s?.routePrefs(profile) ?: RoutingPrefs.defaultFor(profile)
@@ -782,15 +783,15 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     }
 
     /**
-     * Le pont "par les chemins" entre deux segments désignés, pour l'aperçu de la jonction, ou null si le
-     * moteur ne trouve rien. Même calcul que celui de la jonction : c'est lui qu'elle reprendra.
+     * Le chemin de liaison entre deux segments désignés, dans la discipline [profile], pour l'aperçu de la
+     * jonction, ou null si le moteur ne trouve rien. Même calcul que celui de la jonction : c'est lui qu'elle reprendra.
      */
     suspend fun routedBridgeBetween(
-        layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int,
+        layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int, profile: RoutingProfile,
     ): List<TrackPoint>? {
         val a = geometryOf(layer).lines.getOrNull(segmentA) ?: return null
         val b = (if (other.id == layer.id) geometryOf(layer) else geometryOf(other)).lines.getOrNull(segmentB) ?: return null
-        return routedBridge(a, b)
+        return routedBridge(a, b, profile)
     }
 
     /**

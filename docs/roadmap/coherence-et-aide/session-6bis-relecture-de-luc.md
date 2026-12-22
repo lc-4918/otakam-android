@@ -11,7 +11,19 @@ Demandes de Luc apres sa relecture de l'aide. Elles passent avant les captures d
 
 ## Demandes
 
-A remplir avec la liste de Luc.
+Liste recue le 2026-12-22 (`demande.txt` et quatre captures).
+
+| Demande | Touche | Etat |
+|---|---|---|
+| Page Les cartes : les pastilles 3 et 4 doivent etre toutes les deux en haut | aide | faite |
+| Joindre deux traces : proposer la discipline au lieu de "Par les chemins" | application, aide | faite |
+| "Ajouter une carte en ligne" : puces Monde / Pays comme celles du catalogue des cartes | application | faite |
+
+- Pastilles : le gestionnaire garde composee la page qu'il ne montre pas, et le pilote des captures lisait la bascule
+  de cette page cachee. Il l'ecarte maintenant, et les cinq `marks.json` sont corriges sans attendre les captures.
+- Joindre : le second bouton porte la discipline de la premiere trace, sinon celle des reglages. Un appui la retient et
+  calcule le chemin, un appui de plus ouvre le menu des cinq disciplines.
+- Puces : la fenetre reprend `LayerChip`, comme le formulaire Bug ou suggestion.
 
 ## A savoir
 

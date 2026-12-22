@@ -34,6 +34,7 @@ import com.otakam.app.domain.model.ComputedTrack
 import com.otakam.app.domain.model.Sample
 import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PointLayerData
+import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.TrackPoint
 import com.otakam.app.domain.model.LayerWays
 import com.otakam.app.domain.model.RouteEngine
@@ -770,9 +771,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun nearestJoinCandidate(layer: LayerEntity, segment: Int): TrackEdit.Candidate<Long>? =
         repo.nearestJoinCandidate(layer, segment, layers.value)
 
-    /** Le pont "par les chemins" de l'aperçu d'une jonction, ou null si le moteur ne trouve rien. */
-    suspend fun routedBridge(layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int): List<TrackPoint>? =
-        repo.routedBridgeBetween(layer, segmentA, other, segmentB)
+    /** Le chemin de liaison de l'aperçu d'une jonction, dans la discipline [profile], ou null si le moteur ne trouve rien. */
+    suspend fun routedBridge(
+        layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int, profile: RoutingProfile,
+    ): List<TrackPoint>? = repo.routedBridgeBetween(layer, segmentA, other, segmentB, profile)
 
     /**
      * Coupe la trace à l'endroit visé. [color] : celle que l'aperçu a montrée pour le second morceau.
@@ -795,11 +797,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun joinSegments(
         layer: LayerEntity, segmentA: Int, other: LayerEntity, segmentB: Int,
-        mode: OtakamRepository.JoinMode, bridge: List<TrackPoint>? = null,
+        mode: OtakamRepository.JoinMode, profile: RoutingProfile, bridge: List<TrackPoint>? = null,
         onDone: (OtakamRepository.JoinMode) -> Unit,
     ) = viewModelScope.launch {
         val before = rememberBefore(layer, other)
-        val applied = repo.joinSegments(layer, segmentA, other, segmentB, mode, bridge)
+        val applied = repo.joinSegments(layer, segmentA, other, segmentB, mode, profile, bridge)
         keepUndo(before, emptyList())
         afterGeometryEdit(layer.id)
         if (layer.id != other.id) afterGeometryEdit(other.id)

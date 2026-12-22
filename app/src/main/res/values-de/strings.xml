@@ -1038,7 +1038,6 @@
     <string name="edit_join_title">Mit %1$s verbinden</string>
     <string name="edit_join_suggested">Der nächstgelegene. Tippe auf einen anderen, um zu wechseln.</string>
     <string name="edit_join_pick">Tippe auf den Track, der verbunden werden soll.</string>
-    <string name="edit_join_routed">Über Wege</string>
     <string name="edit_join_group">Gruppieren ohne Verbindung</string>
     <string name="edit_join_more">Weitere Optionen</string>
     <string name="edit_join_no_route">kein Weg</string>

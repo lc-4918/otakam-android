@@ -363,8 +363,8 @@ internal fun unbreakableParts(label: String): List<String> =
 
 /**
  * Le menu des cinq disciplines, chacune avec son icone, la retenue en aplat et cochee. Partage par la
- * pastille du planificateur et la ligne de la discipline par defaut des reglages : le meme choix, sous la
- * meme forme, aux deux endroits.
+ * pastille du planificateur, la jonction de deux traces et la ligne de la discipline par defaut des reglages : le
+ * meme choix, sous la meme forme, partout.
  */
 @Composable
 internal fun DisciplineMenu(

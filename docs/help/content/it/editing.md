@@ -33,7 +33,7 @@ Ottieni due tracce. Così puoi anche togliere l'inizio di una traccia che parte 
 
 1. Tocca la prima traccia e poi {{edit_tool_join}}.
 2. Otakam propone la traccia più vicina. Toccane un'altra se non è quella giusta.
-3. Scegli come unire le due tracce: in linea retta o {{edit_join_routed}}.
+3. Scegli come unire le due tracce: in linea retta o lungo un percorso adatto alla disciplina indicata. Tocca di nuovo la disciplina per cambiarla.
 4. Tocca {{edit_join_confirm}}.
 
 {{edit_join_group}}, nei tre puntini, riunisce le due tracce senza disegnare un collegamento.

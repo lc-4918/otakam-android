@@ -1038,7 +1038,6 @@
     <string name="edit_join_title">Unir a %1$s</string>
     <string name="edit_join_suggested">La més propera. Toca\'n una altra per canviar.</string>
     <string name="edit_join_pick">Toca la traça que vols unir.</string>
-    <string name="edit_join_routed">Pels camins</string>
     <string name="edit_join_group">Agrupar sense connectar</string>
     <string name="edit_join_more">Més opcions</string>
     <string name="edit_join_no_route">cap camí</string>

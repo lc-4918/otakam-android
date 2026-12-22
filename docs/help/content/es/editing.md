@@ -33,7 +33,7 @@ Obtienes dos trazas. Así también puedes quitar el principio de una traza que s
 
 1. Toca la primera traza y después {{edit_tool_join}}.
 2. Otakam propone la traza más cercana. Toca otra si no es la buena.
-3. Elige cómo unir las dos trazas: en línea recta o {{edit_join_routed}}.
+3. Elige cómo unir las dos trazas: en línea recta o por un camino adecuado para la disciplina indicada. Toca otra vez la disciplina para cambiarla.
 4. Toca {{edit_join_confirm}}.
 
 {{edit_join_group}}, en los tres puntos, reúne las dos trazas sin dibujar una unión.
