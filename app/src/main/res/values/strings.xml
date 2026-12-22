@@ -1290,8 +1290,9 @@
     <string name="tour_perso_stats_text">Choisissez les chiffres affichés sous le nom de chaque trace, dans la bibliothèque : distance, dénivelé, durée ou altitudes.</string>
     <string name="tour_perso_stats_hint">Cochez ce que vous voulez lire</string>
     <string name="onboarding_title">Préparez vos sorties, suivez vos traces</string>
-    <string name="onboarding_account_text">Le compte est gratuit. Il ouvre un essai de 7 jours des points d\'intérêt et de la retouche des traces.</string>
-    <string name="onboarding_without_account">Sans compte, vous avez les cartes, le calcul d\'itinéraire et l\'enregistrement.</string>
+    <string name="onboarding_account_text">Créez votre compte, c\'est gratuit.</string>
+    <string name="onboarding_account_site">Planifiez vos itinéraires sur grand écran avec le site otakam.com : tracé sur les itinéraires existants ou libre, distance, durée, dénivelé, export GPX. Votre compte garde vos parcours.</string>
+    <string name="onboarding_account_trial">Essayez pendant 7 jours des fonctions premium de l\'application : points d\'intérêt et retouche des traces. L\'essai commence quand vous le décidez.</string>
     <string name="onboarding_have_account">J\'ai déjà un compte</string>
     <string name="onboarding_skip">Continuer sans compte</string>
     <string name="onboarding_register_next">Compte créé ? Ouvrez le lien reçu par e-mail, puis touchez \"J\'ai déjà un compte\".</string>

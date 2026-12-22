@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Elige las cifras que se muestran bajo el nombre de cada traza en la biblioteca: distancia, desnivel, duración o altitudes.</string>
     <string name="tour_perso_stats_hint">Activa lo que quieras ver</string>
     <string name="onboarding_title">Prepara tus salidas, sigue tus trazas</string>
-    <string name="onboarding_account_text">La cuenta es gratuita. Incluye una prueba de 7 días de los puntos de interés y de la edición de trazas.</string>
-    <string name="onboarding_without_account">Sin cuenta, tienes los mapas, el cálculo de rutas y la grabación.</string>
+    <string name="onboarding_account_text">Crea tu cuenta, es gratis.</string>
+    <string name="onboarding_account_site">Planifica tus rutas en pantalla grande con el sitio otakam.com: trazado sobre rutas existentes o libre, distancia, duración, desnivel y exportación GPX. Tu cuenta guarda tus rutas.</string>
+    <string name="onboarding_account_trial">Prueba durante 7 días algunas funciones premium de la aplicación: puntos de interés y edición de trazas. La prueba empieza cuando tú decidas.</string>
     <string name="onboarding_have_account">Ya tengo una cuenta</string>
     <string name="onboarding_skip">Continuar sin cuenta</string>
     <string name="onboarding_register_next">¿Cuenta creada? Abre el enlace recibido por correo y toca \"Ya tengo una cuenta\".</string>

@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -244,8 +246,12 @@ private fun AccountPage(
                     }
                     Text(stringResource(R.string.onboarding_title), Modifier.semantics { heading() },
                         style = MaterialTheme.typography.displaySmall.copy(lineBreak = LineBreak.Heading), color = Color.White)
-                    Text(stringResource(R.string.onboarding_account_text), style = MaterialTheme.typography.bodyLarge, color = Color.White)
-                    Text(stringResource(R.string.onboarding_without_account), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                    AccountBenefits.forEach { benefit ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Icon(Icons.Filled.Check, null, Modifier.padding(top = 2.dp).size(20.dp), tint = scheme.onSurface)
+                            Text(stringResource(benefit), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                        }
+                    }
                     if (message != null) Text(
                         stringResource(message), Modifier.testTag("onboarding_message").semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface,
@@ -287,6 +293,11 @@ private fun AccountPage(
         }
     }
 }
+
+/** Ce qu'apporte le compte : gratuit, le site pour planifier, l'essai de 7 jours (Luc, 2026-12-22). */
+private val AccountBenefits = listOf(
+    R.string.onboarding_account_text, R.string.onboarding_account_site, R.string.onboarding_account_trial,
+)
 
 /** La page des visites : les velos en bandeau, l'essentiel des visites, et la carte toujours a un geste. */
 @Composable

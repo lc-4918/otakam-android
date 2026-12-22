@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Scegli i dati mostrati sotto il nome di ogni traccia nella libreria: distanza, dislivello, durata o altitudini.</string>
     <string name="tour_perso_stats_hint">Attiva ciò che vuoi leggere</string>
     <string name="onboarding_title">Prepara le tue uscite, segui le tue tracce</string>
-    <string name="onboarding_account_text">L\'account è gratuito. Include una prova di 7 giorni dei punti di interesse e della modifica delle tracce.</string>
-    <string name="onboarding_without_account">Senza account hai le mappe, il calcolo dell\'itinerario e la registrazione.</string>
+    <string name="onboarding_account_text">Crea il tuo account, è gratuito.</string>
+    <string name="onboarding_account_site">Pianifica i tuoi itinerari sul grande schermo con il sito otakam.com: tracciato sugli itinerari esistenti o libero, distanza, durata, dislivello ed esportazione GPX. Il tuo account conserva i tuoi percorsi.</string>
+    <string name="onboarding_account_trial">Prova per 7 giorni alcune funzioni premium dell\'app: punti di interesse e modifica delle tracce. La prova inizia quando lo decidi tu.</string>
     <string name="onboarding_have_account">Ho già un account</string>
     <string name="onboarding_skip">Continua senza account</string>
     <string name="onboarding_register_next">Account creato? Apri il link ricevuto via e-mail, poi tocca \"Ho già un account\".</string>

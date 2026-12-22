@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Wähle die Werte, die in der Bibliothek unter dem Namen jedes Tracks stehen: Distanz, Höhenmeter, Dauer oder Höhen.</string>
     <string name="tour_perso_stats_hint">Schalte ein, was du sehen möchtest</string>
     <string name="onboarding_title">Plane deine Touren, folge deinen Spuren</string>
-    <string name="onboarding_account_text">Das Konto ist kostenlos. Damit kannst du Sehenswürdigkeiten und die Bearbeitung von Spuren 7 Tage testen.</string>
-    <string name="onboarding_without_account">Ohne Konto hast du die Karten, die Routenplanung und die Aufzeichnung.</string>
+    <string name="onboarding_account_text">Erstelle dein Konto, es ist kostenlos.</string>
+    <string name="onboarding_account_site">Plane deine Routen am großen Bildschirm auf der Website otakam.com: entlang bestehender Routen oder frei, mit Distanz, Dauer, Höhenmetern und GPX-Export. Dein Konto speichert deine Routen.</string>
+    <string name="onboarding_account_trial">Teste 7 Tage lang einige Premium-Funktionen der App: Sehenswürdigkeiten und die Bearbeitung von Spuren. Du entscheidest, wann der Test beginnt.</string>
     <string name="onboarding_have_account">Ich habe schon ein Konto</string>
     <string name="onboarding_skip">Ohne Konto fortfahren</string>
     <string name="onboarding_register_next">Konto erstellt? Öffne den Link aus der E-Mail und tippe dann auf \"Ich habe schon ein Konto\".</string>

@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Aukeratu liburutegian arrasto bakoitzaren izenaren azpian agertzen diren datuak: distantzia, desnibela, iraupena edo altuerak.</string>
     <string name="tour_perso_stats_hint">Aktibatu ikusi nahi duzuna</string>
     <string name="onboarding_title">Prestatu zure irteerak, jarraitu zure ibilbideei</string>
-    <string name="onboarding_account_text">Kontua doakoa da. Interesguneak eta ibilbideen edizioa 7 egunez probatzeko aukera ematen du.</string>
-    <string name="onboarding_without_account">Konturik gabe, mapak, ibilbideen kalkulua eta grabazioa dituzu.</string>
+    <string name="onboarding_account_text">Sortu zure kontua, doakoa da.</string>
+    <string name="onboarding_account_site">Planifikatu zure ibilbideak pantaila handian otakam.com webgunearekin: lehendik dauden ibilbideen gainean edo libreki marraztu, distantzia, iraupena, desnibela eta GPX esportazioa. Zure kontuak zure ibilbideak gordetzen ditu.</string>
+    <string name="onboarding_account_trial">Probatu 7 egunez aplikazioaren premium funtzio batzuk: interesguneak eta ibilbideen edizioa. Proba zuk erabakitzen duzunean hasten da.</string>
     <string name="onboarding_have_account">Badut kontua</string>
     <string name="onboarding_skip">Jarraitu konturik gabe</string>
     <string name="onboarding_register_next">Kontua sortu duzu? Ireki posta elektronikoz jasotako esteka, eta ukitu \"Badut kontua\".</string>

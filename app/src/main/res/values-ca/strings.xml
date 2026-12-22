@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Tria les xifres que es mostren sota el nom de cada traça a la biblioteca: distància, desnivell, durada o altituds.</string>
     <string name="tour_perso_stats_hint">Activa el que vulguis veure</string>
     <string name="onboarding_title">Prepara les teves sortides, segueix les teves traces</string>
-    <string name="onboarding_account_text">El compte és gratuït. Inclou una prova de 7 dies dels punts d\'interès i de l\'edició de traces.</string>
-    <string name="onboarding_without_account">Sense compte, tens els mapes, el càlcul d\'itineraris i l\'enregistrament.</string>
+    <string name="onboarding_account_text">Crea el teu compte, és gratuït.</string>
+    <string name="onboarding_account_site">Planifica els teus itineraris en pantalla gran amb el lloc web otakam.com: traçat sobre itineraris existents o lliure, distància, durada, desnivell i exportació GPX. El teu compte desa els teus recorreguts.</string>
+    <string name="onboarding_account_trial">Prova durant 7 dies algunes funcions premium de l\'aplicació: punts d\'interès i edició de traces. La prova comença quan tu ho decideixis.</string>
     <string name="onboarding_have_account">Ja tinc un compte</string>
     <string name="onboarding_skip">Continua sense compte</string>
     <string name="onboarding_register_next">Compte creat? Obre l\'enllaç rebut per correu i toca \"Ja tinc un compte\".</string>

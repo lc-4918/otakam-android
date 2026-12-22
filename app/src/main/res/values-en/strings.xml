@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Choose the figures shown under the name of each track in the library: distance, climb, duration or elevations.</string>
     <string name="tour_perso_stats_hint">Turn on what you want to see</string>
     <string name="onboarding_title">Plan your outings, follow your tracks</string>
-    <string name="onboarding_account_text">An account is free. It opens a 7-day trial of points of interest and track editing.</string>
-    <string name="onboarding_without_account">Without an account, you have the maps, route planning and recording.</string>
+    <string name="onboarding_account_text">Create your account, it\'s free.</string>
+    <string name="onboarding_account_site">Plan your routes on a big screen with the otakam.com website: draw along existing routes or freely, see distance, time and elevation, export to GPX. Your account keeps your routes.</string>
+    <string name="onboarding_account_trial">Try some of the app\'s premium features for 7 days: points of interest and track editing. The trial starts when you decide.</string>
     <string name="onboarding_have_account">I already have an account</string>
     <string name="onboarding_skip">Continue without an account</string>
     <string name="onboarding_register_next">Account created? Open the link sent by email, then tap \"I already have an account\".</string>

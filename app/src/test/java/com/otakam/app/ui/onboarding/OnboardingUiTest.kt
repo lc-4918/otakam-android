@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
@@ -231,6 +232,16 @@ class OnboardingUiTest {
 
     private fun openedAddress(): String? = shadowOf(compose.activity).nextStartedActivity
         ?.also { assertEquals(Intent.ACTION_VIEW, it.action) }?.dataString
+
+    @Test fun `la page du compte dit gratuit, le site et l'essai de 7 jours`() {
+        showScreen()
+        listOf("gratuit", "otakam.com", "7 jours").forEach { promise ->
+            compose.onNodeWithText(promise, substring = true).performScrollTo().assertIsDisplayed()
+        }
+        // Sur un telephone courant, tout tient sans defiler : le titre et le dernier lien se voient ensemble.
+        compose.onNodeWithText(app.getString(R.string.onboarding_title)).assertIsDisplayed()
+        compose.onNodeWithTag("onboarding_skip").assertIsDisplayed()
+    }
 
     @Test fun `Google ouvre le navigateur, et son retour mene aux visites`() {
         server.reply = { request ->

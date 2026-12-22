@@ -1287,8 +1287,9 @@
     <string name="tour_perso_stats_text">Escolha os números mostrados sob o nome de cada trilho na biblioteca: distância, desnível, duração ou altitudes.</string>
     <string name="tour_perso_stats_hint">Ative o que quer ver</string>
     <string name="onboarding_title">Prepare as suas saídas, siga os seus trilhos</string>
-    <string name="onboarding_account_text">A conta é gratuita. Inclui um teste de 7 dias dos pontos de interesse e da edição dos trilhos.</string>
-    <string name="onboarding_without_account">Sem conta, tem os mapas, o cálculo de itinerários e a gravação.</string>
+    <string name="onboarding_account_text">Crie a sua conta, é grátis.</string>
+    <string name="onboarding_account_site">Planeie os seus itinerários em ecrã grande com o site otakam.com: traçado sobre itinerários existentes ou livre, distância, duração, desnível e exportação GPX. A sua conta guarda os seus percursos.</string>
+    <string name="onboarding_account_trial">Experimente durante 7 dias algumas funções premium da aplicação: pontos de interesse e edição dos trilhos. O teste começa quando decidir.</string>
     <string name="onboarding_have_account">Já tenho uma conta</string>
     <string name="onboarding_skip">Continuar sem conta</string>
     <string name="onboarding_register_next">Conta criada? Abra a ligação recebida por e-mail e toque em \"Já tenho uma conta\".</string>
