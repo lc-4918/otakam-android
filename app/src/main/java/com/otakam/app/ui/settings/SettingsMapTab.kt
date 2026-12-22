@@ -284,7 +284,7 @@ internal val MapCardGap = 12.dp
  * "Decouvrir Otakam Premium", en bas de la zone doree : la meme presentation que la popup d'offre, tout
  * replie (cf. PremiumGate.browse). Un seul contenu pour les deux (Luc, 2026-12-21).
  */
-@Composable private fun ColumnScopeMarker.DiscoverPremiumRow() {
+@Composable internal fun ColumnScopeMarker.DiscoverPremiumRow() {
     val gate = LocalPremiumGate.current
     val primary = MaterialTheme.colorScheme.primary
     Row(

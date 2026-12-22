@@ -116,7 +116,7 @@ fun PremiumShowcase(asked: PremiumFeature?, trialOffer: Boolean, modifier: Modif
 }
 
 /** La taille rappelee dans les textes des cartes : la limite hors premium (cf. OfflineQuota). */
-private val freeLimitText: String get() = TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES)
+internal val freeLimitText: String get() = TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -135,12 +135,7 @@ private fun ShowcaseRow(item: PremiumShowcaseItem, asked: Boolean, inTrial: Bool
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                Modifier.size(36.dp).background(scheme.primaryContainer, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(item.icon, null, Modifier.size(20.dp), tint = scheme.primary)
-            }
+            PremiumFeatureIcon(item.icon)
             Column(Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center) {
                     Text(stringResource(item.title), style = MaterialTheme.typography.titleSmall,

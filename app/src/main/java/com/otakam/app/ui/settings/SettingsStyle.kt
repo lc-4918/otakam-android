@@ -286,6 +286,8 @@ fun ColumnScopeMarker.SetRow(
     infoContent: (@Composable () -> Unit)? = null,
     /** La couleur du libelle : celle des libelles, sauf pour dire un depassement (cf. la limite hors premium). */
     labelColor: Color = settingsPalette.label,
+    /** Ce qui precede le libelle, une icone par exemple ; rien quand null. */
+    leading: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -296,6 +298,7 @@ fun ColumnScopeMarker.SetRow(
         horizontalArrangement = Arrangement.spacedBy(RowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.invoke()
         Column(Modifier.weight(1f)) {
             when {
                 infoContent != null -> TextWithInfo(label, MaterialTheme.typography.bodyMedium, labelColor) {

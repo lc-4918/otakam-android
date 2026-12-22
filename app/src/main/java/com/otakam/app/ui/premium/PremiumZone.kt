@@ -1,5 +1,6 @@
 package com.otakam.app.ui.premium
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,8 +30,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
@@ -108,5 +112,37 @@ fun PremiumChip(modifier: Modifier = Modifier) {
             Icon(Icons.Filled.AutoAwesome, null, Modifier.size(18.dp))
             Text(stringResource(R.string.premium_chip), style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+/** Les ors de la puce d'un compte premium, plus clairs que ceux du contour : un texte sombre s'y lit. */
+private val BadgeGold = Brush.linearGradient(listOf(Color(0xFFD4AF37), Color(0xFFF3DC8C), Color(0xFFD4AF37)))
+private val OnBadgeGold = Color(0xFF3A2B00)
+
+/**
+ * La mention d'un compte premium, sur la photo du profil : en or, la ou [PremiumChip] (verte) annonce une offre.
+ */
+@Composable
+fun PremiumBadge(modifier: Modifier = Modifier) {
+    Row(
+        modifier.heightIn(min = 26.dp).background(BadgeGold, RoundedCornerShape(50)).padding(start = 8.dp, end = 11.dp)
+            .testTag("premium_badge"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(16.dp), tint = OnBadgeGold)
+        Text(stringResource(R.string.premium_chip), color = OnBadgeGold, fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** L'icone d'une fonction premium dans son carre arrondi : la presentation et l'encart du profil. */
+@Composable
+internal fun PremiumFeatureIcon(icon: ImageVector) {
+    Box(
+        Modifier.size(36.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }

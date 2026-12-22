@@ -510,7 +510,9 @@ fun SettingsScreen(
                             // Le haut de la zone qui defile, mesure AVANT le defilement : pose apres, le
                             // repere suivait le contenu vers le haut, et plus aucun titre ne le franchissait.
                             .onGloballyPositioned { barreDuContenu.viewportTop = it.positionInWindow().y },
-                        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 22.dp),
+                        // La photo du profil touche les onglets et les bords : cet onglet pose ses marges lui-meme.
+                        contentPadding = if (currentTab == SETTINGS_TAB_PROFILE) PaddingValues(bottom = 22.dp)
+                            else PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 22.dp),
                     ) {
                         when (currentTab) {
                             SETTINGS_TAB_MAP -> mapTab(
