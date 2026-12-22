@@ -1347,7 +1347,8 @@ fun MainScreen(
                 // Le gestionnaire de fonds ouvert, les boutons du cote droit s'en vont : son fond est
                 // transparent, et ils se voyaient au travers, comme poses sur sa liste.
                 val rightControlsShown = !chromeState.basemapControlOpen
-                if (rightControlsShown) MapTopRightControls(
+                // Ceux du haut s'effacent aussi pendant une recherche de lieu : son champ va jusqu'au bord droit.
+                if (rightControlsShown && !geo.searchOpen) MapTopRightControls(
                     settings = settings,
                     chrome = chrome,
                     chromeState = chromeState,

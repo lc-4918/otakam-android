@@ -5,7 +5,7 @@ Buscar una dirección, consultar un punto del mapa y ver qué hay alrededor de t
 ## Buscar un lugar o una dirección {#search}
 
 1. Toca la lupa. Si no está en el mapa, activa {{settings_sw_geocoding}} en {{settings_title}}, pestaña {{settings_tab_map}}.
-2. Escribe un nombre o una dirección y elige un resultado.
+2. Escribe un nombre o una dirección en el campo de la parte superior de la pantalla y elige un resultado.
 
 El mapa se coloca en el lugar y se abre un globo. La búsqueda necesita Internet.
 

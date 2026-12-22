@@ -15,8 +15,8 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 0 | Creer le sous-projet | faite le 2026-12-22 |
 | 1 | [Les mots](session-1-mots.md) | faite le 2026-12-22 |
 | 2 | [Les cartes](session-2-cartes.md) | faite le 2026-12-22 |
-| 3 | [Les lieux](session-3-lieux.md) | **a faire, la prochaine** |
-| 4 | [Les traces](session-4-traces.md) | a faire |
+| 3 | [Les lieux](session-3-lieux.md) | faite le 2026-12-22 |
+| 4 | [Les traces](session-4-traces.md) | **a faire, la prochaine** |
 | 5 | [La sortie](session-5-sortie.md) | a faire |
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | a faire |
 | 7 | [L'aide finale](session-7-aide-finale.md) | a faire |
@@ -77,6 +77,14 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
 - 2026-12-22, session 2 : une zone a telecharger prend le nom de sa commune, ou "Carte AAAA-MM-JJ" en attendant ou sans
   reseau. Un champ vide reprend ce nom, le bouton ne depend plus du nom.
 - 2026-12-22, session 2 : toute taille passe par `TileMath.formatSize` : Ko, Mo, Go en francais, kB, MB, GB ailleurs.
+- 2026-12-22, session 3 : le champ de recherche de lieu va du menu au bord droit, en haut de l'ecran, opaque. Les
+  boutons du haut a droite s'effacent pendant la recherche (choix de Luc sur maquette).
+- 2026-12-22, session 3 : serveurs Overpass dans l'ordre openstreetmap.fr, private.coffee, overpass-api.de, mail.ru.
+  Un serveur en echec passe apres les autres pendant 5 minutes, et n'est attendu que 20 s s'il en reste un derriere.
+  Mesure le soir meme : le premier ouvre la liaison puis se tait, le deuxieme n'a plus sa base, le troisieme est
+  sature, mail.ru repond une fois sur deux en 10 s. L'ordre n'y change donc rien ce soir-la, le message le dit.
+- 2026-12-22, session 3 : un lieu porte le nom de sa categorie au singulier (`poi_one_*`), les filtres gardent le
+  pluriel (`poi_cat_*`). Deux adresses de meme libelle a moins de 20 km ne font qu'une ligne.
 
 ## Captures a refaire en session 7
 
@@ -96,6 +104,9 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | settings-map, settings-expert-map, settings-system, settings-expert-system, backup-content | Gestionnaire de cartes, traces | 1 |
 | onboarding-account, account-profile, account-profile-free, account-publish, premium-offer, help-feedback, tours-list, tours-step | Vos traces, tutoiement en allemand et espagnol | 1 |
 | measure-start, measure-result, outing-dashboard, outing-follow, outing-alert | Traza et Track au lieu de track, Spur et Strecke | 1 |
+| places-search | Champ en haut de l'ecran, opaque | 3 |
+| poi-bubble, poi-map | Titre au singulier, couleurs du theme, plus de repetition | 3 |
+| planner-suggestions | Adresses en double fusionnees | 3 |
 
 ## Restes trouves en route
 
@@ -104,3 +115,7 @@ Un defaut decouvert pendant une session et hors de sa fiche se note ici, sans et
 - Session 1 : le site garde sa page "Mes parcours" alors que l'application dit "traces".
 - Session 1 : les traductions basques, catalanes et portugaises n'ont pas ete relues par un locuteur.
 - Apres la session 1 : points 7 et 21 du releve remis en forme, avec cette ligne.
+- Session 3 : un echec des points d'interet ne se redemande qu'au deplacement suivant de la carte, une minute plus tard
+  au moins. Une nouvelle tentative d'elle-meme serait plus commode.
+- Session 3 : la scene `poi-map` des captures vise overpass.private.coffee, en panne le 2026-12-22. Verifier son etat
+  avant la session 7.

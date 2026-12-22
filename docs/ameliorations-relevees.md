@@ -17,7 +17,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 3. **Statistiques : les altitudes du graphique sont rognees a gauche.** Vu. Le premier chiffre de "600", "500" et
    "400" est coupe. Le graphique laisse aussi un grand vide entre le titre et la courbe, et ses chiffres ne sont pas
    dans la police de l'application.
-4. **Recherche de lieu : le clavier cache le champ et tous les resultats.** Vu. Le champ s'ouvre sous la colonne de
+4. CORRIGE le 2026-12-22. **Recherche de lieu : le clavier cache le champ et tous les resultats.** Vu. Le champ s'ouvre sous la colonne de
    boutons de gauche. Quand recherche, points d'interet, mesure et retouche sont tous affiches, il tombe a
    mi-hauteur de l'ecran, juste derriere le clavier : on tape sans rien voir. `GeocodeSearchBar`, pose dans la colonne
    par `MapControls.kt`. Le poser en haut de l'ecran, a cote du menu, regle le cas.
@@ -27,7 +27,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 6. **Le compteur accepte un saut de position impossible.** Vu en simulation : un saut de plusieurs kilometres entre deux
    positions s'ajoute a la distance parcourue (9,9 km affiches pour une minute de sortie). Un GPS qui se trompe un
    instant peut donc fausser la distance. Un plafond de vitesse regle le cas.
-7. **Points d'interet : rien ne s'affiche quand le serveur principal est en panne.** Vu le 2026-12-22 vers 16 h.
+7. CORRIGE le 2026-12-22. **Points d'interet : rien ne s'affiche quand le serveur principal est en panne.** Vu le 2026-12-22 vers 16 h.
    `overpass.openstreetmap.fr` coupait la liaison, `overpass-api.de` rendait 502, `maps.mail.ru` 504, et ce dernier
    est de toute facon refuse par ce telephone sous Android 12 (certificat HARICA de 2021 inconnu). Seul
    `overpass.private.coffee` repondait, essaye en dernier (`Overpass.kt`). Pendant l'attente, plus de 20 secondes, la
@@ -74,7 +74,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 13. CORRIGE le 2026-12-22. **Catalogue des cartes : le meme geste ne fait pas la meme chose selon la vue.** Lu et vu. En mosaique, toucher
     l'image ajoute ou retire la carte et toucher le nom ouvre les details. En liste, c'est l'image qui ouvre les
     details. Rien n'annonce que le nom se touche.
-14. **Bulle d'un point d'interet sans nom.** Vu sur un point d'eau : le titre "Points d'eau" est ecrit en noir dans
+14. CORRIGE le 2026-12-22. **Bulle d'un point d'interet sans nom.** Vu sur un point d'eau : le titre "Points d'eau" est ecrit en noir dans
     une pastille blanche, hors du theme, et l'etiquette du dessous repete les memes mots. Le titre d'un seul lieu est
     aussi au pluriel.
 15. **Notifications dans la langue du telephone.** Vu : application en anglais, telephone en francais, la notification
@@ -101,7 +101,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 
 1. **Boutons masques au depart** (recherche, mesure, retouche, points d'interet, tableau de bord). L'aide doit dire a
    chaque fonction comment allumer son bouton. Une invitation au premier lancement, hors visite guidee, aiderait.
-2. **Recherche d'un lieu : resultats en double.** Vu : "Annecy, Haute-Savoie, France" propose deux fois de suite dans
+2. CORRIGE le 2026-12-22. **Recherche d'un lieu : resultats en double.** Vu : "Annecy, Haute-Savoie, France" propose deux fois de suite dans
    l'itineraire, sans rien qui distingue les deux lignes. Les fusionner, ou dire commune et centre-ville.
 3. **Choix du format a l'export** : reserve au mode expert. Hors de ce mode, rien n'annonce que les photos et les champs
    des waypoints ne partent pas dans le GPX.

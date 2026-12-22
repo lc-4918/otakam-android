@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.URLEncoder
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Client **Overpass**, l'interrogateur d'OpenStreetMap, la seconde source de points d'intérêt.
@@ -80,9 +81,10 @@ object Overpass {
      * trahirait ce choix.
      */
     private val MIRRORS = listOf(
-        LEGACY_DEFAULT_URL,
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
+        LEGACY_DEFAULT_URL,
+        // En dernier : lente, et refusee par Android 12, qui ne connait pas l'autorite de son certificat.
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     )
 
     /** Délai annoncé au serveur, en secondes : c'est lui qui abandonne, plutôt que nous. Une cellule de
@@ -91,6 +93,16 @@ object Overpass {
 
     /** Délai de LECTURE : celui du serveur, plus de quoi rendre son propre abandon. */
     private const val READ_TIMEOUT_MS = 45_000
+
+    /**
+     * Delai de lecture quand il reste une instance a essayer derriere : une instance en panne peut ouvrir la
+     * liaison puis se taire (celle d'OSM France, le 2026-12-22), et chaque cellule attendait alors les
+     * [READ_TIMEOUT_MS] entieres. Vingt secondes laissent passer la cellule la plus lourde, qui en met sept.
+     */
+    private const val READ_TIMEOUT_WITH_FALLBACK_MS = 20_000
+
+    /** Duree pendant laquelle une instance qui n'a pas repondu passe apres les autres (cf. [cascade]). */
+    internal const val FAILURE_REST_MS = 5 * 60_000L
 
     /**
      * Délai d'ÉTABLISSEMENT de la liaison, court : une instance injoignable ne se distingue autrement
@@ -104,6 +116,19 @@ object Overpass {
      * flanche, chaque cellule repayait sinon la cascade entière pour finir au même endroit.
      */
     @Volatile private var derniereQuiRepond: String? = null
+
+    /** L'heure du dernier echec de chaque instance, sur l'horloge monotone (cf. [resting]). */
+    private val failureTimes = ConcurrentHashMap<String, Long>()
+
+    /** Les instances dont l'echec date de moins de [FAILURE_REST_MS]. */
+    internal fun resting(failures: Map<String, Long>, nowMs: Long): Set<String> =
+        failures.filterValues { nowMs - it < FAILURE_REST_MS }.keys
+
+    /** Le delai de lecture d'une instance, selon qu'il en reste une a essayer apres elle ou non. */
+    internal fun readTimeoutMs(isLast: Boolean): Int =
+        if (isLast) READ_TIMEOUT_MS else READ_TIMEOUT_WITH_FALLBACK_MS
+
+    private fun monotonicMs(): Long = System.nanoTime() / 1_000_000
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -201,11 +226,18 @@ object Overpass {
     /**
      * Les instances a essayer, dans l'ordre : celle reglee seule si l'utilisateur en a choisi une ; sinon
      * la derniere qui a repondu, l'instance par defaut, puis les secours.
+     *
+     * Celles de [resting] passent en fin de liste sans en sortir : elles viennent d'echouer, mais restent un
+     * recours si les autres echouent aussi.
      */
-    internal fun cascade(base: String, derniere: String? = derniereQuiRepond): List<String> {
+    internal fun cascade(
+        base: String, derniere: String? = derniereQuiRepond, resting: Set<String> = emptySet(),
+    ): List<String> {
         if (!isDefault(base)) return listOf(base.trim())
         val ordre = listOf(DEFAULT_URL) + MIRRORS
-        return if (derniere != null && derniere in ordre) listOf(derniere) + (ordre - derniere) else ordre
+        val preferred = if (derniere != null && derniere in ordre) listOf(derniere) + (ordre - derniere) else ordre
+        val (failing, healthy) = preferred.partition { it in resting }
+        return healthy + failing
     }
 
     /** Charge les points d'intérêt d'une emprise - une cellule de la grille. */
@@ -274,7 +306,8 @@ object Overpass {
      */
     private suspend fun ask(base: String, ql: String): String? {
         val corps = ("data=" + URLEncoder.encode(ql, "UTF-8")).toByteArray(Charsets.UTF_8)
-        for (cible in cascade(base)) {
+        val targets = cascade(base, resting = resting(failureTimes, monotonicMs()))
+        for ((index, cible) in targets.withIndex()) {
             /*
              * `runInterruptible` et non un appel direct : `HttpURLConnection` bloque dans un thread
              * d'E/S ne s'apercoit pas d'une annulation. Ici, l'annulation interrompt le thread, la
@@ -286,13 +319,19 @@ object Overpass {
                     cible, corps,
                     contentType = "application/x-www-form-urlencoded; charset=utf-8",
                     connectTimeoutMs = CONNECT_TIMEOUT_MS,
-                    readTimeoutMs = READ_TIMEOUT_MS,
+                    readTimeoutMs = readTimeoutMs(isLast = index == targets.lastIndex),
                 )
             }
-            val texte = resp.body?.toString(Charsets.UTF_8) ?: continue
+            // Une lecture interrompue par l'annulation n'est pas une panne de l'instance.
+            coroutineContext.ensureActive()
+            val texte = resp.body?.toString(Charsets.UTF_8)
             // Un 200 peut porter un abandon du serveur - "runtime error: Query timed out" - dans un
             // corps sans liste d'elements : ce n'est pas une zone vide, c'est un echec.
-            if (!texte.contains("\"elements\"") || ABANDON.containsMatchIn(texte)) continue
+            if (texte == null || !texte.contains("\"elements\"") || ABANDON.containsMatchIn(texte)) {
+                failureTimes[cible] = monotonicMs()
+                continue
+            }
+            failureTimes.remove(cible)
             derniereQuiRepond = cible
             return texte
         }

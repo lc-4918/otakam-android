@@ -151,7 +151,7 @@ fun PoiBubble(
                                 .padding(start = 8.dp, bottom = OverlayInset, end = OverlayInset),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(Modifier.weight(1f)) { Nom(poi, fontSp, onOpenWeb) }
+                            Box(Modifier.weight(1f)) { Nom(poi, fontSp, onOpenWeb, onPhoto = true) }
                             Spacer(Modifier.width(Spacing.s))
                             OverlayIconButton(Icons.Filled.Fullscreen, R.string.action_expand_image,
                                 onClick = { enlarged = true })
@@ -165,7 +165,15 @@ fun PoiBubble(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
                         )
-                        Nom(poi, fontSp, onOpenWeb)
+                        // Un lieu sans nom : sa categorie fait le titre, avec son pictogramme et le G sur la
+                        // meme ligne. L'etiquette du dessous repeterait les memes mots.
+                        if (poi.label.isBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(poiIcon(poi.category)), null, Modifier.size((fontSp + 4).dp),
+                                tint = categoryTint(poi))
+                            Spacer(Modifier.width(Spacing.s))
+                            Box(Modifier.weight(1f)) { Nom(poi, fontSp, onOpenWeb, onPhoto = false) }
+                            GoogleMapsLink(poi, fontSp, onOpenWeb, Modifier.testTag("poi_google_maps"))
+                        } else Nom(poi, fontSp, onOpenWeb, onPhoto = false)
                     }
                 }
                 Column(Modifier.padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.s)) {
@@ -181,7 +189,7 @@ fun PoiBubble(
                         poi.photo.credit,
                         fontSize = (fontSp - 3).sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
-                    ) else Row(
+                    ) else if (poi.label.isNotBlank() || poi.imageUrl != null) Row(
                         Modifier.fillMaxWidth()
                             .padding(top = if (poi.imageUrl != null) 8.dp else 6.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -189,7 +197,7 @@ fun PoiBubble(
                         // La pastille dans une boite qui prend TOUTE la largeur restante, et le G contre le bord
                         // droit. Pastille et vide se la partageaient a parts egales : une categorie courte
                         // laissait sa moitie inemployee, et le G se retrouvait au milieu de la ligne.
-                        Box(Modifier.weight(1f)) { CategoryChip(poi, fontSp) }
+                        Box(Modifier.weight(1f)) { if (poi.label.isNotBlank()) CategoryChip(poi, fontSp) }
                         GoogleMapsLink(poi, fontSp, onOpenWeb, Modifier.testTag("poi_google_maps"))
                     }
                     /*
@@ -243,30 +251,31 @@ fun PoiBubble(
 }
 
 /**
- * Le nom du lieu, sur son fond blanc a 80 % - le meme que le titre d'une infobulle de waypoint posee sur
- * son image de garde, et pour la meme raison : sur une photo claire, un texte sans fond disparait.
- *
- * Il le garde AUSSI sans photo, sur le fond de la bulle, ou il ne se voit pas : mieux vaut un seul nom,
- * toujours pareil, que deux presentations selon qu'un lieu a publie une image.
+ * Le nom du lieu. Sur une photo ([onPhoto]), il garde un fond blanc, le meme que le titre d'une infobulle de
+ * waypoint posee sur son image de garde : sur un cliche clair, un texte sans fond disparait. Sans photo, il
+ * prend les couleurs du theme : la pastille blanche se voyait sur le fond de la bulle.
  *
  * Souligne et cliquable seulement si le lieu publie un site : un titre souligne qui ne mene nulle part
  * est pire qu'un titre ordinaire.
  */
 @Composable
-private fun Nom(poi: Poi, fontSp: Int, onOpenWeb: (String) -> Unit) {
+private fun Nom(poi: Poi, fontSp: Int, onOpenWeb: (String) -> Unit, onPhoto: Boolean) {
     val url = poi.webUrl
     // Sans nom, la categorie en tient lieu : une fontaine, des toilettes ou une aire de pique-nique n'en
     // portent presque jamais dans OpenStreetMap, et ce sont justement les lieux qu'on cherche. Un titre
     // vide laisserait l'infobulle s'ouvrir sur rien.
-    val nom = poi.label.ifBlank { poiCategoryLabel(poi.category) }
+    val nom = poi.label.ifBlank { stringResource(poiCategoryNameRes(poi.category)) }
     Text(
         nom,
-        fontSize = fontSp.sp, fontWeight = FontWeight.Bold, color = Color.Black,
+        fontSize = fontSp.sp, fontWeight = FontWeight.Bold,
+        color = if (onPhoto) Color.Black else MaterialTheme.colorScheme.onSurface,
         maxLines = 2, overflow = TextOverflow.Ellipsis,
         textDecoration = if (url != null) TextDecoration.Underline else null,
-        modifier = (if (url != null) Modifier.clickable { onOpenWeb(url) } else Modifier)
-            .background(Color.White.copy(alpha = 0.85f), MaterialTheme.shapes.extraSmall)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier = (if (url != null) Modifier.clickable { onOpenWeb(url) } else Modifier).then(
+            if (onPhoto) Modifier.background(Color.White.copy(alpha = 0.85f), MaterialTheme.shapes.extraSmall)
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+            else Modifier.padding(vertical = 2.dp),
+        ),
     )
 }
 
@@ -323,11 +332,14 @@ internal fun googleMapsUrl(poi: Poi): String {
         URLEncoder.encode(recherche, "UTF-8")
 }
 
-/** Le libellé de la catégorie, sur l'aplat de sa couleur : la même couleur que le marqueur qu'on vient de
+/** La couleur de la categorie, celle du marqueur. */
+private fun categoryTint(poi: Poi): Color = Color(android.graphics.Color.parseColor(poiCategoryColor(poi.category)))
+
+/** Le nom de la catégorie, au singulier, sur l'aplat de sa couleur : la même couleur que le marqueur qu'on vient de
  *  toucher, pour que l'infobulle se rattache d'un coup d'oeil au point qui l'a ouverte. */
 @Composable
 private fun CategoryChip(poi: Poi, fontSp: Int, modifier: Modifier = Modifier) {
-    val teinte = Color(android.graphics.Color.parseColor(poiCategoryColor(poi.category)))
+    val teinte = categoryTint(poi)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -338,7 +350,7 @@ private fun CategoryChip(poi: Poi, fontSp: Int, modifier: Modifier = Modifier) {
         Icon(painterResource(poiIcon(poi.category)), null, Modifier.size((fontSp - 2).dp), tint = teinte)
         Spacer(Modifier.width(4.dp))
         Text(
-            poiCategoryLabel(poi.category),
+            stringResource(poiCategoryNameRes(poi.category)),
             fontSize = (fontSp - 3).sp, color = teinte, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

@@ -116,14 +116,36 @@ object Photon {
      * quelle - il n'y a alors rien à quoi comparer.
      */
     internal fun rank(places: List<GeocodePlace>, center: Pair<Double, Double>?, limit: Int): List<GeocodePlace> {
-        val c = center ?: return places.take(limit)
+        val c = center ?: return mergeDuplicates(places).take(limit)
         return places.withIndex()
             .sortedBy { (i, p) ->
                 val km = TrackMath.haversine(c.first, c.second, p.lon, p.lat) / 1000.0
                 i + PENALTY_RANKS * log10(1 + km / NEAR_KM)
             }
             .map { it.value }
+            .let(::mergeDuplicates)
             .take(limit)
+    }
+
+    /** Distance en deca de laquelle deux entrees de meme libelle sont le meme lieu pour qui les lit. */
+    private const val SAME_PLACE_KM = 20.0
+
+    /**
+     * Retire les lignes que rien ne distingue a l'ecran : meme libelle, a moins de [SAME_PLACE_KM]. OSM porte
+     * souvent une ville deux fois, le centre et la commune (Annecy, a 4 km l'un de l'autre), et une gare
+     * autant de fois qu'elle a de quais. La premiere, la mieux classee, reste. Deux homonymes eloignes
+     * restent tous les deux : ce sont deux lieux.
+     */
+    internal fun mergeDuplicates(places: List<GeocodePlace>): List<GeocodePlace> {
+        val kept = mutableListOf<GeocodePlace>()
+        for (place in places) {
+            val alreadyListed = kept.any {
+                it.label.equals(place.label, ignoreCase = true) &&
+                    TrackMath.haversine(it.lon, it.lat, place.lon, place.lat) < SAME_PLACE_KM * 1000
+            }
+            if (!alreadyListed) kept += place
+        }
+        return kept
     }
 
     /**

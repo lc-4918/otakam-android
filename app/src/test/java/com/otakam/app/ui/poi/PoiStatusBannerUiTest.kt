@@ -43,6 +43,7 @@ class PoiStatusBannerUiTest {
 
     @Test fun `la croix leve un constat`() {
         val poiState = PoiState().apply {
+            online = false
             showLayer(true)
             show(emptyList(), pending = false, cache = true, missing = false)
         }
@@ -57,6 +58,7 @@ class PoiStatusBannerUiTest {
 
     @Test fun `un autre message revient apres la croix`() {
         val poiState = PoiState().apply {
+            online = false
             showLayer(true)
             show(emptyList(), pending = false, cache = true, missing = false)
         }
@@ -67,5 +69,43 @@ class PoiStatusBannerUiTest {
         poiState.show(emptyList(), pending = false, cache = false, missing = true)
 
         compose.onNodeWithText(context.getString(R.string.poi_needs_network)).assertIsDisplayed()
+    }
+
+    /** Avec Internet, l'echec vient du service : reclamer une connexion enverrait chercher ailleurs. */
+    @Test fun `un service muet se dit`() {
+        showBanner(PoiState().apply {
+            showLayer(true)
+            show(emptyList(), pending = false, cache = false, missing = true)
+        })
+        compose.onNodeWithText(context.getString(R.string.poi_service_down)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.poi_needs_network)).assertDoesNotExist()
+    }
+
+    /** Une recherche qui dure se dit, et le message s'en va avec elle. Un echec partiel attend la fin. */
+    @Test fun `une recherche longue s'annonce puis laisse la place au resultat`() {
+        compose.mainClock.autoAdvance = false
+        val poiState = PoiState().apply {
+            showLayer(true)
+            show(emptyList(), pending = true, cache = false, missing = true)
+        }
+        showBanner(poiState)
+        val searching = context.getString(R.string.poi_searching)
+        val serviceDown = context.getString(R.string.poi_service_down)
+        compose.mainClock.advanceTimeBy(SearchingNoticeDelayMs - 500)
+        compose.onNodeWithText(searching).assertDoesNotExist()
+        compose.onNodeWithText(serviceDown).assertDoesNotExist()
+
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText(searching).assertIsDisplayed()
+        // Plus longtemps qu'un constat : il dure autant que la recherche.
+        compose.mainClock.advanceTimeBy(10_000)
+        compose.onNodeWithText(searching).assertIsDisplayed()
+
+        // Horloge figee : l'ecriture passe par la file principale, videe avant d'avancer.
+        compose.runOnUiThread { poiState.show(emptyList(), pending = false, cache = false, missing = true) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText(searching).assertDoesNotExist()
+        compose.onNodeWithText(serviceDown).assertIsDisplayed()
     }
 }

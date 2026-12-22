@@ -5,7 +5,7 @@ Chercher une adresse, interroger un point de la carte et voir ce qu'il y a autou
 ## Chercher un lieu ou une adresse {#search}
 
 1. Touchez la loupe. Si elle n'est pas sur la carte, allumez {{settings_sw_geocoding}} dans {{settings_title}}, onglet {{settings_tab_map}}.
-2. Tapez un nom ou une adresse, puis choisissez un résultat.
+2. Tapez un nom ou une adresse dans le champ en haut de l'écran, puis choisissez un résultat.
 
 La carte se place sur le lieu et une infobulle s'ouvre. La recherche demande Internet.
 

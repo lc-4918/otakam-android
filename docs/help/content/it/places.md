@@ -5,7 +5,7 @@ Cercare un indirizzo, interrogare un punto della mappa e vedere che cosa c'è in
 ## Cercare un luogo o un indirizzo {#search}
 
 1. Tocca la lente. Se non è sulla mappa, attiva {{settings_sw_geocoding}} in {{settings_title}}, scheda {{settings_tab_map}}.
-2. Scrivi un nome o un indirizzo e scegli un risultato.
+2. Scrivi un nome o un indirizzo nel campo in alto sullo schermo e scegli un risultato.
 
 La mappa si sposta sul luogo e si apre un fumetto. La ricerca richiede Internet.
 

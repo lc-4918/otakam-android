@@ -118,6 +118,35 @@ class OverpassTest {
         assertEquals(c.size, c.toSet().size)
     }
 
+    /** Une instance qui vient d'echouer passe apres les autres, meme si elle avait repondu avant. */
+    @Test fun `une instance en panne passe en fin de liste`() {
+        val order = Overpass.cascade("", derniere = null)
+        val c = Overpass.cascade("", derniere = Overpass.DEFAULT_URL, resting = setOf(Overpass.DEFAULT_URL))
+        assertEquals(order.drop(1) + Overpass.DEFAULT_URL, c)
+    }
+
+    /** Toutes en panne - le reseau manquait - : l'ordre habituel, et personne n'est perdu. */
+    @Test fun `toutes en panne, l'ordre ne change pas`() {
+        val order = Overpass.cascade("", derniere = null)
+        assertEquals(order, Overpass.cascade("", derniere = null, resting = order.toSet()))
+    }
+
+    @Test fun `une panne s'oublie au bout du delai`() {
+        val failures = mapOf("a" to 1_000L, "b" to 200_000L)
+        assertEquals(setOf("a", "b"), Overpass.resting(failures, 201_000L))
+        assertEquals(setOf("b"), Overpass.resting(failures, 1_000L + Overpass.FAILURE_REST_MS))
+    }
+
+    /** Une instance muette ne retient pas la cellule quand il en reste une a essayer. */
+    @Test fun `le delai est plus court tant qu'il reste un secours`() {
+        assertTrue(Overpass.readTimeoutMs(isLast = false) < Overpass.readTimeoutMs(isLast = true))
+    }
+
+    /** mail.ru est refusee par Android 12 : elle ne doit jamais faire attendre les autres. */
+    @Test fun `mail ru est le dernier recours`() {
+        assertTrue("maps.mail.ru" in Overpass.cascade("", derniere = null).last())
+    }
+
     // ---------- le decoupage d'une emprise que DATAtourisme ne rend pas en une page ----------
 
     /**

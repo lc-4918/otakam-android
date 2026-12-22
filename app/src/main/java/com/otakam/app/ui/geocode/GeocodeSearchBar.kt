@@ -29,6 +29,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
 import androidx.compose.ui.graphics.Color
@@ -46,8 +48,11 @@ private const val VisibleSuggestions = 4
  *  après la quatrième, quelle que soit la longueur des adresses affichées. */
 private val SuggestionHeight = 56.dp
 
-/** Opacité du champ et des propositions : la carte reste lisible dessous pendant la frappe. */
-private const val PanelAlpha = 0.8f
+/** En dessous, le champ ne se touche plus sans viser. */
+private val MinFieldHeight = 48.dp
+
+/** Repere du champ pour les tests. */
+internal const val GeocodeFieldTag = "geocode_search_field"
 
 /** Le champ, arrondi de part en part : une barre de recherche posee sur la carte, comme ses boutons.
  *  Porté aussi par le contour du champ (celui qui vire au bleu au focus), dont les angles suivent ainsi
@@ -69,6 +74,8 @@ fun GeocodeSearchBar(
     onPick: (GeocodePlace) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Hauteur minimale du champ : celle des boutons de la carte, a cote desquels il se pose. */
+    minHeight: Dp = MinFieldHeight,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -76,16 +83,14 @@ fun GeocodeSearchBar(
     Column(modifier.fillMaxWidth()) {
         Surface(
             shape = PanelShape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = PanelAlpha),
-            // Couleur de contenu imposée : un fond translucide n'est plus l'une des couleurs du thème, et
-            // contentColorFor n'y reconnaît donc rien. Sans elle, le texte hérite du LocalContentColor
-            // ambiant - noir sur noir en thème sombre.
+            // Opaque (choix de Luc, 2026-12-22) : les noms de la carte se lisaient au travers des adresses.
+            color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = 4.dp,
         ) {
             CompactOutlinedTextField(
                 value = query, onValueChange = onQueryChange, singleLine = true,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(focus), shape = PanelShape,
+                modifier = Modifier.fillMaxWidth().heightIn(min = maxOf(minHeight, MinFieldHeight)).testTag(GeocodeFieldTag).focusRequester(focus), shape = PanelShape,
                 textStyle = MaterialTheme.typography.bodyMedium,
                 // Pas de contour au repos : le fond et l'ombre font la barre. Le bleu vient au focus.
                 colors = OutlinedTextFieldDefaults.colors(
@@ -120,8 +125,8 @@ fun GeocodeSearchBar(
             Surface(
                 modifier = Modifier.padding(top = 6.dp),
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = PanelAlpha),
-                contentColor = MaterialTheme.colorScheme.onSurface,   // cf. le champ ci-dessus
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 shadowElevation = 4.dp,
             ) {
                 Column(Modifier.heightIn(max = SuggestionHeight * VisibleSuggestions).verticalScroll(rememberScrollState())) {

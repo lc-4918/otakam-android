@@ -82,7 +82,7 @@ class PoiBubbleUiTest {
     @Test fun `le nom du lieu et sa categorie s'affichent`() {
         ouvre(camping)
         compose.onNodeWithText("Camping du Drac").assertIsDisplayed()
-        compose.onNodeWithText(ctx.getString(R.string.poi_cat_campings)).assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.poi_one_campings)).assertIsDisplayed()
     }
 
     /**
@@ -93,8 +93,10 @@ class PoiBubbleUiTest {
      */
     @Test fun `un lieu sans nom porte le nom de sa categorie`() {
         ouvre(fontaine)
-        // Deux fois : en titre, faute de nom propre, et dans le badge de categorie qui y figure toujours.
-        compose.onAllNodesWithText(ctx.getString(R.string.poi_cat_water)).assertCountEquals(2)
+        // Une seule fois, en titre et au singulier : l'etiquette du dessous repetait les memes mots.
+        compose.onAllNodesWithText(ctx.getString(R.string.poi_one_water)).assertCountEquals(1)
+        compose.onAllNodesWithText(ctx.getString(R.string.poi_cat_water)).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription(ctx.getString(R.string.poi_google_maps)).assertCountEquals(1)
     }
 
     /** Les trois actions d'itineraire sont la, et chacune appelle la sienne. */
@@ -219,7 +221,7 @@ class PoiBubbleUiTest {
     @Test fun `une photo montre son credit et s'agrandit`() {
         ouvre(camping.copy(imageUrl = "https://exemple.fr/a.jpg", photo = PoiPhoto("a.jpg", 8, "Jean", "CC BY-SA 4.0")))
         compose.onNodeWithText("Jean, CC BY-SA 4.0").assertIsDisplayed()
-        compose.onAllNodesWithText(ctx.getString(poiCategoryLabelRes(PoiCategory.CAMPINGS))).assertCountEquals(0)
+        compose.onAllNodesWithText(ctx.getString(poiCategoryNameRes(PoiCategory.CAMPINGS))).assertCountEquals(0)
         compose.onNodeWithContentDescription(ctx.getString(R.string.action_expand_image))
             // Robolectric ne rend pas le toucher a un bouton decoupe en rond.
             .performSemanticsAction(SemanticsActions.OnClick)

@@ -63,6 +63,8 @@ Senza Internet, bisogna aver [scaricato la regione](planner#offline). Altrimenti
 
 Ingrandisci di più. Se una traccia è visibile, vengono mostrati solo i luoghi [vicini a essa](places#corridor).
 
+Se un messaggio dice che il servizio non risponde, il problema non è nel tuo telefono. Questi luoghi arrivano da server pubblici, a volte sovraccarichi. Aspetta qualche minuto, poi sposta un po' la mappa.
+
 ### Non riesco ad accedere
 
 Con un indirizzo e-mail, apri prima il link ricevuto al momento dell'iscrizione. Guarda nella posta indesiderata.

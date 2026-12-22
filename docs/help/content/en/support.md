@@ -63,6 +63,8 @@ Without the Internet, you need to have [downloaded the region](planner#offline).
 
 Zoom in further. If a track is shown, only places [near it](places#corridor) are displayed.
 
+If a message says the service is not responding, your phone is not at fault. These places come from public servers, which are sometimes overloaded. Wait a few minutes, then move the map a little.
+
 ### I cannot sign in
 
 With an email address, first open the link you received when you signed up. Look in your spam folder.

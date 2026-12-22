@@ -182,6 +182,9 @@ class PoiState {
     var needsNetwork by mutableStateOf(false)
         private set
 
+    /** Le telephone a Internet : un echec vient alors du service, et non du reseau (cf. PoiStatusBanner). */
+    var online by mutableStateOf(true)
+
     /**
      * La vue porte plus de cellules qu'on n'en charge pour un écran (cf. [PoiLoading.MAX_CELLS]) : seules
      * les plus proches du centre sont demandées, et la carte le dit plutôt que de laisser croire qu'elle

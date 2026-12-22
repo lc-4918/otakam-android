@@ -270,4 +270,31 @@ class PhotonTest {
         val r = Photon.parse(fc(feature(""""name":"Grand Som","type":"locality","county":"Isere"""")))
         assertEquals(null, r.single().town)
     }
+
+    // ---------- les doublons ----------
+
+    /** Annecy, telle que le service la rend : la ville et la commune, deux objets a 4 km sous un libelle. */
+    @Test fun `deux lignes identiques et voisines n'en font qu'une, la mieux classee`() {
+        val town = GeocodePlace("Annecy, Haute-Savoie, France", 6.1288847, 45.8992348)
+        val municipality = GeocodePlace("Annecy, Haute-Savoie, France", 6.1700093, 45.8782687)
+        val station = GeocodePlace("Annecy, 74000 Annecy, France", 6.1207, 45.902)
+        assertEquals(listOf(town, station),
+            Photon.rank(listOf(town, municipality, station), center = 6.12 to 45.9, limit = 10))
+        assertEquals(listOf(town, station),
+            Photon.rank(listOf(town, municipality, station), center = null, limit = 10))
+    }
+
+    @Test fun `deux homonymes eloignes restent deux lieux`() {
+        val north = GeocodePlace("Saint-Martin, France", 2.0, 50.0)
+        val south = GeocodePlace("Saint-Martin, France", 2.0, 43.0)
+        assertEquals(listOf(north, south), Photon.mergeDuplicates(listOf(north, south)))
+    }
+
+    /** Un doublon ne prend pas la place d'un autre resultat dans la limite. */
+    @Test fun `la limite se compte apres la fusion`() {
+        val first = GeocodePlace("Annecy", 6.12, 45.90)
+        val other = GeocodePlace("Annecy-le-Vieux", 6.14, 45.92)
+        assertEquals(listOf(first, other),
+            Photon.rank(listOf(first, first.copy(lon = 6.13), other), center = 6.12 to 45.9, limit = 2))
+    }
 }

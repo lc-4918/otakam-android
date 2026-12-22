@@ -63,6 +63,8 @@ Ohne Internet musst du [die Region heruntergeladen haben](planner#offline). Lege
 
 Zoome weiter heran. Ist ein Track zu sehen, werden nur Orte [in seiner Nähe](places#corridor) gezeigt.
 
+Meldet die App, dass der Dienst nicht antwortet, liegt es nicht an deinem Telefon. Diese Orte kommen von öffentlichen Servern, die manchmal überlastet sind. Warte ein paar Minuten und verschiebe dann die Karte ein wenig.
+
 ### Ich kann mich nicht anmelden
 
 Öffne bei einer E-Mail-Adresse zuerst den Link, den du bei der Registrierung erhalten hast. Sieh im Spam-Ordner nach.

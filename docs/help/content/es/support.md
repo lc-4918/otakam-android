@@ -63,6 +63,8 @@ Sin Internet, hay que haber [descargado la región](planner#offline). Si no es e
 
 Acerca más el mapa. Si hay una traza visible, solo se muestran los lugares [cercanos a ella](places#corridor).
 
+Si un mensaje dice que el servicio no responde, el fallo no está en tu teléfono. Estos lugares vienen de servidores públicos, a veces saturados. Espera unos minutos y luego mueve un poco el mapa.
+
 ### No puedo iniciar sesión
 
 Con una dirección de correo, abre primero el enlace que recibiste al registrarte. Mira en el correo no deseado.

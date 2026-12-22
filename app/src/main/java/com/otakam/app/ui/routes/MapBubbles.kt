@@ -35,7 +35,7 @@ import com.otakam.app.ui.mappoint.PointMeasures
 import com.otakam.app.ui.planner.RoutePlannerState
 import com.otakam.app.ui.poi.PoiBubble
 import com.otakam.app.ui.poi.PoiState
-import com.otakam.app.ui.poi.poiCategoryLabelRes
+import com.otakam.app.ui.poi.poiCategoryNameRes
 import com.otakam.app.ui.points.AnchoredBubble
 import com.otakam.app.ui.points.BubbleGeometry
 import com.otakam.app.ui.points.InfoBubble
@@ -396,7 +396,7 @@ internal fun BoxScope.PlaceBubblesLayer(
  * souvent depourvu, et une etape sans libelle ne se relit pas dans l'historique.
  */
 internal fun placeOfPoi(p: Poi, ctx: Context): GeocodePlace = GeocodePlace(
-    listOfNotNull(p.label.ifBlank { ctx.getString(poiCategoryLabelRes(p.category)) }, p.city),
+    listOfNotNull(p.label.ifBlank { ctx.getString(poiCategoryNameRes(p.category)) }, p.city),
     p.lon, p.lat,
 )
 

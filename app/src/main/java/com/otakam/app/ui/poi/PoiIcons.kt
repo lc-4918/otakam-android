@@ -57,8 +57,7 @@ fun poiIcon(category: PoiCategory): Int = when (category) {
 fun poiCategoryLabel(category: PoiCategory): String =
     androidx.compose.ui.res.stringResource(poiCategoryLabelRes(category))
 
-/** La ressource elle-meme, pour qui n'est pas un composable : un lieu sans nom prend celui de sa
- *  categorie, et ce repli sert aussi hors de l'affichage (historique du planificateur). */
+/** La ressource elle-meme, pour qui n'est pas un composable. */
 fun poiCategoryLabelRes(category: PoiCategory): Int =
     when (category) {
         PoiCategory.CAMPINGS -> R.string.poi_cat_campings
@@ -89,6 +88,40 @@ fun poiCategoryLabelRes(category: PoiCategory): Int =
         PoiCategory.WATER -> R.string.poi_cat_water
         PoiCategory.TOILETS -> R.string.poi_cat_toilets
         PoiCategory.CANOE -> R.string.poi_cat_canoe
+    }
+
+/** Le nom d'UN lieu de la categorie, au singulier : le titre de sa bulle et sa ligne dans l'itineraire. Le nom
+ *  de la categorie elle-meme, au pluriel, reste celui des filtres (cf. [poiCategoryLabelRes]). */
+fun poiCategoryNameRes(category: PoiCategory): Int =
+    when (category) {
+        PoiCategory.CAMPINGS -> R.string.poi_one_campings
+        PoiCategory.GUESTHOUSES -> R.string.poi_one_guesthouses
+        PoiCategory.HOTELS -> R.string.poi_one_hotels
+        PoiCategory.RENTALS -> R.string.poi_one_rentals
+        PoiCategory.STOPOVER -> R.string.poi_one_stopover
+        PoiCategory.UNUSUAL -> R.string.poi_one_unusual
+        PoiCategory.COLLECTIVE -> R.string.poi_one_collective
+        PoiCategory.RESORTS -> R.string.poi_one_resorts
+        PoiCategory.HOLIDAY_VILLAGES -> R.string.poi_one_holiday_villages
+        PoiCategory.BARS -> R.string.poi_one_bars
+        PoiCategory.RESTAURANTS -> R.string.poi_one_restaurants
+        PoiCategory.CULTURAL_SITES -> R.string.poi_one_cultural_sites
+        PoiCategory.ACTIVITIES -> R.string.poi_one_activities
+        PoiCategory.SWIMMING -> R.string.poi_one_swimming
+        PoiCategory.HERITAGE_VILLAGES -> R.string.poi_one_heritage_villages
+        PoiCategory.MARKETS -> R.string.poi_one_markets
+        PoiCategory.TASTING -> R.string.poi_one_tasting
+        PoiCategory.WELLNESS -> R.string.poi_one_wellness
+        PoiCategory.BIKE_SHOPS -> R.string.poi_one_bike_shops
+        PoiCategory.GROCERY -> R.string.poi_one_grocery
+        PoiCategory.STATIONS -> R.string.poi_one_stations
+        PoiCategory.TOURIST_OFFICES -> R.string.poi_one_tourist_offices
+        PoiCategory.PICNIC -> R.string.poi_one_picnic
+        PoiCategory.SERVICE_AREAS -> R.string.poi_one_service_areas
+        PoiCategory.CHARGING -> R.string.poi_one_charging
+        PoiCategory.WATER -> R.string.poi_one_water
+        PoiCategory.TOILETS -> R.string.poi_one_toilets
+        PoiCategory.CANOE -> R.string.poi_one_canoe
     }
 
 /**

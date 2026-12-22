@@ -63,6 +63,8 @@ Sans Internet, il faut avoir [téléchargé la région](planner#offline). Sinon,
 
 Zoomez davantage. Si une trace est affichée, seuls les lieux [proches d'elle](places#corridor) sont montrés.
 
+Si un message dit que le service ne répond pas, la panne ne vient pas de votre téléphone. Ces lieux viennent de serveurs publics, parfois saturés. Attendez quelques minutes, puis déplacez un peu la carte.
+
 ### Je ne peux pas me connecter
 
 Avec une adresse e-mail, ouvrez d'abord le lien reçu à l'inscription. Regardez dans les courriers indésirables.

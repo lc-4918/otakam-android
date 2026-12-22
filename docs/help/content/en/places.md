@@ -5,7 +5,7 @@ Search for an address, ask about a point on the map and see what is around your 
 ## Searching for a place or an address {#search}
 
 1. Tap the magnifying glass. If it is not on the map, turn on {{settings_sw_geocoding}} in {{settings_title}}, {{settings_tab_map}} tab.
-2. Type a name or an address, then choose a result.
+2. Type a name or an address in the field at the top of the screen, then choose a result.
 
 The map moves to the place and a bubble opens. Searching needs the Internet.
 

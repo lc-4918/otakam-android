@@ -91,7 +91,10 @@ fun PoiEffects(
      * table n'en produit aucun.
      */
     val enLigne by remember(ctx) { NetworkStatus.online(ctx) }.collectAsState(initial = true)
-    LaunchedEffect(enLigne, osmUrl) { if (enLigne) loader.retryFailed() }
+    LaunchedEffect(enLigne, osmUrl) {
+        state.online = enLigne
+        if (enLigne) loader.retryFailed()
+    }
 
     // Ce que le chargeur sait, recopie dans l'etat de l'ecran a chaque arrivee.
     val snapshot by loader.state.collectAsState()

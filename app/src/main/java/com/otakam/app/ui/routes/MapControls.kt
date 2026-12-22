@@ -1,5 +1,9 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.geocode.GeocodePlace
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.ime
 import com.otakam.app.domain.geo.RecordingPhase
 import com.otakam.app.domain.geo.ResumeMode
 import com.otakam.app.ui.recording.RecordButtonIcon
@@ -219,8 +223,7 @@ internal fun BoxScope.MapTopLeftControls(
             // apres - les deux transferts peuvent courir en meme temps.
             RoutingDownloadIndicator(fg = chrome.fg, background = chrome.buttonBackground)
         }
-        // La recherche de lieu ouvre sa barre de saisie juste dessous : elle reste donc dans la
-        // colonne du haut, là où la barre a la place de se déplier.
+        // La recherche de lieu ouvre son champ en haut de l'ecran (cf. GeocodeSearchPanel).
         if (settings.geocodingEnabled) {
             IconButton(onClick = onGeocodeTap, modifier = chrome.buttonBackground) {
                 // Loupe posée sur un globe, et non la cible de visée d'avant : celle-ci disait
@@ -341,21 +344,21 @@ internal fun BoxScope.MapTopLeftControls(
                 )
             }
         }
-        if (geo.searchOpen) {
-            GeocodeSearchBar(
-                query = geo.query, results = geo.results, searching = geo.searching,
-                onQueryChange = { geo.query = it },
-                onPick = { place ->
-                    geo.select(place)
-                    // Un lieu cherche par son nom alimente l'historique du planificateur : le
-                    // chercher est deja dire qu'il nous interesse, et le retaper demain dans un
-                    // champ d'etape serait refaire le meme travail (cf. PlannerHistory).
-                    vm.rememberPlannerPlace(place)
-                    controller.centerOnAtLeast(place.lat, place.lon, GeocodeMinZoom)
-                },
-                onClose = { geo.closeSearch() },
-            )
-        }
+    }
+
+    if (geo.searchOpen) {
+        GeocodeSearchPanel(
+            geo = geo,
+            buttonSize = chrome.buttonSize,
+            onPick = { place ->
+                geo.select(place)
+                // Un lieu cherche par son nom alimente l'historique du planificateur : le chercher est deja
+                // dire qu'il nous interesse, et le retaper demain dans un champ d'etape serait refaire le
+                // meme travail (cf. PlannerHistory).
+                vm.rememberPlannerPlace(place)
+                controller.centerOnAtLeast(place.lat, place.lon, GeocodeMinZoom)
+            },
+        )
     }
 
     /*
@@ -390,6 +393,39 @@ internal fun BoxScope.MapTopLeftControls(
         }
     }
 }
+
+/**
+ * Le champ de recherche de lieu, en haut de l'ecran : du premier bouton de gauche au bord droit, ses resultats
+ * dessous (choix de Luc, 2026-12-22).
+ *
+ * Il s'ouvrait sous la colonne de boutons, et le clavier le cachait avec tous ses resultats des que la colonne
+ * en portait quatre. Pose sur la racine, sa place ne depend plus d'elle, et la marge du clavier borne la liste,
+ * qui defile dans ce qui reste. Les boutons du coin haut-droit s'effacent pendant ce temps (cf. MainScreen).
+ */
+@Composable
+internal fun BoxScope.GeocodeSearchPanel(geo: GeocodeSearchState, buttonSize: Dp, onPick: (GeocodePlace) -> Unit) {
+    Box(
+        Modifier.align(Alignment.TopStart).zIndex(GeocodeSearchZIndex)
+            .statusBarsPadding().windowInsetsPadding(WindowInsets.ime)
+            .padding(start = MapEdgeMargin + buttonSize + SearchFieldGap, top = MapEdgeMargin,
+                end = MapEdgeMargin, bottom = MapEdgeMargin),
+    ) {
+        GeocodeSearchBar(
+            query = geo.query, results = geo.results, searching = geo.searching,
+            onQueryChange = { geo.query = it },
+            onPick = onPick,
+            onClose = { geo.closeSearch() },
+            minHeight = buttonSize,
+        )
+    }
+}
+
+/** La marge des boutons de la carte au bord de l'ecran, et l'ecart du champ au bouton d'a cote. */
+private val MapEdgeMargin = 8.dp
+private val SearchFieldGap = 8.dp
+
+/** Au-dessus des bandeaux et des boutons, comme la bulle des points d'interet. */
+private const val GeocodeSearchZIndex = 1f
 
 /** Au-dessus de tout ce que la carte porte, reste a zero. */
 private const val PoiFilterBubbleZIndex = 1f
