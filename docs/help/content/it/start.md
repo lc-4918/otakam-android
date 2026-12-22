@@ -24,7 +24,7 @@ La pagina successiva propone delle visite guidate. {{onboarding_open_map}} la ch
 7. Centratura: tiene [la tua posizione](outing#position) al centro dello schermo.
 8. {{content_desc_dashboard}}: mostra i [dati dell'uscita](outing#dashboard).
 9. {{recording_action_record}}: conserva [la traccia del tuo passaggio](outing#record).
-10. {{planner_title}}: [calcola un percorso](planner).
+10. {{planner_title}}: [calcola un itinerario](planner).
 
 > Manca un pulsante? Alcuni sono nascosti all'inizio per lasciare spazio alla mappa. Attivali in {{settings_title}}, scheda {{settings_tab_map}}. Il pulsante di centratura compare quando la posizione è attiva.
 
@@ -44,7 +44,7 @@ Una visita mostra una funzione direttamente nell'app, passo dopo passo. Usa una 
 
 ## Le autorizzazioni richieste {#permissions}
 
-- **Posizione**: per mostrarti sulla mappa, seguire una traccia e registrare un percorso.
+- **Posizione**: per mostrarti sulla mappa, seguire una traccia e registrare una traccia.
 - **Notifiche**: per indicare che una registrazione o una traccia da seguire è in corso a schermo spento.
 - **Installazione di app**: per gli [aggiornamenti](support#updates) scaricati da Otakam.
 

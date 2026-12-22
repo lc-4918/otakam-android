@@ -1,6 +1,6 @@
 # Unterwegs
 
-Den eigenen Standort sehen, einem Track folgen, bei Abweichung gewarnt werden und die Tour aufzeichnen.
+Den eigenen Standort sehen, einem Track folgen, bei Abweichung gewarnt werden und den Track aufzeichnen.
 
 ## Deine Position sehen {#position}
 
@@ -50,16 +50,16 @@ Diese Einstellungen findest du unter {{settings_title}} im Tab {{settings_tab_ma
 
 ![Der Abweichungsalarm](outing-alert)
 
-## Die Tour aufzeichnen {#record}
+## Einen Track aufzeichnen {#record}
 
 1. Tippe beim Start auf den roten Kreis.
-2. Die Tour wird rot gezeichnet. Die Aufzeichnung läuft bei ausgeschaltetem Bildschirm weiter und eine Benachrichtigung erinnert daran.
+2. Der Track wird rot gezeichnet. Die Aufzeichnung läuft bei ausgeschaltetem Bildschirm weiter und eine Benachrichtigung erinnert daran.
 3. Tippe für eine Pause auf dieselbe Schaltfläche und dann auf {{recording_action_pause_short}}. Mit {{recording_action_resume_short}} geht es weiter.
 4. Tippe am Ziel auf {{recording_action_finish}}.
 5. Gib einen Namen ein. Unter {{recording_finish_details}} wählst du Disziplin und Ordner.
-6. Tippe auf {{action_save}}. Die Tour kommt in die Bibliothek.
+6. Tippe auf {{action_save}}. Der Track kommt in die Bibliothek.
 
-{{action_continue}} kehrt zur Karte zurück, ohne die Tour zu beenden. Der Papierkorb löscht die Tour endgültig.
+{{action_continue}} kehrt zur Karte zurück, ohne die Tour zu beenden. Der Papierkorb löscht den Track endgültig.
 
 ![Pause oder Ende](recording-bubble)
 ![Einen Namen eingeben](recording-finish)

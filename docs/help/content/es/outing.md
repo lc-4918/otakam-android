@@ -1,6 +1,6 @@
 # Durante la salida
 
-Situarse, seguir una traza, recibir una alerta al salirse de ella y grabar el recorrido.
+Situarse, seguir una traza, recibir una alerta al salirse de ella y grabar tu traza.
 
 ## Ver tu posición {#position}
 
@@ -27,7 +27,7 @@ Para elegir los datos y su tamaño, toca la flecha junto a {{settings_sw_track_f
 
 ## Seguir una traza {#follow}
 
-Toca {{action_follow_track}}: en la biblioteca, está en el menú de una traza. Después de un cálculo, está en el [panel del itinerario](planner#follow). El panel de datos se abre con la traza, y el seguimiento empieza cuando estás a menos de 30 metros.
+Toca {{action_follow_track}}: en la biblioteca, está en el menú de una traza. Después de un cálculo, está en el [panel de la ruta](planner#follow). El panel de datos se abre con la traza, y el seguimiento empieza cuando estás a menos de 30 metros.
 
 ![Una traza seguida](outing-follow)
 
@@ -50,16 +50,16 @@ Estos ajustes están en {{settings_title}}, pestaña {{settings_tab_map}}, debaj
 
 ![La alerta de alejamiento](outing-alert)
 
-## Grabar tu recorrido {#record}
+## Grabar una traza {#record}
 
 1. Al salir, toca el círculo rojo.
-2. El recorrido se dibuja en rojo. La grabación sigue con la pantalla apagada y una notificación lo recuerda.
+2. La traza se dibuja en rojo. La grabación sigue con la pantalla apagada y una notificación lo recuerda.
 3. Para una parada, toca el mismo botón y después {{recording_action_pause_short}}. Toca {{recording_action_resume_short}} para seguir.
 4. Al llegar, toca {{recording_action_finish}}.
 5. Ponle un nombre. {{recording_finish_details}} permite elegir la disciplina y la carpeta.
-6. Toca {{action_save}}. El recorrido pasa a la biblioteca.
+6. Toca {{action_save}}. La traza pasa a la biblioteca.
 
-{{action_continue}} vuelve al mapa sin detener la salida. La papelera elimina el recorrido para siempre.
+{{action_continue}} vuelve al mapa sin detener la salida. La papelera elimina la traza para siempre.
 
 ![Pausa o fin](recording-bubble)
 ![Poner un nombre](recording-finish)

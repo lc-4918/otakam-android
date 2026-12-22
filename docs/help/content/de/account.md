@@ -18,7 +18,7 @@ Wenn du angemeldet bist, kannst du im Tab {{settings_tab_profile}} der Einstellu
 
 - deinen Benutzernamen ändern, indem du auf deinen Namen auf dem Foto tippst,
 - deine E-Mail-Adresse und dein Passwort ändern,
-- {{profile_export}}: Profil, Einstellungen und Strecken in einem ZIP-Archiv,
+- {{profile_export}}: Profil, Einstellungen und Tracks in einem ZIP-Archiv,
 - {{account_sign_out}},
 - {{profile_delete}}.
 
@@ -29,7 +29,7 @@ Wenn du angemeldet bist, kannst du im Tab {{settings_tab_profile}} der Einstellu
 ## Was Premium hinzufügt {#premium}
 
 | Funktion | Ohne Premium | Mit Premium |
-| [Interessante Orte](places#poi) | 7 Tage Test | Ja |
+| [Nützliche Orte](places#poi) | 7 Tage Test | Ja |
 | [Deine Tracks auf dem Telefon und auf otakam.com](#sync) | Nein | Ja |
 | [Tracks veröffentlichen](#publish) | Nein | Ja |
 | [Offline-Karten](maps#quota) | Insgesamt 4 GB | Insgesamt keine Grenze |
@@ -48,11 +48,11 @@ Pro Konto gibt es einen Test. Danach schließt sich die Funktion wieder und nich
 
 ## Deine Tracks auf otakam.com wiederfinden {#sync premium}
 
-Mit Premium sind deine Ordner und Tracks auf dem Telefon und auf der Website gleich. Ein unterwegs aufgezeichneter Track ist auf dem Computer zu finden. Eine am Computer vorbereitete Strecke kommt auf das Telefon.
+Mit Premium sind deine Ordner und Tracks auf dem Telefon und auf der Website gleich. Ein unterwegs aufgezeichneter Track ist auf dem Computer zu finden. Eine am Computer vorbereitete Route kommt auf das Telefon.
 
 Die Tracks werden von selbst abgeglichen, sobald es Netz gibt. {{sync_now}} startet den Abgleich sofort. {{sync_wifi_only}} schont dein Datenvolumen.
 
-Beim Abmelden wählst du, ob die Strecken auf dem Telefon bleiben oder gelöscht werden. Auf dem Telefon gelöscht, bleiben sie auf der Website.
+Beim Abmelden wählst du, ob die Tracks auf dem Telefon bleiben oder gelöscht werden. Auf dem Telefon gelöscht, bleiben sie auf der Website.
 
 ![Ein Premium-Konto](account-profile)
 
@@ -70,9 +70,9 @@ Danach können alle den Track sehen und herunterladen. Uhrzeiten, Wegpunkte und 
 
 ## Tracks der Community {#community}
 
-Die Karte **Communauté** (Community) zeigt die Tracks, die andere veröffentlicht haben. Sie ist kostenlos.
+Die Karte {{community_map_name}} zeigt die Tracks, die andere veröffentlicht haben. Sie ist kostenlos.
 
-1. Tippe bei den [Online-Karten](maps#choose) auf das Bild von Communauté, um sie in deine Liste aufzunehmen. Sie ist durchsichtig: Lege eine [Hybridkarte](maps#hybrid) an, um sie über einer anderen Karte zu sehen.
+1. Tippe bei den [Online-Karten](maps#choose) auf das Bild von {{community_map_name}}, um sie in deine Liste aufzunehmen. Sie ist durchsichtig: Lege eine [Hybridkarte](maps#hybrid) an, um sie über einer anderen Karte zu sehen.
 2. Tippe auf einen Track, um seine Angaben zu lesen.
 3. {{community_add}} speichert eine Kopie. {{community_open_page}} öffnet seine Seite.
 

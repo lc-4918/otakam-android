@@ -28,7 +28,7 @@ Une flèche apparaît alors en haut de la carte dès qu'elle est tournée. Touch
 - Chaque trace garde la [couleur](library#color) que vous lui donnez.
 - La trace que vous touchez passe devant les autres.
 - L'itinéraire calculé a sa propre couleur, avec A au départ et B à l'arrivée.
-- Le parcours en cours d'enregistrement se dessine en rouge.
+- La trace en cours d'enregistrement se dessine en rouge.
 
 En {{settings_sw_expert_mode}}, vous pouvez changer la {{settings_track_line_width}} et afficher des chevrons qui montrent le {{settings_track_direction}}.
 

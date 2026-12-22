@@ -18,7 +18,7 @@ Une fois connecté, l'onglet {{settings_tab_profile}} des paramètres permet de 
 
 - changer votre pseudonyme, en touchant votre nom sur la photo,
 - changer votre adresse e-mail et votre mot de passe,
-- {{profile_export}} : profil, paramètres et parcours dans une archive ZIP,
+- {{profile_export}} : profil, paramètres et traces dans une archive ZIP,
 - {{account_sign_out}},
 - {{profile_delete}}.
 
@@ -48,11 +48,11 @@ Il y a un seul essai par compte. À la fin, la fonction se referme et rien n'est
 
 ## Retrouver ses traces sur otakam.com {#sync premium}
 
-Avec Premium, vos dossiers et vos traces sont les mêmes sur le téléphone et sur le site. Une trace enregistrée en chemin se retrouve sur l'ordinateur. Un parcours préparé sur l'ordinateur arrive sur le téléphone.
+Avec Premium, vos dossiers et vos traces sont les mêmes sur le téléphone et sur le site. Une trace enregistrée en chemin se retrouve sur l'ordinateur. Un itinéraire préparé sur l'ordinateur arrive sur le téléphone.
 
 Les traces passent d'elles-mêmes de l'un à l'autre quand il y a du réseau. {{sync_now}} lance l'échange tout de suite. {{sync_wifi_only}} évite d'utiliser votre forfait.
 
-En vous déconnectant, vous choisissez de garder les parcours sur le téléphone ou de les effacer. Effacés du téléphone, ils restent sur le site.
+En vous déconnectant, vous choisissez de garder les traces sur le téléphone ou de les effacer. Effacées du téléphone, elles restent sur le site.
 
 ![Un compte Premium](account-profile)
 
@@ -70,9 +70,9 @@ Tout le monde peut alors voir et télécharger la trace. Les heures de passage, 
 
 ## Les traces de la Communauté {#community}
 
-La carte **Communauté** montre les traces publiées par les autres. Elle est gratuite.
+La carte {{community_map_name}} montre les traces publiées par les autres. Elle est gratuite.
 
-1. Dans les [cartes en ligne](maps#choose), touchez l'image de Communauté pour l'ajouter à votre liste. Elle est transparente : créez une [carte hybride](maps#hybrid) pour la voir sur un autre fond.
+1. Dans les [cartes en ligne](maps#choose), touchez l'image de {{community_map_name}} pour l'ajouter à votre liste. Elle est transparente : créez une [carte hybride](maps#hybrid) pour la voir sur une autre carte.
 2. Touchez une trace pour lire sa fiche.
 3. {{community_add}} en garde une copie. {{community_open_page}} ouvre sa page.
 

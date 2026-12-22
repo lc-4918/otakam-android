@@ -7,7 +7,7 @@ Karte verschieben, zoomen, drehen und verstehen, was sie zeigt.
 - Verschiebe die Karte mit einem Finger.
 - Ziehe zwei Finger auseinander oder zusammen, um zu zoomen.
 - Tippe zweimal, um näher heranzugehen.
-- Tippe auf einen Track, einen Wegpunkt oder einen interessanten Ort, um ihn zu öffnen.
+- Tippe auf einen Track, einen Wegpunkt oder einen nützlichen Ort, um ihn zu öffnen.
 - Halte eine beliebige Stelle gedrückt, um [mehr über den Ort zu erfahren](places#longpress) und dorthin zu gehen.
 
 Der Maßstab unten links zeigt die Entfernung auf dem Bildschirm.

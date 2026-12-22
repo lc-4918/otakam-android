@@ -115,7 +115,7 @@ class WatchSendDialogTest {
 
     @Test fun `without a sendable basemap nothing can be sent`() {
         show(emptyList())
-        compose.onNodeWithText("Aucun fond ne peut être envoyé", substring = true).assertExists()
+        compose.onNodeWithText("Aucune carte ne peut être envoyée", substring = true).assertExists()
         compose.onNodeWithTag("watch_send_confirm").assertIsNotEnabled()
         assertNull(sentProvider)
     }

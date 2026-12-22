@@ -73,7 +73,7 @@ Añade ajustes en las pestañas. Activa {{settings_sw_expert_mode}} en la parte 
 | {{settings_label_units}} | Metros y kilómetros, o pies y millas. |
 | {{settings_section_map_buttons}} | El tamaño, la opacidad y el aspecto de los botones. |
 | {{settings_section_tap_tolerance}} | La precisión que se pide al dedo para tocar una traza o un waypoint. |
-| {{recording_resume_same_segment}} | Después de una pausa, une o no las dos partes del recorrido. |
-| {{settings_section_folders}} | Dónde se guardan las importaciones, los mapas y los datos de itinerario. |
+| {{recording_resume_same_segment}} | Después de una pausa, une o no las dos partes de la traza. |
+| {{settings_section_folders}} | Dónde se guardan las importaciones, los mapas y los datos de ruta. |
 
 ![Los ajustes adicionales](settings-expert-system)

@@ -1,12 +1,12 @@
 # Calcolare un itinerario
 
-Otakam disegna un percorso tra due luoghi, adatto alla tua disciplina.
+Otakam disegna un itinerario tra due luoghi, adatto alla tua disciplina.
 
-## Calcolare un percorso {#compute}
+## Calcolare un itinerario {#compute}
 
 1. Tocca il pulsante {{planner_title}}, in basso a destra sulla mappa.
 2. Scrivi la partenza e poi l'arrivo. Scegli un luogo nell'elenco.
-3. Il percorso si calcola da solo e compare sulla mappa.
+3. L'itinerario si calcola da solo e compare sulla mappa.
 
 In ogni campo puoi anche scegliere {{planner_current_position}} o {{planner_pick_on_map}}. Se la posizione è attiva, la partenza è già la tua posizione.
 
@@ -16,63 +16,63 @@ In ogni campo puoi anche scegliere {{planner_current_position}} o {{planner_pick
 
 1. La disciplina.
 2. {{planner_add_step}}.
-3. {{planner_action_save}}: mette il percorso nella libreria.
-4. {{action_follow_track}}: parti subito sul percorso, senza salvarlo.
+3. {{planner_action_save}}: mette l'itinerario nella libreria.
+4. {{action_follow_track}}: parti subito sull'itinerario, senza salvarlo.
 5. I tre puntini, per le [altre azioni](#actions).
 
-Tira la maniglia per ingrandire o ridurre il pannello. Ridotto, lascia libera la mappa e conserva il percorso. Il pulsante {{planner_title}} lo riapre.
+Tira la maniglia per ingrandire o ridurre il pannello. Ridotto, lascia libera la mappa e conserva l'itinerario. Il pulsante {{planner_title}} lo riapre.
 
-![Un percorso calcolato](planner-route)
+![Un itinerario calcolato](planner-route)
 
 ## Dal calcolo alla partenza {#follow}
 
-1. Calcola il tuo percorso.
+1. Calcola il tuo itinerario.
 2. Tocca {{action_follow_track}}.
 
-Il pannello si chiude, la mappa si centra su di te e il [cruscotto](outing#dashboard) si apre sul percorso. La linea prende l'aspetto di una traccia seguita, senza i segni di partenza, arrivo e tappe. L'allarme di allontanamento è già attivo.
+Il pannello si chiude, la mappa si centra su di te e il [cruscotto](outing#dashboard) si apre sull'itinerario. La linea prende l'aspetto di una traccia seguita, senza i segni di partenza, arrivo e tappe. L'allarme di allontanamento è già attivo.
 
 ![L'itinerario seguito](planner-follow)
 
-Se sei ancora lontano dal percorso, il cruscotto indica la distanza che manca per raggiungerlo. A meno di 30 metri Otakam inizia a seguirlo da solo.
+Se sei ancora lontano dall'itinerario, il cruscotto indica la distanza che manca per raggiungerlo. A meno di 30 metri Otakam inizia a seguirlo da solo.
 
 ![Raggiungere l'itinerario](planner-join)
 
-Non viene aggiunto nulla alla libreria. Per conservare il percorso, tocca anche {{planner_action_save}}. Per finire, chiudi il cruscotto con la sua croce.
+Non viene aggiunto nulla alla libreria. Per conservare l'itinerario, tocca anche {{planner_action_save}}. Per finire, chiudi il cruscotto con la sua croce.
 
 ## Scegliere la disciplina {#discipline}
 
-| Disciplina | Percorso cercato |
+| Disciplina | Itinerario cercato |
 | {{profile_road_bike}} | Strade asfaltate. |
 | {{profile_hybrid_bike}} | Stradine e vie scorrevoli. |
 | {{profile_gravel}} | Sterrate e piste, con un po' di strada. |
 | {{profile_mtb}} | Sterrate e sentieri. |
 | {{profile_foot}} | Sterrate e sentieri escursionistici. |
 
-Cambiando disciplina, il percorso viene ricalcolato. Per partire sempre con la stessa, imposta {{settings_section_default_discipline}} in {{settings_title}}, scheda {{settings_tab_map}}, sotto {{settings_sw_planner}}.
+Cambiando disciplina, l'itinerario viene ricalcolato. Per partire sempre con la stessa, imposta {{settings_section_default_discipline}} in {{settings_title}}, scheda {{settings_tab_map}}, sotto {{settings_sw_planner}}.
 
 ![Le discipline](planner-discipline)
 
 ## Aggiungere e spostare tappe {#steps}
 
-- {{planner_add_step}} aggiunge una tappa prima dell'arrivo. Un percorso può avere 25 punti in tutto.
+- {{planner_add_step}} aggiunge una tappa prima dell'arrivo. Un itinerario può avere 25 punti in tutto.
 - Tenendo premuta la mappa puoi aggiungere anche quel luogo come tappa.
 - Trascina il cerchio di una tappa per cambiare l'ordine.
 - Il cestino toglie una tappa.
 
-Il percorso viene ricalcolato dopo ogni modifica.
+L'itinerario viene ricalcolato dopo ogni modifica.
 
 ## Profilo e dettagli {#details}
 
 Sotto i dati, {{planner_tab_profile}} mostra le salite e le discese. {{planner_tab_details}} mostra le superfici e i tipi di strade.
 
-![Le superfici del percorso](planner-details)
+![Le superfici dell'itinerario](planner-details)
 
 ## Salvare, esportare, cancellare {#actions}
 
-- {{planner_action_save}} mette il percorso nella libreria. Poi puoi seguirlo, modificarlo o inviarlo.
+- {{planner_action_save}} mette l'itinerario nella libreria. Poi puoi seguirlo, modificarlo o inviarlo.
 - {{planner_action_export}} crea un file GPX.
-- {{planner_alert_sound}} attiva o disattiva il suono quando ti allontani dal percorso.
-- {{planner_reset}} cancella le tappe e il percorso.
+- {{planner_alert_sound}} attiva o disattiva il suono quando ti allontani dall'itinerario.
+- {{planner_reset}} cancella le tappe e l'itinerario.
 
 > Per partire subito non serve salvare: tocca [{{action_follow_track}}](#follow).
 

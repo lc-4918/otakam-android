@@ -28,7 +28,7 @@ Appena la mappa è ruotata, in alto compare una freccia. Toccala per rimettere i
 - Ogni traccia conserva il [colore](library#color) che le dai.
 - La traccia che tocchi passa davanti alle altre.
 - L'itinerario calcolato ha un colore proprio, con A alla partenza e B all'arrivo.
-- Il percorso in corso di registrazione è disegnato in rosso.
+- La traccia in corso di registrazione è disegnata in rosso.
 
 In {{settings_sw_expert_mode}} puoi cambiare {{settings_track_line_width}} e mostrare dei segni per {{settings_track_direction}}.
 

@@ -1,6 +1,6 @@
 # Trovare un luogo
 
-Cercare un indirizzo, interrogare un punto della mappa e vedere che cosa c'è intorno al percorso.
+Cercare un indirizzo, interrogare un punto della mappa e vedere che cosa c'è intorno alla traccia.
 
 ## Cercare un luogo o un indirizzo {#search}
 

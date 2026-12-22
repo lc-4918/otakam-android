@@ -21,7 +21,7 @@ Spread two fingers on the profile. The distance and the climb shown are then tho
 
 ## Surfaces and way types {#details}
 
-In the track panel, open the list next to the name of the view to replace the profile with {{planner_details_surfaces}} or {{planner_details_ways}}. You can see how much of the route is paved, and whether it follows roads, tracks or paths.
+In the track panel, open the list next to the name of the view to replace the profile with {{planner_details_surfaces}} or {{planner_details_ways}}. You can see how much of the track is paved, and whether it follows roads, tracks or paths.
 
 This information comes from OpenStreetMap. The first search needs the Internet.
 

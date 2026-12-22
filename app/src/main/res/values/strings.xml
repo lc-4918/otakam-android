@@ -27,13 +27,13 @@
     <string name="merge_title">Fusionner avec</string>
     <string name="merge_none">Aucune autre trace à fusionner.</string>
     <string name="merge_confirm">%1$s sera ajoutée à %2$s, puis supprimée.</string>
-    <string name="search_placeholder">Rechercher un itinéraire</string>
-    <string name="search_no_result">Aucun itinéraire trouvé. Modifiez la recherche.</string>
+    <string name="search_placeholder">Rechercher une trace</string>
+    <string name="search_no_result">Aucune trace trouvée. Modifiez la recherche.</string>
     <string name="settings_section_backup">Sauvegarde</string>
     <string name="settings_section_cache">Cache</string>
     <string name="settings_backup_create">Créer une sauvegarde</string>
     <string name="settings_backup_restore">Restaurer une sauvegarde</string>
-    <string name="settings_backup_hint">L\'archive contient les traces, les points, les photos de waypoints et tous les paramètres. Les fonds hors-ligne n\'y sont pas : ils se retéléchargent, et pèsent bien plus que tout le reste.</string>
+    <string name="settings_backup_hint">L\'archive contient les traces, les points, les photos de waypoints et tous les paramètres. Les cartes hors ligne n\'y sont pas : elles se retéléchargent, et pèsent bien plus que tout le reste.</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_restore">Restaurer</string>
     <string name="backup_written">Sauvegarde enregistrée.</string>
@@ -51,15 +51,15 @@
     <string name="join_fell_back_straight">Aucun itinéraire entre les deux : la jonction a été faite en ligne droite.</string>
     <string name="settings_sw_track_edit">Retouche des traces</string>
     <string name="settings_sw_track_edit_sub">Inverser, couper, joindre</string>
-    <string name="action_zoom_to_layers">Zoom sur les couches</string>
+    <string name="action_zoom_to_layers">Voir sur la carte</string>
     <string name="action_folder_stats">Statistiques</string>
     <string name="stats_date">Date</string>
     <string name="stats_date_unknown">Non horodatée</string>
-    <string name="stats_layers">Couches</string>
+    <string name="stats_layers">Éléments</string>
     <string name="stats_tracks">Traces</string>
-    <string name="stats_marker_layers">Couches de marqueurs</string>
+    <string name="stats_marker_layers">Groupes de points</string>
     <string name="action_export_layer">Exporter...</string>
-    <string name="action_export_folder_layers">Exporter les couches...</string>
+    <string name="action_export_folder_layers">Exporter les traces...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
     <string name="export_format_gpx_hint">Lu partout : montres, applications de randonnée, sites de partage. Ne garde que les champs standard - les photos, les liens et les champs libres n\'y ont pas de place.</string>
@@ -81,8 +81,8 @@
     <string name="action_ok">OK</string>
     <string name="action_rename">Renommer</string>
     <string name="action_reset_north">Réorienter au nord</string>
-    <string name="action_zoom_to_layer">Zoom sur la couche</string>
-    <string name="action_color_layers">Couleur des couches</string>
+    <string name="action_zoom_to_layer">Voir sur la carte</string>
+    <string name="action_color_layers">Couleur des traces</string>
     <string name="action_center_on_location">Centrer sur ma position</string>
     <string name="action_follow_position_on">Suivre ma position</string>
     <string name="action_follow_position_off">Ne plus suivre ma position</string>
@@ -114,7 +114,7 @@
     <string name="offline_stat_total">Total</string>
     <string name="offline_stat_received">Reçues</string>
     <string name="offline_stat_failed">Échecs</string>
-    <string name="offline_progress_success">Couche \"%1$s\" créée !</string>
+    <string name="offline_progress_success">Carte \"%1$s\" créée !</string>
     <string name="offline_progress_error">Téléchargement interrompu : %1$d tuile(s) manquante(s)</string>
     <string name="offline_action_minimize">Réduire</string>
     <string name="offline_action_reopen">Rouvrir le téléchargement</string>
@@ -176,10 +176,10 @@
     <string name="planner_more_actions">Plus d\'actions</string>
     <string name="planner_discipline">Discipline : %1$s</string>
     <string name="planner_remove_step">Supprimer l\'étape</string>
-    <string name="planner_import_layer">Importer en couche</string>
+    <string name="planner_import_layer">Enregistrer comme trace</string>
     <string name="planner_download_gpx">Télécharger en GPX</string>
     <string name="planner_zoom_out">Vue complète</string>
-    <string name="planner_layer_name">Nom de la couche</string>
+    <string name="planner_layer_name">Nom de la trace</string>
     <string name="planner_clear_step">Effacer</string>
     <string name="planner_forget_place">Oublier ce lieu</string>
     <string name="settings_clear_planner_history">Effacer l\'historique</string>
@@ -197,13 +197,13 @@
     <string name="profile_gravel">Gravel</string>
     <string name="profile_hybrid_bike">VTC</string>
     <string name="profile_mtb">VTT</string>
-    <string name="profile_foot">À pied</string>
+    <string name="profile_foot">Randonnée</string>
 
     <!-- Dialogues -->
     <string name="dialog_composite_title">Créer une carte hybride</string>
     <string name="dialog_composite_edit_title">Modifier la carte hybride</string>
     <string name="dialog_import_into_title">Importer dans...</string>
-    <string name="dialog_import_track_title">Importer des itinéraires</string>
+    <string name="dialog_import_track_title">Importer des traces</string>
     <string name="action_select_files">Sélectionner des fichiers</string>
     <string name="import_file_invalid">Fichier invalide</string>
     <plurals name="import_files_loaded">
@@ -217,7 +217,7 @@
     <string name="dialog_no_connection_title">Aucune connexion</string>
     <string name="dialog_no_connection_text">La recherche d\'un lieu interroge un service en ligne, et le téléphone n\'a pas d\'accès à Internet.</string>
     <string name="dialog_no_route_data_title">Aucune zone d\'itinéraire</string>
-    <string name="dialog_no_route_data_text">Sans Internet, le calcul d\'itinéraire a besoin de zones téléchargées sur le téléphone, et aucune ne l\'est. Télécharge-en dans Paramètres > Trajets > Télécharger des zones.</string>
+    <string name="dialog_no_route_data_text">Sans Internet, le calcul d\'itinéraire a besoin de zones téléchargées sur le téléphone, et aucune ne l\'est. Téléchargez-en dans Paramètres > Carte > Calcul d\'itinéraire > Télécharger des zones.</string>
     <string name="error_file_not_written">Le fichier n\'a pas pu être écrit.</string>
     <string name="error_no_app_share">Aucune application ne peut recevoir ce fichier.</string>
     <string name="error_no_app_link">Aucune application ne peut ouvrir ce lien.</string>
@@ -248,16 +248,16 @@
     <string name="side_menu_swipe">Glissement</string>
     <string name="side_menu_both">Les deux</string>
     <string name="basemap_control_mode_button">Bouton</string>
-    <string name="settings_section_basemap_control_open">Ouverture du gestionnaire de fonds de plan</string>
+    <string name="settings_section_basemap_control_open">Ouverture du gestionnaire de cartes</string>
     <string name="settings_section_tap_tolerance_points">Tolérance de tap, waypoints : %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tolérance de tap, traces : %1$d dp</string>
     <string name="settings_section_status_bar">Barre de statut</string>
     <string name="settings_status_bar_transparent">Transparence de la barre de statut</string>
     <string name="settings_section_performance">Performance</string>
     <string name="settings_simplify_render">Simplifier les traces (affichage plus rapide)</string>
-    <string name="settings_simplify_render_hint">Ce réglage s\'applique aux couches importées ensuite. Les couches déjà importées gardent leur rendu actuel jusqu\'à leur ré-import.</string>
+    <string name="settings_simplify_render_hint">Ce réglage s\'applique aux traces importées ensuite. Les traces déjà importées gardent leur rendu actuel jusqu\'à leur ré-import.</string>
     <string name="settings_section_profile_smoothing">Lissage du profil : %1$d m</string>
-    <string name="settings_profile_smoothing_hint">Lisse l\'altitude sur la distance indiquée avant de calculer le profil : accélère son affichage et adoucit la courbe. S\'applique aux couches importées ensuite, ou dont le profil n\'est pas encore en cache.</string>
+    <string name="settings_profile_smoothing_hint">Lisse l\'altitude sur la distance indiquée avant de calculer le profil : accélère son affichage et adoucit la courbe. S\'applique aux traces importées ensuite, ou dont le profil n\'est pas encore en cache.</string>
     <string name="settings_section_vertical_scale">Échelle verticale : %1$s</string>
     <string name="settings_vertical_scale_auto">Auto</string>
     <string name="settings_vertical_scale_value">1 cm = %1$d m</string>
@@ -269,12 +269,12 @@
     <string name="action_color_by_slope">Colorier selon la pente</string>
     <string name="action_restore_color">Rétablir la couleur</string>
     <string name="settings_section_route_slope">Coloration par pente</string>
-    <string name="settings_route_slope_info">Le parcours de l\'itinéraire calculé et l\'aire de son profil altimétrique seront colorés suivant la pente.</string>
+    <string name="settings_route_slope_info">Le tracé de l\'itinéraire calculé et l\'aire de son profil altimétrique seront colorés suivant la pente.</string>
     <string name="settings_route_slope_line">Colorer suivant la pente</string>
     <string name="settings_group_track">Traces</string>
     <string name="settings_track_line_width">Largeur du trait</string>
     <string name="settings_track_line_width_info">Épaisseur du trait des traces et de l\'itinéraire calculé sur la carte.</string>
-    <string name="settings_track_direction">Sens de parcours</string>
+    <string name="settings_track_direction">Sens de la trace</string>
     <string name="settings_track_direction_info">Des chevrons le long du trait montrent dans quel sens la trace se parcourt.</string>
     <string name="settings_profile_slope_legend">Légende des pentes</string>
     <string name="settings_section_font_sizes">Style du graphique</string>
@@ -325,15 +325,15 @@
     <string name="settings_section_folders">Dossiers</string>
     <string name="settings_section_import_folder">Dossier de départ des imports</string>
     <string name="settings_default_system">Défaut du système</string>
-    <string name="settings_section_basemap_control">Gestionnaire de fonds de plan</string>
-    <string name="settings_show_basemap_control_button">Afficher le bouton du gestionnaire de fonds de plan</string>
+    <string name="settings_section_basemap_control">Gestionnaire de cartes</string>
+    <string name="settings_show_basemap_control_button">Afficher le bouton du gestionnaire de cartes</string>
     <string name="settings_basemap_control_width">Largeur du panneau : %1$d%%</string>
     <string name="settings_basemap_control_opacity">Opacité du panneau : %1$d%%</string>
     <string name="settings_bubble_opacity">Opacité : %1$d%%</string>
     <string name="settings_section_mbtiles_folder">Dossier des MBTiles</string>
     <string name="settings_app_folder_default">Dossier de l\'app (défaut)</string>
-    <string name="settings_section_basemaps">Fonds de carte</string>
-    <string name="settings_basemap_label">Fond</string>
+    <string name="settings_section_basemaps">Cartes</string>
+    <string name="settings_basemap_label">Carte</string>
     <string name="settings_field_mbtiles_file">Fichier MBTiles</string>
     <string name="settings_field_name">Nom</string>
     <string name="settings_field_url">URL</string>
@@ -373,9 +373,9 @@
     <string name="field_foreground_opacity">Opacité de la couche premier plan : %1$d%%</string>
     <string name="label_foreground_layer">Couche premier plan</string>
     <string name="label_background_layer">Couche arrière-plan</string>
-    <string name="basemap_control_title">Fonds de plan</string>
-    <string name="content_desc_basemap_control">Gestionnaire de fonds de plan</string>
-    <string name="content_desc_basemap_legend">Légende du fond de plan</string>
+    <string name="basemap_control_title">Cartes</string>
+    <string name="content_desc_basemap_control">Gestionnaire de cartes</string>
+    <string name="content_desc_basemap_legend">Légende de la carte</string>
     <string name="content_desc_profile_zoom_expand">Réduire le zoom du profil</string>
 
     <!-- Statuts / erreurs -->
@@ -445,7 +445,7 @@
         <item quantity="other">Les fichiers %1$s sont vides</item>
     </plurals>
 
-    <string name="profile_no_elevation">Parcours sans altimétrie</string>
+    <string name="profile_no_elevation">Trace sans altimétrie</string>
 
     <string name="settings_section_map_controls">Affichage des boutons</string>
     <string name="settings_sw_track_follow">Tableau de bord</string>
@@ -488,7 +488,7 @@
     <string name="settings_sw_planner">Calcul d\'itinéraire</string>
     <string name="settings_sw_measure">Mesure sur trace</string>
     <string name="settings_sw_poi">Points d\'intérêt</string>
-    <string name="settings_sw_poi_sub">Hébergements, restaurants, services le long du parcours</string>
+    <string name="settings_sw_poi_sub">Hébergements, restaurants, services le long de la trace</string>
     <string name="settings_sw_poi_osm">Compléter avec OpenStreetMap</string>
     <string name="settings_sw_poi_osm_sub">En France, ajoute les restaurants, bars et services que la base touristique ignore. Requête plus lente. Sans effet à l\'étranger, où OpenStreetMap est la seule source.</string>
     <string name="poi_layer_title">Points d\'intérêt</string>
@@ -651,9 +651,9 @@
     <string name="offline_bbox_adjust">Ajuster la carte et redimensionner la zone</string>
     <string name="action_next">Suivant</string>
     <string name="planner_reset_confirm_title">Réinitialiser l\'itinéraire ?</string>
-    <string name="planner_reset_confirm_text">Les étapes et le trajet calculé seront effacés.</string>
+    <string name="planner_reset_confirm_text">Les étapes et l\'itinéraire calculé seront effacés.</string>
     <string name="action_download_map">Télécharger la carte</string>
-    <string name="offline_unavailable">Ce fond de plan ne se télécharge pas : choisissez un fond en ligne (ni hybride, ni MBTiles, ni OpenStreetMap).</string>
+    <string name="offline_unavailable">Cette carte ne se télécharge pas : choisissez une carte en ligne (ni hybride, ni MBTiles, ni OpenStreetMap).</string>
     <string name="dash_speed">Vitesse</string>
     <string name="dash_distance">Distance</string>
     <string name="dash_duration">Durée</string>
@@ -688,8 +688,8 @@
     <string name="settings_section_dashboard_fields">Champs affichés</string>
     <string name="dash_eta">Temps restant</string>
     <string name="dash_set_eta">Temps restant estimé</string>
-    <string name="offline_config_title_track">Télécharger une carte le long du parcours</string>
-    <string name="offline_config_track_hint">Télécharge le fond de plan courant de chaque côté de la trace, sur la largeur choisie.</string>
+    <string name="offline_config_title_track">Télécharger une carte le long de la trace</string>
+    <string name="offline_config_track_hint">Télécharge la carte affichée de chaque côté de la trace, sur la largeur choisie.</string>
     <string name="offline_config_section_label">Portion de la trace</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Données régionales du calcul d\'itinéraire sans réseau</string>
@@ -698,8 +698,8 @@
     <string name="settings_map_cache_hint">Les tuiles vues une fois sont gardées pour un affichage plus rapide, dans la limite réglée. Les effacer les fera retélécharger. Les cartes hors ligne ne sont pas touchées.</string>
     <string name="settings_vertical_scale_absolute">Mètres par centimètre</string>
     <string name="settings_label_vertical_scale_value">Échelle</string>
-    <string name="offline_unavailable_named">Le fond de plan « %1$s » n\'autorise pas le téléchargement. Choisissez un fond en ligne : ni hybride, ni MBTiles, ni OpenStreetMap.</string>
-    <string name="offline_download_area_info">Télécharge une ZONE RECTANGULAIRE du fond de plan actuellement affiché, que vous cadrez sur la carte. Certains fonds ne l\'autorisent pas : les cartes hybrides, les fichiers MBTiles déjà sur le téléphone, et OpenStreetMap, dont les conditions d\'usage interdisent le téléchargement en masse.</string>
+    <string name="offline_unavailable_named">La carte « %1$s » n\'autorise pas le téléchargement. Choisissez une carte en ligne : ni hybride, ni MBTiles, ni OpenStreetMap.</string>
+    <string name="offline_download_area_info">Télécharge une ZONE RECTANGULAIRE de la carte actuellement affichée, que vous cadrez à l\'écran. Certaines cartes ne l\'autorisent pas : les cartes hybrides, les fichiers MBTiles déjà sur le téléphone, et OpenStreetMap, dont les conditions d\'usage interdisent le téléchargement en masse.</string>
     <string name="about_title">À propos</string>
     <string name="help_title">Aide</string>
     <string name="feedback_title">Bug ou suggestion</string>
@@ -769,8 +769,8 @@
     <!-- Envoi a la montre Garmin (cf. watch/, ui/watch/WatchSendDialog) -->
     <string name="action_send_to_watch">Envoyer à la montre</string>
     <string name="watch_send_title">Envoyer à la montre</string>
-    <string name="watch_send_basemap">Fond de carte</string>
-    <string name="watch_send_no_basemap">Aucun fond ne peut être envoyé : il faut un fond raster opaque, disponible au zoom 15. Les fonds vectoriels et OpenStreetMap, qui interdit le téléchargement en masse, ne sont pas pris en charge.</string>
+    <string name="watch_send_basemap">Carte</string>
+    <string name="watch_send_no_basemap">Aucune carte ne peut être envoyée : il faut une carte raster opaque, disponible au zoom 15. Les cartes vectorielles et OpenStreetMap, qui interdit le téléchargement en masse, ne sont pas prises en charge.</string>
     <string name="watch_send_detail_label">Détail</string>
     <string name="watch_send_detail_fine">Fin</string>
     <string name="watch_send_detail_very_fine">Très fin</string>
@@ -801,19 +801,19 @@
     <string name="watch_send_channel_name">Envoi à la montre</string>
 
     <!-- Enregistrement de trace -->
-    <string name="recording_default_name">Parcours</string>
-    <string name="recording_action_record">Enregistrer le parcours</string>
+    <string name="recording_default_name">Trace</string>
+    <string name="recording_action_record">Enregistrer une trace</string>
     <string name="recording_action_pause">Mettre en pause ou terminer l\'enregistrement</string>
     <string name="recording_notice_started">Enregistrement démarré</string>
     <string name="recording_notice_resumed">Enregistrement repris</string>
-    <string name="recording_notice_saved">Parcours rangé : %1$s</string>
+    <string name="recording_notice_saved">Trace rangée : %1$s</string>
     <string name="recording_notice_empty">Rien à ranger : pas assez de points enregistrés</string>
-    <string name="recording_notice_failed">Le parcours n\'a pas pu être rangé, il reste en mémoire</string>
-    <string name="recording_notice_running">Enregistrement du parcours en cours.</string>
+    <string name="recording_notice_failed">La trace n\'a pas pu être rangée, elle reste en mémoire</string>
+    <string name="recording_notice_running">Enregistrement de la trace en cours.</string>
     <string name="recording_notice_with">Enregistrement en cours. %1$s</string>
     <string name="recording_resume_same_segment">Continuer le même segment</string>
     <string name="settings_label_recording_smooth_elevation">Lisser les altitudes sur le modèle numérique de terrain</string>
-    <string name="settings_recording_smooth_elevation_hint">Au rangement du parcours, les altitudes du GPS sont remplacées par celles du modèle de terrain (IGN en France, OpenTopography ailleurs). Il faut du réseau ; sans lui, l\'altitude du GPS est gardée.</string>
+    <string name="settings_recording_smooth_elevation_hint">Au rangement de la trace, les altitudes du GPS sont remplacées par celles du modèle de terrain (IGN en France, OpenTopography ailleurs). Il faut du réseau. Sans lui, l\'altitude du GPS est gardée.</string>
     <string name="settings_sw_recording">Enregistrement</string>
     <string name="settings_group_recording">Enregistrement</string>
     <string name="settings_recording_resume_info">Allumé, la reprise après une pause continue le même segment : un trait droit relie l\'endroit de la pause à celui de la reprise. Éteint, elle ouvre un nouveau segment, sans trait.</string>
@@ -823,10 +823,10 @@
     <string name="recording_action_finish">Terminer</string>
     <string name="recording_finish_title">Terminer l\'enregistrement</string>
     <string name="action_continue">Continuer</string>
-    <string name="recording_discard_title">Supprimer ce parcours ?</string>
+    <string name="recording_discard_title">Supprimer cette trace ?</string>
     <string name="recording_discard_text">Il ne sera pas rangé et ne pourra pas être récupéré.</string>
-    <string name="recording_notice_discarded">Parcours supprimé</string>
-    <string name="recording_finish_name">Nom du parcours</string>
+    <string name="recording_notice_discarded">Trace supprimée</string>
+    <string name="recording_finish_name">Nom de la trace</string>
     <string name="recording_finish_details">Détails</string>
     <string name="recording_finish_discipline">Discipline</string>
     <string name="recording_finish_folder">Dossier</string>
@@ -851,7 +851,7 @@
     <string name="layer_empty_download">Télécharger une zone de la carte affichée</string>
     <string name="map_desc_online_world">Carte en ligne. Couverture mondiale.</string>
     <string name="map_desc_online_country">Carte en ligne. Couverture nationale.</string>
-    <string name="map_desc_online_transparent">Carte en ligne transparente. À poser sur un fond.</string>
+    <string name="map_desc_online_transparent">Carte en ligne transparente. À poser sur une autre carte.</string>
     <string name="map_desc_offline">Carte hors ligne. %1$s.</string>
     <string name="map_desc_offline_no_size">Carte hors ligne.</string>
     <plurals name="map_desc_composite">
@@ -862,7 +862,7 @@
     <string name="layer_state_disabled">Désactivée</string>
     <string name="layer_show_details">Détails</string>
     <string name="backup_dialog_title">Que voulez-vous inclure dans la sauvegarde ?</string>
-    <string name="backup_section_system_desc">Enregistre les paramètres, la bibliothèque (dossiers, parcours, traces et points, avec leurs photos) et la liste des cartes. Ne contient pas les fichiers des cartes hors ligne, le cache des tuiles, les données de calcul d\'itinéraire hors ligne ni la langue de l\'application.</string>
+    <string name="backup_section_system_desc">Enregistre les paramètres, la bibliothèque (dossiers, traces et points, avec leurs photos) et la liste des cartes. Ne contient pas les fichiers des cartes hors ligne, le cache des tuiles, les données de calcul d\'itinéraire hors ligne ni la langue de l\'application.</string>
     <string name="backup_section_maps">Cartes</string>
     <string name="backup_section_maps_desc">Enregistre la liste de cartes.</string>
     <string name="backup_not_recognized">Ce fichier n\'est ni une sauvegarde Otakam ni une liste de cartes. Rien n\'a été modifié.</string>
@@ -887,7 +887,7 @@
     <string name="action_hide_all">Tout masquer</string>
     <string name="label_visible_on_map">Visible sur la carte</string>
     <string name="search_parent_root">Racine</string>
-    <string name="dialog_delete_layer_title">Supprimer l\'itinéraire ?</string>
+    <string name="dialog_delete_layer_title">Supprimer la trace ?</string>
     <string name="dialog_delete_layer_text">%1$s sera supprimé de la bibliothèque.</string>
     <string name="settings_group_library">Bibliothèque</string>
     <string name="settings_section_drawer_track_stats">Statistiques de trace</string>
@@ -916,7 +916,7 @@
     <string name="profile_sync">Synchronisation</string>
     <string name="sync_active">Active</string>
     <string name="sync_active_until">Active jusqu\'au %1$s</string>
-    <string name="sync_inactive">Réservée aux comptes premium. Vos parcours restent sur ce téléphone.</string>
+    <string name="sync_inactive">Réservée aux comptes premium. Vos traces restent sur ce téléphone.</string>
     <string name="sync_unknown">Pas encore vérifiée : synchronisez pour le savoir.</string>
     <string name="sync_never">Jamais</string>
     <string name="sync_last">Dernière synchronisation</string>
@@ -925,16 +925,16 @@
     <string name="sync_running">Synchronisation en cours</string>
     <string name="sync_now">Synchroniser maintenant</string>
     <string name="sync_error_offline">Serveur injoignable : nouvel essai plus tard.</string>
-    <string name="sync_error_daily_limit">Limite de 100 nouveaux parcours par jour atteinte : la suite partira demain.</string>
+    <string name="sync_error_daily_limit">Limite de 100 nouvelles traces par jour atteinte : la suite partira demain.</string>
     <string name="sync_error_folders">Le compte a atteint le nombre maximal de dossiers.</string>
     <string name="sync_error_photo_quota">L\'espace photos du compte est plein : les nouvelles photos ne sont plus envoyées.</string>
     <string name="sync_error_other">Erreur du serveur (%1$s).</string>
     <string name="sign_out_title">Se déconnecter ?</string>
-    <string name="sign_out_text">Que deviennent les parcours du compte sur ce téléphone ? Gardés, ils redeviennent des parcours du téléphone. Effacés, ils restent sur le compte et le site. La démonstration reste dans tous les cas.</string>
+    <string name="sign_out_text">Que deviennent les traces du compte sur ce téléphone ? Gardées, elles redeviennent des traces du téléphone. Effacées, elles restent sur le compte et le site. La démonstration reste dans tous les cas.</string>
     <string name="sign_out_pending">Des modifications n\'ont pas encore été envoyées au compte : en effaçant, elles seront perdues.</string>
     <string name="sign_out_sync_first">Synchroniser d\'abord</string>
-    <string name="sign_out_keep">Garder les parcours</string>
-    <string name="sign_out_erase">Effacer les parcours</string>
+    <string name="sign_out_keep">Garder les traces</string>
+    <string name="sign_out_erase">Effacer les traces</string>
     <string name="profile_delete">Supprimer mon compte</string>
     <string name="profile_delete_title">Supprimer le compte ?</string>
     <string name="profile_delete_text">Le compte et tout ce qu\'il contient sur le serveur sont effacés tout de suite. Les traces de ce téléphone restent.</string>
@@ -966,7 +966,7 @@
     <string name="profile_password_send_link">Envoyer le lien</string>
     <string name="profile_password_link_sent">Le lien a été envoyé à %1$s. Ouvrez-le pour choisir votre mot de passe.</string>
     <string name="profile_export">Télécharger mes données</string>
-    <string name="profile_export_info">Profil, paramètres et parcours (un fichier GPX chacun), en archive ZIP.</string>
+    <string name="profile_export_info">Profil, paramètres et traces (un fichier GPX chacune), en archive ZIP.</string>
     <string name="profile_export_done">Archive enregistrée.</string>
     <string name="profile_export_write_failed">L\'archive n\'a pas pu être enregistrée à cet endroit.</string>
     <string name="profile_error_invalid">Le serveur a refusé cette valeur.</string>
@@ -980,7 +980,7 @@
     <string name="profile_maps_unlimited">Sans limite</string>
     <string name="profile_premium_until">jusqu\'au %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->
-    <string name="otakam_zones_title">Fond Otakam hors ligne (%1$s)</string>
+    <string name="otakam_zones_title">Carte Otakam hors ligne (%1$s)</string>
     <string name="otakam_zone_readable_until">%1$s, lisible jusqu\'au %2$s</string>
     <string name="otakam_zone_locked">%1$s, à rouvrir en ligne</string>
     <string name="otakam_zone_delete">Effacer</string>
@@ -988,9 +988,9 @@
     <string name="otakam_zone_delete_text">Elle libère %1$s. Pour la retrouver, il faudra la télécharger de nouveau.</string>
     <string name="offline_config_otakam_too_large">Plus de 2 Go</string>
     <string name="offline_config_otakam_estimate_failed">Indisponible</string>
-    <string name="offline_config_otakam_hint">Le fond Otakam se télécharge avec tout son détail, 2 Go au plus par zone. Une zone se lit un mois sans réseau, puis se rouvre dès que le téléphone repasse en ligne.</string>
-    <string name="offline_progress_otakam_success">Zone \"%1$s\" téléchargée pour le fond Otakam</string>
-    <string name="offline_progress_otakam_not_entitled">Le serveur a refusé le fond Otakam hors ligne. Réessayez plus tard.</string>
+    <string name="offline_config_otakam_hint">La carte Otakam se télécharge avec tout son détail, 2 Go au plus par zone. Une zone se lit un mois sans réseau, puis se rouvre dès que le téléphone repasse en ligne.</string>
+    <string name="offline_progress_otakam_success">Zone \"%1$s\" téléchargée pour la carte Otakam</string>
+    <string name="offline_progress_otakam_not_entitled">Le serveur a refusé la carte Otakam hors ligne. Réessayez plus tard.</string>
     <string name="offline_progress_otakam_too_large">La zone dépasse 2 Go : choisissez-en une plus petite.</string>
     <string name="offline_progress_otakam_offline">Pas de réseau : téléchargement interrompu.</string>
     <string name="offline_progress_otakam_failed">Téléchargement interrompu.</string>
@@ -1000,7 +1000,7 @@
     <string name="edit_tool_reverse">Inverser</string>
     <string name="edit_tool_cut">Couper</string>
     <string name="edit_tool_join">Joindre</string>
-    <string name="edit_tool_undo">Annuler</string>
+    <string name="edit_tool_undo">Défaire</string>
     <string name="edit_timed">horodatée</string>
     <string name="edit_cut_title">Couper %1$s</string>
     <string name="edit_cut_hint">Glissez les ciseaux le long de la trace.</string>
@@ -1034,7 +1034,7 @@
     <string name="premium_offer_open_account">Ouvrir mon compte</string>
     <string name="premium_offer_later">Plus tard</string>
     <string name="settings_sw_expert_mode">Mode expert</string>
-    <string name="premium_feature_sync">Vos parcours sur otakam.com</string>
+    <string name="premium_feature_sync">Vos traces sur otakam.com</string>
     <string name="premium_trial_title">Essai gratuit de 7 jours</string>
     <string name="premium_trial_terms">Un seul essai par compte Otakam, qui demande la connexion. À sa fin, la fonction se referme, rien n\'est effacé.</string>
     <string name="premium_trial_start">Essayer 7 jours</string>
@@ -1049,7 +1049,7 @@
     <string name="premium_showcase_soon">Bientôt</string>
     <string name="premium_showcase_poi_short">Eau, baignade, hébergements, cafés, restaurants... sur la carte</string>
     <string name="premium_showcase_poi_body"><![CDATA[Les <b>points d\'eau</b>, les <b>zones de baignade</b>, les <b>hébergements</b>, les <b>bars et restaurants</b>... d\'OpenStreetMap s\'affichent sur la carte et le long de la trace suivie. En France, s\'y ajoutent les lieux de <b>DATAtourisme</b> : patrimoine, sites naturels, activités...]]></string>
-    <string name="premium_showcase_sync_short">Vos parcours sur le téléphone et sur otakam.com</string>
+    <string name="premium_showcase_sync_short">Vos traces sur le téléphone et sur otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Du téléphone vers l\'ordinateur</b> : les traces enregistrées ou importées sur le téléphone se retrouvent sur otakam.com, pour planifier vos prochains itinéraires en vous appuyant sur elles.<br><br><b>De l\'ordinateur vers le téléphone</b> : les itinéraires calculés sur le site arrivent sur le téléphone, prêts à suivre.]]></string>
     <string name="premium_showcase_maps_title">Cartes hors ligne sans limite</string>
     <string name="premium_showcase_maps_short">Au-delà de %1$s de cartes téléchargées</string>
@@ -1086,7 +1086,7 @@
     <string name="publication_gone">Cette publication n\'existe plus sur otakam.com : la trace l\'oublie.</string>
     <string name="publication_error_offline">Pas de connexion à otakam.com. Réessayez plus tard.</string>
     <string name="publication_error_signed_out">Connectez-vous à votre compte pour publier.</string>
-    <string name="publication_error_no_line">Cette couche n\'a pas de ligne à publier.</string>
+    <string name="publication_error_no_line">Cet élément n\'a pas de ligne à publier.</string>
     <string name="publication_error_premium">Publier demande Otakam Premium.</string>
     <string name="publication_error_forbidden">Le droit de publier a été retiré à ce compte.</string>
     <string name="publication_error_outside">Cette trace est hors des pays où la Bibliothèque a cette discipline.</string>
@@ -1097,6 +1097,7 @@
     <string name="publication_error_description">Description trop longue : 2 000 caractères au plus.</string>
     <string name="publication_error_other">La publication a échoué (%1$s).</string>
     <string name="community_attribution">Trace publiée sur otakam.com par %1$s, sous licence CC BY-SA 4.0.</string>
+    <string name="community_map_name">Communauté</string>
     <string name="community_by_author">par %1$s</string>
     <string name="community_license">Licence CC BY-SA 4.0 : vous pouvez la réutiliser en citant son auteur.</string>
     <string name="community_open_page">Voir sur otakam.com</string>
@@ -1128,9 +1129,9 @@
     <string name="tour_waypoint_title">Consulter un waypoint</string>
     <string name="tour_waypoint_summary">Ajouter texte, lien et photo</string>
     <string name="tour_basemap_title">Changer de carte</string>
-    <string name="tour_basemap_summary">Choisir et ajouter un fond de carte</string>
+    <string name="tour_basemap_summary">Choisir et ajouter une carte</string>
     <string name="tour_hybrid_title">Créer une carte hybride</string>
-    <string name="tour_hybrid_summary">Un fond transparent sur un autre</string>
+    <string name="tour_hybrid_summary">Une carte transparente sur une autre</string>
     <string name="tour_area_title">Télécharger une zone</string>
     <string name="tour_area_summary">Cadrer, télécharger, retrouver la carte</string>
     <string name="tour_along_title">Télécharger le long d\'une trace</string>
@@ -1149,19 +1150,19 @@
     <string name="tour_planner_open_text">Tout commence par ce bouton, en bas à droite de la carte.</string>
     <string name="tour_planner_open_hint">Touchez le bouton</string>
     <string name="tour_planner_discipline_title">Choisir la discipline</string>
-    <string name="tour_planner_discipline_text">VTT, randonnée, vélo : le parcours emprunte des chemins adaptés à votre pratique.</string>
+    <string name="tour_planner_discipline_text">VTT, randonnée, vélo : l\'itinéraire emprunte des chemins adaptés à votre pratique.</string>
     <string name="tour_planner_discipline_hint">Touchez la discipline et choisissez</string>
     <string name="tour_planner_places_title">Départ et arrivée</string>
-    <string name="tour_planner_places_text">Tapez une adresse, choisissez un point sur la carte ou prenez votre position. Le parcours se calcule tout seul.</string>
+    <string name="tour_planner_places_text">Tapez une adresse, choisissez un point sur la carte ou prenez votre position. L\'itinéraire se calcule tout seul.</string>
     <string name="tour_planner_places_hint">Touchez les deux champs</string>
     <string name="tour_planner_add_title">Ajouter une étape</string>
     <string name="tour_planner_add_text">L\'étape se place avant l\'arrivée. Un appui long sur la carte permet aussi d\'en ajouter une.</string>
     <string name="tour_planner_add_hint">Touchez Ajouter une étape</string>
     <string name="tour_planner_order_title">Changer l\'ordre</string>
-    <string name="tour_planner_order_text">Nous avons ajouté une deuxième étape, mal placée. Faites glisser une pastille numérotée, ou appuyez longuement sur le champ : le parcours est recalculé.</string>
+    <string name="tour_planner_order_text">Nous avons ajouté une deuxième étape, mal placée. Faites glisser une pastille numérotée, ou appuyez longuement sur le champ : l\'itinéraire est recalculé.</string>
     <string name="tour_planner_order_hint">Glissez la pastille 1 sous la 2</string>
-    <string name="tour_planner_save_title">Garder le parcours</string>
-    <string name="tour_planner_save_text">Enregistrer range le parcours dans votre bibliothèque, comme une trace importée. Pour partir tout de suite, touchez Suivre : rien n\'est enregistré.</string>
+    <string name="tour_planner_save_title">Garder l\'itinéraire</string>
+    <string name="tour_planner_save_text">Enregistrer range l\'itinéraire dans votre bibliothèque, comme une trace importée. Pour partir tout de suite, touchez Suivre : rien n\'est enregistré.</string>
     <string name="tour_planner_save_hint">Pendant la visite, rien n\'est enregistré</string>
     <plurals name="tour_step_count">
         <item quantity="one">%d étape</item>
@@ -1217,7 +1218,7 @@
     <string name="tour_basemap_add_text">Le plus ouvre toutes les cartes disponibles, en ligne, hors ligne et hybrides. Cochez celles que vous voulez garder dans votre liste.</string>
     <string name="tour_touch_plus_hint">Touchez le plus</string>
     <string name="tour_hybrid_create_title">Créer la carte</string>
-    <string name="tour_hybrid_create_text">Une carte hybride superpose deux cartes, par exemple des sentiers balisés sur un fond détaillé.</string>
+    <string name="tour_hybrid_create_text">Une carte hybride superpose deux cartes, par exemple des sentiers balisés sur une carte détaillée.</string>
     <string name="tour_hybrid_top_title">La couche du dessus</string>
     <string name="tour_hybrid_top_text">Choisissez une carte en partie transparente, comme les voies cyclables. Son opacité se règle juste au-dessus.</string>
     <string name="tour_hybrid_bottom_title">La couche du dessous</string>
@@ -1239,7 +1240,7 @@
     <string name="tour_along_menu_text">Le menu d\'une trace propose Télécharger la carte : vous n\'emportez que ce qui l\'entoure.</string>
     <string name="tour_along_menu_hint">Touchez Télécharger la carte</string>
     <string name="tour_along_width_title">Régler la largeur</string>
-    <string name="tour_along_width_text">Indiquez la largeur à garder de chaque côté de la trace. Avec le fond Otakam, ce choix n\'existe pas : c\'est le rectangle autour de la trace qui est téléchargé.</string>
+    <string name="tour_along_width_text">Indiquez la largeur à garder de chaque côté de la trace. Avec la carte Otakam, ce choix n\'existe pas : c\'est le rectangle autour de la trace qui est téléchargé.</string>
     <string name="tour_along_width_hint">Essayez plus tard sur une de vos traces</string>
     <string name="tour_along_start_title">Télécharger</string>
     <string name="tour_along_start_text">Vérifiez la taille, puis lancez le téléchargement. Vous retrouverez la carte dans l\'onglet Hors ligne.</string>
@@ -1256,16 +1257,16 @@
     <string name="tour_follow_track_text">Son nom, ce qui reste à parcourir et votre place sur le profil. La cloche vous alerte si vous vous en éloignez.</string>
     <string name="tour_record_title">Enregistrement</string>
     <string name="tour_record_summary">Démarrer, mettre en pause, terminer</string>
-    <string name="tour_record_end">Vous savez enregistrer votre parcours</string>
+    <string name="tour_record_end">Vous savez enregistrer une trace</string>
     <string name="tour_record_start_title">Démarrer</string>
     <string name="tour_record_start_text">Au départ de votre sortie, touchez le rond rouge. Otakam allume le GPS et garde la trace de votre passage.</string>
     <string name="tour_record_pause_title">Mettre en pause ou terminer</string>
-    <string name="tour_record_pause_text">Le parcours se dessine en rouge et continue, écran éteint. Le même bouton propose Pause, pour un arrêt, et Terminer, à l\'arrivée.</string>
+    <string name="tour_record_pause_text">La trace se dessine en rouge et continue, écran éteint. Le même bouton propose Pause, pour un arrêt, et Terminer, à l\'arrivée.</string>
     <string name="tour_record_pause_hint">Touchez le bouton rouge</string>
     <string name="tour_record_finish_title">Donner un nom et garder</string>
-    <string name="tour_record_finish_text">Un nom vous est proposé. Détails permet de choisir la discipline et le dossier. Continuer revient à la carte sans rien perdre, la corbeille supprime le parcours.</string>
-    <string name="tour_record_find_title">Retrouver le parcours</string>
-    <string name="tour_record_find_text">Le parcours enregistré rejoint la bibliothèque, comme cette trace d\'exemple. Vous pouvez y revoir son profil, l\'exporter ou le suivre à nouveau.</string>
+    <string name="tour_record_finish_text">Un nom vous est proposé. Détails permet de choisir la discipline et le dossier. Continuer revient à la carte sans rien perdre, la corbeille supprime la trace.</string>
+    <string name="tour_record_find_title">Retrouver la trace</string>
+    <string name="tour_record_find_text">La trace enregistrée rejoint la bibliothèque, comme cette trace d\'exemple. Vous pouvez y revoir son profil, l\'exporter ou la suivre à nouveau.</string>
     <string name="tour_perso_title">Personnalisation de l\'application</string>
     <string name="tour_perso_summary">Boutons de la carte et paramètres utiles</string>
     <string name="tour_perso_end">Vous savez personnaliser l\'application</string>
@@ -1275,7 +1276,7 @@
     <string name="tour_perso_layers_title">Le bouton des cartes</string>
     <string name="tour_perso_layers_text">Il ouvre la liste de vos cartes, pour en changer ou en ajouter.</string>
     <string name="tour_perso_bottom_title">Les boutons de la sortie</string>
-    <string name="tour_perso_bottom_text">À portée du pouce : le tableau de bord, l\'enregistrement du parcours et le calcul d\'itinéraire. Un bouton de recentrage s\'y ajoute quand le GPS est allumé.</string>
+    <string name="tour_perso_bottom_text">À portée du pouce : le tableau de bord, l\'enregistrement d\'une trace et le calcul d\'itinéraire. Un bouton de recentrage s\'y ajoute quand le GPS est allumé.</string>
     <string name="tour_perso_ask_title">Personnaliser maintenant ?</string>
     <string name="tour_perso_ask_text">Vous connaissez les boutons de la carte. Vous pouvez choisir ceux à afficher et régler l\'application, ou revenir à la carte.</string>
     <string name="tour_perso_ask_continue">Personnaliser</string>
@@ -1294,7 +1295,7 @@
     <string name="tour_perso_stats_hint">Cochez ce que vous voulez lire</string>
     <string name="onboarding_title">Préparez vos sorties, suivez vos traces</string>
     <string name="onboarding_account_text">Créez votre compte, c\'est gratuit.</string>
-    <string name="onboarding_account_site">Planifiez vos itinéraires sur grand écran avec le site otakam.com : tracé sur les itinéraires existants ou libre, distance, durée, dénivelé, export GPX. Votre compte garde vos parcours.</string>
+    <string name="onboarding_account_site">Planifiez vos itinéraires sur grand écran avec le site otakam.com : tracé sur les itinéraires existants ou libre, distance, durée, dénivelé, export GPX. Votre compte garde vos traces.</string>
     <string name="onboarding_account_trial">Essayez pendant 7 jours les points d\'intérêt, une fonction premium de l\'application. L\'essai commence quand vous le décidez.</string>
     <string name="onboarding_have_account">J\'ai déjà un compte</string>
     <string name="onboarding_skip">Continuer sans compte</string>

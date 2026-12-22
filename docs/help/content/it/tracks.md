@@ -21,7 +21,7 @@ Allontana due dita sul profilo. La distanza e il dislivello mostrati sono allora
 
 ## Superfici e tipi di strade {#details}
 
-Nel pannello della traccia, apri l'elenco accanto al nome della vista per sostituire il profilo con {{planner_details_surfaces}} o {{planner_details_ways}}. Così sai quale parte del percorso è asfaltata e se segue strade, sterrate o sentieri.
+Nel pannello della traccia, apri l'elenco accanto al nome della vista per sostituire il profilo con {{planner_details_surfaces}} o {{planner_details_ways}}. Così sai quale parte della traccia è asfaltata e se segue strade, sterrate o sentieri.
 
 Questi dati vengono da OpenStreetMap. La prima ricerca richiede Internet.
 

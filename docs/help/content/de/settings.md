@@ -4,7 +4,7 @@ Alle Einstellungen, Tab für Tab. Öffne die Bibliothek und tippe unten rechts a
 
 ## Eine Einstellung finden {#find}
 
-- **{{settings_tab_map}}**: Schaltflächen, deine Position, Alarm und interessante Orte.
+- **{{settings_tab_map}}**: Schaltflächen, deine Position, Alarm und nützliche Orte.
 - **{{settings_tab_general}}**: Sprache, Design, Speicher, Sicherung und Updates.
 - **{{settings_tab_profile}}**: das [Konto](account), wenn du angemeldet bist.
 
@@ -40,7 +40,7 @@ Er fügt den Tabs weitere Einstellungen hinzu. Schalte {{settings_sw_expert_mode
 | {{settings_track_direction}} | Kleine Winkel zeigen die Richtung der Tracks. |
 | {{settings_simplify_render}} | Zeichnet weniger Punkte, für sehr lange Tracks. |
 | {{settings_sw_gps_recenter}} | Die Karte springt zu dir, sobald der Standort eingeschaltet wird. |
-| {{settings_sw_planner_step_numbers}} | Zeigt A, 1, 2, B vor den Etappen. |
+| {{settings_sw_planner_step_numbers}} | Zeigt A, 1, 2, B vor den Zwischenzielen. |
 | {{settings_sw_poi_osm}} | Ergänzt in Frankreich die Orte von OpenStreetMap. |
 | {{settings_section_bubbles}} | Textgröße, Position und Deckkraft der Sprechblasen. |
 | {{settings_section_title_line_info}} | Die Werte über dem Profil. |
@@ -73,7 +73,7 @@ Er fügt den Tabs weitere Einstellungen hinzu. Schalte {{settings_sw_expert_mode
 | {{settings_label_units}} | Meter und Kilometer oder Fuß und Meilen. |
 | {{settings_section_map_buttons}} | Größe, Deckkraft und Aussehen der Schaltflächen. |
 | {{settings_section_tap_tolerance}} | Wie genau du einen Track oder einen Wegpunkt treffen musst. |
-| {{recording_resume_same_segment}} | Verbindet nach einer Pause die beiden Teile der Tour oder nicht. |
+| {{recording_resume_same_segment}} | Verbindet nach einer Pause die beiden Teile des Tracks oder nicht. |
 | {{settings_section_folders}} | Wo Importe, Karten und Routendaten liegen. |
 
 ![Die zusätzlichen Einstellungen](settings-expert-system)

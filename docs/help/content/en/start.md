@@ -21,12 +21,12 @@ The next page offers guided tours. {{onboarding_open_map}} closes it.
 4. {{measure_title}}: gives the [distance between two points](tracks#measure) of a track.
 5. {{edit_toolbar}}: [cuts, joins or reverses](editing) a track.
 6. {{content_desc_basemap_control}}: changes the [map](maps).
-7. Centring: keeps [your position](outing#position) in the middle of the screen.
+7. Centering: keeps [your position](outing#position) in the middle of the screen.
 8. {{content_desc_dashboard}}: shows the [figures of the outing](outing#dashboard).
 9. {{recording_action_record}}: keeps [a track of where you went](outing#record).
 10. {{planner_title}}: [plans a route](planner).
 
-> Is a button missing? Several are hidden at first to leave room for the map. Turn them on in {{settings_title}}, {{settings_tab_map}} tab. The centring button appears when location is on.
+> Is a button missing? Several are hidden at first to leave room for the map. Turn them on in {{settings_title}}, {{settings_tab_map}} tab. The centering button appears when location is on.
 
 ![The map buttons](map-buttons)
 
@@ -44,7 +44,7 @@ A tour shows a feature right in the app, step by step. It uses a sample track an
 
 ## The permissions Otakam asks for {#permissions}
 
-- **Location**: to show you on the map, follow a track and record a route.
+- **Location**: to show you on the map, follow a track and record a track.
 - **Notifications**: to show that recording or following is running when the screen is off.
 - **Installing apps**: for the [updates](support#updates) Otakam downloads.
 

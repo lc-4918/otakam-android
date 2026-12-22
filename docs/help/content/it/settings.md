@@ -73,7 +73,7 @@ Aggiunge impostazioni nelle schede. Attiva {{settings_sw_expert_mode}} in cima a
 | {{settings_label_units}} | Metri e chilometri, o piedi e miglia. |
 | {{settings_section_map_buttons}} | La dimensione, l'opacità e l'aspetto dei pulsanti. |
 | {{settings_section_tap_tolerance}} | La precisione richiesta al dito per toccare una traccia o un waypoint. |
-| {{recording_resume_same_segment}} | Dopo una pausa, unisce o no le due parti del percorso. |
+| {{recording_resume_same_segment}} | Dopo una pausa, unisce o no le due parti della traccia. |
 | {{settings_section_folders}} | Dove sono conservate le importazioni, le mappe e i dati di itinerario. |
 
 ![Le impostazioni aggiuntive](settings-expert-system)

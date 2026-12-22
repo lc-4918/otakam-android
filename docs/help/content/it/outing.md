@@ -1,6 +1,6 @@
 # Durante l'uscita
 
-Vedere dove sei, seguire una traccia, essere avvisato se la lasci e registrare il percorso.
+Vedere dove sei, seguire una traccia, essere avvisato se la lasci e registrare la traccia.
 
 ## Vedere la tua posizione {#position}
 
@@ -50,16 +50,16 @@ Queste impostazioni sono in {{settings_title}}, scheda {{settings_tab_map}}, sot
 
 ![L'allarme di allontanamento](outing-alert)
 
-## Registrare il percorso {#record}
+## Registrare una traccia {#record}
 
 1. Alla partenza, tocca il cerchio rosso.
-2. Il percorso è disegnato in rosso. La registrazione continua a schermo spento e una notifica lo ricorda.
+2. La traccia è disegnata in rosso. La registrazione continua a schermo spento e una notifica lo ricorda.
 3. Per una sosta, tocca lo stesso pulsante e poi {{recording_action_pause_short}}. Tocca {{recording_action_resume_short}} per ripartire.
 4. All'arrivo, tocca {{recording_action_finish}}.
 5. Dai un nome. {{recording_finish_details}} permette di scegliere la disciplina e la cartella.
-6. Tocca {{action_save}}. Il percorso entra nella libreria.
+6. Tocca {{action_save}}. La traccia entra nella libreria.
 
-{{action_continue}} torna alla mappa senza fermare l'uscita. Il cestino elimina il percorso per sempre.
+{{action_continue}} torna alla mappa senza fermare l'uscita. Il cestino elimina la traccia per sempre.
 
 ![Pausa o fine](recording-bubble)
 ![Dare un nome](recording-finish)

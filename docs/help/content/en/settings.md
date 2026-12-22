@@ -20,13 +20,13 @@ It adds settings to the tabs. Turn on {{settings_sw_expert_mode}} at the top of 
 ## Map tab {#map-tab}
 
 | Setting | What it does |
-| {{settings_sw_planner}} | Shows the button. The arrow opens the default activity, the [offline regions](planner#offline) and colouring by slope. |
+| {{settings_sw_planner}} | Shows the button. The arrow opens the default activity, the [offline regions](planner#offline) and coloring by slope. |
 | {{settings_sw_recording}} | Shows the [recording](outing#record) button. |
 | {{settings_sw_track_follow}} | Shows the button. The arrow opens the choice of figures and their size. |
 | {{settings_sw_geocoding}} | Shows the magnifying glass. |
 | {{settings_sw_measure}} | Shows the measuring button. |
-| {{settings_sw_auto_center_button}} | Shows the button that keeps your position in the centre. When it is hidden, the map no longer centres by itself. |
-| {{settings_label_gps_marker_style}} | The shape, colour and size of your position. |
+| {{settings_sw_auto_center_button}} | Shows the button that keeps your position in the center. When it is hidden, the map no longer centers by itself. |
+| {{settings_label_gps_marker_style}} | The shape, color and size of your position. |
 | {{settings_section_off_track}} | The [alert](outing#alert), its distance, sound and vibration. |
 | {{settings_sw_poi}} | Shows the button. The arrow sets the distance from the tracks. |
 | {{settings_sw_track_edit}} | Shows the [editing](editing) button. |
@@ -40,7 +40,7 @@ It adds settings to the tabs. Turn on {{settings_sw_expert_mode}} at the top of 
 | {{settings_track_direction}} | Chevrons show the direction of the tracks. |
 | {{settings_simplify_render}} | Draws fewer points, for very long tracks. |
 | {{settings_sw_gps_recenter}} | Moves the map to you as soon as location is turned on. |
-| {{settings_sw_planner_step_numbers}} | Shows A, 1, 2, B in front of the steps. |
+| {{settings_sw_planner_step_numbers}} | Shows A, 1, 2, B in front of the stops. |
 | {{settings_sw_poi_osm}} | Adds OpenStreetMap places in France. |
 | {{settings_section_bubbles}} | The text size, position and opacity of the bubbles. |
 | {{settings_section_title_line_info}} | The figures shown above the profile. |
@@ -70,10 +70,10 @@ It adds settings to the tabs. Turn on {{settings_sw_expert_mode}} at the top of 
 ## System tab, continued {#system-tab-expert expert}
 
 | Setting | What it does |
-| {{settings_label_units}} | Metres and kilometres, or feet and miles. |
+| {{settings_label_units}} | Meters and kilometers, or feet and miles. |
 | {{settings_section_map_buttons}} | The size, opacity and look of the buttons. |
 | {{settings_section_tap_tolerance}} | How precisely you need to tap a track or a waypoint. |
-| {{recording_resume_same_segment}} | After a pause, links the two parts of the route or not. |
+| {{recording_resume_same_segment}} | After a pause, links the two parts of the track or not. |
 | {{settings_section_folders}} | Where imports, maps and route data are kept. |
 
 ![The extra settings](settings-expert-system)

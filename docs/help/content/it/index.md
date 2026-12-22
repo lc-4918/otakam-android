@@ -12,7 +12,7 @@ Cerca una parola o scegli un capitolo o un'attività.
 - [Calcolare un itinerario a piedi o in bicicletta](planner#compute)
 - [Seguire l'itinerario appena calcolato](planner#follow)
 - [Trovare un paese, un indirizzo o una cima](places#search)
-- [Trovare acqua, un campeggio o un ristorante vicino al percorso](places#poi)
+- [Trovare acqua, un campeggio o un ristorante vicino alla traccia](places#poi)
 - [Conoscere distanza, dislivello e superfici di una traccia](tracks#stats)
 - [Misurare la distanza tra due punti di una traccia](tracks#measure)
 - [Portare la mappa con sé e usarla senza rete](maps#offline)
@@ -25,11 +25,11 @@ Cerca una parola o scegli un capitolo o un'attività.
 - [Vedere dove sono](outing#position)
 - [Seguire una traccia e sapere quanto manca](outing#follow)
 - [Essere avvisato se lascio la traccia](outing#alert)
-- [Registrare il mio percorso](outing#record)
+- [Registrare una traccia](outing#record)
 
 ### Dopo l'uscita
 
-- [Ritrovare e ordinare i miei percorsi](library#organize)
+- [Ritrovare e ordinare le mie tracce](library#organize)
 - [Tagliare, unire o invertire una traccia](editing)
 - [Inviare una traccia a qualcuno](library#export)
 - [Ritrovare le mie tracce sul computer](account#sync)
@@ -54,7 +54,7 @@ Cerca una parola o scegli un capitolo o un'attività.
 | [Calcolo di itinerari, con o senza rete](planner) | Pulsante della mappa | |
 | [Cruscotto e traccia da seguire](outing#follow) | Pulsante della mappa | |
 | [Avviso di allontanamento](outing#alert) | Cruscotto | |
-| [Registrazione del percorso](outing#record) | Pulsante della mappa | |
+| [Registrazione di una traccia](outing#record) | Pulsante della mappa | |
 | [Ricerca di luoghi e indirizzi](places#search) | Pulsante della mappa | |
 | [Punti di interesse](places#poi) | Pulsante della mappa | Premium o prova |
 | [Tracce della Community](account#community) | {{content_desc_basemap_control}} | |

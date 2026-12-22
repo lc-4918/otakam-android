@@ -1,5 +1,6 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.settings.LocalInlinePopups
 import com.otakam.app.ui.tour.TourScene
 import com.otakam.app.ui.components.TrackEmphasis
@@ -226,7 +227,8 @@ fun MainScreen(
     val otakamZones by vm.otakamZones.collectAsState()
     // Ce qu'on repond quand le fond affiche ne se telecharge pas : on le NOMME, l'utilisateur en ayant
     // souvent plusieurs et venant peut-etre d'en changer.
-    val nomFond = basemapLabel(settings.defaultBasemapId, providers, composites)
+    val nomFond = basemapDisplayName(settings.defaultBasemapId,
+        basemapLabel(settings.defaultBasemapId, providers, composites))
     val refusTelechargement = if (nomFond.isBlank()) stringResource(R.string.offline_unavailable)
         else stringResource(R.string.offline_unavailable_named, nomFond)
 

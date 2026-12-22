@@ -12,7 +12,7 @@ Cherchez un mot, ou choisissez un chapitre ou une tâche.
 - [Calculer un itinéraire à pied ou à vélo](planner#compute)
 - [Suivre l'itinéraire que je viens de calculer](planner#follow)
 - [Trouver un village, une adresse ou un sommet](places#search)
-- [Trouver de l'eau, un camping ou un restaurant près de mon parcours](places#poi)
+- [Trouver de l'eau, un camping ou un restaurant près de ma trace](places#poi)
 - [Connaître la distance, le dénivelé et les surfaces d'une trace](tracks#stats)
 - [Mesurer la distance entre deux points d'une trace](tracks#measure)
 - [Emporter la carte pour l'utiliser sans réseau](maps#offline)
@@ -25,11 +25,11 @@ Cherchez un mot, ou choisissez un chapitre ou une tâche.
 - [Voir où je suis](outing#position)
 - [Suivre une trace et savoir ce qu'il me reste à parcourir](outing#follow)
 - [Être prévenu si je quitte la trace](outing#alert)
-- [Enregistrer mon parcours](outing#record)
+- [Enregistrer une trace](outing#record)
 
 ### Après la sortie
 
-- [Retrouver et ranger mes parcours](library#organize)
+- [Retrouver et ranger mes traces](library#organize)
 - [Couper, joindre ou inverser une trace](editing)
 - [Envoyer une trace à quelqu'un](library#export)
 - [Retrouver mes traces sur mon ordinateur](account#sync)
@@ -39,7 +39,7 @@ Cherchez un mot, ou choisissez un chapitre ou une tâche.
 ## Toutes les fonctions {#features}
 
 | Fonction | Où la trouver | Accès |
-| [Fond de carte Otakam et autres cartes](maps) | {{content_desc_basemap_control}} | |
+| [Carte Otakam et autres cartes](maps) | {{content_desc_basemap_control}} | |
 | [Ajout de ses propres cartes](maps#add) | {{content_desc_basemap_control}} | |
 | [Cartes hybrides](maps#hybrid) | {{content_desc_basemap_control}} | |
 | [Ombrage du relief](maps#relief) | {{content_desc_basemap_control}} | |
@@ -54,7 +54,7 @@ Cherchez un mot, ou choisissez un chapitre ou une tâche.
 | [Calcul d'itinéraire, avec ou sans réseau](planner) | Bouton de la carte | |
 | [Tableau de bord et suivi d'une trace](outing#follow) | Bouton de la carte | |
 | [Alerte d'éloignement](outing#alert) | Tableau de bord | |
-| [Enregistrement du parcours](outing#record) | Bouton de la carte | |
+| [Enregistrement d'une trace](outing#record) | Bouton de la carte | |
 | [Recherche de lieu et d'adresse](places#search) | Bouton de la carte | |
 | [Points d'intérêt](places#poi) | Bouton de la carte | Premium ou essai |
 | [Traces de la Communauté](account#community) | {{content_desc_basemap_control}} | |

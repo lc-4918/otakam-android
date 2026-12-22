@@ -21,7 +21,7 @@ Touchez une trace sur la carte. Son panneau s'ouvre en bas de l'écran avec la d
 
 ## Surfaces et types de voies {#details}
 
-Dans le panneau de la trace, ouvrez la liste à côté du nom de la vue pour remplacer le profil par les {{planner_details_surfaces}} ou les {{planner_details_ways}}. Vous savez ainsi quelle part du parcours est goudronnée, et si elle suit des routes, des pistes ou des sentiers.
+Dans le panneau de la trace, ouvrez la liste à côté du nom de la vue pour remplacer le profil par les {{planner_details_surfaces}} ou les {{planner_details_ways}}. Vous savez ainsi quelle part de la trace est goudronnée, et si elle suit des routes, des pistes ou des sentiers.
 
 Ces informations viennent d'OpenStreetMap. La première recherche demande Internet.
 

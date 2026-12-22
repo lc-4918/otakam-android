@@ -1,5 +1,6 @@
 package com.otakam.app.ui.watch
 
+import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.theme.brandedText
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
@@ -329,7 +330,7 @@ private fun BasemapSelect(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(selected?.name.orEmpty(), style = MaterialTheme.typography.bodyLarge, maxLines = 1,
+                Text(selected?.let { basemapDisplayName(it) }.orEmpty(), style = MaterialTheme.typography.bodyLarge, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 ExposedDropdownMenuDefaults.TrailingIcon(open)
             }
@@ -337,7 +338,7 @@ private fun BasemapSelect(
         ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             providers.forEach { provider ->
                 DropdownMenuItem(
-                    text = { Text(provider.name) },
+                    text = { Text(basemapDisplayName(provider)) },
                     onClick = { open = false; onSelect(provider) },
                     modifier = Modifier.testTag("watch_provider_${provider.id}"),
                 )

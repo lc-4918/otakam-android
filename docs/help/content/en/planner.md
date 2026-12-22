@@ -29,11 +29,11 @@ Drag the handle to enlarge or reduce the panel. Reduced, it leaves the map free 
 1. Plan your route.
 2. Tap {{action_follow_track}}.
 
-The panel folds away, the map centres on you and the [dashboard](outing#dashboard) opens on the route. The line takes the look of a followed track, without the start, destination and step badges. The off-track alert is already on.
+The panel folds away, the map centers on you and the [dashboard](outing#dashboard) opens on the route. The line takes the look of a followed track, without the start, destination and stop badges. The off-track alert is already on.
 
 ![The followed route](planner-follow)
 
-If you are still far from the route, the dashboard gives the distance left to reach it. Following starts by itself within 30 metres.
+If you are still far from the route, the dashboard gives the distance left to reach it. Following starts by itself within 30 meters.
 
 ![Reaching the route](planner-join)
 
@@ -52,12 +52,12 @@ Changing the activity works out the route again. To always start with the same o
 
 ![The activities](planner-discipline)
 
-## Adding and moving steps {#steps}
+## Adding and moving stops {#steps}
 
-- {{planner_add_step}} inserts a step before the destination. A route can have 25 points in total.
-- Pressing and holding the map also lets you add that place as a step.
-- Drag the badge of a step to change the order.
-- The bin removes a step.
+- {{planner_add_step}} inserts a stop before the destination. A route can have 25 points in total.
+- Pressing and holding the map also lets you add that place as a stop.
+- Drag the badge of a stop to change the order.
+- The bin removes a stop.
 
 The route is worked out again after each change.
 
@@ -72,7 +72,7 @@ Below the figures, {{planner_tab_profile}} shows the climbs and the descents. {{
 - {{planner_action_save}} puts the route in the library. You can then follow it, edit it or send it.
 - {{planner_action_export}} creates a GPX file.
 - {{planner_alert_sound}} turns on or off the sound played when you move away from the route.
-- {{planner_reset}} clears the steps and the route.
+- {{planner_reset}} clears the stops and the route.
 
 > To set off right away, there is no need to save: tap [{{action_follow_track}}](#follow).
 

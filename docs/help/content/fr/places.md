@@ -1,6 +1,6 @@
 # Trouver un lieu
 
-Chercher une adresse, interroger un point de la carte et voir ce qu'il y a autour de votre parcours.
+Chercher une adresse, interroger un point de la carte et voir ce qu'il y a autour de votre trace.
 
 ## Chercher un lieu ou une adresse {#search}
 

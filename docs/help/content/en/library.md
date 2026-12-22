@@ -7,7 +7,7 @@ All your tracks are kept here: the ones you import, record or plan.
 Tap {{action_menu}}, or swipe from the left edge of the screen.
 
 1. A folder. Tap it to open or close it.
-2. The icon of a track. Tap it to change its [colour](#color).
+2. The icon of a track. Tap it to change its [color](#color).
 3. The switch, to show or hide the track on the map.
 4. The three dots, to open the [track menu](#menu).
 5. {{action_import}}: adds tracks.
@@ -42,7 +42,7 @@ Tap the three dots to the right of the track.
 | {{action_follow_track}} | Opens the dashboard and [follows the track](outing#follow). |
 | {{action_folder_stats}} | Opens the [full figures](tracks#stats). |
 | {{action_download_map}} | [Downloads the map](maps#along) around the track. |
-| {{action_color_by_slope}} | [Colours the climbs and the descents](map#slope). |
+| {{action_color_by_slope}} | [Colors the climbs and the descents](map#slope). |
 | {{action_rename}} | Changes the name. |
 | {{action_move}} | Puts the track in another folder. |
 | {{action_export_layer}} | [Saves a GPX file](#export). |
@@ -52,7 +52,7 @@ Tap the three dots to the right of the track.
 
 ![The menu of a track](library-track-menu)
 
-## Organising your tracks {#organize}
+## Organizing your tracks {#organize}
 
 - {{label_new_folder}}, at the bottom of the library, creates a folder.
 - {{action_move}}, in the menu of a track, puts it in another folder.
@@ -78,11 +78,11 @@ Tap the magnifying glass and type part of the name of a track or a folder. The r
 
 ![A search](library-search)
 
-## Changing the colour {#color}
+## Changing the color {#color}
 
-Tap the icon to the left of the track name and choose a colour. For a whole folder, use {{action_color_layers}} in its menu.
+Tap the icon to the left of the track name and choose a color. For a whole folder, use {{action_color_layers}} in its menu.
 
-![Choosing a colour](library-color)
+![Choosing a color](library-color)
 
 ## Exporting and sharing {#export}
 

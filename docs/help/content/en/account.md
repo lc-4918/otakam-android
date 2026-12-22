@@ -18,7 +18,7 @@ Once you are signed in, the {{settings_tab_profile}} tab of the settings lets yo
 
 - change your username, by tapping your name on the photo,
 - change your email address and your password,
-- {{profile_export}}: profile, settings and routes in a ZIP archive,
+- {{profile_export}}: profile, settings and tracks in a ZIP archive,
 - {{account_sign_out}},
 - {{profile_delete}}.
 
@@ -52,7 +52,7 @@ With Premium, your folders and tracks are the same on the phone and on the site.
 
 Tracks pass from one to the other by themselves when there is a network. {{sync_now}} starts the exchange at once. {{sync_wifi_only}} avoids using your mobile data.
 
-When you sign out, you choose to keep the routes on the phone or to erase them. Erased from the phone, they stay on the site.
+When you sign out, you choose to keep the tracks on the phone or to erase them. Erased from the phone, they stay on the site.
 
 ![A Premium account](account-profile)
 
@@ -70,9 +70,9 @@ Anyone can then see and download the track. Times, waypoints and photos are not 
 
 ## Community tracks {#community}
 
-The **Communauté** map (community) shows the tracks published by others. It is free.
+The {{community_map_name}} map shows the tracks published by others. It is free.
 
-1. In the [online maps](maps#choose), tap the picture of Communauté to add it to your list. It is transparent: create a [hybrid map](maps#hybrid) to see it over another map.
+1. In the [online maps](maps#choose), tap the picture of {{community_map_name}} to add it to your list. It is transparent: create a [hybrid map](maps#hybrid) to see it over another map.
 2. Tap a track to read its details.
 3. {{community_add}} keeps a copy. {{community_open_page}} opens its page.
 

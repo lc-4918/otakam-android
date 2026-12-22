@@ -1,5 +1,6 @@
 package com.otakam.app.ui.components.layermanager
 
+import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.tour.TourScene
 import com.otakam.app.ui.tour.TourPlace
 import com.otakam.app.ui.tour.LocalGuidedTour
@@ -418,7 +419,7 @@ internal fun LayerManagerPanel(
             onDismiss = { creatingComposite = false })
     }
     if (downloadRefused) {
-        val name = basemapLabel(settings.currentBasemapId, providers, composites)
+        val name = basemapDisplayName(settings.currentBasemapId, basemapLabel(settings.currentBasemapId, providers, composites))
         AlertDialog(
             onDismissRequest = { downloadRefused = false },
             title = { Text(stringResource(R.string.offline_action_download)) },

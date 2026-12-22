@@ -21,7 +21,7 @@ Ziehe zwei Finger auf dem Profil auseinander. Länge und Höhenmeter gelten dann
 
 ## Oberflächen und Wegtypen {#details}
 
-Öffne im Fenster des Tracks die Liste neben dem Namen der Ansicht, um statt des Profils {{planner_details_surfaces}} oder {{planner_details_ways}} zu sehen. So weißt du, wie viel der Strecke asphaltiert ist und ob sie über Straßen, Wege oder Pfade führt.
+Öffne im Fenster des Tracks die Liste neben dem Namen der Ansicht, um statt des Profils {{planner_details_surfaces}} oder {{planner_details_ways}} zu sehen. So weißt du, wie viel des Tracks asphaltiert ist und ob er über Straßen, Wege oder Pfade führt.
 
 Diese Angaben stammen von OpenStreetMap. Die erste Suche braucht Internet.
 

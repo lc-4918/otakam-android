@@ -27,8 +27,8 @@ Aparece entonces una flecha en la parte superior del mapa en cuanto lo giras. T�
 
 - Cada traza conserva el [color](library#color) que le das.
 - La traza que tocas pasa por delante de las demás.
-- El itinerario calculado tiene su propio color, con A en la salida y B en la llegada.
-- El recorrido que se está grabando se dibuja en rojo.
+- La ruta calculada tiene su propio color, con A en la salida y B en la llegada.
+- La traza que se está grabando se dibuja en rojo.
 
 En {{settings_sw_expert_mode}} puedes cambiar {{settings_track_line_width}} y mostrar flechas para {{settings_track_direction}}.
 
@@ -39,7 +39,7 @@ En {{settings_sw_expert_mode}} puedes cambiar {{settings_track_line_width}} y mo
 
 Las subidas y las bajadas se ven de un vistazo. {{action_restore_color}}, en el mismo sitio, devuelve el color original.
 
-Para el itinerario calculado, activa {{settings_route_slope_line}} en {{settings_title}}, pestaña {{settings_tab_map}}, debajo de {{settings_sw_planner}}.
+Para la ruta calculada, activa {{settings_route_slope_line}} en {{settings_title}}, pestaña {{settings_tab_map}}, debajo de {{settings_sw_planner}}.
 
 ![Una subida coloreada según la pendiente](track-slope)
 

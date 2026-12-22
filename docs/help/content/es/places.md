@@ -1,6 +1,6 @@
 # Encontrar un lugar
 
-Buscar una dirección, consultar un punto del mapa y ver qué hay alrededor de tu recorrido.
+Buscar una dirección, consultar un punto del mapa y ver qué hay alrededor de tu traza.
 
 ## Buscar un lugar o una dirección {#search}
 
@@ -16,7 +16,7 @@ El mapa se coloca en el lugar y se abre un globo. La búsqueda necesita Internet
 
 El globo propone:
 
-- {{poi_set_start}}, {{poi_set_end}} o {{poi_add_step}}: pone el lugar en el [itinerario](planner).
+- {{poi_set_start}}, {{poi_set_end}} o {{poi_add_step}}: pone el lugar en la [ruta](planner).
 - {{geocode_distance_from_position}}: la distancia por los caminos desde donde estás.
 - {{geocode_distance_from_point}}: lo mismo desde un punto que tocas en el mapa.
 
@@ -47,7 +47,7 @@ El ojo oculta los lugares sin perder tu selección. La papelera los desmarca tod
 
 ## Solo cerca de mis trazas {#corridor premium}
 
-Cuando hay trazas o un itinerario en el mapa, Otakam solo busca los lugares cercanos. La distancia es de 5 kilómetros al principio. Cámbiala en {{settings_title}}, pestaña {{settings_tab_map}}, debajo de {{settings_sw_poi}}. Al final, a la derecha, no hay límite.
+Cuando hay trazas o una ruta en el mapa, Otakam solo busca los lugares cercanos. La distancia es de 5 kilómetros al principio. Cámbiala en {{settings_title}}, pestaña {{settings_tab_map}}, debajo de {{settings_sw_poi}}. Al final, a la derecha, no hay límite.
 
 ## Fotos en el mapa {#photos premium}
 

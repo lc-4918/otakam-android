@@ -18,7 +18,7 @@ Dopo l'accesso, la scheda {{settings_tab_profile}} delle impostazioni permette d
 
 - cambiare il nome utente, toccando il tuo nome sulla foto,
 - cambiare l'indirizzo e-mail e la password,
-- {{profile_export}}: profilo, impostazioni e percorsi in un archivio ZIP,
+- {{profile_export}}: profilo, impostazioni e tracce in un archivio ZIP,
 - {{account_sign_out}},
 - {{profile_delete}}.
 
@@ -48,11 +48,11 @@ C'è una sola prova per account. Alla fine la funzione si richiude e nulla viene
 
 ## Ritrovare le tracce su otakam.com {#sync premium}
 
-Con Premium, le cartelle e le tracce sono le stesse sul telefono e sul sito. Una traccia registrata lungo la strada si ritrova sul computer. Un percorso preparato sul computer arriva sul telefono.
+Con Premium, le cartelle e le tracce sono le stesse sul telefono e sul sito. Una traccia registrata lungo la strada si ritrova sul computer. Un itinerario preparato sul computer arriva sul telefono.
 
 Le tracce passano da sole dall'uno all'altro quando c'è rete. {{sync_now}} avvia lo scambio subito. {{sync_wifi_only}} evita di consumare i dati mobili.
 
-Quando esci dall'account, scegli se tenere i percorsi sul telefono o cancellarli. Cancellati dal telefono, restano sul sito.
+Quando esci dall'account, scegli se tenere le tracce sul telefono o cancellarle. Cancellate dal telefono, restano sul sito.
 
 ![Un account Premium](account-profile)
 
@@ -70,9 +70,9 @@ Tutti possono allora vedere e scaricare la traccia. Gli orari di passaggio, i wa
 
 ## Le tracce della Community {#community}
 
-La mappa **Communauté** (community) mostra le tracce pubblicate dagli altri. È gratuita.
+La mappa {{community_map_name}} mostra le tracce pubblicate dagli altri. È gratuita.
 
-1. Nelle [mappe online](maps#choose), tocca l'immagine di Communauté per aggiungerla al tuo elenco. È trasparente: crea una [mappa ibrida](maps#hybrid) per vederla sopra un'altra mappa.
+1. Nelle [mappe online](maps#choose), tocca l'immagine di {{community_map_name}} per aggiungerla al tuo elenco. È trasparente: crea una [mappa ibrida](maps#hybrid) per vederla sopra un'altra mappa.
 2. Tocca una traccia per leggerne la scheda.
 3. {{community_add}} ne conserva una copia. {{community_open_page}} apre la sua pagina.
 

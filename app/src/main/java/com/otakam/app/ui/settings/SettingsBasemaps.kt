@@ -1,5 +1,6 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.components.DeleteIconButton
@@ -178,7 +179,7 @@ internal object CompositeEditorTags {
 /** Choix d'une couche : le cadre de champ de l'ecran, et le menu des fonds sous lui. */
 @Composable private fun LayerSelect(items: List<ProviderEntity>, current: String, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val name = items.firstOrNull { it.id == current }?.name ?: current
+    val name = items.firstOrNull { it.id == current }?.let { basemapDisplayName(it) } ?: current
     Box {
         Row(
             fieldBoxModifier().clickable { open = true }.padding(horizontal = 12.dp),
@@ -203,10 +204,10 @@ internal object CompositeEditorTags {
             AsyncImage(model = basemapFlagModel(code), contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.size(18.dp).clip(RoundedCornerShape(2.dp)))
             Spacer(Modifier.width(8.dp))
-            Text(p.name)
+            Text(basemapDisplayName(p))
         }
     } else {
-        Text(p.name)
+        Text(basemapDisplayName(p))
     }
 }
 
@@ -264,7 +265,8 @@ internal object CompositeEditorTags {
     onDelete: (() -> Unit)? = null,
 ) {
     var confirmDelete by remember(p.id) { mutableStateOf(false) }
-    var name by remember(p.id) { mutableStateOf(p.name) }
+    val displayedName = basemapDisplayName(p)
+    var name by remember(p.id) { mutableStateOf(displayedName) }
     var url by remember(p.id) { mutableStateOf(p.urlTemplate) }
     var key by remember(p.id) { mutableStateOf(p.apiKey ?: "") }
     var zoom by remember(p.id) { mutableStateOf(p.minZoom.toFloat()..p.maxZoom.toFloat()) }
@@ -278,7 +280,7 @@ internal object CompositeEditorTags {
             IconButton(onClick = onBack, modifier = Modifier.testTag("basemap_bubble_back")) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
             }
-            Text(p.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
+            Text(displayedName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
@@ -321,13 +323,13 @@ internal object CompositeEditorTags {
             }
             val minZoom = zoom.start.toInt()
             val maxZoom = zoom.endInclusive.toInt()
-            val dirty = name != p.name || url != p.urlTemplate ||
+            val dirty = name != displayedName || url != p.urlTemplate ||
                 key != (p.apiKey ?: "") || minZoom != p.minZoom || maxZoom != p.maxZoom
             if (dirty) {
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = {
-                        onSave(p.copy(name = name, urlTemplate = url, apiKey = key.ifBlank { null },
+                        onSave(p.copy(name = if (name == displayedName) p.name else name, urlTemplate = url, apiKey = key.ifBlank { null },
                             minZoom = minZoom, maxZoom = maxZoom))
                     },
                     modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -353,7 +355,7 @@ internal object CompositeEditorTags {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.layer_delete_map_title)) },
-            text = { Text(stringResource(R.string.layer_delete_map_text, p.name)) },
+            text = { Text(stringResource(R.string.layer_delete_map_text, displayedName)) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() },
                     modifier = Modifier.testTag("basemap_editor_delete_confirm")) {

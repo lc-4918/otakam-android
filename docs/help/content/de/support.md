@@ -27,7 +27,7 @@ Deine Tracks und Einstellungen bleiben erhalten. Um selbst zu prüfen, stelle {{
 ## Platz schaffen {#space}
 
 - Lösche [Offline-Karten](maps#quota) und [Routenregionen](planner#offline), die du nicht mehr brauchst. Sie belegen am meisten.
-- Unter {{settings_title}} im Tab {{settings_tab_general}} leert {{settings_section_cache}} bereits gesehene Karten, gespeicherte interessante Orte und den Verlauf der Orte.
+- Unter {{settings_title}} im Tab {{settings_tab_general}} leert {{settings_section_cache}} bereits gesehene Karten, gespeicherte nützliche Orte und den Verlauf der Orte.
 
 ## Häufige Probleme {#problems}
 
@@ -59,7 +59,7 @@ Die Datei enthält keine Höhen und Otakam konnte sie nicht suchen. Importiere s
 
 Ohne Internet musst du [die Region heruntergeladen haben](planner#offline). Lege sonst den Start oder das Ziel näher an eine Straße oder einen Weg.
 
-### Interessante Orte erscheinen nicht
+### Nützliche Orte erscheinen nicht
 
 Zoome weiter heran. Ist ein Track zu sehen, werden nur Orte [in seiner Nähe](places#corridor) gezeigt.
 
@@ -82,5 +82,5 @@ Zoome weiter heran. Ist ein Track zu sehen, werden nur Orte [in seiner Nähe](pl
 
 - Ohne Konto bleiben deine Tracks und Einstellungen auf dem Telefon.
 - Auch der Verlauf der gesuchten Orte bleibt auf dem Telefon.
-- Karten, Suche, Online-Route und interessante Orte benutzen Dienste im Internet. Diese erhalten das angefragte Gebiet oder den Ort.
+- Karten, Suche, Online-Route und nützliche Orte benutzen Dienste im Internet. Diese erhalten das angefragte Gebiet oder den Ort.
 - Mit einem Premium-Konto werden deine Tracks auch auf dem Server von Otakam gespeichert. Du kannst sie [herunterladen oder löschen](account#profile).

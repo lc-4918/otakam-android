@@ -26,7 +26,7 @@ Tus trazas y tus ajustes se conservan. Para comprobarlo tú mismo, pon {{setting
 
 ## Liberar espacio {#space}
 
-- Elimina los [mapas sin conexión](maps#quota) y las [regiones de itinerario](planner#offline) que ya no uses. Son lo que más ocupa.
+- Elimina los [mapas sin conexión](maps#quota) y las [regiones de ruta](planner#offline) que ya no uses. Son lo que más ocupa.
 - En {{settings_title}}, pestaña {{settings_tab_general}}, {{settings_section_cache}} vacía los mapas ya vistos, los puntos de interés guardados y el historial de lugares.
 
 ## Problemas frecuentes {#problems}
@@ -55,7 +55,7 @@ La traza debe estar visible y tú a menos de 30 metros de ella, con la ubicació
 
 El archivo no contiene altitudes y Otakam no ha podido buscarlas. Impórtalo de nuevo con conexión a Internet.
 
-### El itinerario no se calcula
+### La ruta no se calcula
 
 Sin Internet, hay que haber [descargado la región](planner#offline). Si no es eso, acerca la salida o la llegada a una carretera o a un camino.
 
@@ -82,5 +82,5 @@ Con una dirección de correo, abre primero el enlace que recibiste al registrart
 
 - Sin cuenta, tus trazas y tus ajustes se quedan en el teléfono.
 - El historial de lugares buscados también se queda en el teléfono.
-- Los mapas, la búsqueda, el itinerario en línea y los puntos de interés usan servicios de Internet. Reciben la zona o el lugar solicitado.
+- Los mapas, la búsqueda, la ruta en línea y los puntos de interés usan servicios de Internet. Reciben la zona o el lugar solicitado.
 - Con una cuenta Premium, tus trazas se guardan también en el servidor de Otakam. Puedes [descargarlas o eliminarlas](account#profile).

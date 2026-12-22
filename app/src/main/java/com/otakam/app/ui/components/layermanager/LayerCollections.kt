@@ -1,6 +1,7 @@
 package com.otakam.app.ui.components.layermanager
 
 import androidx.compose.runtime.LaunchedEffect
+import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.tour.LocalGuidedTour
 import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.tour.TourTarget
@@ -365,7 +366,7 @@ private fun MainTile(item: LayerItem, drawing: LayerDrawingContext, modifier: Mo
     ) {
         LayerThumbnail(item, drawing.providers, drawing.mbtilesDir, Modifier.fillMaxSize(), cornerRadius = 0.dp, showKindBadge = true)
         drawing.captions[item.basemapId]?.let { TileCaption(it, Modifier.align(Alignment.TopEnd)) }
-        OverlayTitle(item.name, Modifier.align(Alignment.BottomStart), MainOverlayTitleFontSize)
+        OverlayTitle(basemapDisplayName(item.basemapId, item.name), Modifier.align(Alignment.BottomStart), MainOverlayTitleFontSize)
         // Le contour est dessine par-dessus l'image, sinon elle le recouvrirait.
         if (active) Box(Modifier.matchParentSize().border(3.dp, MaterialTheme.colorScheme.primary, TileShape))
     }
@@ -388,10 +389,10 @@ private fun MainRow(item: LayerItem, drawing: LayerDrawingContext, modifier: Mod
             modifier = Modifier.thumbnailShadow(LocalLayerPanelLook.current.thumbnailShadow, ListThumbnailCornerRadius))
         val caption = drawing.captions[item.basemapId]
         if (caption == null) {
-            RowName(item.name, Modifier.weight(1f))
+            RowName(basemapDisplayName(item.basemapId, item.name), Modifier.weight(1f))
         } else {
             Column(Modifier.weight(1f)) {
-                RowName(item.name)
+                RowName(basemapDisplayName(item.basemapId, item.name))
                 HaloText(caption, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("layer_caption_${item.key}"))
             }
@@ -480,7 +481,7 @@ private fun CatalogTile(item: LayerItem, drawing: LayerDrawingContext, onToggle:
         LayerThumbnail(item, drawing.providers, drawing.mbtilesDir, Modifier.fillMaxSize(), cornerRadius = 0.dp)
         EnabledMark(item.enabled, Modifier.align(Alignment.TopEnd))
         OverlayTitle(
-            item.name,
+            basemapDisplayName(item.basemapId, item.name),
             Modifier.align(Alignment.BottomStart)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.layer_show_details), onClick = onDetails)
                 .testTag("layer_title_${item.key}"),
@@ -506,7 +507,7 @@ private fun CatalogRow(item: LayerItem, drawing: LayerDrawingContext, onToggle: 
                     onClick = onDetails).testTag("layer_thumbnail_button_${item.key}"),
         )
         Column(Modifier.weight(1f)) {
-            RowName(item.name)
+            RowName(basemapDisplayName(item.basemapId, item.name))
             // Une seule meta, et pour les seules cartes hors ligne : la place que prend le fichier.
             offlineSizeBytes(item, drawing.mbtilesDir)?.let { bytes ->
                 HaloText(Formatter.formatShortFileSize(context, bytes), style = MaterialTheme.typography.bodySmall,

@@ -1,6 +1,6 @@
 # Einen Ort finden
 
-Eine Adresse suchen, eine Stelle der Karte abfragen und sehen, was es rund um deine Strecke gibt.
+Eine Adresse suchen, eine Stelle der Karte abfragen und sehen, was es rund um deinen Track gibt.
 
 ## Einen Ort oder eine Adresse suchen {#search}
 
@@ -20,7 +20,7 @@ Die Sprechblase bietet:
 - {{geocode_distance_from_position}}: die Entfernung über die Wege von deinem Standort aus.
 - {{geocode_distance_from_point}}: dasselbe von einem Punkt aus, den du auf der Karte antippst.
 
-Die beiden Entfernungen gibt es nach [langem Drücken](#longpress) und bei einem [interessanten Ort](#poi), nicht bei einem Suchtreffer.
+Die beiden Entfernungen gibt es nach [langem Drücken](#longpress) und bei einem [nützlichen Ort](#poi), nicht bei einem Suchtreffer.
 
 ## Eine Stelle der Karte abfragen {#longpress}
 
@@ -28,9 +28,9 @@ Halte eine beliebige Stelle gedrückt. Eine Nadel erscheint und die Sprechblase 
 
 ![Langes Drücken](places-longpress)
 
-## Interessante Orte {#poi premium}
+## Nützliche Orte {#poi premium}
 
-Sie zeigen nützliche Orte: Campingplätze, Unterkünfte, Restaurants, Geschäfte, Trinkwasser, Toiletten, Badestellen, Bahnhöfe, Fahrradwerkstätten und mehr.
+Dazu gehören Campingplätze, Unterkünfte, Restaurants, Geschäfte, Trinkwasser, Toiletten, Badestellen, Bahnhöfe, Fahrradwerkstätten und mehr.
 
 1. Tippe auf die Schaltfläche {{poi_layer_title}}. Ist sie nicht auf der Karte, schalte sie unter {{settings_title}} im Tab {{settings_tab_map}} ein.
 2. Wähle nach Gruppen oder einzeln, was du sehen möchtest.
@@ -51,7 +51,7 @@ Sind Tracks oder eine Route zu sehen, sucht Otakam nur Orte in der Nähe. Am Anf
 
 ## Fotos auf der Karte {#photos premium}
 
-In der Liste der interessanten Orte zeigt {{poi_photos}} Fotos aus dem französischen Mutterland. Sie stammen von Wikimedia Commons. Urheber und Lizenz stehen unter jedem Foto.
+In der Liste der nützlichen Orte zeigt {{poi_photos}} Fotos aus dem französischen Mutterland. Sie stammen von Wikimedia Commons. Urheber und Lizenz stehen unter jedem Foto.
 
 ## Orte ohne Netz {#poi-offline premium}
 

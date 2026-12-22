@@ -18,7 +18,7 @@ Con la sesión iniciada, la pestaña {{settings_tab_profile}} de los ajustes per
 
 - cambiar tu nombre de usuario, tocando tu nombre sobre la foto,
 - cambiar tu dirección de correo y tu contraseña,
-- {{profile_export}}: perfil, ajustes y recorridos en un archivo ZIP,
+- {{profile_export}}: perfil, ajustes y trazas en un archivo ZIP,
 - {{account_sign_out}},
 - {{profile_delete}}.
 
@@ -48,11 +48,11 @@ Hay una sola prueba por cuenta. Al terminar, la función se cierra y no se borra
 
 ## Encontrar tus trazas en otakam.com {#sync premium}
 
-Con Premium, tus carpetas y tus trazas son las mismas en el teléfono y en el sitio. Una traza grabada en el camino aparece en el ordenador. Un recorrido preparado en el ordenador llega al teléfono.
+Con Premium, tus carpetas y tus trazas son las mismas en el teléfono y en el sitio. Una traza grabada en el camino aparece en el ordenador. Una ruta preparada en el ordenador llega al teléfono.
 
 Las trazas pasan solas de uno a otro cuando hay red. {{sync_now}} inicia el intercambio enseguida. {{sync_wifi_only}} evita gastar tus datos móviles.
 
-Al cerrar la sesión, eliges conservar los recorridos en el teléfono o borrarlos. Borrados del teléfono, siguen en el sitio.
+Al cerrar la sesión, eliges conservar las trazas en el teléfono o borrarlas. Borradas del teléfono, siguen en el sitio.
 
 ![Una cuenta Premium](account-profile)
 
@@ -70,9 +70,9 @@ Todo el mundo puede entonces ver y descargar la traza. Las horas de paso, los wa
 
 ## Las trazas de la Comunidad {#community}
 
-El mapa **Communauté** (comunidad) muestra las trazas publicadas por los demás. Es gratuito.
+El mapa {{community_map_name}} muestra las trazas publicadas por los demás. Es gratuito.
 
-1. En los [mapas en línea](maps#choose), toca la imagen de Communauté para añadirlo a tu lista. Es transparente: crea un [mapa híbrido](maps#hybrid) para verlo sobre otro mapa.
+1. En los [mapas en línea](maps#choose), toca la imagen de {{community_map_name}} para añadirlo a tu lista. Es transparente: crea un [mapa híbrido](maps#hybrid) para verlo sobre otro mapa.
 2. Toca una traza para leer su ficha.
 3. {{community_add}} guarda una copia. {{community_open_page}} abre su página.
 

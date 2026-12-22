@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * La fenetre "Importer des itineraires" : dossier, discipline, fichiers, puis "Importer" en bas
+ * La fenetre "Importer des traces" : dossier, discipline, fichiers, puis "Importer" en bas
  * (cf. ImportTrackDialog).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -65,9 +65,9 @@ class ImportTrackDialogTest {
         }
     }
 
-    @Test fun `la fenetre s'intitule Importer des itineraires`() {
+    @Test fun `la fenetre s'intitule Importer des traces`() {
         show()
-        compose.onNodeWithText("Importer des itinéraires").assertExists()
+        compose.onNodeWithText("Importer des traces").assertExists()
     }
 
     /** Le bouton de selection ouvre le selecteur, mais n'importe rien. */

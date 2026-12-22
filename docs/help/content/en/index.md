@@ -12,7 +12,7 @@ Search for a word, or pick a chapter or a task.
 - [Plan a walking or cycling route](planner#compute)
 - [Follow the route I have just planned](planner#follow)
 - [Find a village, an address or a summit](places#search)
-- [Find water, a campsite or a restaurant near my route](places#poi)
+- [Find water, a campsite or a restaurant near my track](places#poi)
 - [See the distance, the climb and the surfaces of a track](tracks#stats)
 - [Measure the distance between two points of a track](tracks#measure)
 - [Take the map with me to use it without a network](maps#offline)
@@ -25,11 +25,11 @@ Search for a word, or pick a chapter or a task.
 - [See where I am](outing#position)
 - [Follow a track and know how much is left](outing#follow)
 - [Be warned if I leave the track](outing#alert)
-- [Record my route](outing#record)
+- [Record a track](outing#record)
 
 ### After the outing
 
-- [Find and organise my tracks](library#organize)
+- [Find and organize my tracks](library#organize)
 - [Cut, join or reverse a track](editing)
 - [Send a track to someone](library#export)
 - [Find my tracks on my computer](account#sync)
@@ -54,7 +54,7 @@ Search for a word, or pick a chapter or a task.
 | [Route planning, with or without a network](planner) | Map button | |
 | [Dashboard and track following](outing#follow) | Map button | |
 | [Off-track alert](outing#alert) | Dashboard | |
-| [Route recording](outing#record) | Map button | |
+| [Track recording](outing#record) | Map button | |
 | [Place and address search](places#search) | Map button | |
 | [Points of interest](places#poi) | Map button | Premium or trial |
 | [Community tracks](account#community) | {{content_desc_basemap_control}} | |

@@ -43,9 +43,9 @@ class RecordingFinishDialogTest {
     @Test fun `la corbeille demande confirmation, et Annuler ne jette rien`() {
         show()
         compose.onNodeWithTag("recording_discard").performClick()
-        compose.onNodeWithText("Supprimer ce parcours ?").assertExists()
+        compose.onNodeWithText("Supprimer cette trace ?").assertExists()
         compose.onNodeWithText("Annuler").performClick()
-        compose.onNodeWithText("Supprimer ce parcours ?").assertDoesNotExist()
+        compose.onNodeWithText("Supprimer cette trace ?").assertDoesNotExist()
         assertEquals(0, discarded)
         assertEquals(0, dismissed)
     }

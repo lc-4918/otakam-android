@@ -49,7 +49,7 @@ Open the library and check the switch of the track and the one of its folder. {{
 
 ### The dashboard does not find my track
 
-The track must be shown and you must be within 30 metres of it, with location on.
+The track must be shown and you must be within 30 meters of it, with location on.
 
 ### The profile is empty
 

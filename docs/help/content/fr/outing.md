@@ -50,16 +50,16 @@ Ces réglages sont dans {{settings_title}}, onglet {{settings_tab_map}}, sous {{
 
 ![L'alerte d'éloignement](outing-alert)
 
-## Enregistrer son parcours {#record}
+## Enregistrer une trace {#record}
 
 1. Au départ, touchez le rond rouge.
-2. Le parcours se dessine en rouge. L'enregistrement continue écran éteint et une notification le rappelle.
+2. La trace se dessine en rouge. L'enregistrement continue écran éteint et une notification le rappelle.
 3. Pour un arrêt, touchez le même bouton puis {{recording_action_pause_short}}. Touchez {{recording_action_resume_short}} pour repartir.
 4. À l'arrivée, touchez {{recording_action_finish}}.
 5. Donnez un nom. {{recording_finish_details}} permet de choisir la discipline et le dossier.
-6. Touchez {{action_save}}. Le parcours rejoint la bibliothèque.
+6. Touchez {{action_save}}. La trace rejoint la bibliothèque.
 
-{{action_continue}} revient à la carte sans arrêter la sortie. La corbeille supprime le parcours pour de bon.
+{{action_continue}} revient à la carte sans arrêter la sortie. La corbeille supprime la trace pour de bon.
 
 ![Pause ou fin](recording-bubble)
 ![Donner un nom](recording-finish)

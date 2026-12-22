@@ -1,8 +1,8 @@
 # Ameliorations relevees pendant la redaction de l'aide
 
 Releve commence le 2026-12-22, pendant les captures d'ecran et la redaction de l'aide (telephone SM-G970F, version de
-developpement apres 0.56.2, carte autour d'Annecy avec une position simulee). Rien de cette liste n'est corrige, sauf
-le point 21.
+developpement apres 0.56.2, carte autour d'Annecy avec une position simulee). Un point regle porte la
+mention CORRIGE et sa date.
 
 Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journal. "Lu" : constate dans le code.
 
@@ -36,11 +36,11 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 
 ## Incoherences
 
-1. **Un meme objet a plusieurs noms.** La trace s'appelle selon l'ecran couche ("Zoom sur la couche", "Couches : 3"),
+1. CORRIGE le 2026-12-22. **Un meme objet a plusieurs noms.** La trace s'appelle selon l'ecran couche ("Zoom sur la couche", "Couches : 3"),
    itineraire ("Importer des itineraires", "Supprimer l'itineraire ?"), parcours ou trace. De meme fond de plan, fond
    de carte et carte ("Gestionnaire de fonds de plan" dit par le lecteur d'ecran, "Acces aux cartes" dans les
    parametres).
-2. **Retouche, outil Joindre : deux boutons Annuler a l'ecran.** Vu. Celui du haut abandonne l'outil, celui de la barre
+2. CORRIGE le 2026-12-22. **Retouche, outil Joindre : deux boutons Annuler a l'ecran.** Vu. Celui du haut abandonne l'outil, celui de la barre
    defait la derniere retouche. "Defaire" pour le second leverait le doute.
 3. **A propos renvoie aux issues GitHub** pour signaler un probleme, alors que le formulaire Bug ou suggestion est dans
    le meme menu et ne demande pas de compte GitHub.
@@ -49,7 +49,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 5. **Hors ligne : le bouton pour telecharger est un plus**, le meme signe qu'ajouter une carte en ligne ou hybride.
    Une fleche vers le bas serait plus lisible a cote de la fleche vers le haut de l'import.
 
-6. **Les disciplines different d'un ecran a l'autre.** Vu. Publier propose Randonnee, VTT, VTC. L'itineraire propose
+6. CORRIGE le 2026-12-22. **Les disciplines different d'un ecran a l'autre.** Vu. Publier propose Randonnee, VTT, VTC. L'itineraire propose
    Route, VTC, Gravel, VTT, A pied. "A pied" et "Randonnee" designent la meme chose.
 7. **La presentation Premium de la retouche promet plus que l'outil.** Vu et lu. Elle annonce "deplacer un point ou
    redessiner un passage", alors que la barre n'offre que Inverser, Couper et Joindre. Regle le 2026-12-22 : la
@@ -57,12 +57,12 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 8. **Telecharger une carte : le bouton reste gris sans explication** tant que le nom est vide. Vu. Un nom propose
    d'office (la commune au centre de la zone) eviterait la question.
 9. **Encadre du depart visible, fenetre Publier** : turquoise, seule couleur hors du theme Mousse de tout le parcours.
-10. **Message "zones telechargees" perime.** Lu (`dialog_no_route_data_text`). Il envoie vers "Parametres > Trajets",
+10. CORRIGE le 2026-12-22. **Message "zones telechargees" perime.** Lu (`dialog_no_route_data_text`). Il envoie vers "Parametres > Trajets",
     un onglet qui n'existe plus (c'est Carte, sous Calcul d'itineraire), et il tutoie alors que le francais de
     l'application vouvoie.
 11. **Altitude des waypoints avec un point decimal** en francais. Vu : "788.3 m", alors que les distances s'ecrivent
     "2,66 km".
-12. **Traductions qui ne disent pas la meme chose que le francais.** Lu.
+12. CORRIGE le 2026-12-22. **Traductions qui ne disent pas la meme chose que le francais.** Lu.
     - Allemand : points d'interet = "Sehenswuerdigkeiten", c'est-a-dire des sites touristiques. Le mot ne convient pas
       a un point d'eau, un camping ou une gare. "Orte" ou "Nuetzliche Orte" serait juste.
     - Allemand : la trace est "Track", "Spur" ("Spuren bearbeiten") ou "Strecke" selon l'ecran.
@@ -81,9 +81,9 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
     dit "Ecart a la trace" et "Taire". La langue choisie est posee sur l'application et l'activite
     (`LocalePrefs.wrap`), pas sur les services.
 16. **Unites de taille dans la langue du telephone.** Vu : "1.4 Go" et "603.0 Mo" dans l'application en anglais.
-17. **La carte "Communauté" garde son nom francais** dans toutes les langues (`CommunityBasemap.NAME`), alors que les
+17. CORRIGE le 2026-12-22. **La carte "Communauté" garde son nom francais** dans toutes les langues (`CommunityBasemap.NAME`), alors que les
     autres textes parlent de "Comunidad" ou de "Community".
-18. **VTC en anglais : deux noms.** "Hybrid bike" a l'import et au calcul d'itineraire, "Trekking bike" a la publication.
+18. CORRIGE le 2026-12-22. **VTC en anglais : deux noms.** "Hybrid bike" a l'import et au calcul d'itineraire, "Trekking bike" a la publication.
 19. **Import en espagnol : disciplines coupees au milieu des mots.** Vu : "Biciclet a de", trois fois, sans voir s'il
     s'agit de route, de VTC ou de VTT.
 20. **Onglets des cartes sans texte.** Vu en espagnol : trop longs, les noms des trois onglets disparaissent et il ne

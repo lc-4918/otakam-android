@@ -9,14 +9,14 @@ Busca una palabra o elige un capítulo o una tarea.
 ### Preparar una salida
 
 - [Importar una traza GPX recibida o descargada](library#import)
-- [Calcular un itinerario a pie o en bicicleta](planner#compute)
-- [Seguir el itinerario que acabo de calcular](planner#follow)
+- [Calcular una ruta a pie o en bicicleta](planner#compute)
+- [Seguir la ruta que acabo de calcular](planner#follow)
 - [Encontrar un pueblo, una dirección o una cima](places#search)
-- [Encontrar agua, un camping o un restaurante cerca de mi recorrido](places#poi)
+- [Encontrar agua, un camping o un restaurante cerca de mi traza](places#poi)
 - [Conocer la distancia, el desnivel y las superficies de una traza](tracks#stats)
 - [Medir la distancia entre dos puntos de una traza](tracks#measure)
 - [Llevar el mapa para usarlo sin red](maps#offline)
-- [Calcular un itinerario sin red](planner#offline)
+- [Calcular una ruta sin red](planner#offline)
 
 ### Durante la salida
 
@@ -25,11 +25,11 @@ Busca una palabra o elige un capítulo o una tarea.
 - [Ver dónde estoy](outing#position)
 - [Seguir una traza y saber cuánto me queda](outing#follow)
 - [Recibir una alerta si me salgo de la traza](outing#alert)
-- [Grabar mi recorrido](outing#record)
+- [Grabar una traza](outing#record)
 
 ### Después de la salida
 
-- [Encontrar y ordenar mis recorridos](library#organize)
+- [Encontrar y ordenar mis trazas](library#organize)
 - [Cortar, unir o invertir una traza](editing)
 - [Enviar una traza a alguien](library#export)
 - [Encontrar mis trazas en el ordenador](account#sync)
@@ -51,10 +51,10 @@ Busca una palabra o elige un capítulo o una tarea.
 | [Waypoints con texto, enlace y foto](tracks#waypoints) | Tocar un waypoint | |
 | [Medida sobre una traza](tracks#measure) | Botón del mapa | |
 | [Edición de trazas](editing) | Botón del mapa | |
-| [Cálculo de itinerarios, con o sin red](planner) | Botón del mapa | |
+| [Cálculo de rutas, con o sin red](planner) | Botón del mapa | |
 | [Panel de datos y seguimiento de una traza](outing#follow) | Botón del mapa | |
 | [Alerta de alejamiento](outing#alert) | Panel de datos | |
-| [Grabación del recorrido](outing#record) | Botón del mapa | |
+| [Grabación de una traza](outing#record) | Botón del mapa | |
 | [Búsqueda de lugares y direcciones](places#search) | Botón del mapa | |
 | [Puntos de interés](places#poi) | Botón del mapa | Premium o prueba |
 | [Trazas de la Comunidad](account#community) | {{content_desc_basemap_control}} | |

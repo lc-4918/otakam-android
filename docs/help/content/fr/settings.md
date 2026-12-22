@@ -73,7 +73,7 @@ Il ajoute des réglages dans les onglets. Allumez {{settings_sw_expert_mode}} en
 | {{settings_label_units}} | Mètres et kilomètres, ou pieds et miles. |
 | {{settings_section_map_buttons}} | La taille, l'opacité et l'aspect des boutons. |
 | {{settings_section_tap_tolerance}} | La précision demandée au doigt pour toucher une trace ou un waypoint. |
-| {{recording_resume_same_segment}} | Après une pause, relie ou non les deux parties du parcours. |
+| {{recording_resume_same_segment}} | Après une pause, relie ou non les deux parties de la trace. |
 | {{settings_section_folders}} | Où sont rangés les imports, les cartes et les données d'itinéraire. |
 
 ![Les réglages en plus](settings-expert-system)

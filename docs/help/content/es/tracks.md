@@ -21,7 +21,7 @@ Separa dos dedos sobre el perfil. La distancia y el desnivel que se muestran son
 
 ## Superficies y tipos de vías {#details}
 
-En el panel de la traza, abre la lista junto al nombre de la vista para sustituir el perfil por {{planner_details_surfaces}} o {{planner_details_ways}}. Así sabes qué parte del recorrido está asfaltada y si sigue carreteras, pistas o senderos.
+En el panel de la traza, abre la lista junto al nombre de la vista para sustituir el perfil por {{planner_details_surfaces}} o {{planner_details_ways}}. Así sabes qué parte de la traza está asfaltada y si sigue carreteras, pistas o senderos.
 
 Estos datos vienen de OpenStreetMap. La primera búsqueda necesita Internet.
 

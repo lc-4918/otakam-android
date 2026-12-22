@@ -27,13 +27,13 @@
     <string name="merge_title">Merge with</string>
     <string name="merge_none">No other track to merge with.</string>
     <string name="merge_confirm">%1$s will be appended to %2$s, then deleted.</string>
-    <string name="search_placeholder">Search a route</string>
-    <string name="search_no_result">No route found. Try another search.</string>
+    <string name="search_placeholder">Search for a track</string>
+    <string name="search_no_result">No track found. Try another search.</string>
     <string name="settings_section_backup">Backup</string>
     <string name="settings_section_cache">Cache</string>
     <string name="settings_backup_create">Create a backup</string>
     <string name="settings_backup_restore">Restore a backup</string>
-    <string name="settings_backup_hint">The archive holds tracks, points, waypoint photos and every setting. Offline basemaps are not in it: they can be downloaded again, and weigh far more than all the rest.</string>
+    <string name="settings_backup_hint">The archive holds tracks, points, waypoint photos and every setting. Offline maps are not in it: they can be downloaded again, and weigh far more than all the rest.</string>
     <string name="action_save">Save</string>
     <string name="action_restore">Restore</string>
     <string name="backup_written">Backup saved.</string>
@@ -51,15 +51,15 @@
     <string name="join_fell_back_straight">No route between the two: they were joined by a straight line.</string>
     <string name="settings_sw_track_edit">Track editing</string>
     <string name="settings_sw_track_edit_sub">Reverse, split, join</string>
-    <string name="action_zoom_to_layers">Zoom to layers</string>
+    <string name="action_zoom_to_layers">Show on map</string>
     <string name="action_folder_stats">Statistics</string>
     <string name="stats_date">Date</string>
     <string name="stats_date_unknown">No timestamps</string>
-    <string name="stats_layers">Layers</string>
+    <string name="stats_layers">Items</string>
     <string name="stats_tracks">Tracks</string>
-    <string name="stats_marker_layers">Marker layers</string>
+    <string name="stats_marker_layers">Point groups</string>
     <string name="action_export_layer">Export...</string>
-    <string name="action_export_folder_layers">Export layers...</string>
+    <string name="action_export_folder_layers">Export tracks...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
     <string name="export_format_gpx_hint">Read everywhere: watches, hiking apps, sharing sites. Keeps only the standard fields - photos, links and custom fields have no place in it.</string>
@@ -81,8 +81,8 @@
     <string name="action_ok">OK</string>
     <string name="action_rename">Rename</string>
     <string name="action_reset_north">Reset to north</string>
-    <string name="action_zoom_to_layer">Zoom to layer</string>
-    <string name="action_color_layers">Color all layers</string>
+    <string name="action_zoom_to_layer">Show on map</string>
+    <string name="action_color_layers">Color all tracks</string>
     <string name="action_center_on_location">Center on my location</string>
     <string name="action_follow_position_on">Follow my position</string>
     <string name="action_follow_position_off">Stop following my position</string>
@@ -114,7 +114,7 @@
     <string name="offline_stat_total">Total</string>
     <string name="offline_stat_received">Received</string>
     <string name="offline_stat_failed">Failed</string>
-    <string name="offline_progress_success">Layer \"%1$s\" created!</string>
+    <string name="offline_progress_success">Map \"%1$s\" created!</string>
     <string name="offline_progress_error">Download stopped: %1$d tile(s) missing</string>
     <string name="offline_action_minimize">Minimize</string>
     <string name="offline_action_reopen">Reopen download</string>
@@ -163,23 +163,23 @@
     <string name="planner_alert_sound">Off-track alert sound</string>
     <string name="planner_start">Start</string>
     <string name="planner_end">Finish</string>
-    <string name="planner_via">Waypoint</string>
+    <string name="planner_via">Stop</string>
     <string name="planner_current_position">Current location</string>
     <string name="planner_pick_on_map">Pick a point on the map</string>
     <string name="planner_pick_on_map_prompt">Select a point on the map</string>
     <string name="planner_no_position">Location unavailable: turn on location or pick a starting point</string>
     <string name="planner_no_network">Network connection problem</string>
-    <string name="planner_add_step">Add a waypoint</string>
+    <string name="planner_add_step">Add a stop</string>
     <string name="planner_drag_step">Drag to move the stop</string>
     <string name="planner_tab_profile">Profile</string>
     <string name="planner_tab_details">Details</string>
     <string name="planner_more_actions">More actions</string>
     <string name="planner_discipline">Activity: %1$s</string>
-    <string name="planner_remove_step">Remove waypoint</string>
-    <string name="planner_import_layer">Import as layer</string>
+    <string name="planner_remove_step">Remove stop</string>
+    <string name="planner_import_layer">Save as track</string>
     <string name="planner_download_gpx">Download as GPX</string>
     <string name="planner_zoom_out">Full view</string>
-    <string name="planner_layer_name">Layer name</string>
+    <string name="planner_layer_name">Track name</string>
     <string name="planner_clear_step">Clear</string>
     <string name="planner_forget_place">Forget this place</string>
     <string name="settings_clear_planner_history">Clear history</string>
@@ -197,13 +197,13 @@
     <string name="profile_gravel">Gravel</string>
     <string name="profile_hybrid_bike">Hybrid bike</string>
     <string name="profile_mtb">Mountain bike</string>
-    <string name="profile_foot">On foot</string>
+    <string name="profile_foot">Hiking</string>
 
     <!-- Dialogs -->
     <string name="dialog_composite_title">Create a hybrid map</string>
     <string name="dialog_composite_edit_title">Edit the hybrid map</string>
     <string name="dialog_import_into_title">Import into...</string>
-    <string name="dialog_import_track_title">Import routes</string>
+    <string name="dialog_import_track_title">Import tracks</string>
     <string name="action_select_files">Select files</string>
     <string name="import_file_invalid">Invalid file</string>
     <plurals name="import_files_loaded">
@@ -217,7 +217,7 @@
     <string name="dialog_no_connection_title">No connection</string>
     <string name="dialog_no_connection_text">Place search queries an online service, and the phone has no Internet access.</string>
     <string name="dialog_no_route_data_title">No route zone</string>
-    <string name="dialog_no_route_data_text">Without Internet, route calculation needs zones downloaded to the phone, and none is. Download some in Settings > Trips > Download zones.</string>
+    <string name="dialog_no_route_data_text">Without Internet, route planning needs zones downloaded to the phone, and there are none. Download some in Settings > Map > Route planning > Download zones.</string>
     <string name="error_file_not_written">The file could not be written.</string>
     <string name="error_no_app_share">No app can receive this file.</string>
     <string name="error_no_app_link">No app can open this link.</string>
@@ -248,20 +248,20 @@
     <string name="side_menu_swipe">Swipe</string>
     <string name="side_menu_both">Both</string>
     <string name="basemap_control_mode_button">Button</string>
-    <string name="settings_section_basemap_control_open">Opening the basemap manager</string>
+    <string name="settings_section_basemap_control_open">Opening the map manager</string>
     <string name="settings_section_tap_tolerance_points">Tap tolerance, waypoints: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tap tolerance, tracks: %1$d dp</string>
     <string name="settings_section_status_bar">Status bar</string>
     <string name="settings_status_bar_transparent">Transparent status bar</string>
     <string name="settings_section_performance">Performance</string>
     <string name="settings_simplify_render">Simplify tracks (faster display)</string>
-    <string name="settings_simplify_render_hint">This setting applies to layers imported afterwards. Already-imported layers keep their current rendering until re-imported.</string>
+    <string name="settings_simplify_render_hint">This setting applies to tracks imported afterwards. Already-imported tracks keep their current rendering until re-imported.</string>
     <string name="settings_section_profile_smoothing">Profile smoothing: %1$d m</string>
-    <string name="settings_profile_smoothing_hint">Smooths elevation over the given distance before computing the profile: speeds up its display and softens the curve. Applies to layers imported afterwards, or whose profile isn\'t cached yet.</string>
+    <string name="settings_profile_smoothing_hint">Smooths elevation over the given distance before computing the profile: speeds up its display and softens the curve. Applies to tracks imported afterwards, or whose profile isn\'t cached yet.</string>
     <string name="settings_section_vertical_scale">Vertical scale: %1$s</string>
     <string name="settings_vertical_scale_auto">Auto</string>
     <string name="settings_vertical_scale_value">1 cm = %1$d m</string>
-    <string name="settings_vertical_scale_hint">Auto fills the height without turning a gentle slope into a wall: past a given ratio between the two axes, the chart shrinks instead. Metres per centimetre makes elevation ranges comparable from one track to the next, with a ruler.</string>
+    <string name="settings_vertical_scale_hint">Auto fills the height without turning a gentle slope into a wall: past a given ratio between the two axes, the chart shrinks instead. Meters per centimeter makes elevation ranges comparable from one track to the next, with a ruler.</string>
 
     <!-- Settings: Profile -->
     <string name="settings_section_display">Display</string>
@@ -323,15 +323,15 @@
     <string name="settings_section_folders">Folders</string>
     <string name="settings_section_import_folder">Default import folder</string>
     <string name="settings_default_system">System default</string>
-    <string name="settings_section_basemap_control">Basemap manager</string>
-    <string name="settings_show_basemap_control_button">Show basemap manager button</string>
+    <string name="settings_section_basemap_control">Map manager</string>
+    <string name="settings_show_basemap_control_button">Show map manager button</string>
     <string name="settings_basemap_control_width">Panel width: %1$d%%</string>
     <string name="settings_basemap_control_opacity">Panel opacity: %1$d%%</string>
     <string name="settings_bubble_opacity">Opacity: %1$d%%</string>
     <string name="settings_section_mbtiles_folder">MBTiles folder</string>
     <string name="settings_app_folder_default">App folder (default)</string>
-    <string name="settings_section_basemaps">Basemaps</string>
-    <string name="settings_basemap_label">Basemap</string>
+    <string name="settings_section_basemaps">Maps</string>
+    <string name="settings_basemap_label">Map</string>
     <string name="settings_field_mbtiles_file">MBTiles file</string>
     <string name="settings_field_name">Name</string>
     <string name="settings_field_url">URL</string>
@@ -371,9 +371,9 @@
     <string name="field_foreground_opacity">Foreground layer opacity: %1$d%%</string>
     <string name="label_foreground_layer">Foreground layer</string>
     <string name="label_background_layer">Background layer</string>
-    <string name="basemap_control_title">Basemaps</string>
-    <string name="content_desc_basemap_control">Basemap manager</string>
-    <string name="content_desc_basemap_legend">Basemap legend</string>
+    <string name="basemap_control_title">Maps</string>
+    <string name="content_desc_basemap_control">Map manager</string>
+    <string name="content_desc_basemap_legend">Map legend</string>
     <string name="content_desc_profile_zoom_expand">Zoom out on profile</string>
 
     <!-- Status / errors -->
@@ -443,7 +443,7 @@
         <item quantity="other">The files %1$s are empty</item>
     </plurals>
 
-    <string name="profile_no_elevation">Route without elevation data</string>
+    <string name="profile_no_elevation">Track without elevation data</string>
 
     <string name="settings_section_map_controls">Button display</string>
     <string name="settings_sw_track_follow">Dashboard</string>
@@ -478,8 +478,8 @@
     <string name="settings_label_bubble_position">Position</string>
     <string name="settings_label_side_title">Side menu title</string>
     <string name="settings_sw_planner_step_numbers">Step numbers in the list</string>
-    <string name="settings_sw_gps_recenter">Recentre on position</string>
-    <string name="settings_sw_gps_recenter_sub">Recentre on the position when GPS location is turned on.</string>
+    <string name="settings_sw_gps_recenter">Recenter on position</string>
+    <string name="settings_sw_gps_recenter_sub">Recenter on the position when GPS location is turned on.</string>
     <string name="settings_sw_auto_center_button">Auto-centering button</string>
     <string name="settings_sw_auto_center_button_sub">Shows the auto-centering button on the map when location is on. When hidden, the map no longer centers on your position automatically.</string>
     <string name="settings_sw_geocoding">Place and address search</string>
@@ -494,7 +494,7 @@
     <string name="poi_filter_hide_layer">Hide points of interest</string>
     <string name="poi_filter_show_layer">Show points of interest</string>
     <string name="settings_label_gps_marker_style">Symbol</string>
-    <string name="settings_label_gps_marker_color">Colour</string>
+    <string name="settings_label_gps_marker_color">Color</string>
     <string name="settings_label_gps_marker_size">Symbol size</string>
     <string name="settings_gps_marker_heading_hint">The arrow follows the phone heading.</string>
     <string name="gps_marker_dot">Dot</string>
@@ -578,7 +578,7 @@
     <string name="poi_google_maps">Google Maps listing</string>
     <string name="poi_set_start">Set as start point</string>
     <string name="poi_set_end">Set as end point</string>
-    <string name="poi_add_step">Add as waypoint</string>
+    <string name="poi_add_step">Add as stop</string>
     <string name="poi_zoom_in">Tap here to zoom in and see points of interest</string>
     <string name="poi_planner_full">Planner full: 25 stops maximum</string>
     <string name="poi_group_lodging">Stay</string>
@@ -598,7 +598,7 @@
     <string name="settings_poi_cache_pinned">%1$d venues taken along with an offline area are kept</string>
     <string name="settings_poi_cache_hint">Venues seen once stay available offline for a week. Clearing them forces Otakam to ask again, for instance when an entry is wrong.</string>
     <string name="poi_from_cache">Last known points (offline)</string>
-    <string name="poi_partial">View too wide: only places near the centre are shown</string>
+    <string name="poi_partial">View too wide: only places near the center are shown</string>
     <string name="poi_away_from_tracks">No track nearby (distance setting)</string>
     <string name="poi_needs_network">Connection required to load points of interest for this area</string>
     <string name="settings_section_offline_routing">Offline routing</string>
@@ -651,7 +651,7 @@
     <string name="planner_reset_confirm_title">Reset the route?</string>
     <string name="planner_reset_confirm_text">The stops and the computed route will be cleared.</string>
     <string name="action_download_map">Download the map</string>
-    <string name="offline_unavailable">This basemap cannot be downloaded: choose an online basemap (not a hybrid map, MBTiles or OpenStreetMap).</string>
+    <string name="offline_unavailable">This map cannot be downloaded: choose an online map (not a hybrid map, MBTiles or OpenStreetMap).</string>
     <string name="dash_speed">Speed</string>
     <string name="dash_distance">Distance</string>
     <string name="dash_duration">Time</string>
@@ -686,18 +686,18 @@
     <string name="settings_section_dashboard_fields">Fields shown</string>
     <string name="dash_eta">Time left</string>
     <string name="dash_set_eta">Estimated time left</string>
-    <string name="offline_config_title_track">Download a map along the route</string>
-    <string name="offline_config_track_hint">Downloads the current basemap on each side of the track, over the chosen width.</string>
+    <string name="offline_config_title_track">Download a map along the track</string>
+    <string name="offline_config_track_hint">Downloads the displayed map on each side of the track, over the chosen width.</string>
     <string name="offline_config_section_label">Part of the track</string>
     <string name="offline_config_section_value">km %1$d - %2$d</string>
     <string name="settings_offline_routing_info">Regional data for route calculation without a network</string>
     <string name="settings_clear_map_cache">Clear map cache</string>
     <string name="settings_map_cache_empty">Empty</string>
     <string name="settings_map_cache_hint">Tiles seen once are kept for faster display, within the configured limit. Clearing them makes them download again. Offline maps are not affected.</string>
-    <string name="settings_vertical_scale_absolute">Metres per centimetre</string>
+    <string name="settings_vertical_scale_absolute">Meters per centimeter</string>
     <string name="settings_label_vertical_scale_value">Scale</string>
-    <string name="offline_unavailable_named">The basemap \u0022%1$s\u0022 does not allow downloading. Choose an online basemap: neither hybrid map, nor MBTiles, nor OpenStreetMap.</string>
-    <string name="offline_download_area_info">Downloads a RECTANGULAR AREA of the basemap currently displayed, which you frame on the map. Some basemaps do not allow it: hybrid maps, MBTiles files already on the phone, and OpenStreetMap, whose usage policy forbids bulk downloading.</string>
+    <string name="offline_unavailable_named">The map \u0022%1$s\u0022 does not allow downloading. Choose an online map: neither hybrid map, nor MBTiles, nor OpenStreetMap.</string>
+    <string name="offline_download_area_info">Downloads a RECTANGULAR AREA of the map currently displayed, which you frame on the screen. Some maps do not allow it: hybrid maps, MBTiles files already on the phone, and OpenStreetMap, whose usage policy forbids bulk downloading.</string>
     <string name="about_title">About</string>
     <string name="help_title">Help</string>
     <string name="feedback_title">Bug or suggestion</string>
@@ -767,8 +767,8 @@
     <!-- Envoi a la montre Garmin (cf. watch/, ui/watch/WatchSendDialog) -->
     <string name="action_send_to_watch">Send to watch</string>
     <string name="watch_send_title">Send to watch</string>
-    <string name="watch_send_basemap">Basemap</string>
-    <string name="watch_send_no_basemap">No basemap can be sent: it must be an opaque raster basemap available at zoom 15. Vector basemaps and OpenStreetMap, which forbids bulk downloading, are not supported.</string>
+    <string name="watch_send_basemap">Map</string>
+    <string name="watch_send_no_basemap">No map can be sent: it must be an opaque raster map available at zoom 15. Vector maps and OpenStreetMap, which forbids bulk downloading, are not supported.</string>
     <string name="watch_send_detail_label">Detail</string>
     <string name="watch_send_detail_fine">Fine</string>
     <string name="watch_send_detail_very_fine">Very fine</string>
@@ -800,7 +800,7 @@
 
     <!-- Enregistrement de trace -->
     <string name="recording_default_name">Track</string>
-    <string name="recording_action_record">Record track</string>
+    <string name="recording_action_record">Record a track</string>
     <string name="recording_action_pause">Pause or finish the recording</string>
     <string name="recording_notice_started">Recording started</string>
     <string name="recording_notice_resumed">Recording resumed</string>
@@ -860,7 +860,7 @@
     <string name="layer_state_disabled">Disabled</string>
     <string name="layer_show_details">Details</string>
     <string name="backup_dialog_title">What do you want to include in the backup?</string>
-    <string name="backup_section_system_desc">Saves the settings, the library (folders, routes, tracks and points, with their photos) and the list of maps. Does not include offline map files, the tile cache, offline routing data or the app language.</string>
+    <string name="backup_section_system_desc">Saves the settings, the library (folders, tracks and points, with their photos) and the list of maps. Does not include offline map files, the tile cache, offline routing data or the app language.</string>
     <string name="backup_section_maps">Maps</string>
     <string name="backup_section_maps_desc">Saves the list of maps.</string>
     <string name="backup_not_recognized">This file is neither a Otakam backup nor a list of maps. Nothing was changed.</string>
@@ -885,7 +885,7 @@
     <string name="action_hide_all">Hide all</string>
     <string name="label_visible_on_map">Visible on the map</string>
     <string name="search_parent_root">Root</string>
-    <string name="dialog_delete_layer_title">Delete the route?</string>
+    <string name="dialog_delete_layer_title">Delete the track?</string>
     <string name="dialog_delete_layer_text">%1$s will be removed from the library.</string>
     <string name="settings_group_library">Library</string>
     <string name="settings_section_drawer_track_stats">Track statistics</string>
@@ -913,7 +913,7 @@
     <string name="profile_sync">Sync</string>
     <string name="sync_active">Active</string>
     <string name="sync_active_until">Active until %1$s</string>
-    <string name="sync_inactive">For premium accounts only. Your routes stay on this phone.</string>
+    <string name="sync_inactive">For premium accounts only. Your tracks stay on this phone.</string>
     <string name="sync_unknown">Not checked yet: sync to find out.</string>
     <string name="sync_never">Never</string>
     <string name="sync_last">Last sync</string>
@@ -922,16 +922,16 @@
     <string name="sync_running">Syncing</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_error_offline">Server unreachable: will try again later.</string>
-    <string name="sync_error_daily_limit">Limit of 100 new routes per day reached: the rest will be sent tomorrow.</string>
+    <string name="sync_error_daily_limit">Limit of 100 new tracks per day reached: the rest will be sent tomorrow.</string>
     <string name="sync_error_folders">The account has reached the maximum number of folders.</string>
     <string name="sync_error_photo_quota">The account photo storage is full: new photos are no longer sent.</string>
     <string name="sync_error_other">Server error (%1$s).</string>
     <string name="sign_out_title">Sign out?</string>
-    <string name="sign_out_text">What happens to the account routes on this phone? Kept, they become routes of this phone again. Erased, they stay on the account and the website. The demo stays either way.</string>
+    <string name="sign_out_text">What happens to the account tracks on this phone? Kept, they become tracks of this phone again. Erased, they stay on the account and the website. The demo stays either way.</string>
     <string name="sign_out_pending">Some changes have not been sent to the account yet: erasing will lose them.</string>
     <string name="sign_out_sync_first">Sync first</string>
-    <string name="sign_out_keep">Keep the routes</string>
-    <string name="sign_out_erase">Erase the routes</string>
+    <string name="sign_out_keep">Keep the tracks</string>
+    <string name="sign_out_erase">Erase the tracks</string>
     <string name="profile_delete">Delete my account</string>
     <string name="profile_delete_title">Delete the account?</string>
     <string name="profile_delete_text">The account and everything it holds on the server are erased right away. The tracks on this phone stay.</string>
@@ -963,7 +963,7 @@
     <string name="profile_password_send_link">Send the link</string>
     <string name="profile_password_link_sent">The link was sent to %1$s. Open it to choose your password.</string>
     <string name="profile_export">Download my data</string>
-    <string name="profile_export_info">Profile, settings and routes (one GPX file each), in a ZIP archive.</string>
+    <string name="profile_export_info">Profile, settings and tracks (one GPX file each), in a ZIP archive.</string>
     <string name="profile_export_done">Archive saved.</string>
     <string name="profile_export_write_failed">The archive could not be saved there.</string>
     <string name="profile_error_invalid">The server refused this value.</string>
@@ -1031,7 +1031,7 @@
     <string name="premium_offer_open_account">Open my account</string>
     <string name="premium_offer_later">Later</string>
     <string name="settings_sw_expert_mode">Expert mode</string>
-    <string name="premium_feature_sync">Your routes on otakam.com</string>
+    <string name="premium_feature_sync">Your tracks on otakam.com</string>
     <string name="premium_trial_title">7-day free trial</string>
     <string name="premium_trial_terms">One trial per Otakam account, which requires signing in. When it ends, the feature closes again, nothing is deleted.</string>
     <string name="premium_trial_start">Try for 7 days</string>
@@ -1046,7 +1046,7 @@
     <string name="premium_showcase_soon">Coming soon</string>
     <string name="premium_showcase_poi_short">Water, swimming spots, accommodation, cafés, restaurants... on the map</string>
     <string name="premium_showcase_poi_body"><![CDATA[<b>Drinking water</b>, <b>swimming spots</b>, <b>accommodation</b>, <b>bars and restaurants</b>... from OpenStreetMap appear on the map and along the track you follow. In France, places from <b>DATAtourisme</b> are added: heritage, natural sites, activities...]]></string>
-    <string name="premium_showcase_sync_short">Your routes on your phone and on otakam.com</string>
+    <string name="premium_showcase_sync_short">Your tracks on your phone and on otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>From phone to computer</b>: tracks recorded or imported on your phone show up on otakam.com, so you can plan your next routes based on them.<br><br><b>From computer to phone</b>: routes planned on the website arrive on your phone, ready to follow.]]></string>
     <string name="premium_showcase_maps_title">Unlimited offline maps</string>
     <string name="premium_showcase_maps_short">Beyond %1$s of downloaded maps</string>
@@ -1066,7 +1066,7 @@
     <string name="publish_discipline">Activity</string>
     <string name="publish_discipline_hiking">Hiking</string>
     <string name="publish_discipline_mtb">Mountain bike</string>
-    <string name="publish_discipline_trekking">Trekking bike</string>
+    <string name="publish_discipline_trekking">Hybrid bike</string>
     <string name="publish_warning">The start and finish will be visible to everyone. If the track starts from your home, shorten it before publishing.</string>
     <string name="publish_license">I publish this track under the CC BY-SA 4.0 licence and confirm I have the right to share it.</string>
     <string name="publish_terms">Terms of use</string>
@@ -1083,7 +1083,7 @@
     <string name="publication_gone">This publication no longer exists on otakam.com: the track forgets it.</string>
     <string name="publication_error_offline">No connection to otakam.com. Try again later.</string>
     <string name="publication_error_signed_out">Sign in to your account to publish.</string>
-    <string name="publication_error_no_line">This layer has no line to publish.</string>
+    <string name="publication_error_no_line">This item has no line to publish.</string>
     <string name="publication_error_premium">Publishing requires Otakam Premium.</string>
     <string name="publication_error_forbidden">This account is no longer allowed to publish.</string>
     <string name="publication_error_outside">This track is outside the countries where the Library has this activity.</string>
@@ -1094,6 +1094,7 @@
     <string name="publication_error_description">Description too long: 2,000 characters at most.</string>
     <string name="publication_error_other">Publishing failed (%1$s).</string>
     <string name="community_attribution">Track published on otakam.com by %1$s, under the CC BY-SA 4.0 licence.</string>
+    <string name="community_map_name">Community</string>
     <string name="community_by_author">by %1$s</string>
     <string name="community_license">CC BY-SA 4.0 licence: you may reuse it if you credit its author.</string>
     <string name="community_open_page">View on otakam.com</string>
@@ -1117,7 +1118,7 @@
     <string name="tour_group_tracks">My tracks</string>
     <string name="tour_group_maps">Maps</string>
     <string name="tour_planner_title">Plan a route</string>
-    <string name="tour_planner_summary">Start, finish, waypoints, saving</string>
+    <string name="tour_planner_summary">Start, finish, stops, saving</string>
     <string name="tour_library_title">Library</string>
     <string name="tour_library_summary">Import, search, track menu</string>
     <string name="tour_track_title">View a track</string>
@@ -1125,7 +1126,7 @@
     <string name="tour_waypoint_title">View a waypoint</string>
     <string name="tour_waypoint_summary">Add text, a link and a photo</string>
     <string name="tour_basemap_title">Change the map</string>
-    <string name="tour_basemap_summary">Choose and add a basemap</string>
+    <string name="tour_basemap_summary">Choose and add a map</string>
     <string name="tour_hybrid_title">Create a hybrid map</string>
     <string name="tour_hybrid_summary">A transparent map over another</string>
     <string name="tour_area_title">Download an area</string>
@@ -1151,11 +1152,11 @@
     <string name="tour_planner_places_title">Start and finish</string>
     <string name="tour_planner_places_text">Type an address, pick a point on the map or use your location. The route is computed by itself.</string>
     <string name="tour_planner_places_hint">Tap both fields</string>
-    <string name="tour_planner_add_title">Add a waypoint</string>
-    <string name="tour_planner_add_text">The waypoint goes before the finish. A long press on the map adds one too.</string>
-    <string name="tour_planner_add_hint">Tap Add a waypoint</string>
+    <string name="tour_planner_add_title">Add a stop</string>
+    <string name="tour_planner_add_text">The stop goes before the finish. A long press on the map adds one too.</string>
+    <string name="tour_planner_add_hint">Tap Add a stop</string>
     <string name="tour_planner_order_title">Change the order</string>
-    <string name="tour_planner_order_text">We added a second waypoint, in the wrong place. Drag a numbered badge, or press and hold the field: the route is computed again.</string>
+    <string name="tour_planner_order_text">We added a second stop, in the wrong place. Drag a numbered badge, or press and hold the field: the route is computed again.</string>
     <string name="tour_planner_order_hint">Drag badge 1 below badge 2</string>
     <string name="tour_planner_save_title">Keep the route</string>
     <string name="tour_planner_save_text">Save stores the route in your library, like an imported track. To set off right away, tap Follow: nothing is saved.</string>
@@ -1214,11 +1215,11 @@
     <string name="tour_basemap_add_text">The plus opens all the available maps, online, offline and hybrid. Tick the ones you want to keep in your list.</string>
     <string name="tour_touch_plus_hint">Tap the plus</string>
     <string name="tour_hybrid_create_title">Create the map</string>
-    <string name="tour_hybrid_create_text">A hybrid map lays one map over another, for example waymarked trails over a detailed basemap.</string>
+    <string name="tour_hybrid_create_text">A hybrid map lays one map over another, for example waymarked trails over a detailed map.</string>
     <string name="tour_hybrid_top_title">The layer on top</string>
     <string name="tour_hybrid_top_text">Choose a partly transparent map, such as cycle routes. Its opacity is set just above.</string>
     <string name="tour_hybrid_bottom_title">The layer below</string>
-    <string name="tour_hybrid_bottom_text">Choose the basemap here, it shows through the first one. All that is left is to save.</string>
+    <string name="tour_hybrid_bottom_text">Choose the background map here, it shows through the first one. All that is left is to save.</string>
     <string name="tour_hybrid_bottom_hint">Nothing is saved during the tour</string>
     <string name="tour_hybrid_find_title">Find it again</string>
     <string name="tour_hybrid_find_text">Your hybrid map joins the list. The icon on its thumbnail sets it apart from the others.</string>
@@ -1236,7 +1237,7 @@
     <string name="tour_along_menu_text">The menu of a track offers Download the map: you only take what surrounds it.</string>
     <string name="tour_along_menu_hint">Tap Download the map</string>
     <string name="tour_along_width_title">Set the width</string>
-    <string name="tour_along_width_text">Enter the width to keep on each side of the track. With the Otakam basemap there is no such choice: the rectangle around the track is downloaded.</string>
+    <string name="tour_along_width_text">Enter the width to keep on each side of the track. With the Otakam map there is no such choice: the rectangle around the track is downloaded.</string>
     <string name="tour_along_width_hint">Try it later on one of your tracks</string>
     <string name="tour_along_start_title">Download</string>
     <string name="tour_along_start_text">Check the size, then start the download. You will find the map in the Offline tab.</string>
@@ -1245,7 +1246,7 @@
     <string name="tour_follow_open_text">This button turns the GPS on and opens the dashboard.</string>
     <string name="tour_follow_open_hint">Tap the button</string>
     <string name="tour_follow_near_title">Get close to the track</string>
-    <string name="tour_follow_near_text">There is nothing to start. Within 30 metres of a track shown on the map, Otakam recognises it and starts following it. Its name shows up here.</string>
+    <string name="tour_follow_near_text">There is nothing to start. Within 30 meters of a track shown on the map, Otakam recognizes it and starts following it. Its name shows up here.</string>
     <string name="tour_follow_dashboard_title">Read the figures</string>
     <string name="tour_follow_dashboard_text">Speed, distance, climb: slide the dashboard up or down to see more or less. These figures are an example.</string>
     <string name="tour_follow_dashboard_hint">Slide the dashboard</string>
@@ -1253,16 +1254,16 @@
     <string name="tour_follow_track_text">Its name, what is left to cover and your place on the profile. The bell warns you if you move away from it.</string>
     <string name="tour_record_title">Recording</string>
     <string name="tour_record_summary">Start, pause, finish</string>
-    <string name="tour_record_end">You know how to record your route</string>
+    <string name="tour_record_end">You know how to record a track</string>
     <string name="tour_record_start_title">Start</string>
     <string name="tour_record_start_text">When you set off, tap the red circle. Otakam turns the GPS on and keeps a track of where you go.</string>
     <string name="tour_record_pause_title">Pause or finish</string>
-    <string name="tour_record_pause_text">Your route is drawn in red and keeps going with the screen off. The same button offers Pause, for a stop, and Finish, when you arrive.</string>
+    <string name="tour_record_pause_text">Your track is drawn in red and keeps going with the screen off. The same button offers Pause, for a stop, and Finish, when you arrive.</string>
     <string name="tour_record_pause_hint">Tap the red button</string>
     <string name="tour_record_finish_title">Name it and keep it</string>
-    <string name="tour_record_finish_text">A name is suggested. Details lets you choose the activity and the folder. Continue goes back to the map without losing anything, the bin deletes the route.</string>
-    <string name="tour_record_find_title">Find your route</string>
-    <string name="tour_record_find_text">The recorded route joins the library, like this example track. You can view its profile, export it or follow it again.</string>
+    <string name="tour_record_finish_text">A name is suggested. Details lets you choose the activity and the folder. Continue goes back to the map without losing anything, the bin deletes the track.</string>
+    <string name="tour_record_find_title">Find your track</string>
+    <string name="tour_record_find_text">The recorded track joins the library, like this example track. You can view its profile, export it or follow it again.</string>
     <string name="tour_perso_title">Customising the app</string>
     <string name="tour_perso_summary">Map buttons and useful settings</string>
     <string name="tour_perso_end">You know how to customise the app</string>
@@ -1272,7 +1273,7 @@
     <string name="tour_perso_layers_title">The maps button</string>
     <string name="tour_perso_layers_text">It opens the list of your maps, to switch or add one.</string>
     <string name="tour_perso_bottom_title">The buttons for your outing</string>
-    <string name="tour_perso_bottom_text">Within reach of your thumb: the dashboard, route recording and route planning. A recentre button joins them when the GPS is on.</string>
+    <string name="tour_perso_bottom_text">Within reach of your thumb: the dashboard, track recording and route planning. A recenter button joins them when the GPS is on.</string>
     <string name="tour_perso_ask_title">Customise now?</string>
     <string name="tour_perso_ask_text">You now know the map buttons. You can choose which ones to show and set up the app, or go back to the map.</string>
     <string name="tour_perso_ask_continue">Customise</string>
@@ -1291,7 +1292,7 @@
     <string name="tour_perso_stats_hint">Turn on what you want to see</string>
     <string name="onboarding_title">Plan your outings, follow your tracks</string>
     <string name="onboarding_account_text">Create your account, it\'s free.</string>
-    <string name="onboarding_account_site">Plan your routes on a big screen with the otakam.com website: draw along existing routes or freely, see distance, time and elevation, export to GPX. Your account keeps your routes.</string>
+    <string name="onboarding_account_site">Plan your routes on a big screen with the otakam.com website: draw along existing routes or freely, see distance, time and elevation, export to GPX. Your account keeps your tracks.</string>
     <string name="onboarding_account_trial">Try points of interest, a premium feature of the app, for 7 days. The trial starts when you decide.</string>
     <string name="onboarding_have_account">I already have an account</string>
     <string name="onboarding_skip">Continue without an account</string>

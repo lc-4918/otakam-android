@@ -6,7 +6,7 @@ Otakam installieren, auf Wunsch ein Konto anlegen und die Schaltflächen der Kar
 
 Die erste Seite bietet an, ein Konto anzulegen. Du kannst auch auf {{onboarding_skip}} tippen: Karte, Tracks, Routenberechnung und Aufzeichnung funktionieren ohne Konto.
 
-Das Konto ist kostenlos. Es gilt auf der Website otakam.com, und du kannst damit die [interessanten Orte](places#poi), eine Premium-Funktion, 7 Tage lang testen.
+Das Konto ist kostenlos. Es gilt auf der Website otakam.com, und du kannst damit die [nützlichen Orte](places#poi), eine Premium-Funktion, 7 Tage lang testen.
 
 Die nächste Seite bietet Rundgänge an. {{onboarding_open_map}} schließt sie.
 
@@ -24,7 +24,7 @@ Die nächste Seite bietet Rundgänge an. {{onboarding_open_map}} schließt sie.
 7. Zentrieren: hält [deine Position](outing#position) in der Mitte des Bildschirms.
 8. {{content_desc_dashboard}}: zeigt die [Werte der Tour](outing#dashboard).
 9. {{recording_action_record}}: speichert, [wo du warst](outing#record).
-10. {{planner_title}}: [berechnet eine Strecke](planner).
+10. {{planner_title}}: [berechnet eine Route](planner).
 
 > Fehlt eine Schaltfläche? Einige sind am Anfang ausgeblendet, damit die Karte mehr Platz hat. Schalte sie unter {{settings_title}} im Tab {{settings_tab_map}} ein. Die Schaltfläche zum Zentrieren erscheint, wenn der Standort eingeschaltet ist.
 
@@ -44,7 +44,7 @@ Ein Rundgang zeigt eine Funktion Schritt für Schritt direkt in der App. Er benu
 
 ## Die Berechtigungen, um die Otakam bittet {#permissions}
 
-- **Standort**: um dich auf der Karte zu zeigen, einem Track zu folgen und eine Tour aufzuzeichnen.
+- **Standort**: um dich auf der Karte zu zeigen, einem Track zu folgen und einen Track aufzuzeichnen.
 - **Benachrichtigungen**: um bei ausgeschaltetem Bildschirm zu zeigen, dass eine Aufzeichnung oder eine Verfolgung läuft.
 - **Apps installieren**: für die [Updates](support#updates), die Otakam herunterlädt.
 

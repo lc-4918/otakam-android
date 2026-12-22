@@ -1,6 +1,7 @@
 package com.otakam.app.ui.components.layermanager
 
 import android.text.format.Formatter
+import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.points.OverlayInset
 import com.otakam.app.ui.points.OverlayIconButton
 import androidx.compose.runtime.remember
@@ -99,7 +100,7 @@ internal fun MapDetailsDialog(
                                 modifier = Modifier.align(Alignment.TopEnd).padding(OverlayInset).testTag(ExpandButtonTag))
                         }
                     }
-                    Text(item.name, style = MaterialTheme.typography.titleMedium, maxLines = 3,
+                    Text(basemapDisplayName(item.basemapId, item.name), style = MaterialTheme.typography.titleMedium, maxLines = 3,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 }
                 Text(

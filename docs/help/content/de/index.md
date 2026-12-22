@@ -12,7 +12,7 @@ Suche nach einem Wort oder wähle ein Kapitel oder eine Aufgabe.
 - [Eine Route zu Fuß oder mit dem Rad berechnen](planner#compute)
 - [Der Route folgen, die ich gerade berechnet habe](planner#follow)
 - [Ein Dorf, eine Adresse oder einen Gipfel finden](places#search)
-- [Wasser, einen Campingplatz oder ein Restaurant in der Nähe meiner Strecke finden](places#poi)
+- [Wasser, einen Campingplatz oder ein Restaurant in der Nähe meines Tracks finden](places#poi)
 - [Länge, Höhenmeter und Oberflächen eines Tracks ansehen](tracks#stats)
 - [Den Abstand zwischen zwei Punkten eines Tracks messen](tracks#measure)
 - [Die Karte mitnehmen und ohne Netz benutzen](maps#offline)
@@ -25,11 +25,11 @@ Suche nach einem Wort oder wähle ein Kapitel oder eine Aufgabe.
 - [Sehen, wo ich bin](outing#position)
 - [Einem Track folgen und sehen, wie weit es noch ist](outing#follow)
 - [Gewarnt werden, wenn ich den Track verlasse](outing#alert)
-- [Meine Tour aufzeichnen](outing#record)
+- [Einen Track aufzeichnen](outing#record)
 
 ### Nach der Tour
 
-- [Meine Touren wiederfinden und ordnen](library#organize)
+- [Meine Tracks wiederfinden und ordnen](library#organize)
 - [Einen Track teilen, verbinden oder umkehren](editing)
 - [Jemandem einen Track schicken](library#export)
 - [Meine Tracks am Computer wiederfinden](account#sync)
@@ -54,9 +54,9 @@ Suche nach einem Wort oder wähle ein Kapitel oder eine Aufgabe.
 | [Routenberechnung, mit oder ohne Netz](planner) | Schaltfläche auf der Karte | |
 | [Dashboard und Folgen eines Tracks](outing#follow) | Schaltfläche auf der Karte | |
 | [Abweichungsalarm](outing#alert) | Dashboard | |
-| [Aufzeichnung der Tour](outing#record) | Schaltfläche auf der Karte | |
+| [Aufzeichnung eines Tracks](outing#record) | Schaltfläche auf der Karte | |
 | [Suche nach Orten und Adressen](places#search) | Schaltfläche auf der Karte | |
-| [Interessante Orte](places#poi) | Schaltfläche auf der Karte | Premium oder Test |
+| [Nützliche Orte](places#poi) | Schaltfläche auf der Karte | Premium oder Test |
 | [Tracks der Community](account#community) | {{content_desc_basemap_control}} | |
 | [Deine Tracks auf dem Telefon und auf otakam.com](account#sync) | {{settings_tab_profile}} | Premium |
 | [Veröffentlichen eines Tracks](account#publish) | Menü eines Tracks | Premium |

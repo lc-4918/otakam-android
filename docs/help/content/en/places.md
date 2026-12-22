@@ -1,6 +1,6 @@
 # Finding a place
 
-Search for an address, ask about a point on the map and see what is around your route.
+Search for an address, ask about a point on the map and see what is around your track.
 
 ## Searching for a place or an address {#search}
 
@@ -47,7 +47,7 @@ The eye hides the places without losing your choices. The bin clears them all.
 
 ## Only near my tracks {#corridor premium}
 
-When tracks or a route are shown, Otakam only looks for places nearby. The distance is 5 kilometres at first. Change it in {{settings_title}}, {{settings_tab_map}} tab, under {{settings_sw_poi}}. At the far right, there is no limit.
+When tracks or a route are shown, Otakam only looks for places nearby. The distance is 5 kilometers at first. Change it in {{settings_title}}, {{settings_tab_map}} tab, under {{settings_sw_poi}}. At the far right, there is no limit.
 
 ## Photos on the map {#photos premium}
 
