@@ -323,11 +323,11 @@ internal fun googleMapsUrl(poi: Poi): String {
         URLEncoder.encode(recherche, "UTF-8")
 }
 
-/** Le libellé de la catégorie, sur l'aplat de son groupe : la même couleur que le marqueur qu'on vient de
+/** Le libellé de la catégorie, sur l'aplat de sa couleur : la même couleur que le marqueur qu'on vient de
  *  toucher, pour que l'infobulle se rattache d'un coup d'oeil au point qui l'a ouverte. */
 @Composable
 private fun CategoryChip(poi: Poi, fontSp: Int, modifier: Modifier = Modifier) {
-    val teinte = Color(android.graphics.Color.parseColor(poiGroupColor(poi.category.group)))
+    val teinte = Color(android.graphics.Color.parseColor(poiCategoryColor(poi.category)))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier

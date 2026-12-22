@@ -5,17 +5,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.otakam.app.domain.model.PoiFilters
 import com.otakam.app.geocode.NetworkStatus
 import com.otakam.app.poi.Overpass
+import com.otakam.app.poi.Poi
+import com.otakam.app.poi.PoiCell
 import com.otakam.app.poi.PoiLoader
 import com.otakam.app.poi.PoiRepository
 import com.otakam.app.poi.PoiSource
 import com.otakam.app.poi.PoiSources
+import com.otakam.app.poi.SwimmingSpots
 import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.PoiMarker
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +96,16 @@ fun PoiEffects(
     // Ce que le chargeur sait, recopie dans l'etat de l'ecran a chaque arrivee.
     val snapshot by loader.state.collectAsState()
 
+    // Les lieux de baignade embarques, lus au premier allumage de la couche, et les cellules ou les montrer.
+    var swimmingSpots by remember { mutableStateOf<List<Poi>>(emptyList()) }
+    var viewedCells by remember { mutableStateOf<Set<PoiCell>>(emptySet()) }
+    LaunchedEffect(state.visible) {
+        if (!state.visible || swimmingSpots.isNotEmpty()) return@LaunchedEffect
+        swimmingSpots = withContext(Dispatchers.IO) {
+            ctx.assets.open(SwimmingSpots.ASSET).bufferedReader().useLines { SwimmingSpots.parse(it) }
+        }
+    }
+
     LaunchedEffect(state.visible, state.masked, idleTick, filters, osmComplement, positioned,
         corridorTracks, corridorM) {
         if (!state.visible || state.masked || !positioned) return@LaunchedEffect
@@ -112,18 +127,19 @@ fun PoiEffects(
             PoiLoading.plan(vue, groupes, osmComplement, corridorTracks, corridorM)
         }
         state.viewed(capped = plan.capped, away = plan.away)
+        viewedCells = plan.units.mapTo(mutableSetOf()) { it.cell }
         loader.want(plan.units)
     }
 
     // La couche eteinte ne garde rien a l'ecran ; le chargeur, lui, garde ce qu'il a - la rallumer ne
     // coute aucune requete.
-    LaunchedEffect(snapshot, state.visible) {
+    LaunchedEffect(snapshot, state.visible, swimmingSpots, viewedCells) {
         if (!state.visible) return@LaunchedEffect
         // Les deux sources ne servent presque jamais la meme categorie au meme endroit (cf. PoiSources) ;
         // sur une cellule frontaliere, si. Un lieu connu des deux ne se pose qu'une fois.
         val lieux = withContext(Dispatchers.Default) {
             val (osm, dt) = snapshot.pois.partition { PoiSource.ofUuid(it.uuid) == PoiSource.OSM }
-            PoiSources.merge(dt, osm)
+            SwimmingSpots.addTo(PoiSources.merge(dt, osm), swimmingSpots, viewedCells)
         }
         state.show(lieux, snapshot.pending, snapshot.fromCache, snapshot.missing)
     }
@@ -146,7 +162,7 @@ fun PoiEffects(
         }
         controller.setPoiMarkers(
             montres.map {
-                PoiMarker(it.uuid, it.lon, it.lat, poiGroupColor(it.category.group), poiIcon(it.category))
+                PoiMarker(it.uuid, it.lon, it.lat, poiCategoryColor(it.category), poiIcon(it.category))
             },
             markerPx,
             symbol,

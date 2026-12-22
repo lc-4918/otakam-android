@@ -3,6 +3,7 @@ package com.otakam.app.ui.poi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.otakam.app.domain.model.PoiCategory
 import com.otakam.app.domain.model.PoiFilters
 import com.otakam.app.domain.model.PoiGroup
 import com.otakam.app.poi.Poi
@@ -258,4 +259,11 @@ fun poiGroupColor(group: PoiGroup): String = when (group) {
     PoiGroup.FOOD -> "#D2691E"        // orange brûlé : manger
     PoiGroup.LEISURE -> "#2E9B57"     // vert : voir et faire
     PoiGroup.PRACTICAL -> "#1F6FB2"   // bleu : services, la couleur des commandes de l'application
+}
+
+/** Couleur d'une categorie : celle de son groupe, sauf la baignade, bleue comme l'eau. Un bleu plus clair
+ *  que celui du groupe pratique, pour ne pas s'y confondre. */
+fun poiCategoryColor(category: PoiCategory): String = when (category) {
+    PoiCategory.SWIMMING -> "#0288D1"
+    else -> poiGroupColor(category.group)
 }

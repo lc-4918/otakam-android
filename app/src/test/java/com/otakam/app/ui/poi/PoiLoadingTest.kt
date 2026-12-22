@@ -127,6 +127,16 @@ class PoiLoadingTest {
         couleurs.forEach { assertTrue(it, Regex("^#[0-9A-Fa-f]{6}$").matches(it)) }
     }
 
+    /** La baignade est bleue, sans se confondre avec le groupe pratique ; les autres suivent leur groupe. */
+    @Test fun `la baignade a son bleu, les autres categories celui de leur groupe`() {
+        val swimming = poiCategoryColor(PoiCategory.SWIMMING)
+        assertEquals("#0288D1", swimming)
+        assertFalse(swimming in PoiGroup.entries.map { poiGroupColor(it) })
+        (PoiCategory.entries - PoiCategory.SWIMMING).forEach {
+            assertEquals(poiGroupColor(it.group), poiCategoryColor(it))
+        }
+    }
+
     /** Trop dezoome : on ne charge pas, l'ecran le dit, et ce qui etait montre reste. */
     @Test fun `trop dezoome se signale sans vider la carte`() {
         val etat = PoiState().apply { showLayer(true) }

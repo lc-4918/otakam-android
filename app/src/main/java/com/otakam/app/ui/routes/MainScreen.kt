@@ -151,7 +151,7 @@ import com.otakam.app.ui.poi.PhotoEffects
 import com.otakam.app.ui.poi.PoiEffects
 import com.otakam.app.ui.poi.PoiStatusBanner
 import com.otakam.app.ui.poi.PoiSymbol
-import com.otakam.app.ui.poi.poiGroupColor
+import com.otakam.app.ui.poi.poiCategoryColor
 import com.otakam.app.ui.poi.poiIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -1076,7 +1076,7 @@ fun MainScreen(
         }
         if (p != null) {
             controller.setSelectedMarker(
-                p.lon, p.lat, null, poiGroupColor(p.category.group), markerPx, poiIcon(p.category),
+                p.lon, p.lat, null, poiCategoryColor(p.category), markerPx, poiIcon(p.category),
                 PoiSymbol.of(settings.poiSymbol),
             )
             return@LaunchedEffect

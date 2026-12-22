@@ -90,7 +90,7 @@ private val PanelMaxHeight = 260.dp
  * Le bouton de la carte n'allume donc plus rien - il ouvre et ferme cette bulle, et c'est tout.
  *
  * **Chaque ligne porte le marqueur qu'elle commande** : le meme pictogramme et la meme couleur de groupe
- * que l'epingle posee sur la carte (cf. [poiIcon], [poiGroupColor]). C'est ce qui fait le lien entre une
+ * que l'epingle posee sur la carte (cf. [poiIcon], [poiCategoryColor]). C'est ce qui fait le lien entre une
  * ligne cochee ici et un marqueur vu la-bas, sans avoir a l'ouvrir pour comprendre lequel on vient
  * d'allumer.
  *
@@ -294,7 +294,7 @@ private fun LigneGroupe(etat: GroupCheck, teinte: Color, onToggle: () -> Unit) {
  */
 @Composable
 private fun LigneCategorie(cat: PoiCategory, retenue: Boolean, onToggle: () -> Unit) =
-    FilterRow(poiIcon(cat), poiCategoryLabel(cat), Color(poiGroupColor(cat.group).toColorInt()), retenue, onToggle)
+    FilterRow(poiIcon(cat), poiCategoryLabel(cat), Color(poiCategoryColor(cat).toColorInt()), retenue, onToggle)
 
 /** Le dessin commun a une categorie et aux photos (cf. [LigneCategorie]). */
 @Composable
