@@ -21,8 +21,8 @@ class WatchTileServerTest {
 
     @After fun stopServer() = server.close()
 
-    private fun get(path: String): HttpURLConnection =
-        URL("http://127.0.0.1:${server.localPort}$path").openConnection() as HttpURLConnection
+    private fun get(path: String, port: Int = server.localPort): HttpURLConnection =
+        URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
 
     @Test fun `manifest is served as json`() {
         val connection = get("/watch/manifest")
@@ -44,5 +44,32 @@ class WatchTileServerTest {
         repeat(3) { assertEquals(200, get("/watch/manifest").responseCode) }
         assertEquals(404, get("/watch/tile/15/5/5").responseCode)
         assertEquals(200, get("/watch/manifest").responseCode)
+    }
+
+    /**
+     * Le processeur est charge expres : le fil du serveur tarde alors a sortir de accept(), et le port reste un
+     * instant en ecoute apres la fermeture. Sans charge, le defaut ne se voyait qu'une fois sur mille environ.
+     */
+    @Test fun `a closed server never answers even when the processor is busy`() {
+        val keepBusy = java.util.concurrent.atomic.AtomicBoolean(true)
+        val busyThreads = List(Runtime.getRuntime().availableProcessors() * 2) {
+            kotlin.concurrent.thread(isDaemon = true) { while (keepBusy.get()) Unit }
+        }
+        try {
+            var answersAfterClose = 0
+            repeat(40) {
+                val routes = WatchRoutes("Essai", 15.0, listOf(WatchTile(1, 2)), { pixels })
+                val closingServer = WatchTileServer(routes, port = 0)
+                closingServer.start()
+                val port = closingServer.localPort
+                assertEquals(200, get("/watch/manifest", port).responseCode)
+                closingServer.close()
+                if (runCatching { get("/watch/manifest", port).responseCode }.isSuccess) answersAfterClose++
+            }
+            assertEquals(0, answersAfterClose)
+        } finally {
+            keepBusy.set(false)
+            busyThreads.forEach { it.join() }
+        }
     }
 }

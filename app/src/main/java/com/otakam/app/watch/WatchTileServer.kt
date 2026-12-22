@@ -44,7 +44,12 @@ class WatchTileServer(private val routes: WatchRoutes, private val port: Int = D
         thread(name = "watch-tile-server", isDaemon = true) {
             while (!socket.isClosed) {
                 try {
-                    socket.accept().use { handle(it) }
+                    socket.accept().use { connection ->
+                        // close() peut rendre la main avant que ce fil ne sorte de accept() : le noyau garde
+                        // alors le port en ecoute, et une connexion arrivee dans l'intervalle est encore
+                        // acceptee. Elle est refermee sans reponse, le serveur n'existe plus.
+                        if (!socket.isClosed) handle(connection)
+                    }
                 } catch (exception: SocketException) {
                     // Fermeture du serveur : accept() est interrompu, la boucle s'arrete.
                 } catch (exception: Exception) {

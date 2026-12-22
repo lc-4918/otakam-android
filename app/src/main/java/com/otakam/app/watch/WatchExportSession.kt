@@ -61,6 +61,8 @@ class WatchExportSession(
     private var server: WatchTileServer? = null
     private var source: Closeable? = null
     private var idleTimer: Job? = null
+    /** Distingue l'envoi ouvert de ceux deja arretes ; null quand aucun envoi n'est ouvert. */
+    private var currentExportToken: Any? = null
 
     /**
      * Ouvre l'envoi de [tiles], decoupees dans [provider]. [mbtilesFile] est le fichier du fond quand il est
@@ -119,6 +121,7 @@ class WatchExportSession(
                 }
             }
         }
+        val exportToken = Any()
         val routes = WatchRoutes(
             exportName = name,
             tiles = tiles,
@@ -126,10 +129,7 @@ class WatchExportSession(
             turns = WatchTurns.detect(track),
             zoom = detail.zoom,
             pixelsOf = pixelsOf,
-            onTileServed = { servedCount, tileCount ->
-                mutableState.value = State(name, servedCount, tileCount)
-                restartIdleTimer()
-            },
+            onTileServed = { servedCount, tileCount -> onTileServed(exportToken, State(name, servedCount, tileCount)) },
         )
         val tileServer = WatchTileServer(routes, boundPort)
         val opened = runCatching { tileServer.start() }.isSuccess
@@ -140,6 +140,7 @@ class WatchExportSession(
         boundPort = tileServer.localPort
         server = tileServer
         source = tileSource
+        currentExportToken = exportToken
         mutableState.value = State(name, 0, tiles.size)
         restartIdleTimer()
         onStarted()
@@ -154,7 +155,19 @@ class WatchExportSession(
         server = null
         source?.close()
         source = null
+        currentExportToken = null
         mutableState.value = null
+    }
+
+    /**
+     * Une tuile en cours de traitement au moment de l'arret se termine apres lui : sans cette verification, elle
+     * remettrait l'envoi ferme a l'etat "en cours", ou ecraserait l'avancement de l'envoi qui l'a remplace.
+     */
+    @Synchronized
+    private fun onTileServed(exportToken: Any, servedState: State) {
+        if (exportToken !== currentExportToken) return
+        mutableState.value = servedState
+        restartIdleTimer()
     }
 
     @Synchronized

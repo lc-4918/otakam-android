@@ -90,10 +90,9 @@ class WatchExportSessionTest {
     }
 
     /**
-     * Le port est choisi HORS de la plage ephemere (cf. [freePortOutsideEphemeralRange]). Avec un port choisi par
-     * le systeme (port 0), dans les passes completes, un autre processus de test qui ouvre lui aussi un serveur
-     * sur le port 0 pouvait reprendre le port a peine libere : la connexion d'apres l'arret aboutissait, et le
-     * test echouait sans que le serveur de l'envoi soit en cause.
+     * Le port est choisi HORS de la plage ephemere (cf. [freePortOutsideEphemeralRange]), pour qu'un autre
+     * processus de test ne le reprenne pas apres l'arret. L'echec intermittent de ce test avait une autre cause :
+     * le serveur repondait encore a une connexion acceptee juste apres sa fermeture (cf. [WatchTileServer]).
      */
     @Test fun `stopping closes the server`() {
         writeMbtiles()
@@ -108,6 +107,24 @@ class WatchExportSessionTest {
         } finally {
             fixedPortSession.stop()
         }
+    }
+
+    /** L'arret survient pendant que la tuile se prepare : sa fin ne doit pas rouvrir l'envoi a l'ecran. */
+    @Test fun `a tile finished after the stop does not revive the export`() {
+        val realTile = javaClass.getResourceAsStream("/watch/planign/17_66062_47861.pbf")!!.readBytes()
+        var stopCount = 0
+        lateinit var stoppedSession: WatchExportSession
+        stoppedSession = WatchExportSession(scope, onStarted = {}, port = 0, vectorFetch = {
+            stoppedSession.stop()
+            stopCount++
+            realTile
+        })
+        val vectorProvider = com.otakam.app.watch.vector.WatchVectorSource.provider("Plan IGN")
+        val tile = WatchTile(2 * 66062, 2 * 47861 + 1)
+        assertTrue(stoppedSession.start("Ville", listOf(tile), vectorProvider, null, detail = WatchTiles.Detail.ULTRA_FINE))
+        assertEquals(200, get("/watch/tile/17/${tile.x}/${tile.y}", stoppedSession.boundPort).responseCode)
+        assertTrue(stopCount > 0)
+        assertNull(stoppedSession.state.value)
     }
 
     @Test fun `the export closes itself after a long silence from the watch`() {
