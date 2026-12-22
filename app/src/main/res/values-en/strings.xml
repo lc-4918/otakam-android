@@ -1073,4 +1073,26 @@
     <string name="publication_error_name">This name cannot be published.</string>
     <string name="publication_error_description">Description too long: 2,000 characters at most.</string>
     <string name="publication_error_other">Publishing failed (%1$s).</string>
+    <string name="content_desc_community_toggle">Community tracks</string>
+    <string name="community_unavailable">Community tracks are not available offline.</string>
+    <string name="community_attribution">Track published on otakam.com by %1$s, under the CC BY-SA 4.0 licence.</string>
+    <string name="community_by_author">by %1$s</string>
+    <string name="community_license">CC BY-SA 4.0 licence: you may reuse it if you credit its author.</string>
+    <string name="community_open_page">View on otakam.com</string>
+    <string name="community_report">Report</string>
+    <string name="community_add">Add to my library</string>
+    <string name="community_report_sent">Thank you. The report has been sent to the otakam.com team.</string>
+    <string name="community_report_title">Report \"%1$s\"</string>
+    <string name="community_report_comment">Comment (optional)</string>
+    <string name="community_report_send">Send</string>
+    <string name="community_reason_copyright">It infringes a copyright</string>
+    <string name="community_reason_privacy">It reveals a private place</string>
+    <string name="community_reason_wrong">It is wrong or dangerous</string>
+    <string name="community_reason_other">Other reason</string>
+    <string name="community_error_offline">This track\'s details are not available offline.</string>
+    <string name="community_error_gone">This track is no longer published.</string>
+    <string name="community_error_already_reported">You have already reported this track.</string>
+    <string name="community_error_own">This is one of your tracks.</string>
+    <string name="community_error_signed_out">Sign in to your account to report a track.</string>
+    <string name="community_error_other">The request failed (%1$s).</string>
 </resources>

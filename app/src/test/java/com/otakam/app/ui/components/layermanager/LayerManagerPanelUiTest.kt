@@ -18,6 +18,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -109,6 +111,7 @@ class LayerManagerPanelUiTest {
             onSaveComposite = { saved -> composites = composites.map { if (it.id == saved.id) saved else it } },
             onDeleteComposite = { deleted -> composites = composites - deleted },
             onImportMbtiles = { importRequests++ }, onDownloadArea = { downloadRequests++ },
+            onToggleCommunity = { settings = settings.copy(communityOn = !settings.communityOn) },
         )
         compose.setContent {
             MaterialTheme {
@@ -139,6 +142,19 @@ class LayerManagerPanelUiTest {
         listOf(LayerManagerTags.Relief, LayerManagerTags.Add, LayerManagerTags.ViewToggle).forEach { assertTrue(it, exists(it)) }
         compose.onNodeWithContentDescription(string(R.string.action_close)).assertIsDisplayed()
         listOf(LayerManagerTags.Back, LayerManagerTags.TabRow).forEach { assertFalse(it, exists(it)) }
+    }
+
+    /** Le calque Communaute s'allume et s'eteint de l'en-tete de la page principale, sans relief requis. */
+    @Test fun `l interrupteur Communaute allume et eteint le calque`() {
+        providers = listOf(osm)
+        panel()
+        compose.onNodeWithTag(LayerManagerTags.Community).assertIsOff().performClick()
+        compose.waitForIdle()
+        assertTrue(settings.communityOn)
+        compose.onNodeWithTag(LayerManagerTags.Community).assertIsOn().performClick()
+        compose.waitForIdle()
+        assertFalse(settings.communityOn)
+        assertFalse(exists(LayerManagerTags.Relief))
     }
 
     @Test fun `les pages de cartes portent retour et bascule, sans curseurs, et les onglets`() {

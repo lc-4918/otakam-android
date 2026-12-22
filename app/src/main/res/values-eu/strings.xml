@@ -1073,4 +1073,26 @@
     <string name="publication_error_name">Izen hau ezin da argitaratu.</string>
     <string name="publication_error_description">Deskribapen luzeegia: gehienez 2000 karaktere.</string>
     <string name="publication_error_other">Argitaratzeak huts egin du (%1$s).</string>
+    <string name="content_desc_community_toggle">Komunitatearen ibilbideak</string>
+    <string name="community_unavailable">Komunitatearen ibilbideak ez daude erabilgarri sarerik gabe.</string>
+    <string name="community_attribution">%1$s erabiltzaileak otakam.com-en argitaratutako ibilbidea, CC BY-SA 4.0 lizentziarekin.</string>
+    <string name="community_by_author">egilea: %1$s</string>
+    <string name="community_license">CC BY-SA 4.0 lizentzia: berrerabil dezakezu egilea aipatuz.</string>
+    <string name="community_open_page">Ikusi otakam.com-en</string>
+    <string name="community_report">Salatu</string>
+    <string name="community_add">Gehitu nire liburutegira</string>
+    <string name="community_report_sent">Eskerrik asko. Salaketa otakam.com-eko taldeari bidali zaio.</string>
+    <string name="community_report_title">Salatu \"%1$s\"</string>
+    <string name="community_report_comment">Iruzkina (aukerakoa)</string>
+    <string name="community_report_send">Bidali</string>
+    <string name="community_reason_copyright">Egile-eskubide bat urratzen du</string>
+    <string name="community_reason_privacy">Leku pribatu bat erakusten du</string>
+    <string name="community_reason_wrong">Okerra edo arriskutsua da</string>
+    <string name="community_reason_other">Beste arrazoi bat</string>
+    <string name="community_error_offline">Sarerik gabe, ibilbide honen fitxa ez dago erabilgarri.</string>
+    <string name="community_error_gone">Ibilbide hau ez dago jada argitaratuta.</string>
+    <string name="community_error_already_reported">Dagoeneko salatu duzu ibilbide hau.</string>
+    <string name="community_error_own">Zure ibilbideetako bat da.</string>
+    <string name="community_error_signed_out">Hasi saioa zure kontuan ibilbide bat salatzeko.</string>
+    <string name="community_error_other">Eskaerak huts egin du (%1$s).</string>
 </resources>

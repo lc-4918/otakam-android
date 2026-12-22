@@ -114,7 +114,7 @@ et qu'aucune publication ne tourne. A la reussite, les traces integrees quittent
 
 1. Les propositions des sections 3 a 5 (copie figee, limites, rangement par pays du depart) valent tant que
    Luc ne dit pas autre chose.
-2. Afficher les traces de la Communaute dans l'application (consultation, suivi) : plus tard, apres le site.
+2. Afficher les traces de la Communaute dans l'application (consultation, suivi) : fait le 2026-12-22, voir section 11.
 
 ## 8. Serveur realise (session 1, 2026-12-21)
 
@@ -174,3 +174,22 @@ Chaine sur le VPS (otakam-web) : l'API demande la chaine a l'hote (`deploy/publi
 systemd `otakam-publication`), qui la lance dans `/opt/otakam/pipeline/`. Le bouton Publier de
 l'administration marche en production, et l'integration de nuit est allumee. Detail dans
 `deploy/README.md` du site.
+
+## 11. Les traces de la Communaute dans l'application (2026-12-22)
+
+Choix de Luc : un calque sur la carte (pas de liste dans le menu), une copie locale a l'ajout, Signaler dans la
+fiche pour les comptes connectes.
+
+- Serveur : `GET /api/v1/publications/community` (public, cache 5 min) rend toutes les traces `PUBLISHED`,
+  integrees ou non, une ligne allegee chacune (meme forme que `/recent`). La fiche reprend `GET /{id}`, le
+  signalement `POST /{id}/reports`.
+- Application (base 106, `settings.communityTracksShown`, eteint par defaut) : interrupteur Communaute dans
+  l'en-tete du gestionnaire de couches, a cote du relief. Le calque se dessine en trait violet borde de blanc
+  sous les traces de la bibliotheque, l'itineraire, les points d'interet et les photos. La liste est gardee
+  dans `files/community/tracks.geojson` (affichage hors ligne), redemandee au-dela de dix minutes.
+- Un appui sur une trace du calque (hors trace de la bibliotheque) ouvre sa fiche : nom, auteur, discipline,
+  longueur, D+ et D-, description, licence, Voir sur otakam.com, Signaler (compte connecte), Ajouter a ma
+  bibliotheque. L'ajout range une copie figee a la racine (discipline reprise, description de l'auteur suivie
+  de l'attribution CC BY-SA, lien vers la page publique), cadree et ouverte au profil comme un parcours
+  range depuis le planificateur. Elle ne suit plus les mises a jour de l'auteur.
+

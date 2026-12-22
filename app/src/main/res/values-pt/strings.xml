@@ -1073,4 +1073,26 @@
     <string name="publication_error_name">Este nome não pode ser publicado.</string>
     <string name="publication_error_description">Descrição demasiado longa: no máximo 2000 caracteres.</string>
     <string name="publication_error_other">A publicação falhou (%1$s).</string>
+    <string name="content_desc_community_toggle">Trilhos da comunidade</string>
+    <string name="community_unavailable">Os trilhos da comunidade não estão disponíveis sem rede.</string>
+    <string name="community_attribution">Trilho publicado em otakam.com por %1$s, com licença CC BY-SA 4.0.</string>
+    <string name="community_by_author">por %1$s</string>
+    <string name="community_license">Licença CC BY-SA 4.0: pode reutilizá-lo citando o autor.</string>
+    <string name="community_open_page">Ver em otakam.com</string>
+    <string name="community_report">Denunciar</string>
+    <string name="community_add">Adicionar à minha biblioteca</string>
+    <string name="community_report_sent">Obrigado. A denúncia foi enviada à equipa de otakam.com.</string>
+    <string name="community_report_title">Denunciar \"%1$s\"</string>
+    <string name="community_report_comment">Comentário (opcional)</string>
+    <string name="community_report_send">Enviar</string>
+    <string name="community_reason_copyright">Viola um direito de autor</string>
+    <string name="community_reason_privacy">Revela um local privado</string>
+    <string name="community_reason_wrong">Está errado ou é perigoso</string>
+    <string name="community_reason_other">Outro motivo</string>
+    <string name="community_error_offline">Sem rede, a ficha deste trilho não está disponível.</string>
+    <string name="community_error_gone">Este trilho já não está publicado.</string>
+    <string name="community_error_already_reported">Já denunciou este trilho.</string>
+    <string name="community_error_own">É um dos seus trilhos.</string>
+    <string name="community_error_signed_out">Inicie sessão na sua conta para denunciar um trilho.</string>
+    <string name="community_error_other">O pedido falhou (%1$s).</string>
 </resources>

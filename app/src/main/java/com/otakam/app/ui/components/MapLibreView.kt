@@ -191,6 +191,8 @@ class MapController {
     var onPlannerRouteTap: (() -> Boolean)? = null
     /** Tap sur un marqueur de point d'interet : recoit (identifiant, lon, lat). */
     var onPickPoi: ((String, Double, Double) -> Unit)? = null
+    /** Tap sur une trace du calque Communaute, hors de toute trace de la bibliotheque : recoit son identifiant. */
+    var onPickCommunityTrack: ((String) -> Unit)? = null
     /** Appui long sur un endroit quelconque de la carte - hors trace et hors marqueur : reçoit (lon, lat).
      *  Un appui long qui tombe sur une trace ou un marqueur ne l'appelle pas : ceux-là se décrivent déjà
      *  eux-mêmes, par leur profil et leur infobulle. */
@@ -686,6 +688,13 @@ class MapController {
     /** Source et couche des points d'interet (cf. [setPoiMarkers]). */
     private val POI_SRC = "poi-src"
     private val POI_LAYER = "poi-pt"
+    /** Source et calques du calque Communaute (cf. [setCommunityTracks]). */
+    private val COMMUNITY_SRC = "community-src"
+    private val COMMUNITY_CASING = "community-casing"
+    private val COMMUNITY_LINE = "community-ln"
+    private val COMMUNITY_SELECTED = "community-selected"
+    private val COMMUNITY_COLOR = "#7E57C2"
+    private val COMMUNITY_CASING_COLOR = "#FFFFFF"
     /** Source, couche et image des photos (cf. [setPhotoMarkers]). */
     private val PHOTO_SRC = "photo-src"
     private val PHOTO_LAYER = "photo-pt"
@@ -2531,8 +2540,75 @@ class MapController {
         previewPending = false
         touchHandler.removeCallbacks(revertPreviewRunnable)
         (previewedLineKey ?: lineKeyAt(screen))?.let { onPickLine?.invoke(it, latLng.longitude, latLng.latitude); return }
+        // Le calque Communaute en dernier : il est dessine sous tout le reste, et ses traces ne s'ouvrent qu'en
+        // fiche. Pas en retouche ni en saisie (previewLineOnTap faux), ou le tap a un autre sens.
+        if (previewLineOnTap) communityTrackAt(screen)?.let { id ->
+            buzzOnSelection()
+            onPickCommunityTrack?.invoke(id)
+            return
+        }
         onTapEmpty?.invoke()
     }
+
+    /** L'identifiant de la trace du calque Communaute sous [screen], ou null. */
+    private fun communityTrackAt(screen: PointF): String? {
+        val m = map ?: return null
+        if (style?.getLayer(COMMUNITY_LINE) == null) return null
+        val tol = lineTapToleranceDp * density
+        val rect = RectF(screen.x - tol, screen.y - tol, screen.x + tol, screen.y + tol)
+        return m.queryRenderedFeatures(rect, COMMUNITY_LINE).firstOrNull()?.getStringProperty("id")
+    }
+
+    /**
+     * Le calque Communaute : les traces publiees sur otakam.com ([geoJson], la liste du serveur), en trait fin
+     * violet borde de blanc, SOUS les traces de la bibliotheque, l'itineraire, les points d'interet et les
+     * photos. Null : le calque disparait. [selectedId] : la trace dont la fiche est ouverte, elargie.
+     */
+    suspend fun setCommunityTracks(geoJson: String?, selectedId: String?) {
+        val s = style ?: return
+        if (geoJson == null) {
+            listOf(COMMUNITY_SELECTED, COMMUNITY_LINE, COMMUNITY_CASING).forEach { id -> s.getLayer(id)?.let { s.removeLayer(it) } }
+            s.getSource(COMMUNITY_SRC)?.let { s.removeSource(it) }
+            placedCommunityGeoJson = null
+            return
+        }
+        val existing = s.getSourceAs<GeoJsonSource>(COMMUNITY_SRC)
+        if (existing == null) s.addSource(GeoJsonSource(COMMUNITY_SRC, geoJson))
+        else if (placedCommunityGeoJson != geoJson) existing.setGeoJson(geoJson)
+        placedCommunityGeoJson = geoJson
+        if (s.getLayer(COMMUNITY_LINE) == null) {
+            val width = Expression.interpolate(Expression.linear(), Expression.zoom(),
+                Expression.stop(8, 1.2f), Expression.stop(12, 2.2f), Expression.stop(16, 3.4f))
+            val casingWidth = Expression.interpolate(Expression.linear(), Expression.zoom(),
+                Expression.stop(8, 2.4f), Expression.stop(12, 3.8f), Expression.stop(16, 5.4f))
+            val casing = LineLayer(COMMUNITY_CASING, COMMUNITY_SRC).withProperties(
+                PropertyFactory.lineColor(COMMUNITY_CASING_COLOR), PropertyFactory.lineWidth(casingWidth),
+                PropertyFactory.lineOpacity(0.8f), PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"))
+            val line = LineLayer(COMMUNITY_LINE, COMMUNITY_SRC).withProperties(
+                PropertyFactory.lineColor(COMMUNITY_COLOR), PropertyFactory.lineWidth(width),
+                PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"))
+            val selected = LineLayer(COMMUNITY_SELECTED, COMMUNITY_SRC).withProperties(
+                PropertyFactory.lineColor(COMMUNITY_COLOR), PropertyFactory.lineWidth(casingWidth),
+                PropertyFactory.lineCap("round"), PropertyFactory.lineJoin("round"))
+            val anchor = communityAnchor(s)
+            listOf(casing, line, selected).forEach { if (anchor != null) s.addLayerBelow(it, anchor) else s.addLayer(it) }
+        }
+        (s.getLayer(COMMUNITY_SELECTED) as? LineLayer)?.setFilter(
+            Expression.eq(Expression.get("id"), Expression.literal(selectedId ?: "")))
+    }
+
+    /** Le plus bas des calques que le calque Communaute laisse au-dessus de lui. */
+    private fun communityAnchor(s: Style): String? {
+        val above = buildSet {
+            layerKeys.forEach { key -> addAll(traceLayerIds(key)); add(pointLayerId(key)) }
+            EMPHASIS_ROLES.forEach { addAll(emphasisStack(it)) }
+            addAll(listOf(ROUTE_SHADOW, ROUTE_OUTLINE, ROUTE_CASING, ROUTE_LINE, POI_LAYER, PHOTO_LAYER, SEL_TOP))
+        }
+        return s.layers.map { it.id }.firstOrNull { it in above } ?: lowestHeadOverlay(s)
+    }
+
+    /** La liste posee dans la source du calque Communaute : la reposer a l'identique ferait tout relire. */
+    private var placedCommunityGeoJson: String? = null
 
     /**
      * Appui long : designe un endroit de la carte, trace comprise.

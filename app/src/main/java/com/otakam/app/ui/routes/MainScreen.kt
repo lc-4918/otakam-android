@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.otakam.app.R
+import com.otakam.app.data.publication.CommunityTrack
 import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.premium.PremiumOfferHost
 import com.otakam.app.ui.premium.rememberPremiumGate
@@ -266,6 +267,7 @@ fun MainScreen(
             onSelect = { id -> vm.selectBasemap(id); chromeState.basemapControlOpen = false },
             onReorder = { keys -> vm.reorderMainLayers(keys) },
             onToggleRelief = { vm.toggleHillshade() },
+            onToggleCommunity = { vm.toggleCommunityTracks() },
             onClose = { chromeState.basemapControlOpen = false },
             onGridChange = { mainPage, grid -> vm.setLayerManagerGrid(mainPage, grid) },
             onSaveProvider = { mapCatalog.saveProvider(it) },
@@ -947,6 +949,23 @@ fun MainScreen(
         positioned = positioned,
     )
     PhotoEffects(poi, controller, styleTick)
+    // Le calque Communaute (les traces publiees sur otakam.com) et la fiche de celle qu'on a touchee.
+    var communityTrack by remember { mutableStateOf<CommunityTrack?>(null) }
+    CommunityLayerEffect(settings.communityTracksShown, controller, styleTick, communityTrack?.id) { communityTrack = it }
+    communityTrack?.let { track ->
+        CommunityTrackDialog(
+            track = track,
+            imperial = imperialUnits,
+            onDismiss = { communityTrack = null },
+            onAdd = { geoJson, routingProfile ->
+                communityTrack = null
+                vm.savePlannedRoute(geoJson.toByteArray(), "communaute.geojson", null, routingProfile) { layerId, bounds ->
+                    controller.bringLayerToFront("ly$layerId")
+                    savedRouteFrame = SavedRouteFrame(layerId, bounds)
+                }
+            },
+        )
+    }
     /*
      * Un point d'interet CONSULTE alimente l'historique du planificateur (cf. PlannerHistory), sans
      * attendre qu'on en fasse une etape : ouvrir son infobulle, c'est deja s'y interesser, et les trois
@@ -1834,6 +1853,7 @@ fun MainScreen(
                             mainGrid = settings.layerManagerMainGrid,
                             catalogGrid = settings.layerManagerCatalogGrid,
                             reliefOn = settings.hillshadeOn,
+                            communityOn = settings.communityTracksShown,
                             otakamEntitled = otakamEntitled,
                             otakamZones = otakamZones.map { zone ->
                                 OtakamZoneItem(zone.id, zone.name, zone.bytes, vm.isOtakamZoneReadable(zone), zone.validUntilMs)

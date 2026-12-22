@@ -1073,4 +1073,26 @@
     <string name="publication_error_name">Aquest nom no es pot publicar.</string>
     <string name="publication_error_description">Descripció massa llarga: 2000 caràcters com a màxim.</string>
     <string name="publication_error_other">La publicació ha fallat (%1$s).</string>
+    <string name="content_desc_community_toggle">Traces de la comunitat</string>
+    <string name="community_unavailable">Les traces de la comunitat no estan disponibles sense xarxa.</string>
+    <string name="community_attribution">Traça publicada a otakam.com per %1$s, amb llicència CC BY-SA 4.0.</string>
+    <string name="community_by_author">per %1$s</string>
+    <string name="community_license">Llicència CC BY-SA 4.0: la pots reutilitzar citant-ne l\'autor.</string>
+    <string name="community_open_page">Mostra-ho a otakam.com</string>
+    <string name="community_report">Denuncia</string>
+    <string name="community_add">Afegeix a la meva biblioteca</string>
+    <string name="community_report_sent">Gràcies. La denúncia s\'ha enviat a l\'equip d\'otakam.com.</string>
+    <string name="community_report_title">Denuncia \"%1$s\"</string>
+    <string name="community_report_comment">Comentari (opcional)</string>
+    <string name="community_report_send">Envia</string>
+    <string name="community_reason_copyright">Vulnera un dret d\'autor</string>
+    <string name="community_reason_privacy">Revela un lloc privat</string>
+    <string name="community_reason_wrong">És falsa o perillosa</string>
+    <string name="community_reason_other">Un altre motiu</string>
+    <string name="community_error_offline">Sense xarxa, la fitxa d\'aquesta traça no està disponible.</string>
+    <string name="community_error_gone">Aquesta traça ja no està publicada.</string>
+    <string name="community_error_already_reported">Ja has denunciat aquesta traça.</string>
+    <string name="community_error_own">És una de les teves traces.</string>
+    <string name="community_error_signed_out">Inicia la sessió al teu compte per denunciar una traça.</string>
+    <string name="community_error_other">La sol·licitud ha fallat (%1$s).</string>
 </resources>

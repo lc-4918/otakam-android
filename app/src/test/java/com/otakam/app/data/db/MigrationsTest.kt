@@ -1823,4 +1823,15 @@ class MigrationsTest {
         assertEquals("Boucle:-", scalar(db, "SELECT name || ':' || ifnull(publicationId, '-') FROM layers") { it.getString(0) })
         db.close()
     }
+
+    /** Le calque Communaute arrive eteint, comme a l'installation. */
+    @Test fun `105 vers 106 ajoute le calque Communaute, eteint`() {
+        val db = freshDb("m105106")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, markerSize INTEGER NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (1, 42)")
+        db.execSQL(MigrationSql.ADD_COMMUNITY_TRACKS_SHOWN)
+        assertEquals("0:42", scalar(db, "SELECT communityTracksShown || ':' || markerSize FROM settings") { it.getString(0) })
+        assertEquals(false, SettingsEntity().communityTracksShown)
+        db.close()
+    }
 }

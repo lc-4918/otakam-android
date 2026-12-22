@@ -44,10 +44,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -116,6 +118,8 @@ internal class LayerManagerActions(
     val onDownloadArea: () -> Unit,
     /** Efface une zone hors ligne du fond Otakam (TL-16). */
     val onDeleteOtakamZone: (zoneId: String) -> Unit = {},
+    /** Allume ou eteint le calque Communaute (les traces publiees sur otakam.com). */
+    val onToggleCommunity: () -> Unit = {},
 )
 
 /**
@@ -136,12 +140,15 @@ internal data class LayerManagerSettings(
     val otakamEntitled: Boolean = false,
     /** Les zones hors ligne du fond Otakam, en tete des cartes hors ligne. */
     val otakamZones: List<OtakamZoneItem> = emptyList(),
+    /** Le calque Communaute est allume. */
+    val communityOn: Boolean = false,
 )
 
 /** Les etiquettes de test du panneau. */
 internal object LayerManagerTags {
     const val Panel = "layer_manager"
     const val Relief = "layer_header_relief"
+    const val Community = "layer_header_community"
     const val Add = "layer_header_add"
     const val Back = "layer_header_back"
     const val Close = "layer_header_close"
@@ -353,6 +360,7 @@ internal fun LayerManagerPanel(
                     MainHeader(
                         grid = settings.mainGrid, reliefAvailable = reliefAvailable(providers), reliefOn = settings.reliefOn,
                         onToggleRelief = actions.onToggleRelief,
+                        communityOn = settings.communityOn, onToggleCommunity = actions.onToggleCommunity,
                         onOpenCatalog = { catalogOpen = true },
                         onToggleGrid = { actions.onGridChange(true, !settings.mainGrid) },
                         onClose = actions.onClose,
@@ -569,10 +577,12 @@ private fun ViewToggle(grid: Boolean, onToggle: () -> Unit) {
 @Composable
 private fun MainHeader(
     grid: Boolean, reliefAvailable: Boolean, reliefOn: Boolean,
-    onToggleRelief: () -> Unit, onOpenCatalog: () -> Unit, onToggleGrid: () -> Unit, onClose: () -> Unit,
+    onToggleRelief: () -> Unit, communityOn: Boolean, onToggleCommunity: () -> Unit,
+    onOpenCatalog: () -> Unit, onToggleGrid: () -> Unit, onClose: () -> Unit,
 ) {
     HeaderRow {
         if (reliefAvailable) ReliefToggle(reliefOn, onToggleRelief)
+        CommunityToggle(communityOn, onToggleCommunity)
         HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_manager_maps_available), LayerManagerTags.Add, onClick = onOpenCatalog)
         Spacer(Modifier.weight(1f))
         ViewToggle(grid, onToggleGrid)
@@ -639,6 +649,26 @@ private fun ReliefToggle(on: Boolean, onToggle: () -> Unit) {
     ) {
         HaloIcon(rememberVectorPainter(if (on) Icons.Filled.Terrain else Icons.Outlined.Terrain),
             stringResource(R.string.content_desc_relief_toggle), Modifier.size(HeaderIconSize))
+    }
+}
+
+/**
+ * Le calque Communaute, a cote du relief et du meme dessin : allume, les silhouettes prennent la couleur
+ * d'accent sur une pastille teintee ; eteint, elles restent au trait, sans fond.
+ */
+@Composable
+private fun CommunityToggle(on: Boolean, onToggle: () -> Unit) {
+    IconToggleButton(
+        checked = on, onCheckedChange = { onToggle() },
+        modifier = Modifier.size(HeaderButtonSize).testTag(LayerManagerTags.Community),
+        colors = IconButtonDefaults.iconToggleButtonColors(
+            contentColor = LocalContentColor.current,
+            checkedContentColor = MaterialTheme.colorScheme.primary,
+            checkedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+        ),
+    ) {
+        HaloIcon(rememberVectorPainter(if (on) Icons.Filled.Groups else Icons.Outlined.Groups),
+            stringResource(R.string.content_desc_community_toggle), Modifier.size(HeaderIconSize))
     }
 }
 

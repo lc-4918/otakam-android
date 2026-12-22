@@ -512,6 +512,9 @@ data class SettingsEntity(
     val drawerTrackInfos: String = "dist,asc",
     // La largeur des pages de cartes du gestionnaire de couches (cf. basemapControlWidthPct).
     val layerCatalogWidthPct: Int = 74,
+    // Le calque Communaute (les traces publiees sur otakam.com), allume d'un appui dans l'en-tete du
+    // gestionnaire de couches. Eteint par defaut : il demande le reseau.
+    val communityTracksShown: Boolean = false,
 )
 
 /** Les valeurs de [SettingsEntity.basemapControlMode]. */

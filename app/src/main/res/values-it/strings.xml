@@ -1073,4 +1073,26 @@
     <string name="publication_error_name">Questo nome non può essere pubblicato.</string>
     <string name="publication_error_description">Descrizione troppo lunga: al massimo 2000 caratteri.</string>
     <string name="publication_error_other">Pubblicazione non riuscita (%1$s).</string>
+    <string name="content_desc_community_toggle">Tracce della comunità</string>
+    <string name="community_unavailable">Le tracce della comunità non sono disponibili senza rete.</string>
+    <string name="community_attribution">Traccia pubblicata su otakam.com da %1$s, con licenza CC BY-SA 4.0.</string>
+    <string name="community_by_author">di %1$s</string>
+    <string name="community_license">Licenza CC BY-SA 4.0: puoi riutilizzarla citandone l\'autore.</string>
+    <string name="community_open_page">Vedi su otakam.com</string>
+    <string name="community_report">Segnala</string>
+    <string name="community_add">Aggiungi alla mia libreria</string>
+    <string name="community_report_sent">Grazie. La segnalazione è stata inviata al team di otakam.com.</string>
+    <string name="community_report_title">Segnala \"%1$s\"</string>
+    <string name="community_report_comment">Commento (facoltativo)</string>
+    <string name="community_report_send">Invia</string>
+    <string name="community_reason_copyright">Viola un diritto d\'autore</string>
+    <string name="community_reason_privacy">Rivela un luogo privato</string>
+    <string name="community_reason_wrong">È sbagliata o pericolosa</string>
+    <string name="community_reason_other">Altro motivo</string>
+    <string name="community_error_offline">Senza rete, la scheda di questa traccia non è disponibile.</string>
+    <string name="community_error_gone">Questa traccia non è più pubblicata.</string>
+    <string name="community_error_already_reported">Hai già segnalato questa traccia.</string>
+    <string name="community_error_own">È una delle tue tracce.</string>
+    <string name="community_error_signed_out">Accedi al tuo account per segnalare una traccia.</string>
+    <string name="community_error_other">La richiesta non è riuscita (%1$s).</string>
 </resources>

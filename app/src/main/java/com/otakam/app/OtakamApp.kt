@@ -149,6 +149,24 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         )
     }
 
+    private val publicationApi by lazy {
+        com.otakam.app.data.publication.PublicationApi(
+            BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-'))
+    }
+
+    /** Le calque Communaute : la liste des traces publiees, gardee pour s'afficher hors ligne. */
+    val communityTracks: com.otakam.app.data.publication.CommunityTrackStore by lazy {
+        com.otakam.app.data.publication.CommunityTrackStore(
+            fetch = { publicationApi.community() },
+            cacheFile = java.io.File(filesDir, "community/tracks.geojson"),
+        )
+    }
+
+    /** La fiche d'une trace de la Communaute : son trace complet et le signalement. */
+    val communityTrackService: com.otakam.app.data.publication.CommunityTrackService by lazy {
+        com.otakam.app.data.publication.CommunityTrackService(publicationApi) { accountSession.currentSession()?.first }
+    }
+
     /**
      * Le droit au fond Otakam (gratuit pour tous, compte premium reconnu) et le jeton que la carte joint a ses
      * tuiles (cf. basemap/BasemapAccess, TM-22).

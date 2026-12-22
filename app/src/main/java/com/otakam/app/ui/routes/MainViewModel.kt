@@ -1233,6 +1233,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         repo.settings.upsert(s.copy(hillshadeOn = !s.hillshadeOn))
     }
 
+    /** Le calque Communaute, d'un appui dans l'en-tete du gestionnaire de couches. */
+    fun toggleCommunityTracks() = viewModelScope.launch {
+        val s = repo.settings.get() ?: return@launch
+        repo.settings.upsert(s.copy(communityTracksShown = !s.communityTracksShown))
+    }
+
     /**
      * L'ordre des cartes de la page principale du gestionnaire, apres un glisser-deposer : chaque carte prend
      * son rang dans [orderedKeys] (cles de LayerItem, "provider:<id>" ou "composite:<id>"). Les cartes

@@ -1076,4 +1076,26 @@
     <string name="publication_error_name">Ce nom ne peut pas être publié.</string>
     <string name="publication_error_description">Description trop longue : 2 000 caractères au plus.</string>
     <string name="publication_error_other">La publication a échoué (%1$s).</string>
+    <string name="content_desc_community_toggle">Traces de la Communauté</string>
+    <string name="community_unavailable">Les traces de la Communauté ne sont pas disponibles sans réseau.</string>
+    <string name="community_attribution">Trace publiée sur otakam.com par %1$s, sous licence CC BY-SA 4.0.</string>
+    <string name="community_by_author">par %1$s</string>
+    <string name="community_license">Licence CC BY-SA 4.0 : vous pouvez la réutiliser en citant son auteur.</string>
+    <string name="community_open_page">Voir sur otakam.com</string>
+    <string name="community_report">Signaler</string>
+    <string name="community_add">Ajouter à ma bibliothèque</string>
+    <string name="community_report_sent">Merci. Le signalement est transmis à l\'équipe d\'otakam.com.</string>
+    <string name="community_report_title">Signaler \"%1$s\"</string>
+    <string name="community_report_comment">Commentaire (facultatif)</string>
+    <string name="community_report_send">Envoyer</string>
+    <string name="community_reason_copyright">Elle ne respecte pas un droit d\'auteur</string>
+    <string name="community_reason_privacy">Elle révèle un lieu privé</string>
+    <string name="community_reason_wrong">Elle est fausse ou dangereuse</string>
+    <string name="community_reason_other">Autre raison</string>
+    <string name="community_error_offline">Sans réseau, la fiche de cette trace n\'est pas disponible.</string>
+    <string name="community_error_gone">Cette trace n\'est plus publiée.</string>
+    <string name="community_error_already_reported">Vous avez déjà signalé cette trace.</string>
+    <string name="community_error_own">C\'est l\'une de vos traces.</string>
+    <string name="community_error_signed_out">Connectez-vous à votre compte pour signaler une trace.</string>
+    <string name="community_error_other">La demande a échoué (%1$s).</string>
 </resources>

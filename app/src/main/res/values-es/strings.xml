@@ -1073,4 +1073,26 @@
     <string name="publication_error_name">Este nombre no se puede publicar.</string>
     <string name="publication_error_description">Descripción demasiado larga: 2000 caracteres como máximo.</string>
     <string name="publication_error_other">La publicación ha fallado (%1$s).</string>
+    <string name="content_desc_community_toggle">Rutas de la comunidad</string>
+    <string name="community_unavailable">Las rutas de la comunidad no están disponibles sin conexión.</string>
+    <string name="community_attribution">Ruta publicada en otakam.com por %1$s, con licencia CC BY-SA 4.0.</string>
+    <string name="community_by_author">por %1$s</string>
+    <string name="community_license">Licencia CC BY-SA 4.0: puedes reutilizarla citando a su autor.</string>
+    <string name="community_open_page">Ver en otakam.com</string>
+    <string name="community_report">Denunciar</string>
+    <string name="community_add">Añadir a mi biblioteca</string>
+    <string name="community_report_sent">Gracias. La denuncia se ha enviado al equipo de otakam.com.</string>
+    <string name="community_report_title">Denunciar \"%1$s\"</string>
+    <string name="community_report_comment">Comentario (opcional)</string>
+    <string name="community_report_send">Enviar</string>
+    <string name="community_reason_copyright">Vulnera un derecho de autor</string>
+    <string name="community_reason_privacy">Revela un lugar privado</string>
+    <string name="community_reason_wrong">Es falsa o peligrosa</string>
+    <string name="community_reason_other">Otro motivo</string>
+    <string name="community_error_offline">Sin conexión, la ficha de esta ruta no está disponible.</string>
+    <string name="community_error_gone">Esta ruta ya no está publicada.</string>
+    <string name="community_error_already_reported">Ya has denunciado esta ruta.</string>
+    <string name="community_error_own">Es una de tus rutas.</string>
+    <string name="community_error_signed_out">Inicia sesión en tu cuenta para denunciar una ruta.</string>
+    <string name="community_error_other">La solicitud ha fallado (%1$s).</string>
 </resources>

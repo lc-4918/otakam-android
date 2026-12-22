@@ -37,6 +37,28 @@ data class PublicationView(
     val pageUrl: String? = null,
 )
 
+/** Un signalement (cf. ReportRequest cote serveur). */
+@Serializable
+data class ReportRequest(val reason: String, val comment: String)
+
+/** Une publication vue par tous, pour la fiche du calque Communaute. */
+@Serializable
+data class PublicCommunityTrack(
+    val id: String,
+    val name: String = "",
+    val description: String? = null,
+    val discipline: String? = null,
+    val author: String? = null,
+    val lengthMeters: Int = 0,
+    val ascentMeters: Int? = null,
+    val descentMeters: Int? = null,
+    val pageUrl: String? = null,
+)
+
+/** La fiche d'une trace publiee : la publication et son trace complet (FeatureCollection de lignes et de points). */
+@Serializable
+data class CommunityTrackDetail(val publication: PublicCommunityTrack, val geometry: JsonElement)
+
 /** Le serveur a refuse : [status] HTTP et son code stable ("subscription_required", "outside_coverage"...). */
 class PublicationRefusedException(val status: Int, val code: String?) : Exception("HTTP $status ${code.orEmpty()}")
 
@@ -64,16 +86,31 @@ class PublicationApi(
         call("DELETE", "/api/v1/publications/$id", token, null)
     }
 
+    /** Le calque Communaute : toutes les traces publiees, en GeoJSON, une ligne allegee chacune. Sans compte. */
+    fun community(): String =
+        call("GET", "/api/v1/publications/community", null, null).body.toString(Charsets.UTF_8)
+
+    /** La fiche d'une trace publiee : sa description, ses denivelees et son trace complet. Sans compte. */
+    fun detail(id: String): CommunityTrackDetail =
+        json.decodeFromString(CommunityTrackDetail.serializer(),
+            call("GET", "/api/v1/publications/$id", null, null).body.toString(Charsets.UTF_8))
+
+    /** Signaler une trace publiee ([reason] : COPYRIGHT, PRIVACY, WRONG ou OTHER). */
+    fun report(token: String, id: String, reason: String, comment: String) {
+        val body = json.encodeToString(ReportRequest.serializer(), ReportRequest(reason, comment)).toByteArray()
+        call("POST", "/api/v1/publications/$id/reports", token, body)
+    }
+
     private fun body(request: PublishRequest) =
         json.encodeToString(PublishRequest.serializer(), request).toByteArray()
 
     private fun view(response: BinaryResponse): PublicationView =
         json.decodeFromString(PublicationView.serializer(), response.body.toString(Charsets.UTF_8))
 
-    private fun call(method: String, path: String, token: String, body: ByteArray?): BinaryResponse {
+    private fun call(method: String, path: String, token: String?, body: ByteArray?): BinaryResponse {
         val headers = buildMap {
             put(AccountApi.VERSION_HEADER, appVersion)
-            put(AccountApi.SESSION_HEADER, token)
+            if (token != null) put(AccountApi.SESSION_HEADER, token)
             put("Accept", "application/json")
             if (body != null) put("Content-Type", "application/json")
         }
