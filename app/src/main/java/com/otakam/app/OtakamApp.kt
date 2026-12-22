@@ -139,6 +139,12 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         SyncCoordinator(AppDatabase.get(this), engine, store, accountSession, SyncScheduler(this))
     }
 
+    /** Les bugs et suggestions, publies en issues du depot par le serveur. */
+    open val feedbackApi: com.otakam.app.feedback.FeedbackApi by lazy {
+        com.otakam.app.feedback.FeedbackApi(
+            BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-'))
+    }
+
     /** Publier une trace sur otakam.com (premium, sans essai), la mettre a jour, la retirer. */
     val layerPublisher: com.otakam.app.data.publication.LayerPublisher by lazy {
         com.otakam.app.data.publication.LayerPublisher(

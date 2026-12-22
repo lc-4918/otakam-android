@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModelProvider
 import com.otakam.app.OtakamApp
 import com.otakam.app.account.Account
 import com.otakam.app.account.AccountStore
+import com.otakam.app.account.HttpTransport
 import com.otakam.app.data.db.AppDatabase
+import com.otakam.app.feedback.FeedbackApi
 import com.otakam.app.premium.PremiumStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -42,6 +44,14 @@ class TestOtakamApp : OtakamApp() {
     override fun decideOnboarding() { /* les tests partent de la carte ; ceux de l'accueil le demandent */ }
     override fun startBackgroundWork() { /* le test decide quand semer */ }
     override fun checkZoneUpdates() { /* pas de serveur sous test */ }
+
+    /** Ce que le serveur repond a un bug ou une suggestion ; sans reponse posee par le test, pas de reseau. */
+    var feedbackTransport = HttpTransport { _, _, _, _ -> throw java.io.IOException("pas de reseau sous test") }
+    override val feedbackApi by lazy {
+        FeedbackApi("https://otakam.test", "1.0", HttpTransport { method, url, headers, body ->
+            feedbackTransport.send(method, url, headers, body)
+        })
+    }
 
     override fun accountStore() = AccountStore(this, com.otakam.app.account.ReversibleCipher())
 

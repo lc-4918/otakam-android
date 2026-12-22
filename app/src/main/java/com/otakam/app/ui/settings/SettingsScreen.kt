@@ -195,9 +195,10 @@ fun SettingsScreen(
     // elles, presentent l'offre hors premium (cf. PremiumGate).
     val premiumGate = rememberPremiumGate()
     val expert = cur.expertMode
-    // Le menu du logo : "A propos" et "Aide".
+    // Le menu du logo : visites guidees, aide, bug ou suggestion, a propos.
     var logoMenuOpen by remember { mutableStateOf(false) }
     var aboutOuvert by remember { mutableStateOf(false) }
+    var feedbackOpen by rememberSaveable { mutableStateOf(false) }
     val backupOk = stringResource(R.string.backup_written)
     val backupFailed = stringResource(R.string.backup_failed)
     // Le contenu choisi dans la boite « Que voulez-vous inclure ? », le temps que le selecteur revienne.
@@ -351,7 +352,7 @@ fun SettingsScreen(
                     // Une visite montre ce menu : elle l'ouvre, et seule l'entree des visites y repond.
                     val tour = LocalGuidedTour.current?.takeIf { it.running != null }
                     Box {
-                    // Le logo Otakam, nu : ni rond ni fond. Il ouvre "A propos" et "Aide" (l'avatar qu'il
+                    // Le logo Otakam, nu : ni rond ni fond. Il ouvre son menu (l'avatar qu'il
                     // remplace a ete retire de l'application le 2026-11-15).
                     Icon(
                         painterResource(R.drawable.ic_otakam_logo), stringResource(R.string.about_title),
@@ -373,11 +374,6 @@ fun SettingsScreen(
                             dismissOnBackPress = !openedByTour),
                     ) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.about_title)) },
-                            onClick = { if (tour != null) tour.menuEntryTouched(null) else { logoMenuOpen = false; aboutOuvert = true } },
-                            modifier = Modifier.testTag("menu_about"),
-                        )
-                        DropdownMenuItem(
                             text = { Text(stringResource(R.string.tours_title)) },
                             onClick = {
                                 if (tour != null) tour.menuEntryTouched(TourTarget.SETTINGS_LOGO_MENU_TOURS)
@@ -395,6 +391,16 @@ fun SettingsScreen(
                                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, HelpUrl.toUri())) }
                             },
                             modifier = Modifier.testTag("menu_help"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.feedback_title)) },
+                            onClick = { if (tour != null) tour.menuEntryTouched(null) else { logoMenuOpen = false; feedbackOpen = true } },
+                            modifier = Modifier.testTag("menu_feedback"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.about_title)) },
+                            onClick = { if (tour != null) tour.menuEntryTouched(null) else { logoMenuOpen = false; aboutOuvert = true } },
+                            modifier = Modifier.testTag("menu_about"),
                         )
                     }
                     }
@@ -565,6 +571,7 @@ fun SettingsScreen(
         }
     }
     if (aboutOuvert) AboutDialog(onDismiss = { aboutOuvert = false })
+    if (feedbackOpen) FeedbackDialog(onDismiss = { feedbackOpen = false })
     // "Ouvrir mon compte" : l'onglet Profil, ou la connexion si on ne l'est pas.
     PremiumOfferHost(premiumGate, onProfile = { tab = SETTINGS_TAB_PROFILE })
     }

@@ -482,7 +482,7 @@ class ExpertModeUiTest {
         compose.onAllNodesWithTag("settings_group_bar").assertCountEquals(1)
     }
 
-    /** Un tap sur l'avatar ouvre son menu : "A propos" et "Aide". */
+    /** Un tap sur l'avatar ouvre son menu, dans l'ordre voulu par Luc (2026-12-22). */
     @Test fun `l'avatar porte un menu`() {
         runBlocking { app.repository.ensureSeed() }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
@@ -491,8 +491,9 @@ class ExpertModeUiTest {
 
         unAppui()
         compose.waitForIdle()
-        compose.onAllNodesWithTag("menu_about").assertCountEquals(1)
-        compose.onAllNodesWithTag("menu_help").assertCountEquals(1)
+        val tops = listOf("menu_guided_tours", "menu_help", "menu_feedback", "menu_about")
+            .map { compose.onNodeWithTag(it).fetchSemanticsNode().positionInRoot.y }
+        assertEquals(tops.sorted().distinct(), tops)
     }
 
     /** "A propos" dit la version installee et ou signaler un probleme. */
