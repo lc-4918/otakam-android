@@ -51,7 +51,7 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
 - 2026-12-22 : l'entree Aide de l'application ouvre deja otakam.com/help, qui n'existe pas encore. **Ne pas taguer de
   version avant la mise en ligne**, sauf a prevenir Luc.
 - 2026-12-22 : l'aide s'appelle "Aide" partout, du mot de l'entree du menu (`help_title`).
-- 2026-12-22 : dans l'aide, texte en encre neutre, vert pour les liens. Prenom d'exemple : Lucas. Pas de point-virgule,
+- 2026-12-22 : dans l'aide, texte en encre neutre, vert pour les liens. Compte d'exemple : "Utilisateur", traduit. Pas de point-virgule,
   pas de tournures d'IA.
 - 2026-12-22 : la retouche des traces est gratuite, ne pas la remettre en Premium.
 

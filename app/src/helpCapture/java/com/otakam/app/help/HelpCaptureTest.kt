@@ -168,8 +168,18 @@ class HelpCaptureTest {
         val state = app.accountSession.javaClass.getDeclaredField("mutableState").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
         (state.get(app.accountSession) as MutableStateFlow<AccountState>).value =
-            AccountState.SignedIn(Account(id = 1, username = "Lucas", email = "lucas@example.com"))
+            AccountState.SignedIn(Account(id = 1, username = demoUsername(), email = "${demoUsername().lowercase()}@example.com"))
     }
+
+    /** "Utilisateur", dans la langue des captures (cf. tools/help/capture.sh, qui l'ecrit dans ces preferences). */
+    private fun demoUsername(): String =
+        when (app.getSharedPreferences("locale_prefs", 0).getString("language", "fr")) {
+            "en" -> "User"
+            "es" -> "Usuario"
+            "de" -> "Benutzer"
+            "it" -> "Utente"
+            else -> "Utilisateur"
+        }
 
     // ---------- les scenes ----------
 
