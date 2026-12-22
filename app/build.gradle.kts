@@ -112,7 +112,9 @@ android {
             // applicationId distinct du release (signé avec une autre clé, cf. keystore CI) :
             // permet d'installer le build de dev à côté de la version officielle sans que
             // l'un ne bloque l'autre avec un conflit de signature (INSTALL_FAILED_UPDATE_INCOMPATIBLE).
-            applicationIdSuffix = ".debug"
+            // Les captures de l'aide (cf. tools/help) prennent une application a part, sans toucher a la
+            // version de dev et a ses donnees : ./gradlew assembleDebug assembleDebugAndroidTest -PhelpCapture
+            applicationIdSuffix = if (project.hasProperty("helpCapture")) ".help" else ".debug"
             versionNameSuffix = "-debug"
         }
     }
@@ -125,7 +127,14 @@ android {
     buildFeatures { compose = true; buildConfig = true }
 
     defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = if (project.hasProperty("helpCapture")) "com.otakam.app.help.HelpCaptureRunner"
+            else "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Les scenes de captures de l'aide : hors des tests d'appareil ordinaires, ou elles n'ont rien a verifier.
+    if (project.hasProperty("helpCapture")) sourceSets.getByName("androidTest") {
+        java.srcDir("src/helpCapture/java")
+        assets.srcDir("src/helpCapture/assets")
     }
 
     testOptions {

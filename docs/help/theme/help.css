@@ -1,0 +1,197 @@
+/* Le theme de l'application : palette Mousse et police Outfit (docs/guide-de-style.md).
+   Le texte courant est une encre neutre (Luc, 2026-12-22) : le vert est garde aux liens et a l'ouverture de l'accueil. */
+@font-face { font-family: Outfit; font-weight: 400; src: url(Outfit-Regular.ttf); font-display: swap; }
+@font-face { font-family: Outfit; font-weight: 500; src: url(Outfit-Medium.ttf); font-display: swap; }
+@font-face { font-family: Outfit; font-weight: 600; src: url(Outfit-SemiBold.ttf); font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --paper: #fff; --ink: #1b1c15; --muted: #55584a; --link: #46581a; --line: #d9dbcd;
+  --plate: #e6ebd3; --note: #f2f4e8; --field: #536525; --on-field: #fff; --on-field-soft: #e6f3c4; --premium: #7a5a0c; --rule: #b7c48f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12140d; --ink: #e6e6da; --muted: #b5b8a8; --link: #b9cf83; --line: #383a32;
+    --plate: #2c301f; --note: #1f2019; --field: #3c4d0f; --premium: #e0bf68; --rule: #5b6a35;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 6rem; }
+body { margin: 0; overflow-x: clip; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 Outfit, system-ui, sans-serif; overflow-wrap: break-word; }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: .25rem; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+p, ul, ol { margin: 0; }
+strong, .label { font-weight: 600; }
+
+/* La barre */
+.bar, .layout { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
+.top { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; }
+.brand { display: flex; align-items: center; gap: .625rem; margin-right: auto; color: inherit; font-weight: 600; font-size: 1.25rem; text-decoration: none; white-space: nowrap; }
+.search { position: relative; }
+.bar .search { width: 24rem; }
+.search input, .bar select { width: 100%; height: 2.75rem; padding: 0 1rem; font: inherit; color: var(--ink); background: var(--note); border: 1px solid var(--line); border-radius: .75rem; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.bar select { width: auto; padding: 0 .75rem; }
+#results { position: absolute; z-index: 4; top: calc(100% + .5rem); right: 0; width: max(100%, min(32rem, 100vw - 2.5rem)); max-height: min(70vh, 34rem); overflow-y: auto; padding: .5rem; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 1rem 2.5rem rgb(20 24 8 / .22); }
+#results a { display: block; padding: .75rem; border-radius: .625rem; color: var(--ink); font-weight: 600; line-height: 1.35; text-decoration: none; }
+#results a:hover, #results a:focus-visible { background: var(--plate); outline-offset: -3px; }
+#results small { margin-left: .5rem; font-size: .9375rem; font-weight: 400; color: var(--muted); }
+#results span { display: block; margin-top: .125rem; font-size: .9375rem; font-weight: 400; color: var(--muted); }
+#results p { padding: .75rem; }
+
+/* Un chapitre : le sommaire, le texte, et la capture a sa droite */
+.layout { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 4rem; padding: 3rem 0 5rem; }
+.contents { position: sticky; top: 6.5rem; align-self: start; max-height: calc(100vh - 8rem); overflow-y: auto; font-size: 1rem; line-height: 1.35; }
+.contents summary { display: none; font-weight: 600; cursor: pointer; }
+.contents ul { list-style: none; padding: 0; }
+.contents a { display: block; padding: .375rem 0; color: var(--muted); text-decoration: none; }
+.contents a:hover { color: var(--ink); text-decoration: underline; }
+.contents a[aria-current] { color: var(--ink); font-weight: 600; }
+.contents ul ul { padding: 0 0 .625rem 1rem; font-size: .9375rem; }
+.contents ul ul a { padding: .25rem 0; }
+.contents a[data-reading] { color: var(--link); font-weight: 600; }
+main > header h1 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem); letter-spacing: -.012em; }
+main > header p { max-width: 38rem; margin-top: 1rem; font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
+main > section { margin-top: 4.5rem; }
+main > header + section { margin-top: 3.5rem; }
+h2 { font-size: 1.75rem; }
+h2 a { color: inherit; text-decoration: none; }
+h2 a:hover { text-decoration: underline; }
+h3 { margin-top: 1.75rem; font-size: 1.1875rem; }
+.badge { margin-left: .625rem; font-size: 1rem; font-weight: 500; white-space: nowrap; color: var(--muted); }
+.badge.premium { color: var(--premium); }
+section.beside { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 3.5rem; align-items: start; }
+.text { max-width: 38rem; }
+.text > * + * { margin-top: 1rem; }
+main ol, .text ul { padding-left: 1.5rem; }
+li + li { margin-top: .5rem; }
+li::marker { font-weight: 600; font-variant-numeric: tabular-nums; }
+aside { padding: 1rem 1.25rem; border-radius: .875rem; background: var(--note); }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; line-height: 1.4; }
+th, td { padding: .75rem 1.25rem .75rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; }
+
+/* Une capture : la partie dont parle le texte, posee sur un aplat. Un appui montre l'ecran entier. */
+figure { margin: 0; }
+.plate { display: block; overflow: hidden; padding: 0 1.25rem; border-radius: 1.25rem; background: var(--plate); cursor: zoom-in; }
+.plate.from-top { padding-top: 1.25rem; }
+.plate.to-bottom { padding-bottom: 1.25rem; }
+/* Les pourcentages d'une marge se comptent sur la largeur : 1082 / 540 = 200,37 %. */
+.screen { position: relative; display: block; margin-top: calc(var(--from) * -200.37%); margin-bottom: calc((1 - var(--to)) * -200.37%); }
+.screen img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+.screen b { position: absolute; transform: translate(-60%, -70%); min-width: 1.625rem; height: 1.625rem; padding: 0 .25rem; border-radius: 1rem; background: #ba1a1a; color: #fff; border: 2px solid #fff; font-size: .875rem; line-height: 1.375rem; text-align: center; font-weight: 600; }
+figcaption { margin-top: .625rem; font-size: .9375rem; line-height: 1.4; color: var(--muted); }
+section.below .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 20rem)); gap: 1.5rem; align-items: start; margin-top: 1.75rem; }
+section.below .figures:has(figure:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.around { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 5rem; }
+.around a { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+.around a { text-decoration: none; }
+.around a:hover { text-decoration: underline; }
+.around small { display: block; margin-bottom: .25rem; font-size: .9375rem; font-weight: 400; color: var(--muted); }
+.around .next { margin-left: auto; text-align: right; }
+
+/* L'accueil : partout des liens, donc en encre et a peine soulignes, le vert venant au survol. */
+:is(.moment, .chapters, #features) a:not(.plate) { color: var(--ink); text-decoration-color: var(--rule); }
+:is(.moment, .chapters, #features) a:not(.plate):hover { color: var(--link); text-decoration-color: currentColor; }
+[data-page="index"] .contents { display: none; }
+[data-page="index"] .layout { display: block; padding-top: 0; }
+[data-page="index"] .top { position: static; background: var(--field); color: var(--on-field); border: 0; }
+/* Le logo seul : le grand titre dit deja le nom. Celui-ci reste lu par les lecteurs d'ecran. */
+[data-page="index"] .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-page="index"] .brand img { width: 2.5rem; height: 2.5rem; filter: brightness(0) invert(1); }
+[data-page="index"] .bar select { color: var(--on-field); background: none; border-color: rgb(255 255 255 / .45); }
+[data-page="index"] .bar select option { color: var(--ink); background: var(--paper); }
+[data-page="index"] :is(.top, .opening) :focus-visible { outline-color: var(--on-field); }
+main > header.opening { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 4rem; align-items: center; padding: 2rem 5rem 4rem 0; color: var(--on-field); }
+main > header.opening h1 { max-width: 11em; font-size: clamp(2.625rem, 1.4rem + 5vw, 5.25rem); line-height: 1.02; letter-spacing: -.02em; }
+main > header.opening p { margin-top: 1.5rem; color: var(--on-field-soft); }
+.opening .word { white-space: nowrap; }
+.opening .search { max-width: 34rem; margin-top: 2rem; }
+.opening .search input { height: 3.75rem; padding: 0 1.25rem; font-size: 1.1875rem; background: var(--paper); border: 0; border-radius: 1rem; }
+.opening #results { right: auto; left: 0; width: 100%; }
+.opening .plate, .opening .plate:is(.from-top, .to-bottom) { padding: 0; background: none; overflow: visible; }
+.opening .screen { margin: 0; }
+.opening .screen img { border-radius: 1.5rem; box-shadow: 0 1.5rem 3rem rgb(20 28 0 / .4); }
+.opening figcaption { display: none; }
+main > .moment { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 1.5rem 4rem; margin-top: 6rem; }
+.moment h2, #features h2 { font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem); letter-spacing: -.01em; }
+.moment ul { list-style: none; padding: 0; columns: 2; column-gap: 3rem; font-size: 1.125rem; line-height: 1.4; }
+.moment li, .moment li + li { margin: 0; padding: .5rem 0; break-inside: avoid; }
+.moment a:not(.plate) { font-weight: 500; }
+main > .moment.during { grid-template-columns: 20rem minmax(0, 1fr); align-items: center; gap: 5rem; padding: 4rem 0; }
+/* Un aplat d'un bord a l'autre de la fenetre. */
+.opening, .during { position: relative; z-index: 0; --ground: var(--field); background: var(--ground); }
+.opening { z-index: 1; }
+.during { --ground: var(--plate); }
+:is(.opening, .during)::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--ground); }
+.during .plate, .during .plate.to-bottom { padding: 0; border-radius: 1.25rem; }
+.during figcaption { display: none; }
+.during ul { columns: 1; margin-top: 1.5rem; font-size: clamp(1.25rem, 1rem + .9vw, 1.625rem); }
+/* Les chapitres, en bref : des titres seuls, pour y aller droit. */
+main > .chapters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4.6fr); gap: 1.25rem 2.5rem; margin-top: 3rem; }
+.chapters h2 { font-size: 1.25rem; line-height: 1.7; }
+.chapters ul { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .25rem 2rem; padding: 0; list-style: none; }
+.chapters li { margin: 0; }
+.chapters a { display: block; padding: .25rem 0; font-size: 1.125rem; font-weight: 500; line-height: 1.4; }
+[data-page="index"] #features { margin-top: 6rem; }
+[data-page="index"] #features .text { max-width: none; }
+
+#viewer { padding: 0; border: 0; background: none; max-width: 100vw; max-height: 100dvh; overflow: visible; }
+#viewer img { display: block; max-width: 94vw; max-height: 94dvh; width: auto; height: auto; border-radius: 1.25rem; }
+#viewer button { position: fixed; top: 1rem; right: 1rem; min-height: 2.75rem; padding: 0 1.25rem; font: inherit; font-weight: 600; color: #1b1c15; background: #fff; border: 0; border-radius: .75rem; cursor: pointer; }
+#viewer::backdrop { background: rgb(15 17 8 / .82); }
+
+@media (max-width: 75rem) {
+  .layout { gap: 2.5rem; }
+  section.beside { grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; }
+  main > header.opening { padding-right: 0; }
+  main > header.opening h1 { font-size: clamp(2.625rem, 6.2vw, 5rem); }
+}
+@media (max-width: 60rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 1.25rem; }
+  .contents { position: static; max-height: none; padding: 0 1.125rem; border-radius: .875rem; background: var(--note); }
+  .contents summary { display: list-item; padding: .875rem 0; }
+  .contents details[open] { padding-bottom: .75rem; }
+  .contents a { padding: .5625rem 0; }
+  main > .moment { grid-template-columns: minmax(0, 1fr); }
+  main > .chapters { grid-template-columns: minmax(0, 1fr); }
+  .chapters ul { grid-template-columns: repeat(3, auto); }
+}
+@media (max-width: 45rem) {
+  html { scroll-padding-top: 9rem; }
+  .bar { flex-wrap: wrap; gap: .625rem; padding: .625rem 0; }
+  .bar select { max-width: 100%; }
+  .bar .search { order: 2; width: 100%; }
+  #results { width: 100%; }
+  h2 { font-size: 1.5rem; }
+  main > section { margin-top: 3.5rem; }
+  section.beside { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  section.beside figure { max-width: 22rem; }
+  section.below .figures, section.below .figures:has(figure:nth-child(3)) { display: flex; gap: 1rem; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; }
+  section.below figure { flex: 0 0 min(18rem, 78vw); scroll-snap-align: start; }
+  main > header.opening { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 1.5rem 0 3rem; }
+  /* La capture d'ouverture repousserait les chapitres et les taches d'un ecran entier. */
+  .opening figure { display: none; }
+  main > .chapters { margin-top: 2rem; }
+  main > .moment, [data-page="index"] #features { margin-top: 4rem; }
+  .moment ul { columns: 1; }
+  main > .moment.during { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 3rem 0; }
+  .during figure { max-width: 20rem; }
+  .chapters ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+  .chapters a { padding: .625rem 0; font-size: 1.0625rem; line-height: 1.3; }
+  /* Un tableau large se lit mieux en fiches que derriere une barre de defilement. */
+  #features tr { display: block; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  #features thead { display: none; }
+  #features td { display: block; padding: 0; border: 0; color: var(--muted); }
+  #features td:first-child { font-weight: 600; }
+  #features td:last-child:not(:empty) { color: var(--premium); }
+}
+@media (max-width: 24rem) {
+  .brand { font-size: 1.0625rem; gap: .5rem; }
+  main > header.opening h1 { font-size: 2.0625rem; }
+  .brand { white-space: normal; }
+  .bar select { padding: 0 .25rem; }
+}

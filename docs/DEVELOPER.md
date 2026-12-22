@@ -143,6 +143,7 @@ Les tests unitaires vivent dans `app/src/test/java/com/otakam/app/` :
 | `routing/PolylineTest` | décodage des polylignes, dont la précision propre à Valhalla |
 | `poi/OverpassTest` | requête et lecture de la réponse d'OpenStreetMap, la seconde source de points d'intérêt |
 | `location/TrackWatchTest` | alerte d'éloignement : déclenchement, zone morte, réarmement |
+| `location/TrackWatchRequestTest` | le bouton Suivre : distance à rejoindre, accroche immédiate, alerte armée, abandon |
 | `poi/PoiStreamTest` | ordre d'affichage des deux sources, et report d'un chargement sur le suivant |
 | `poi/PoiSourcesTest` | qui répond pour quelles catégories : le partage entre DATAtourisme et OSM |
 | `ui/poi/PoiCorridorTest` | couloir autour des traces : ce qu'on affiche, et ce qu'on demande |
@@ -257,6 +258,28 @@ Deux points à connaître avant de toucher au versionnement ou aux mises à jour
   (`0.2.0-23-gabc1234`), d'où la comparaison sur `versionCode` et non sur `versionName`.
 - Le même calcul de `versionCode` est refait par la CI pour écrire le manifeste. Les deux
   doivent rester d'accord, cf. [`WORKFLOW.md` section 6](WORKFLOW.md#6-mises-à-jour-automatiques).
+
+### L'aide en ligne
+
+Le menu du logo, dans les paramètres, ouvre `https://otakam.com/help/<langue>/` (cf. `HelpLink.kt`). L'aide existe en
+français, anglais, espagnol, allemand et italien.
+
+- **Textes** : `docs/help/content/<langue>/<chapitre>.md`. Un nom de bouton s'écrit `{{identifiant}}` et vient des
+  traductions de l'application. Les cinq langues ont la même structure, la fabrication le vérifie, ainsi que les liens,
+  les images et les caractères interdits.
+- **Fabrication** : `tools/help/build.py` écrit `build/help`. Tests : `python3 -m unittest tools/help/test_build.py`.
+- **Captures** : prises sur un téléphone, par une application à part (`com.otakam.app.help`, option Gradle
+  `-PhelpCapture`) qui ne touche pas aux données des autres. Position simulée et traces d'exemple, jamais de données
+  personnelles.
+
+```bash
+tools/help/phone.sh prepare            # note les réglages du téléphone, puis les change
+tools/help/install.sh
+tools/help/capture.sh fr               # toutes les scènes, ou : capture.sh fr planner gps
+tools/help/images.py fr
+tools/help/phone.sh restore            # remet les réglages et retire l'application des captures
+tools/help/publish.sh                  # fabrique et met en ligne
+```
 
 ## 10. Issues et Discussions
 

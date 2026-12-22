@@ -46,6 +46,9 @@ bibliothèques natives ne se chargeant pas sur la JVM (cf. les pièges plus bas)
 se compose entier : sa surface de carte est passée en paramètre, et c'est la seule chose qu'un test
 remplace (cf. plus bas).
 
+L'aide en ligne a ses propres tests, en Python : `python3 -m unittest tools/help/test_build.py`. Les scènes de captures
+(`app/src/helpCapture`) n'en sont pas : elles ne se compilent qu'avec `-PhelpCapture` et ne vérifient rien.
+
 ## Couverture mesurée
 
 Chiffres réels, produits par Jacoco, non estimés.

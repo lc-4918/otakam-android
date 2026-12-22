@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="${language}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12140D" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../theme/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../theme/help.css">
+${alternates}
+</head>
+<body data-page="${page}">
+<div class="top"><div class="bar">
+<a class="brand" href="./"><img src="../theme/logo.svg" alt="" width="32" height="32"><span>${helpTitle}</span></a>
+${search}
+<select id="language" aria-label="${languageLabel}">${languages}</select>
+</div></div>
+<div class="layout">
+<nav class="contents"><details open><summary>${contents}</summary><ul>${navigation}</ul></details></nav>
+<main>${content}</main>
+</div>
+<dialog id="viewer"><button type="button">${close}</button><img alt=""></dialog>
+<script src="search-data.js" defer></script>
+<script src="../theme/search.js" defer></script>
+<script src="../theme/help.js" defer></script>
+</body>
+</html>

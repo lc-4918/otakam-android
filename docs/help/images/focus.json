@@ -1,0 +1,17 @@
+{
+ "onboarding-account": [0.16, 1], "onboarding-tours": [0, 0.7], "help-menu": [0, 0.42], "tours-list": [0, 0.72], "tours-step": [0.58, 1],
+ "track-slope": [0, 0.65], "library-import": [0.2, 0.8], "library-track-menu": [0, 0.82], "library-move": [0.24, 0.74],
+ "library-folder-menu": [0, 0.88], "library-folder-stats": [0.13, 0.87], "library-search": [0, 0.5], "library-color": [0.22, 0.78],
+ "library-export": [0.14, 0.86], "track-profile": [0.35, 1], "track-cursor": [0.35, 1], "track-zoom": [0.4, 1], "track-details": [0.45, 1],
+ "library-track-stats": [0, 0.72], "waypoint-bubble": [0.36, 0.76], "waypoint-editor": [0.07, 0.93], "measure-start": [0.28, 1],
+ "measure-result": [0.35, 1], "edit-tools": [0.4, 1], "edit-cut": [0.44, 1], "edit-join": [0.38, 1], "planner-suggestions": [0.52, 1],
+ "planner-route": [0.475, 1], "planner-follow": [0.25, 1], "planner-join": [0.3, 1], "planner-discipline": [0.455, 1],
+ "planner-details": [0.455, 1], "planner-menu": [0.455, 1], "planner-offline": [0, 0.6], "outing-position": [0.35, 1],
+ "outing-dashboard": [0.33, 1], "outing-follow": [0.3, 1], "outing-alert": [0.33, 1], "recording-bubble": [0.35, 1],
+ "recording-finish": [0.26, 0.74], "layers": [0, 0.7], "layers-online": [0, 0.65], "layers-country": [0, 0.65], "layers-details": [0.26, 0.74],
+ "layers-new-online": [0.08, 0.92], "layers-hybrid": [0, 0.42], "layers-new-hybrid": [0.14, 0.86], "map-relief": [0.15, 0.8],
+ "offline-area": [0.48, 1], "layers-offline": [0, 0.46], "places-search": [0, 0.5], "places-result": [0.38, 0.84],
+ "places-longpress": [0.42, 1], "poi-filter": [0.16, 0.84], "poi-map": [0, 0.65], "poi-bubble": [0.46, 1], "account-sign-in": [0.12, 0.88],
+ "account-profile-free": [0.18, 1], "account-profile": [0.18, 1], "settings-map": [0, 0.6], "settings-system": [0, 0.6],
+ "settings-expert-map": [0, 0.6], "settings-expert-system": [0, 0.6], "backup-content": [0.5, 1]
+}

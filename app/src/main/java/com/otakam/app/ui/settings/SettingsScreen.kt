@@ -396,7 +396,8 @@ fun SettingsScreen(
                             onClick = {
                                 if (tour != null) return@DropdownMenuItem tour.menuEntryTouched(null)
                                 logoMenuOpen = false
-                                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, HelpUrl.toUri())) }
+                                val language = ctx.resources.configuration.locales[0].language
+                                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, helpUrl(language).toUri())) }
                             },
                             modifier = Modifier.testTag("menu_help"),
                         )

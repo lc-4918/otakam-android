@@ -24,14 +24,6 @@ import com.otakam.app.R
 const val IssuesUrl = "https://github.com/lc-4918/otakam-android/issues"
 
 /**
- * La documentation, qui detaille les fonctions une a une.
- *
- * Elle n'est pas encore ecrite : le lien pointe pour l'instant sur le depot, qui porte le peu qu'il y a.
- * Une seule constante a changer le jour ou elle existe.
- */
-const val HelpUrl = "https://github.com/lc-4918/otakam-android"
-
-/**
  * "A propos" : le nom, la version installee, et ou signaler un probleme.
  *
  * La VERSION est ce qu'on vient chercher ici : sans elle, un rapport de bug ne dit pas sur quoi il porte,
