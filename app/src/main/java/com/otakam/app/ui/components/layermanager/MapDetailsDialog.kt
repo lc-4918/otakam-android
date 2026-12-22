@@ -168,8 +168,10 @@ internal fun ProviderEditorDialog(
 internal fun CompositeEditor(
     existing: CompositeEntity?, providers: List<ProviderEntity>,
     onSave: (CompositeEntity) -> Unit, onDismiss: () -> Unit,
+    /** Une creation deja remplie, pour les visites guidees. */
+    initial: CompositeEntity? = existing,
 ) {
-    WithSettingsPalette { CompositeEditorDialog(existing, providers, onSave = onSave, onDismiss = onDismiss) }
+    WithSettingsPalette { CompositeEditorDialog(existing, providers, onSave = onSave, onDismiss = onDismiss, initial = initial) }
 }
 
 /** Les editeurs viennent des reglages et prennent leur palette, tiree du theme en cours. */

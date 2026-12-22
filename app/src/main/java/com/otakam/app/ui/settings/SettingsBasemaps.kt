@@ -1,5 +1,7 @@
 package com.otakam.app.ui.settings
 
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.components.DeleteIconButton
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -99,14 +101,15 @@ internal fun ProvidersImportDialog(vm: SettingsViewModel) {
 @Composable internal fun CompositeEditorDialog(
     existing: CompositeEntity?, providers: List<ProviderEntity>,
     onSave: (CompositeEntity) -> Unit, onDismiss: () -> Unit,
+    initial: CompositeEntity? = existing,
 ) {
     // Le relief peut être utilisé en overlay (premier plan, ex. superposé à une carte pays) mais jamais
     // comme arrière-plan (tuiles DEM brutes illisibles seules, cf. StyleBuilder).
     val bgSelectable = providers.filter { it.type != "DEM" }
-    var name by remember { mutableStateOf(existing?.name ?: "") }
-    var opacityPct by remember { mutableIntStateOf(((existing?.foregroundOpacity ?: 0.5f) * 100).toInt()) }
-    var fgId by remember { mutableStateOf(existing?.foregroundProviderId ?: providers.firstOrNull()?.id ?: "") }
-    var bgId by remember { mutableStateOf(existing?.backgroundProviderId ?: bgSelectable.firstOrNull()?.id ?: "") }
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var opacityPct by remember { mutableIntStateOf(((initial?.foregroundOpacity ?: 0.5f) * 100).toInt()) }
+    var fgId by remember { mutableStateOf(initial?.foregroundProviderId ?: providers.firstOrNull()?.id ?: "") }
+    var bgId by remember { mutableStateOf(initial?.backgroundProviderId ?: bgSelectable.firstOrNull()?.id ?: "") }
 
     val canSave = name.isNotBlank() && fgId.isNotBlank() && bgId.isNotBlank()
     // La fenetre commune des creations de carte (cf. SettingsPopup) : titre, croix, cartes de champs, et
@@ -138,21 +141,27 @@ internal fun ProvidersImportDialog(vm: SettingsViewModel) {
             RowDivider()
             // Reglee une fois : la valeur au bout de la ligne, et le curseur dans une bulle d'un appui sur
             // elle, comme les curseurs des reglages.
-            BubbleValueRow(
-                stringResource(R.string.settings_label_opacity), "$opacityPct %",
-                fractionOf(opacityPct, 0, 100),
-                { opacityPct = valueOf(it, 0, 100) },
-                tag = CompositeEditorTags.Opacity,
-            )
+            Box(Modifier.tourTarget(TourTarget.HYBRID_FOREGROUND, "opacity")) {
+                BubbleValueRow(
+                    stringResource(R.string.settings_label_opacity), "$opacityPct %",
+                    fractionOf(opacityPct, 0, 100),
+                    { opacityPct = valueOf(it, 0, 100) },
+                    tag = CompositeEditorTags.Opacity,
+                )
+            }
             RowDivider()
             // Les deux couches suivent les deux premiers reglages, dans la meme carte et sous la
             // meme legende : ce sont quatre champs d'un meme objet, non deux paires a rapprocher.
-            FieldRow(stringResource(R.string.label_foreground_layer), Icons.Filled.FlipToFront) {
-                LayerSelect(providers, fgId) { fgId = it }
+            Box(Modifier.tourTarget(TourTarget.HYBRID_FOREGROUND)) {
+                FieldRow(stringResource(R.string.label_foreground_layer), Icons.Filled.FlipToFront) {
+                    LayerSelect(providers, fgId) { fgId = it }
+                }
             }
             RowDivider()
-            FieldRow(stringResource(R.string.label_background_layer), Icons.Filled.FlipToBack) {
-                LayerSelect(bgSelectable, bgId) { bgId = it }
+            Box(Modifier.tourTarget(TourTarget.HYBRID_BACKGROUND)) {
+                FieldRow(stringResource(R.string.label_background_layer), Icons.Filled.FlipToBack) {
+                    LayerSelect(bgSelectable, bgId) { bgId = it }
+                }
             }
         }
     }

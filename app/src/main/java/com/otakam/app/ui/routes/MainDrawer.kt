@@ -1,5 +1,12 @@
 package com.otakam.app.ui.routes
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.window.PopupProperties
+import com.otakam.app.ui.tour.DemoTrackGpx
+import com.otakam.app.ui.tour.TourScene
+import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import com.otakam.app.data.FolderExpansionPrefs
@@ -431,6 +438,9 @@ private fun LayerWaysSection(
     }
 }
 
+/** Hauteur du menu ouvert par une visite : il defile, et la bulle garde sa place dessous. */
+private val TourMenuMaxHeight = 300.dp
+
 /** 3 points : menu contextuel (appui simple). */
 @Composable
 internal fun RowMenu(
@@ -451,13 +461,21 @@ internal fun RowMenu(
     buttonTestTag: String? = null,
 ) {
     var open by remember { mutableStateOf(false) }
-    Box {
+    // Une visite guidee ouvre le menu de la trace d'exemple. Il ne prend alors ni le focus ni les touchers du
+    // dehors : la bulle de la visite est dans la fenetre d'en dessous, et doit rester touchable.
+    val tour = LocalGuidedTour.current
+    val shownByTour = tour != null && layer != null && tour.demoTrack?.layer?.id == layer.id
+    val openedByTour = shownByTour && tour?.scene == TourScene.LIBRARY_MENU
+    Box(if (shownByTour) Modifier.tourTarget(TourTarget.LIBRARY_TRACK_MENU) else Modifier) {
         RowMenuButton(onClick = { open = true }, testTag = buttonTestTag)
         // Ancre au bouton, en pop-up, et pas plus etroit que 200 dp : les libelles ne se coupent pas.
         DropdownMenu(
-            expanded = open, onDismissRequest = { open = false },
-            modifier = Modifier.widthIn(min = 200.dp),
+            expanded = open || openedByTour, onDismissRequest = { open = false },
+            modifier = Modifier.widthIn(min = 200.dp).then(
+                if (openedByTour) Modifier.heightIn(max = TourMenuMaxHeight).tourTarget(TourTarget.TRACK_MENU) else Modifier),
             shape = MaterialTheme.shapes.medium, containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            properties = PopupProperties(focusable = !openedByTour, dismissOnClickOutside = !openedByTour,
+                dismissOnBackPress = !openedByTour),
         ) {
             // Un dossier cadre TOUTES ses couches, pas une : le libelle le dit au pluriel.
             MenuEntry(Icons.Outlined.CenterFocusWeak,
@@ -486,7 +504,8 @@ internal fun RowMenu(
                 // La carte le long de la trace, pour le hors-ligne : ici, sur la trace elle-meme, plutot que
                 // dans un parcours qui demandait d'abord ce qu'on telecharge, puis quelle trace.
                 layerActions.onDownloadMap?.let { telecharger ->
-                    MenuEntry(Icons.Outlined.CloudDownload, stringResource(R.string.action_download_map)) {
+                    MenuEntry(Icons.Outlined.CloudDownload, stringResource(R.string.action_download_map),
+                        tourEntry = TourTarget.TRACK_MENU_DOWNLOAD) {
                         open = false; telecharger(layer)
                     }
                 }
@@ -559,15 +578,21 @@ internal fun RowMenu(
 @Composable
 internal fun MenuEntry(
     icon: ImageVector, text: String, modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface, onClick: () -> Unit,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    /** Ce que cette entree est pour les visites guidees : l'une d'elles peut la montrer (cf. TourStep.menuEntry). */
+    tourEntry: TourTarget? = null,
+    onClick: () -> Unit,
 ) {
+    // Pendant une visite, le menu se lit : l'entree montree la fait avancer, les autres ne font rien.
+    val tour = LocalGuidedTour.current?.takeIf { it.running != null }
+    val pointedOut = tourEntry != null && tour?.step?.menuEntry == tourEntry
     val iconColor = if (color == MaterialTheme.colorScheme.onSurface) MaterialTheme.colorScheme.onSurfaceVariant else color
     DropdownMenuItem(
         text = { Text(text, style = MaterialTheme.typography.bodyMedium) },
         leadingIcon = { Icon(icon, null, Modifier.size(20.dp)) },
-        onClick = onClick,
+        onClick = { if (tour != null) tour.menuEntryTouched(tourEntry) else onClick() },
         colors = MenuDefaults.itemColors(textColor = color, leadingIconColor = iconColor),
-        modifier = modifier,
+        modifier = if (pointedOut) modifier.background(MaterialTheme.colorScheme.primaryContainer) else modifier,
     )
 }
 
@@ -750,6 +775,8 @@ internal fun DrawerContent(
     // Tiroir referme : la recherche se referme avec lui. On rouvre le menu pour consulter l'arborescence,
     // pas pour retrouver un filtre pose la fois d'avant.
     LaunchedEffect(open) { if (!open && searchOpen) closeSearch() }
+    // Une visite guidee tape la recherche elle-meme, et retrouve sa trace en tete de la liste.
+    val tourScene = LocalGuidedTour.current?.scene
 
     // L'etat d'ouverture des dossiers : lu une fois des preferences, ecrit a chaque bascule.
     val appContext = drawerCtx.applicationContext
@@ -766,6 +793,11 @@ internal fun DrawerContent(
     val listState = rememberLazyListState()
     val tree = remember(folders, layers) { DrawerTree(folders, layers) }
     val query = searchQuery.trim()
+    LaunchedEffect(tourScene) {
+        if (tourScene == null) return@LaunchedEffect
+        if (tourScene == TourScene.LIBRARY_SEARCH) { searchOpen = true; searchQuery = DemoTrackGpx.NAME } else closeSearch()
+        listState.scrollToItem(0)
+    }
     val draggedFolderId = dragState.draggedFolderId
     val items = remember(tree, collapsedFolders, importing, elevating, query, draggedFolderId) {
         if (query.isNotEmpty()) tree.search(query)
@@ -840,7 +872,7 @@ internal fun DrawerContent(
             if (searchOpen) {
                 // Le focus est pris A L'OUVERTURE, et la seule : demande a chaque recomposition, le champ
                 // reprendrait le clavier des qu'on le lache.
-                LaunchedEffect(Unit) { runCatching { searchFocus.requestFocus() } }
+                LaunchedEffect(Unit) { if (tourScene == null) runCatching { searchFocus.requestFocus() } }
                 DrawerSearchField(searchQuery, searchFocus, onQuery = { searchQuery = it }, onClose = closeSearch)
             }
             /*

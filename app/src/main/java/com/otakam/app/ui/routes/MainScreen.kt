@@ -1,5 +1,7 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.settings.LocalInlinePopups
+import com.otakam.app.ui.tour.TourScene
 import com.otakam.app.ui.components.TrackEmphasis
 import com.otakam.app.ui.alert.PlannedRouteLayerId
 import com.otakam.app.ui.recording.RecordingLineEffect
@@ -165,7 +167,11 @@ import com.otakam.app.ui.geocode.GeocodeSearchState
 import com.otakam.app.ui.mappoint.MapPointState
 import com.otakam.app.ui.offline.OfflineFlowState
 import com.otakam.app.ui.planner.StepTarget
+import androidx.compose.runtime.key
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.otakam.app.ui.poi.PoiState
+import com.otakam.app.ui.tour.LocalGuidedTour
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
@@ -183,7 +189,9 @@ fun MainScreen(
     val layers by vm.layers.collectAsState()
     val providers by vm.providers.collectAsState()
     val composites by vm.composites.collectAsState()
-    val settings by vm.settings.collectAsState()
+    val storedSettings by vm.settings.collectAsState()
+    val tour = LocalGuidedTour.current
+    val settings = settingsDuringTour(storedSettings, tour?.running)
     // Le premium : hors premium, ses fonctions presentent l'offre (cf. PremiumGate) ; il ouvre aussi les
     // reglages avances, l'ancien mode expert, et l'envoi a la montre suit l'achat de son application.
     val premiumGate = rememberPremiumGate()
@@ -494,7 +502,10 @@ fun MainScreen(
     )
 
     // ---------- planificateur d'itinéraire ----------
-    val planner = screen.planner
+    // Pendant sa visite guidee, un planificateur d'exemple prend la place du vrai, qui reste intact : le parcours
+    // en cours, l'alerte et le suivi continuent de lire le vrai (cf. RoutePlannerTourScript).
+    val userPlanner = screen.planner
+    val planner = tour?.demoPlanner ?: userPlanner
     // Le lieu valide seul dans le calcul d'itineraire : la carte va le montrer (cf. chooseSuggestion).
     planner.centerRequest?.let { place ->
         LaunchedEffect(place) {
@@ -534,7 +545,7 @@ fun MainScreen(
      * par sa poignee. Son bouton, lui, ne se montre que panneau absent : il le ferait doublon.
      */
     val dashboardPanelShown = alertEnabled && dashboardOpen && !dashboardCollapsed && activeLayerId == null &&
-        !planner.expanded && !layerViewer.isOpen && insets.promptBarPx == 0
+        !planner.expanded && !layerViewer.isOpen && insets.promptBarPx == 0 && tour?.running == null
     // ---------- retouche des traces ----------
     val edit = screen.edit
     val canUndo by vm.canUndo.collectAsState()
@@ -559,7 +570,7 @@ fun MainScreen(
 
     // Le tableau de bord suit l'itineraire calcule : il se montre comme une trace suivie, sans ses marqueurs
     // d'etapes. Revenir au calcul lui rend son aspect d'itineraire.
-    val followsRoute = followed?.layerId == PlannedRouteLayerId
+    val followsRoute = followed?.layerId == PlannedRouteLayerId && planner === userPlanner
     val routeShownAsFollowed = TrackEmphasis.routeShownAsFollowed(
         followsRoute = followsRoute,
         dashboardOpen = alertEnabled && dashboardOpen,
@@ -577,7 +588,7 @@ fun MainScreen(
     // l'ecran, l'utilisateur le fait glisser et zoome a sa guise, et recadrer a chaque etape ajoutee
     // defairait son travail. Un parcours qui disparait (moins de deux etapes, ou echec) remet le drapeau,
     // pour que le suivant soit cadre a son tour - c'est le cas des trois etapes dont on en retire deux.
-    PlannerEffects(
+    key(planner) { PlannerEffects(
         state = planner,
         controller = controller,
         routeEngine = routeEngine,
@@ -597,7 +608,8 @@ fun MainScreen(
         geocodingBase = geocodingBase,
         currentPosition = { location.currentPosition() },
         shownAsFollowed = routeShownAsFollowed,
-    )
+        demoRoute = tour?.plannerScript?.route,
+    ) }
     /*
      * Le parcours du planificateur se suit comme une trace de la bibliothèque, SANS y être importé : on
      * compose son trajet, on part, et on veut être prévenu si on le quitte - l'importer d'abord serait un
@@ -614,10 +626,10 @@ fun MainScreen(
         followed = followed,
         dashboardOpen = dashboardOpen,
         alertEnabled = alertEnabled,
-        routeSamples = planner.done?.track?.samples,
+        routeSamples = userPlanner.done?.track?.samples,
         // Le nom que le parcours prendrait a l'import - "Position actuelle - Saint-Girons" -, celui qu'on
         // lui connait deja ; le libelle generique seulement quand il n'a pas encore d'etapes nommees.
-        routeLabel = defaultRouteName(planner.targets, stringResource(R.string.planner_current_position))
+        routeLabel = defaultRouteName(userPlanner.targets, stringResource(R.string.planner_current_position))
             .ifBlank { stringResource(R.string.alert_track_planned) },
     )
     // Bande repliée ou fermée : elle ne pose plus rien, et la hauteur relevée à sa dernière pose ne vaut
@@ -1097,6 +1109,19 @@ fun MainScreen(
             profileLineColor = runCatching { Color(ly.color.toColorInt()) }.getOrDefault(profilePrimary)
         }
     }
+    // Une visite guidee commence sur une carte degagee, et la rend ou elle l'a prise.
+    if (tour != null) TourStageEffects(
+        tour = tour, vm = vm, controller = controller, drawerState = drawerState, chromeState = chromeState,
+        offline = offline, dialogs = dialogs, defaultProfile = RoutingProfile.of(settings.routingProfile),
+        screenHeightPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.roundToPx() },
+        topPaddingPx = framingTopPx, sidePaddingPx = framingSidePx,
+        clearMap = {
+            closeUnderPlanner({ vm.closeOnEmpty() }, mapPoint, screen.poi, geo)
+            layerViewer.close()
+            measure.close()
+            edit.close()
+        },
+    )
     MapBackHandlers(
         drawerState = drawerState,
         scope = scope,
@@ -1422,7 +1447,7 @@ fun MainScreen(
                         lastLabelInsetPx = 0f,
                         onHeightChange = { insets.plannerShown(it) },
                     )
-                } else if (planner.open) {
+                } else if (planner.open) key(planner) {
                     RoutePlannerBand(
                         state = planner,
                         imperial = imperialUnits,
@@ -1847,7 +1872,8 @@ fun MainScreen(
                     LayerManagerPanel(
                         open = basemapOpen,
                         keepPageWhileClosed = offline.fromLibrary,
-                        providers = providers, composites = composites,
+                        providers = providersDuringTour(providers, tour?.scene),
+                        composites = compositesDuringTour(composites, providers, tour?.scene),
                         settings = LayerManagerSettings(
                             currentBasemapId = settings.defaultBasemapId,
                             mainWidthPct = settings.basemapControlWidthPct,
@@ -1922,6 +1948,11 @@ fun MainScreen(
             // Le rond d'attente, en DERNIER dans la pile de la carte : il annonce ce qui se prepare, et
             // doit se voir par-dessus les calques comme par-dessus les commandes.
             if (offline.preparing || watchSendPreparing || coverageRecentering) BusySpinner()
+            if (tour != null) TourStageLayer(
+                tour = tour, settings = settings, providers = providers, dark = isDarkTheme(settings.theme),
+                imperial = imperialUnits, styleJson = style?.styleJson, realMap = map === MapLibreSurface,
+                onDashboardTop = { insets.dashboardCoverTopPx = it },
+            )
         }
     }
 
@@ -1932,7 +1963,7 @@ fun MainScreen(
      * dialogue se place elle-meme au-dessus de tout, et l'inclure dans la pile de la carte lui donnerait
      * pour voisins des calques dont elle n'a que faire.
      */
-    MainDialogs(
+    CompositionLocalProvider(LocalInlinePopups provides (tour?.scene == TourScene.WAYPOINT_EDITOR)) { MainDialogs(
         folders = folders,
         importFlow = importFlow,
         dark = isDarkTheme(settings.theme),
@@ -1951,7 +1982,7 @@ fun MainScreen(
             controller.bringLayerToFront("ly$layerId")
             savedRouteFrame = SavedRouteFrame(layerId, bounds)
         },
-    )
+    ) }
     if (recording.finishDialogOpen) RecordingFinishDialog(
         dark = isDarkTheme(settings.theme),
         folders = folders,

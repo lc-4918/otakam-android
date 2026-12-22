@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import com.otakam.app.domain.model.RoutingProfile
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.geocode.NetworkStatus
 import com.otakam.app.net.ServiceUrl
 import com.otakam.app.routing.BrouterLocal
@@ -437,7 +439,8 @@ internal fun BoxScope.MapTopRightControls(
             }
         }
         if (BasemapControlMode.buttonVisible(settings.basemapControlMode)) {
-            IconButton(onClick = { chromeState.basemapControlOpen = true }, modifier = chrome.buttonBackground) {
+            IconButton(onClick = { chromeState.basemapControlOpen = true },
+                modifier = chrome.buttonBackground.tourTarget(TourTarget.LAYERS_BUTTON)) {
                 // Outlined plutôt que Filled : la version pleine a sa couche du haut remplie
                 // en noir, ce qui contraste avec les autres boutons de la carte (tous en contour).
                 MapButtonIcon(chrome, Icons.Outlined.Layers, MapGlyphs.Layers, stringResource(R.string.content_desc_basemap_control))
@@ -719,7 +722,8 @@ internal fun BoxScope.MapBottomRightControls(
          * alors de combien, mais le bouton l'annonce déjà à qui regarde la carte.
          */
         if (dashboardEnabled) CoverableButton(coverTopPx) {
-            IconButton(onClick = { onDashboardTap() }, modifier = chrome.buttonBackground(dashboardOpen)) {
+            IconButton(onClick = { onDashboardTap() },
+                modifier = chrome.buttonBackground(dashboardOpen).tourTarget(TourTarget.DASHBOARD_BUTTON)) {
                 MapButtonIcon(
                     chrome, Icons.Filled.Speed, MapGlyphs.Gauge,
                     stringResource(R.string.content_desc_dashboard),
@@ -778,7 +782,7 @@ internal fun BoxScope.MapBottomRightControls(
                         planner.chooseProfile(RoutingProfile.of(settings.routingProfile))
                     }
                 }
-            }, modifier = chrome.buttonBackground(planner.hasTripInProgress)) {
+            }, modifier = chrome.buttonBackground(planner.hasTripInProgress).tourTarget(TourTarget.PLANNER_BUTTON)) {
                 // Bleu tant qu'un trajet est en cours, comme le suivi de position et la couche
                 // des points d'intérêt : le bouton ne dit plus seulement "calculer un
                 // itinéraire", il dit aussi "il y en a un rangé là-dessous".

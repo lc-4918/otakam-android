@@ -1,5 +1,7 @@
 package com.otakam.app.ui.alert
 
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -557,7 +559,7 @@ fun Dashboard(
             }
             if (following) {
                 AnimatedVisibility(layout.followShown, enter = blockEnter, exit = blockExit) {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Column(Modifier.tourTarget(TourTarget.DASHBOARD_TRACK_DETAILS), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         if (layout.counterShown) {
                             HorizontalDivider(Modifier.padding(start = Spacing.xs, end = Spacing.xs, top = 6.dp),
                                 color = scheme.outlineVariant)
@@ -678,7 +680,7 @@ private fun TrackHeader(
 ) {
     val scheme = MaterialTheme.colorScheme
     val fraction = progressFraction(progress)
-    Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically,
+    Row(Modifier.fillMaxWidth().tourTarget(TourTarget.DASHBOARD_TRACK).height(44.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         if (bellShown) IconButton(
             onClick = onBell,

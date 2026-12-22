@@ -1,5 +1,7 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -114,7 +116,7 @@ internal fun DrawerHeader(searchOpen: Boolean, onSearch: () -> Unit, onClose: ()
         HeaderIconButton(
             Icons.Filled.Search, stringResource(R.string.search_placeholder),
             tint = if (searchOpen) scheme.primary else scheme.onSurfaceVariant,
-            testTag = "drawer_search", onClick = onSearch,
+            testTag = "drawer_search", modifier = Modifier.tourTarget(TourTarget.LIBRARY_SEARCH), onClick = onSearch,
         )
         // Croix sans fond : elle ferme le menu, son libelle le dit pour TalkBack.
         HeaderIconButton(Icons.Filled.Close, stringResource(R.string.action_close_menu), testTag = "drawer_close",
@@ -126,10 +128,10 @@ internal fun DrawerHeader(searchOpen: Boolean, onSearch: () -> Unit, onClose: ()
 @Composable
 private fun HeaderIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector, label: String,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant, testTag: String, onClick: () -> Unit,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant, testTag: String, modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick)
+        modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label }.testTag(testTag),
         contentAlignment = Alignment.Center,
     ) {
@@ -150,7 +152,8 @@ internal fun DrawerSearchField(query: String, focus: FocusRequester, onQuery: (S
     CompactOutlinedTextField(
         value = query, onValueChange = onQuery, singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.s)
-            .height(DrawerControlHeight).focusRequester(focus).testTag("drawer_search_field"),
+            .height(DrawerControlHeight).focusRequester(focus).testTag("drawer_search_field")
+            .tourTarget(TourTarget.LIBRARY_RESULTS),
         textStyle = MaterialTheme.typography.bodyMedium,
         shape = DrawerControlShape,
         colors = OutlinedTextFieldDefaults.colors(
@@ -192,12 +195,12 @@ internal fun DrawerActionBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ImportButton(onImport, Modifier.weight(1f).testTag("drawer_import"))
+            ImportButton(onImport, Modifier.weight(1f).testTag("drawer_import").tourTarget(TourTarget.LIBRARY_IMPORT))
             BarSquareButton(rememberIconPainter(Icons.Outlined.CreateNewFolder), stringResource(R.string.label_new_folder),
                 "drawer_new_folder", onNewFolder)
             AccountBarButton(onProfile)
             BarSquareButton(painterResource(R.drawable.ic_settings_gear), stringResource(R.string.settings_title),
-                "drawer_settings", onSettings)
+                "drawer_settings", onSettings, Modifier.tourTarget(TourTarget.LIBRARY_SETTINGS))
         }
     }
 }
@@ -242,10 +245,10 @@ private fun AccountBarButton(onProfile: () -> Unit) {
 
 /** Bouton carre a contour de la barre du bas : 42 dp au dessin, 48 dp de cible. */
 @Composable
-private fun BarSquareButton(icon: Painter, label: String, testTag: String, onClick: () -> Unit) {
+private fun BarSquareButton(icon: Painter, label: String, testTag: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.minimumInteractiveComponentSize().size(DrawerControlHeight)
+        modifier.minimumInteractiveComponentSize().size(DrawerControlHeight)
             .clip(DrawerControlShape)
             .border(1.5.dp, scheme.outlineVariant, DrawerControlShape)
             .clickable(onClickLabel = label, onClick = onClick)

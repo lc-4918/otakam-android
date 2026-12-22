@@ -1,5 +1,7 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.basemap.offline.ZoneEstimate
 import com.otakam.app.map.offline.OfflineQuota
 import com.otakam.app.basemap.offline.ZoneFailure
@@ -332,21 +334,23 @@ fun OfflineDownloadConfigScreen(
                             RowDivider()
                             // La largeur est dans la MEME carte que le zoom : les deux commandent le poids
                             // annonce juste dessous, et les separer ferait chercher laquelle agit.
-                            BubbleValueRow(
-                                label = stringResource(R.string.offline_config_width_label),
-                                value = stringResource(R.string.offline_config_width_value, formatKm(halfWidthKm)),
-                                fraction = CorridorWidthKm.indexOf(halfWidthKm)
-                                    .coerceAtLeast(0).toFloat() / (CorridorWidthKm.size - 1),
-                                steps = CorridorWidthKm.size - 2,
-                                onFraction = { f ->
-                                    val index = Math.round(f * (CorridorWidthKm.size - 1)).coerceIn(0, CorridorWidthKm.lastIndex)
-                                    halfWidthKm = CorridorWidthKm[index]
-                                },
-                                tag = "offline_width",
-                                // L'explication derriere un "i" : lue une fois, elle n'a pas a occuper
-                                // l'ecran a chaque telechargement.
-                                info = stringResource(R.string.offline_config_width_hint),
-                            )
+                            Box(Modifier.tourTarget(TourTarget.DOWNLOAD_WIDTH)) {
+                                BubbleValueRow(
+                                    label = stringResource(R.string.offline_config_width_label),
+                                    value = stringResource(R.string.offline_config_width_value, formatKm(halfWidthKm)),
+                                    fraction = CorridorWidthKm.indexOf(halfWidthKm)
+                                        .coerceAtLeast(0).toFloat() / (CorridorWidthKm.size - 1),
+                                    steps = CorridorWidthKm.size - 2,
+                                    onFraction = { f ->
+                                        val index = Math.round(f * (CorridorWidthKm.size - 1)).coerceIn(0, CorridorWidthKm.lastIndex)
+                                        halfWidthKm = CorridorWidthKm[index]
+                                    },
+                                    tag = "offline_width",
+                                    // L'explication derriere un "i" : lue une fois, elle n'a pas a occuper
+                                    // l'ecran a chaque telechargement.
+                                    info = stringResource(R.string.offline_config_width_hint),
+                                )
+                            }
                         }
                         if (otakamEstimate == null || (corridorPoints != null && totalKm > 0f)) RowDivider()
                         // L'estimation suit les reglages dans la même carte : c'est leur conséquence, pas
@@ -391,7 +395,8 @@ fun OfflineDownloadConfigScreen(
                     },
                     enabled = enabled,
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding()
-                        .padding(start = Spacing.l, end = Spacing.l, top = Spacing.s, bottom = Spacing.l).height(48.dp),
+                        .padding(start = Spacing.l, end = Spacing.l, top = Spacing.s, bottom = Spacing.l).height(48.dp)
+                        .tourTarget(TourTarget.DOWNLOAD_START),
                 ) {
                     // Meme icone que le bouton "Telecharger" du menu lateral, d'ou l'on vient : c'est la
                     // meme action, menee a son terme.

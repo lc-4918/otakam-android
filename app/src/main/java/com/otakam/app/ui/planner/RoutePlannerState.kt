@@ -633,6 +633,22 @@ class RoutePlannerState {
         vide()
     }
 
+    /**
+     * La bande se montre toujours en entier, defilee jusqu'en bas : une visite guidee designe la ligne d'ajout et
+     * Enregistrer, que le cran d'ouverture laisse sous le bord de l'ecran.
+     */
+    var keepFullyOpen by mutableStateOf(false)
+
+    /** Remplace toutes les etapes d'un coup, une cible nulle laissant une ligne vierge (visites guidees). */
+    fun replaceSteps(newTargets: List<StepTarget?>) {
+        pickingStep = null
+        editingId = null
+        revealRequest = null
+        steps.clear()
+        newTargets.forEach { newTarget -> steps.add(PlannerStep(nextId++).apply { target = newTarget; untouched = newTarget == null }) }
+        invalidate()
+    }
+
     /** La feuille a blanc - etapes, parcours, profil - sans rien dire de la bande elle-meme. */
     private fun vide() {
         pickingStep = null
@@ -758,7 +774,12 @@ class RoutePlannerState {
      */
     val expanded: Boolean get() = open && !collapsed
 
+    /** Avance a chaque choix de discipline, meme pour reprendre celle qu'on avait (cf. RoutePlannerTourScript). */
+    var profileChoices by mutableStateOf(0)
+        private set
+
     fun chooseProfile(p: RoutingProfile) {
+        profileChoices++
         if (p == profile) return
         profile = p
         invalidate()

@@ -1,5 +1,10 @@
 package com.otakam.app.ui.components.layermanager
 
+import com.otakam.app.ui.tour.TourScene
+import com.otakam.app.ui.tour.TourPlace
+import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
@@ -224,6 +229,20 @@ internal fun LayerManagerPanel(
             creatingOnlineMap = false
             downloadRefused = false
         }
+    }
+
+    // Une visite guidee ouvre la page dont elle parle.
+    val tourScene = LocalGuidedTour.current?.scene
+    LaunchedEffect(tourScene) {
+        if (tourScene?.place != TourPlace.LAYERS) return@LaunchedEffect
+        val tourTab = when (tourScene) {
+            TourScene.LAYERS_ONLINE -> CatalogTab.ONLINE
+            TourScene.LAYERS_OFFLINE -> CatalogTab.OFFLINE
+            TourScene.LAYERS_HYBRID, TourScene.HYBRID_EDITOR -> CatalogTab.COMPOSITES
+            else -> null
+        }
+        catalogOpen = tourTab != null
+        if (tourTab != null) tab = tourTab
     }
 
     BackHandler(enabled = open && catalogOpen) { catalogOpen = false }
@@ -502,8 +521,8 @@ private fun HeaderRow(content: @Composable androidx.compose.foundation.layout.Ro
 }
 
 @Composable
-private fun HeaderIcon(icon: ImageVector, description: String, tag: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(HeaderButtonSize).testTag(tag)) {
+private fun HeaderIcon(icon: ImageVector, description: String, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = modifier.size(HeaderButtonSize).testTag(tag)) {
         HaloIcon(rememberVectorPainter(icon), description, Modifier.size(HeaderIconSize))
     }
 }
@@ -573,7 +592,8 @@ private fun MainHeader(
 ) {
     HeaderRow {
         if (reliefAvailable) ReliefToggle(reliefOn, onToggleRelief)
-        HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_manager_maps_available), LayerManagerTags.Add, onClick = onOpenCatalog)
+        HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_manager_maps_available), LayerManagerTags.Add,
+            Modifier.tourTarget(TourTarget.LAYERS_ADD), onClick = onOpenCatalog)
         Spacer(Modifier.weight(1f))
         ViewToggle(grid, onToggleGrid)
         Spacer(Modifier.width(2.dp))
@@ -593,7 +613,7 @@ private fun CatalogHeader(tab: CatalogTab, onBack: () -> Unit, onSelectTab: (Cat
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(TabRowHeight).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             HeaderIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), LayerManagerTags.Back, onClick = onBack)
-            CatalogTabRow(tab, onSelectTab, Modifier.weight(1f))
+            CatalogTabRow(tab, onSelectTab, Modifier.weight(1f).tourTarget(TourTarget.LAYERS_TABS))
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(palette.content.copy(alpha = TabDividerAlpha)))
     }
@@ -662,10 +682,10 @@ private fun CatalogActions(
             HeaderIcon(Icons.Outlined.FileUpload, stringResource(R.string.action_import), LayerManagerTags.ActionImport,
                 onClick = onImport)
             HeaderIcon(Icons.Filled.Add, stringResource(R.string.offline_action_download), LayerManagerTags.ActionDownload,
-                onClick = onDownload)
+                Modifier.tourTarget(TourTarget.OFFLINE_DOWNLOAD), onClick = onDownload)
         }
         CatalogTab.COMPOSITES -> HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_action_create_composite),
-            LayerManagerTags.ActionCreate, onClick = onCreate)
+            LayerManagerTags.ActionCreate, Modifier.tourTarget(TourTarget.HYBRID_CREATE), onClick = onCreate)
     }
 }
 

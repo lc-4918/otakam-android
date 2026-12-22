@@ -1,5 +1,9 @@
 package com.otakam.app.ui.components.layermanager
 
+import androidx.compose.runtime.LaunchedEffect
+import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.text.format.Formatter
@@ -247,6 +251,7 @@ internal fun MainLayerCollection(
 
     if (grid) {
         val state = rememberLazyGridState()
+        TourFirstMapEffect(ordered) { state.scrollToItem(0) }
         // Une seule colonne : la page principale, etroite, montre ses cartes en grand, l'une sous l'autre.
         LazyVerticalGrid(
             columns = GridCells.Fixed(1), state = state,
@@ -257,11 +262,13 @@ internal fun MainLayerCollection(
                 .longPressReorder({ state.keyAt(it) }, start, reorder::hover, end),
         ) {
             items(ordered, key = { it.key }) { item ->
-                MainTile(item, drawing, Modifier.animateItem(placementSpec = placement).lifted(item.key == reorder.draggedKey)) { onSelect(item) }
+                MainTile(item, drawing, (if (item == ordered.first()) Modifier.tourTarget(TourTarget.LAYERS_FIRST_MAP) else Modifier)
+                    .animateItem(placementSpec = placement).lifted(item.key == reorder.draggedKey)) { onSelect(item) }
             }
         }
     } else {
         val state = rememberLazyListState()
+        TourFirstMapEffect(ordered) { state.scrollToItem(0) }
         var width by remember { mutableStateOf(0) }
         LazyColumn(
             state = state, userScrollEnabled = !dragging,
@@ -272,10 +279,18 @@ internal fun MainLayerCollection(
                 .longPressReorder({ state.keyAt(it, width) }, start, reorder::hover, end),
         ) {
             items(ordered, key = { it.key }) { item ->
-                MainRow(item, drawing, Modifier.animateItem(placementSpec = placement).lifted(item.key == reorder.draggedKey)) { onSelect(item) }
+                MainRow(item, drawing, (if (item == ordered.first()) Modifier.tourTarget(TourTarget.LAYERS_FIRST_MAP) else Modifier)
+                    .animateItem(placementSpec = placement).lifted(item.key == reorder.draggedKey)) { onSelect(item) }
             }
         }
     }
+}
+
+/** Une visite guidee montre la premiere carte : la liste y revient, meme quand une carte d'exemple vient s'y mettre. */
+@Composable
+private fun TourFirstMapEffect(items: List<LayerItem>, scrollToTop: suspend () -> Unit) {
+    val scene = LocalGuidedTour.current?.scene ?: return
+    LaunchedEffect(scene, items.firstOrNull()?.key) { scrollToTop() }
 }
 
 /**

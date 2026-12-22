@@ -608,6 +608,44 @@ class RoutePlannerBandUiTest {
         assertEquals(before.first(), names().last())
     }
 
+    private fun threeSteps() = RoutePlannerState().apply {
+        openPlanner()
+        setStart(GeocodePlace("Revel", 1.99, 43.46))
+        setEnd(GeocodePlace("Malegoude", 1.5, 43.2))
+        addWaypoint(GeocodePlace("Soreze", 2.07, 43.45))
+    }
+
+    private fun stepNames(state: RoutePlannerState) =
+        state.steps.map { (it.target as StepTarget.Place).place.lines.first() }
+
+    /** Le champ rempli se prend aussi, par un appui long : la pastille n'est pas la seule prise. */
+    @Test fun `un appui long sur le champ d'une etape la glisse`() {
+        val state = threeSteps()
+        affiche(state)
+        val before = stepNames(state)
+        compose.onNodeWithText("Revel", substring = true).performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            repeat(10) { moveBy(androidx.compose.ui.geometry.Offset(0f, 60f)) }
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals(before.first(), stepNames(state).last())
+        assertEquals("ranger une etape n'ouvre pas sa saisie", null, state.editingId)
+    }
+
+    /** Sans appui long, le glissement sur le champ reste a la bande : l'ordre ne change pas. */
+    @Test fun `un glissement bref sur le champ d'une etape ne la deplace pas`() {
+        val state = threeSteps()
+        affiche(state)
+        val before = stepNames(state)
+        compose.onNodeWithText("Revel", substring = true).performTouchInput {
+            swipeDown(startY = center.y, endY = center.y + 300f, durationMillis = 150)
+        }
+        compose.waitForIdle()
+        assertEquals(before, stepNames(state))
+    }
+
     /**
      * Profil ou details ouverts, ils se retirent des qu'un champ prend le focus. Ce retrait changeait la mise
      * en page de la bande et detruisait le champ touche : il perdait le focus, plus rien ne se saisissait.

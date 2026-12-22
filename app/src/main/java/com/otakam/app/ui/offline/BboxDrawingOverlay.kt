@@ -1,5 +1,7 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.LocalGuidedTour
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
 import androidx.compose.foundation.Canvas
@@ -122,6 +124,9 @@ fun BoxScope.BboxEditorOverlay(
                 drawRect(Color.White.copy(alpha = 0.12f), topLeft = c.topLeft, size = c.size)
                 drawRect(CadreRouge, topLeft = c.topLeft, size = c.size, style = Stroke(width = 3.dp.toPx()))
             }
+            // Les poignees debordent du cadre : la visite guidee les montre avec lui.
+            val handleRadiusPx = with(density) { (PoigneeCible / 2).toPx() }
+            LocalGuidedTour.current?.placeDrawn(TourTarget.AREA_FRAME) { cadre?.inflate(handleRadiusPx) }
             Poignee.entries.forEach { p ->
                 val x = when { p.gauche -> c.left; p.droite -> c.right; else -> c.center.x }
                 val y = when { p.haut -> c.top; p.bas -> c.bottom; else -> c.center.y }

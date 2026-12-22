@@ -139,6 +139,7 @@ fun SettingsScreen(
     /** L'onglet a montrer, demande d'ailleurs (la notification des zones) ; null si aucun. */
     requestedTab: Int? = null,
     onRequestedTabShown: () -> Unit = {},
+    onGuidedTours: () -> Unit = {},
     vm: SettingsViewModel = viewModel(),
 ) {
     val s by vm.settings.collectAsState()
@@ -359,6 +360,11 @@ fun SettingsScreen(
                             text = { Text(stringResource(R.string.about_title)) },
                             onClick = { logoMenuOpen = false; aboutOuvert = true },
                             modifier = Modifier.testTag("menu_about"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.tours_title)) },
+                            onClick = { logoMenuOpen = false; onGuidedTours() },
+                            modifier = Modifier.testTag("menu_guided_tours"),
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.help_title)) },

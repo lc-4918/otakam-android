@@ -1,5 +1,8 @@
 package com.otakam.app.ui.points
 
+import com.otakam.app.ui.settings.TourAwareDialog
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -179,7 +182,7 @@ fun PropertyEditor(
         runCatching { nameFocusers[id]?.requestFocus() }
     }
 
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    TourAwareDialog(onDismiss = onCancel) {
         Surface(
             modifier = Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.8f),
             shape = MaterialTheme.shapes.extraLarge,
@@ -413,7 +416,7 @@ private fun DeleteFieldBadge(onClick: () -> Unit, modifier: Modifier = Modifier)
 @Composable
 private fun AddFieldButton(onAdd: (PropType) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box {
+    Box(Modifier.tourTarget(TourTarget.WAYPOINT_ADD_FIELD)) {
         TextButton(onClick = { open = true }) {
             Icon(Icons.Filled.Add, null, Modifier.size(20.dp))
             Spacer(Modifier.width(4.dp))

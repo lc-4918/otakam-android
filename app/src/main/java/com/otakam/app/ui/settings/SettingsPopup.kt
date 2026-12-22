@@ -1,5 +1,8 @@
 package com.otakam.app.ui.settings
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -29,6 +32,19 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.otakam.app.R
 
+/**
+ * Les fenetres se posent dans l'ecran au lieu d'en ouvrir une a elles : une visite guidee les montre du doigt, et
+ * sa bulle, qui est dans l'ecran, serait sinon dessous.
+ */
+val LocalInlinePopups = staticCompositionLocalOf { false }
+
+/** Une fenetre de l'application, ou le meme contenu centre dans l'ecran pendant une visite (cf. [LocalInlinePopups]). */
+@Composable
+internal fun TourAwareDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    if (LocalInlinePopups.current) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+    else Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false), content = content)
+}
+
 /** Les etiquettes de test d'une [SettingsPopup]. */
 internal object SettingsPopupTags {
     const val Title = "settings_popup_title"
@@ -52,7 +68,7 @@ internal fun SettingsPopup(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = settingsPalette
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    TourAwareDialog(onDismiss) {
         Surface(
             // Hauteur libre, bornee : la fenetre ne porte que quelques champs, et defile au-dela.
             modifier = modifier.fillMaxWidth(0.9f).widthIn(max = 440.dp).heightIn(max = 640.dp),

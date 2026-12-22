@@ -28,6 +28,7 @@ import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.PlannerRouteColor
 import com.otakam.app.ui.components.TrackEmphasis
 import com.otakam.app.ui.profile.SlopeRamp
+import com.otakam.app.ui.tour.DemoRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -75,6 +76,8 @@ fun PlannerEffects(
     currentPosition: suspend () -> Pair<Double, Double>?,
     /** Le parcours se montre comme la trace suivie (cf. TrackEmphasis.routeShownAsFollowed). */
     shownAsFollowed: Boolean = false,
+    /** Le parcours d'exemple d'une visite guidee : ni reseau ni position, et rien n'est ecrit sur le disque. */
+    demoRoute: DemoRoute? = null,
 ) {
     val ctx = LocalContext.current
 
@@ -142,13 +145,13 @@ fun PlannerEffects(
      */
     var reprise by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        state.restore(PlannerStore.load(ctx))
+        if (demoRoute == null) state.restore(PlannerStore.load(ctx))
         reprise = true
     }
     // Le parcours calcule survit a la mort du processus, et disparait avec le trajet qu'on abandonne :
     // la meme ecriture dit les deux (cf. RoutePlannerState.snapshot).
     LaunchedEffect(reprise, state.route, state.open, state.collapsed, state.positionsFixed) {
-        if (reprise) PlannerStore.save(ctx, state.snapshot())
+        if (reprise && demoRoute == null) PlannerStore.save(ctx, state.snapshot())
     }
 
     // Les préférences suivent la discipline CHOISIE DANS LA BANDE, non celle des réglages : le planificateur
@@ -188,7 +191,7 @@ fun PlannerEffects(
         // Le moteur injoignable se DIT comme tel, et non "aucun itineraire" : la requete n'est jamais
         // partie, et chercher la faute du cote des etapes ou de la discipline ne menerait nulle part. Le
         // message porte de quoi redemander une fois le reseau revenu (cf. RoutePlannerState.retryRoute).
-        val issue = Router.route(ctx, routeEngine, routingUrl, pts, state.profile, prefs)
+        val issue = demoRoute?.route(targets) ?: Router.route(ctx, routeEngine, routingUrl, pts, state.profile, prefs)
         val r = when (issue) {
             is RouteOutcome.Done -> issue.result
             RouteOutcome.Unreachable -> {

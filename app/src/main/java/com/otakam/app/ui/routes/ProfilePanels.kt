@@ -1,5 +1,7 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Column
@@ -491,7 +493,7 @@ internal fun BoxScope.ProfilePanelLayer(
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = Spacing.xs, end = Spacing.s))
                 if (selectShown) {
-                    ViewerSelect(viewer, offeredViewers, onPick = onViewer)
+                    ViewerSelect(viewer, offeredViewers, onPick = onViewer, modifier = Modifier.tourTarget(TourTarget.PROFILE_VIEWS))
                     if (legende) {
                         // En haut, non centre : sur un titre de deux lignes, un "i" centre tomberait entre les deux.
                         SlopeLegendInfo(settings, Modifier.offset(y = (-6).dp))
@@ -526,7 +528,9 @@ internal fun BoxScope.ProfilePanelLayer(
                 profileLabelStripHeight(pointInfos(last).map { it.value }, pastille,
                     profileLabelMaxWidth(constraints.maxWidth, settings.profAxisFont))
             } ?: ProfileGraphGap
-            Box(Modifier.fillMaxWidth().padding(top = labelStrip).height(hauteurGraphe).testTag(TRACK_PANEL_CHART_BOX_TAG),
+            // La visite guidee montre la pastille avec le graphique : son cadre se prend avant la marge.
+            Box(Modifier.fillMaxWidth().tourTarget(TourTarget.PROFILE_CHART).padding(top = labelStrip).height(hauteurGraphe)
+                .testTag(TRACK_PANEL_CHART_BOX_TAG),
                 contentAlignment = Alignment.Center) {
                 // Trace sans altitude : le profil serait une ligne plate et muette. On le remplace par un
                 // avertissement, plutôt que de laisser croire à un parcours plat.

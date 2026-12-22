@@ -109,6 +109,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as OtakamApp).repository
     private val basemapAccess = (app as OtakamApp).basemapAccess
 
+    /** La trace d'exemple des visites guidees. */
+    val demoTrackStore = com.otakam.app.ui.tour.DemoTrackStore(app, repo)
+
+    /** Rend la main une fois la couche [id] dans [layers] : la base l'annonce un instant apres l'avoir ecrite. */
+    suspend fun awaitLayer(id: Long) { layers.first { list -> list.any { it.id == id } } }
+
     /** Le droit au fond Otakam (gratuit, ou compte premium), pour l'ecran : zones, limite des cartes telechargees. */
     val basemapAccessState: StateFlow<BasemapAccessState> = basemapAccess.state
 

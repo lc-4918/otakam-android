@@ -8,6 +8,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.LocalContext
 import com.otakam.app.domain.model.Sample
 import com.otakam.app.domain.model.TrackStats
@@ -178,6 +179,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import com.otakam.app.ui.components.DetentSheet
 import com.otakam.app.ui.components.DetentSheetState
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.components.SheetAnimationMs
 import com.otakam.app.ui.components.SheetDetentMargin
 import com.otakam.app.ui.components.SheetDetentMinGap
@@ -381,6 +384,18 @@ fun RoutePlannerBand(
             }
         } else highlight = request
         state.consumeReveal(request)
+    }
+
+    // Une visite guidee montre la bande en entier, et le bas de sa liste (cf. RoutePlannerState.keepFullyOpen).
+    LaunchedEffect(state.keepFullyOpen) {
+        if (!state.keepFullyOpen) return@LaunchedEffect
+        snapshotFlow { Triple(sheet.settled && sheet.heightPx > 0f, sheet.fullPx, bodyScroll.maxValue) }
+            .collect { (ready, fullPx, scrollEnd) ->
+                if (!ready) return@collect
+                if (sheet.visible() < fullPx - 1f) sheet.animateTo(fullPx.toFloat(), durationMs = QuickRevealMs)
+                sheet.pinned = true
+                bodyScroll.scrollTo(scrollEnd)
+            }
     }
 
     // Le temps d'une saisie, la bande est depliee : posee plus bas, elle laissait le champ et ses propositions
@@ -713,7 +728,7 @@ private fun DisciplineChip(current: RoutingProfile, onSelect: (RoutingProfile) -
                 .border(1.dp, if (open) scheme.primary else scheme.outlineVariant, CircleShape)
                 .clickable { open = true }
                 .semantics { contentDescription = description }
-                .testTag("planner_discipline")
+                .testTag("planner_discipline").tourTarget(TourTarget.PLANNER_DISCIPLINE)
                 .padding(start = Spacing.s, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -768,6 +783,18 @@ private fun StepList(
             // Par identifiant, et non par rang : une ligne deposee ailleurs garde son champ, son focus et
             // ses propositions, au lieu de les laisser a celle qui prend sa place.
             key(step.id) {
+                fun startDrag() {
+                    // Le clavier et le focus se retirent : on range des etapes, on n'en saisit plus.
+                    focusManager.clearFocus()
+                    drag.start(state.steps.indexOfFirst { it.id == step.id })
+                    strongHaptic(context)
+                }
+                fun moveDrag(deltaY: Float) {
+                    val before = drag.to
+                    drag.move(deltaY, state.steps.map { it.id })
+                    if (drag.to != before) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                fun dropDrag() { drag.end()?.let { (from, to) -> state.moveStepTo(from, to) } }
                 StepRow(
                     state = state, step = step, index = i,
                     railLabel = stepLabels?.get(step.id), stepFieldAreas = stepFieldAreas,
@@ -788,6 +815,7 @@ private fun StepList(
                     highlight = highlight?.takeIf { it.stepId == step.id },
                     onPositioned = { rowPositions[step.id] = it },
                     modifier = Modifier
+                        .tourTarget(TourTarget.PLANNER_STEPS, step.id)
                         .then(if (i == anchorRow) Modifier.detentAnchor(sheet, AnchorStepsRow) else Modifier)
                         .onSizeChanged { drag.heights[step.id] = it.height }
                         .zIndex(if (drag.from == i) 1f else 0f)
@@ -807,22 +835,22 @@ private fun StepList(
                         .semantics { contentDescription = dragLabel }
                         .pointerInput(step.id) {
                             detectDragGestures(
-                                onDragStart = {
-                                    // Le clavier et le focus se retirent : on range des etapes, on n'en saisit plus.
-                                    focusManager.clearFocus()
-                                    drag.start(state.steps.indexOfFirst { it.id == step.id })
-                                    strongHaptic(context)
-                                },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    val avant = drag.to
-                                    drag.move(amount.y, state.steps.map { it.id })
-                                    if (drag.to != avant) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                },
-                                onDragEnd = { drag.end()?.let { (a, b) -> state.moveStepTo(a, b) } },
+                                onDragStart = { startDrag() },
+                                onDrag = { change, amount -> change.consume(); moveDrag(amount.y) },
+                                onDragEnd = { dropDrag() },
                                 onDragCancel = { drag.end() },
                             )
                         },
+                    // Le champ rempli se prend aussi, par un appui long : un glissement immediat y ferait defiler
+                    // la bande, et un appui bref ouvre la saisie.
+                    fieldHandle = Modifier.pointerInput(step.id) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { startDrag() },
+                            onDrag = { change, amount -> change.consume(); moveDrag(amount.y) },
+                            onDragEnd = { dropDrag() },
+                            onDragCancel = { drag.end() },
+                        )
+                    },
                 )
             }
         }
@@ -841,7 +869,7 @@ private fun StepList(
         }
         // Grise tant qu'aucun parcours n'est calcule : la ligne garde sa forme quand le resultat arrive.
         val saveButton: @Composable () -> Unit = {
-            ImportButton(onSave, Modifier.testTag("planner_save"),
+            ImportButton(onSave, Modifier.testTag("planner_save").tourTarget(TourTarget.PLANNER_SAVE),
                 label = stringResource(R.string.planner_action_save), enabled = state.route is RouteState.Done)
         }
         if (state.canAddStep) {
@@ -898,7 +926,7 @@ private fun GhostAddRow(
             Modifier.width(RailWidth + Spacing.s).height(FieldHeight + FieldGap * 2)
                 .clickable(onClick = onAdd)
                 .semantics { contentDescription = addLabel }
-                .testTag("planner_add_step_icon"),
+                .testTag("planner_add_step_icon").tourTarget(TourTarget.PLANNER_ADD_STEP, "icon"),
             contentAlignment = Alignment.CenterStart,
         ) {
             Box(Modifier.width(RailWidth), contentAlignment = Alignment.Center) {
@@ -926,7 +954,7 @@ private fun GhostAddRow(
                         style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
                 }
                 .clickable(onClick = onAdd)
-                .testTag("planner_add_step")
+                .testTag("planner_add_step").tourTarget(TourTarget.PLANNER_ADD_STEP, "field")
                 .padding(start = FieldTextPadding),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -1032,6 +1060,8 @@ private fun StepRow(
     modifier: Modifier = Modifier,
     /** Le geste de la pastille du rail : le glisser-deposer, pose par la liste qui sait ou deposer (cf. StepDrag). */
     handle: Modifier = Modifier,
+    /** Le meme geste sur le champ rempli, au repos : pris par un appui long. */
+    fieldHandle: Modifier = Modifier,
     /** L'etape vient d'etre ajoutee : son champ s'allume puis s'eteint, sa pastille rebondit. */
     highlight: RevealRequest? = null,
     /** La ligne a l'ecran : la bande la retrouve pour la montrer (cf. SheetDetents.planReveal). */
@@ -1176,6 +1206,8 @@ private fun StepRow(
                                     openAt(offset)
                                 }
                             }
+                            // Apres l'appui bref dans la chaine : le geste long passe le premier et garde le lacher.
+                            .then(fieldHandle)
                             // Lecteurs d'ecran : le meme geste, curseur en fin de libelle.
                             .semantics { onClick { openAt(shown.length); true } }
                             // A droite, la place de la croix : le libelle s'abrege avant elle.

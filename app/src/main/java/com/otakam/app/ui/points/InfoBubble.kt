@@ -1,5 +1,7 @@
 package com.otakam.app.ui.points
 
+import com.otakam.app.ui.tour.tourTarget
+import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.theme.smallButtonBackground
 import com.otakam.app.ui.theme.smallButtonContent
 import android.content.Intent
@@ -112,7 +114,7 @@ fun InfoBubble(
     val openTitle: (() -> Unit)? = titleLink?.let { l -> { openLink(ctx, l.url) } }
 
     Card(
-        modifier = modifier.width(InfoBubbleWidth),
+        modifier = modifier.width(InfoBubbleWidth).tourTarget(TourTarget.WAYPOINT_BUBBLE),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         shape = MaterialTheme.shapes.large,
         // Couleur de contenu imposée. Sous 100 % d'opacité, le fond n'est plus l'une des couleurs du thème :
@@ -134,7 +136,7 @@ fun InfoBubble(
                     if (fillsWidth) {
                         // Crayon et croix posés sur la photo, dans ses deux angles hauts.
                         OverlayIconButton(Icons.Outlined.Edit, R.string.action_edit, onEdit,
-                            modifier = Modifier.align(Alignment.TopStart).padding(OverlayInset))
+                            modifier = Modifier.align(Alignment.TopStart).padding(OverlayInset).tourTarget(TourTarget.WAYPOINT_EDIT, "cover"))
                         OverlayIconButton(Icons.Filled.Close, R.string.action_close, onClose,
                             modifier = Modifier.align(Alignment.TopEnd).padding(OverlayInset))
                     } else {
@@ -271,7 +273,7 @@ private fun PlainHeaderButtons(onEdit: () -> Unit, onClose: () -> Unit) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         Row(Modifier.fillMaxWidth().padding(start = OverlayInset, end = OverlayInset, top = OverlayInset),
             verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onEdit, modifier = Modifier.size(OverlaySize)) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(OverlaySize).tourTarget(TourTarget.WAYPOINT_EDIT, "plain")) {
                 Icon(Icons.Outlined.Edit, stringResource(R.string.action_edit), Modifier.size(OverlayIconSize),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }

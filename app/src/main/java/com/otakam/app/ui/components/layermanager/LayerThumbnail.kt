@@ -114,7 +114,8 @@ internal sealed interface ProviderModel {
 @Composable
 internal fun rememberProviderModel(provider: ProviderEntity, mbtilesDir: File): ProviderModel {
     val context = LocalContext.current
-    (OtakamBasemap.fixedThumbnail(provider.id) ?: CommunityBasemap.fixedThumbnail(provider.id))?.let { return ProviderModel.Ready(it) }
+    (OtakamBasemap.fixedThumbnail(provider.id) ?: CommunityBasemap.fixedThumbnail(provider.id)
+        ?: com.otakam.app.ui.tour.DemoMaps.fixedThumbnail(provider.id))?.let { return ProviderModel.Ready(it) }
     if (VectorThumbnails.handles(provider)) {
         // Un style vectoriel n'a pas de tuile image : une petite carte dessinee de son style, gardee en cache.
         val model by produceState<ProviderModel>(ProviderModel.Pending, provider.id, provider.urlTemplate, provider.apiKey) {
