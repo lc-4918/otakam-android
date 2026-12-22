@@ -10,7 +10,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.otakam.app.data.imp.ImportInbox
+import com.otakam.app.ui.account.rememberAccountSession
 import com.otakam.app.ui.components.MapLibreSurface
 import com.otakam.app.ui.components.MapSurface
 import com.otakam.app.ui.routes.MainScreen
@@ -18,10 +21,15 @@ import com.otakam.app.routing.offline.ZoneUpdateNotice
 import com.otakam.app.ui.settings.SETTINGS_TAB_PROFILE
 import com.otakam.app.ui.settings.SETTINGS_TAB_ZONES
 import com.otakam.app.ui.settings.SettingsScreen
+import com.otakam.app.ui.onboarding.OnboardingPrefs
+import com.otakam.app.ui.onboarding.OnboardingScreen
+import com.otakam.app.ui.tour.GuidedTour
 import com.otakam.app.ui.tour.GuidedTourDialogs
 import com.otakam.app.ui.tour.GuidedTourOverlay
+import com.otakam.app.ui.tour.GuidedTourPrefs
 import com.otakam.app.ui.tour.GuidedTourState
 import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.TourPlace
 import com.otakam.app.update.ReleaseInfo
 import com.otakam.app.update.UpdateCheck
 import com.otakam.app.update.UpdateFlow
@@ -51,27 +59,51 @@ fun AppRoot(
         }
     }
     val tour: GuidedTourState = viewModel()
+    val context = LocalContext.current
+    // L'accueil du premier lancement, a la place de la carte (cf. OnboardingScreen).
+    var onboardingPending by remember { mutableStateOf(OnboardingPrefs.pending(context)) }
+    // Un fichier ouvert depuis une autre application passe d'abord : l'accueil attend le lancement suivant.
+    val receivedFiles by ImportInbox.pending.collectAsState()
+    var onboardingPostponed by rememberSaveable { mutableStateOf(false) }
+    val showsOnboarding = onboardingPending && !onboardingPostponed && receivedFiles.isEmpty()
+    LaunchedEffect(receivedFiles) { if (receivedFiles.isNotEmpty()) onboardingPostponed = true }
+    fun finishOnboarding() {
+        OnboardingPrefs.markDone(context)
+        onboardingPending = false
+    }
+    // Une visite peut montrer les reglages : ils s'ouvrent pour sa scene, et se referment avec elle.
+    val settingsShown = showSettings || tour.scene?.place == TourPlace.SETTINGS
     CompositionLocalProvider(LocalGuidedTour provides tour) { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-        MainScreen(
+        if (showsOnboarding) OnboardingScreen(
+            session = rememberAccountSession(),
+            completedTours = remember { GuidedTourPrefs.completed(context) },
+            onChooseTour = { tour.start(it, opensMap = true); finishOnboarding() },
+            onAllTours = { tour.listOpen = true },
+            // La mini-visite dit ou retrouver les autres. Ici seulement : la fenetre des reglages en vient.
+            onOpenMap = { tour.start(GuidedTour.FIND_TOURS, opensMap = true); finishOnboarding() },
+        ) else MainScreen(
             onSettings = { showSettings = true },
             onProfile = { requestedSettingsTab = SETTINGS_TAB_PROFILE; showSettings = true },
-            settingsOpen = showSettings,
+            settingsOpen = settingsShown,
             map = map,
         )
-        if (showSettings) {
+        if (settingsShown && !showsOnboarding) {
             BackHandler { showSettings = false }
             SettingsScreen(
                 onBack = { showSettings = false },
                 requestedTab = requestedSettingsTab,
                 onRequestedTabShown = { requestedSettingsTab = null },
-                onGuidedTours = { tour.listOpen = true },
+                onGuidedTours = { tour.startOpen = true },
             )
         }
         // Declaree apres l'ecran et les reglages : elle les recouvre, et son retour passe avant les leurs.
         GuidedTourOverlay(tour)
     } }
     // Une visite se joue sur la carte : les reglages, d'ou l'on vient, se referment.
-    GuidedTourDialogs(tour, onStart = { showSettings = false })
+    GuidedTourDialogs(tour, opensMap = showsOnboarding, onStart = {
+        showSettings = false
+        if (showsOnboarding) finishOnboarding()
+    })
 
     // Verification au demarrage, une seule fois par lancement : la cle du remember ne depend de rien, donc
     // ni un aller-retour dans les reglages ni une rotation ne la relancent. Silencieuse par nature : ni
@@ -83,5 +115,6 @@ fun AppRoot(
         done = true
         (UpdateManager.check() as? UpdateCheck.Available)?.let { pending = it.release }
     }
-    UpdateFlow(release = pending, onDone = { pending = null })
+    // L'accueil d'abord : une version plus recente s'annonce ensuite, sur la carte.
+    UpdateFlow(release = pending.takeUnless { showsOnboarding }, onDone = { pending = null })
 }

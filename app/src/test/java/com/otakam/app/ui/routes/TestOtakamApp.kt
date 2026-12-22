@@ -39,6 +39,7 @@ class TestOtakamApp : OtakamApp() {
     }
 
     override fun initMapEngine() { /* pas de bibliotheques natives sur la JVM */ }
+    override fun decideOnboarding() { /* les tests partent de la carte ; ceux de l'accueil le demandent */ }
     override fun startBackgroundWork() { /* le test decide quand semer */ }
     override fun checkZoneUpdates() { /* pas de serveur sous test */ }
 

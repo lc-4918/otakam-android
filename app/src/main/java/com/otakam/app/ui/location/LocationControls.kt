@@ -504,13 +504,16 @@ class LocationControls internal constructor(
     /** La permission a deja ete demandee pour le demarrage automatique, depuis l'ouverture de l'ecran. */
     private var automaticPermissionAsked = false
 
+    /** Le demarrage automatique ne demande rien pour l'instant : une visite guidee occupe l'ecran. */
+    internal var permissionRequestHeld = false
+
     /**
      * Le suivi s'allume de lui-meme, sans bouton : a l'ouverture de la carte et des que la localisation du
      * telephone s'allume (cf. [automaticStart]). Allume, il survit a l'arriere-plan comme quand le bouton
      * l'allumait ; il s'arrete depuis sa notification, ou quand la localisation du telephone s'eteint.
      */
     fun startAutomatically() {
-        when (automaticStart(sensorEnabled, gpsActive, hasLocationPermission(), automaticPermissionAsked)) {
+        when (automaticStart(sensorEnabled, gpsActive, hasLocationPermission(), automaticPermissionAsked || permissionRequestHeld)) {
             AutomaticStart.NONE -> Unit
             AutomaticStart.START -> startGps()
             AutomaticStart.ASK_PERMISSION -> {
@@ -601,7 +604,7 @@ class LocationControls internal constructor(
 
 /** Le porteur de la position, avec les autorisations et les effets qui le tiennent en vie. */
 @Composable
-fun rememberLocationControls(controller: MapController): LocationControls {
+fun rememberLocationControls(controller: MapController, holdPermissionRequest: Boolean = false): LocationControls {
     val ctx = LocalContext.current
     val locationManager = remember(ctx) { ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager }
     val trackingState = LocationHub.tracking.collectAsState()
@@ -610,6 +613,7 @@ fun rememberLocationControls(controller: MapController): LocationControls {
         LocationControls(ctx, controller, locationManager, trackingState, fixState)
     }
 
+    controls.permissionRequestHeld = holdPermissionRequest
     controls.notificationPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     controls.locationPermissionLauncher =
@@ -680,7 +684,7 @@ fun rememberLocationControls(controller: MapController): LocationControls {
 
     // Sans bouton de localisation, le suivi s'allume de lui-meme : a l'ouverture de la carte, et a chaque
     // fois que la localisation du telephone revient (cf. LocationControls.startAutomatically).
-    LaunchedEffect(controls.sensorEnabled) { controls.startAutomatically() }
+    LaunchedEffect(controls.sensorEnabled, holdPermissionRequest) { controls.startAutomatically() }
 
     /*
      * La localisation du telephone n'est PLUS surveillee ici.

@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -47,11 +48,24 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.otakam.app.R
 
-/** La liste des visites et la fenetre de fin, l'une ou l'autre. [onStart] : l'ecran se degage pour la visite. */
+/**
+ * "Par ou commencer ?", la liste de toutes les visites et la fenetre de fin, l'une ou l'autre.
+ *
+ * [onStart] : l'ecran se degage pour la visite. [opensMap] : la carte n'est pas encore ouverte (cf.
+ * [GuidedTourState.opensMap]).
+ */
 @Composable
-fun GuidedTourDialogs(tour: GuidedTourState, onStart: () -> Unit) {
+fun GuidedTourDialogs(tour: GuidedTourState, opensMap: Boolean = false, onStart: () -> Unit) {
     val context = LocalContext.current
-    fun start(chosen: GuidedTour) { onStart(); tour.start(chosen) }
+    fun start(chosen: GuidedTour) { onStart(); tour.start(chosen, opensMap) }
+    if (tour.startOpen) {
+        TourStartDialog(
+            completed = remember { GuidedTourPrefs.completed(context) },
+            onChoose = { start(it) },
+            onAllTours = { tour.startOpen = false; tour.listOpen = true },
+            onDismiss = { tour.startOpen = false },
+        )
+    }
     if (tour.listOpen) {
         GuidedTourListDialog(
             completed = remember { GuidedTourPrefs.completed(context) },
@@ -60,6 +74,10 @@ fun GuidedTourDialogs(tour: GuidedTourState, onStart: () -> Unit) {
         )
     }
     val finished = tour.running?.takeIf { tour.ended } ?: return
+    if (finished.group == null) {
+        LaunchedEffect(finished) { tour.quit() }
+        return
+    }
     LaunchedEffect(finished) { GuidedTourPrefs.markCompleted(context, finished) }
     GuidedTourEndDialog(
         finished = finished,
@@ -71,13 +89,13 @@ fun GuidedTourDialogs(tour: GuidedTourState, onStart: () -> Unit) {
 }
 
 /** La visite a proposer apres [finished] : la premiere qui suit sans etre faite, puis en reprenant du debut. */
-internal fun nextTour(finished: GuidedTour, completed: Set<GuidedTour>, tours: List<GuidedTour> = GuidedTour.entries): GuidedTour? {
+internal fun nextTour(finished: GuidedTour, completed: Set<GuidedTour>, tours: List<GuidedTour> = GuidedTour.listed): GuidedTour? {
     val (before, after) = tours.filter { it != finished && it !in completed }.partition { it.ordinal < finished.ordinal }
     return (after + before).firstOrNull()
 }
 
 @Composable
-private fun TourDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun TourDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         // Le meme gris que le voile des visites.
@@ -117,12 +135,15 @@ internal fun GuidedTourListDialog(completed: Set<GuidedTour>, onChoose: (GuidedT
 }
 
 @Composable
-private fun TourRow(tour: GuidedTour, completed: Boolean, onClick: () -> Unit) {
+internal fun TourRow(
+    tour: GuidedTour, completed: Boolean, onClick: () -> Unit,
+    color: Color = MaterialTheme.colorScheme.surface, showsSteps: Boolean = true,
+) {
     val scheme = MaterialTheme.colorScheme
     val steps = pluralStringResource(R.plurals.tour_step_count, tour.steps.size, tour.steps.size)
     val note = if (completed) stringResource(R.string.tour_steps_seen, steps) else steps
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(color)
             .clickable(onClick = onClick)
             .testTag("tour_row_${tour.name}").padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -139,7 +160,8 @@ private fun TourRow(tour: GuidedTour, completed: Boolean, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(tour.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(stringResource(tour.summary), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            Text(note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            // Sans le nombre d'etapes, une visite deja vue n'est plus dite que par la coche, muette : TalkBack le lit ici.
+            if (showsSteps || completed) Text(note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
     }
 }

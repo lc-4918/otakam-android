@@ -24,7 +24,8 @@ class GuidedTourStateTest {
             listOf(GuidedTour.BASEMAP, GuidedTour.LIBRARY, GuidedTour.ROUTE_PLANNER, GuidedTour.FOLLOW_TRACK),
             GuidedTour.entries.filter { it.group == TourGroup.ESSENTIAL },
         )
-        assertEquals("groupes d'un seul tenant", GuidedTour.entries, GuidedTour.entries.sortedBy { it.group })
+        assertEquals("groupes d'un seul tenant", GuidedTour.listed, GuidedTour.listed.sortedBy { it.group })
+        assertEquals("la mini-visite de l'accueil n'est pas dans la liste", 9, GuidedTour.listed.size)
     }
 
     @Test fun `un geste qui montre un resultat le laisse lire, puis Suivant continue`() {

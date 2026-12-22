@@ -113,7 +113,9 @@ fun GuidedTourOverlay(tour: GuidedTourState) {
 
     fun quit() {
         tour.quit()
-        Toast.makeText(context, R.string.tour_quit_message, Toast.LENGTH_LONG).show()
+        // La mini-visite de l'accueil n'est pas dans la liste : on dit ou sont les autres, ce qu'elle allait montrer.
+        val message = if (running.group == null) R.string.tour_end_text else R.string.tour_quit_message
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
     BackHandler { quit() }
 

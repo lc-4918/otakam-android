@@ -1760,10 +1760,12 @@ abstract class AppDatabase : RoomDatabase() {
          */
         internal const val OLDEST_SUPPORTED = 16
 
+        const val FILE_NAME = "otakam.db"
+
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(
-                context.applicationContext, AppDatabase::class.java, "otakam.db"
+                context.applicationContext, AppDatabase::class.java, FILE_NAME
             ).addMigrations(*ALL_MIGRATIONS)
                 // Destructeur pour les seules versions anterieures a la premiere migration ecrite.
                 // Un trou dans la chaine entretenue leve desormais, au lieu d'effacer en silence.

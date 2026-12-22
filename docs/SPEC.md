@@ -874,3 +874,21 @@ l'installation. Réglable en automatique ou manuel. Détail dans
 
 Interface en français, anglais, allemand, espagnol, catalan, basque, italien et portugais. La langue se
 choisit dans les réglages, indépendamment de celle du système.
+
+## 18. Premier lancement et visites guidées
+
+Une installation neuve s'ouvre sur un accueil en deux pages, une seule fois. Une mise à jour ne le montre pas
+(la base existe déjà), ni une sauvegarde restaurée par Android.
+
+1. **Le compte**, sur une photo en plein écran : *Continuer avec Google*, *Créer un compte* (sur le site),
+   *J'ai déjà un compte*, *Continuer sans compte*. Le voile sombre suit la hauteur du texte.
+2. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 9 visites*, *Aller à la carte*.
+
+*Aller à la carte* enchaîne sur une mini-visite de trois étapes, qui montre où retrouver les autres : le menu, le
+bouton des paramètres, puis le logo Otakam. Elle n'est pas dans la liste et n'a pas de fenêtre de fin.
+
+La carte ne s'ouvre qu'ensuite, et avec elle la demande de localisation. Si une visite est choisie, cette demande
+attend sa fin. Un fichier ouvert depuis une autre application passe d'abord : l'accueil est alors reporté au
+lancement suivant. Quitté en route, il revient aussi au lancement suivant.
+
+Dans les réglages, *Visites guidées*, au menu du logo, ouvre la même page « Par où commencer ? » en fenêtre.

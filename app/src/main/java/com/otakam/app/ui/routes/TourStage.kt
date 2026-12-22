@@ -12,6 +12,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +53,10 @@ import com.otakam.app.ui.tour.TourScene
 import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.tour.tourTarget
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 
 /*
@@ -89,6 +94,7 @@ internal fun TourStageEffects(
     offline: OfflineFlowState,
     dialogs: MainDialogState,
     defaultProfile: RoutingProfile,
+    mapPlaced: Boolean,
     screenHeightPx: Int,
     topPaddingPx: Int,
     sidePaddingPx: Int,
@@ -97,6 +103,7 @@ internal fun TourStageEffects(
     val context = LocalContext.current
     val density = LocalDensity.current
     val running = tour.running
+    val currentMapPlaced by rememberUpdatedState(mapPlaced)
 
     LaunchedEffect(running) {
         // Une scene d'une visite quittee ou finie ne reste pas ouverte, ni sous la suivante.
@@ -107,11 +114,12 @@ internal fun TourStageEffects(
             drawerState.close()
         }
         if (running == null) {
-            tour.cameraBefore?.let { (lat, lon, zoom) ->
+            if (tour.stageOpen) {
                 vm.closeOnEmpty()
                 closeScene()
-                controller.moveTo(lat, lon, zoom)
             }
+            tour.stageOpen = false
+            tour.cameraBefore?.let { (lat, lon, zoom) -> controller.moveTo(lat, lon, zoom) }
             tour.cameraBefore = null
             // Aussi au lancement : l'application a pu etre fermee en pleine visite (cf. DemoTrackStore).
             vm.demoTrackStore.remove()
@@ -119,10 +127,21 @@ internal fun TourStageEffects(
         }
         // Une rotation recompose l'ecran en pleine visite : sa scene se remet seule, il n'y a rien a degager.
         if (tour.script != null) return@LaunchedEffect
-        if (tour.cameraBefore == null) tour.cameraBefore = controller.cameraState() ?: DefaultCamera
+        // La carte vient de naitre avec la visite : la laisser se placer, sans quoi son premier cadrage deferait
+        // celui de la visite. Une carte qui tarde (pas de reseau) ne retient pas la visite pour autant.
+        if (tour.opensMap && running.usesMap) {
+            val placed = withTimeoutOrNull(MapPlacementWaitMs) { snapshotFlow { currentMapPlaced }.first { it } }
+            if (placed != null) delay(MapPlacementEaseMs)
+        }
+        if (running.usesMap && tour.cameraBefore == null) tour.cameraBefore = controller.cameraState() ?: DefaultCamera
+        tour.stageOpen = true
         clearMap()
         offline.closeFlow()
         closeScene()
+        if (!running.usesMap) {
+            tour.prepare(running, SceneTourScript(running.steps))
+            return@LaunchedEffect
+        }
         val route = withContext(Dispatchers.IO) { DemoRoute.load(context) }
         val track = try {
             if (running.needsDemoTrack) vm.demoTrackStore.obtain(route).also { vm.awaitLayer(it.layer.id) } else null
@@ -168,6 +187,10 @@ internal fun TourStageEffects(
         if (scene.place == TourPlace.LIBRARY) drawerState.open() else if (drawerState.isOpen) drawerState.close()
     }
 }
+
+/** L'attente la plus longue du premier placement de la carte, et la duree du glissement qui le termine. */
+private const val MapPlacementWaitMs = 4_000L
+private const val MapPlacementEaseMs = 400L
 
 /** La vue de la France, pour une carte qui n'a pas encore de camera a rendre. */
 private val DefaultCamera = Triple(46.6, 2.4, 5.0)

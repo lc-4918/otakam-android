@@ -191,7 +191,7 @@ internal fun BoxScope.MapTopLeftControls(
             horizontalArrangement = Arrangement.spacedBy(MapControlSpacing),
         ) {
             if (burgerVisible) {
-                IconButton(onClick = onMenu, modifier = chrome.buttonBackground) {
+                IconButton(onClick = onMenu, modifier = Modifier.tourTarget(TourTarget.MENU_BUTTON).then(chrome.buttonBackground)) {
                     MapButtonIcon(chrome, Icons.Filled.Menu, MapGlyphs.Menu, stringResource(R.string.action_menu))
                 }
             }

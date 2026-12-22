@@ -1230,4 +1230,20 @@
     <string name="tour_follow_dashboard_hint">Ziehe das Dashboard</string>
     <string name="tour_follow_track_title">Der verfolgte Track</string>
     <string name="tour_follow_track_text">Sein Name, die verbleibende Strecke und deine Position im Profil. Die Glocke warnt dich, wenn du dich entfernst.</string>
+    <string name="onboarding_title">Plane deine Touren, folge deinen Spuren</string>
+    <string name="onboarding_account_text">Das Konto ist kostenlos. Damit kannst du Sehenswürdigkeiten und die Bearbeitung von Spuren 7 Tage testen.</string>
+    <string name="onboarding_without_account">Ohne Konto hast du die Karten, die Routenplanung und die Aufzeichnung.</string>
+    <string name="onboarding_have_account">Ich habe schon ein Konto</string>
+    <string name="onboarding_skip">Ohne Konto fortfahren</string>
+    <string name="onboarding_register_next">Konto erstellt? Öffne den Link aus der E-Mail und tippe dann auf \"Ich habe schon ein Konto\".</string>
+    <string name="onboarding_tours_title">Womit anfangen?</string>
+    <string name="onboarding_tours_text">Ein Rundgang läuft in der echten App ab, in wenigen Schritten.</string>
+    <string name="onboarding_all_tours">Alle %1$d Rundgänge ansehen</string>
+    <string name="onboarding_open_map">Zur Karte</string>
+    <string name="tour_find_menu_title">Die Rundgänge wiederfinden</string>
+    <string name="tour_find_menu_text">Die Rundgänge bleiben in den Einstellungen verfügbar. Dorthin kommst du über dieses Menü.</string>
+    <string name="tour_find_settings_text">Diese Schaltfläche öffnet die Einstellungen der App.</string>
+    <string name="tour_find_logo_title">Das Otakam-Logo</string>
+    <string name="tour_find_logo_text">Sein Menü enthält die Rundgänge. Du kannst sie jederzeit wieder aufrufen.</string>
+    <string name="tour_find_logo_hint">Tippe auf das Logo</string>
 </resources>

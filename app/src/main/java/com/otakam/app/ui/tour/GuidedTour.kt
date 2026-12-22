@@ -16,10 +16,13 @@ enum class TourGroup(@StringRes val label: Int) {
  * [needsDemoTrack] : la visite montre la trace d'exemple, rangee dans la bibliotheque le temps qu'elle dure (cf.
  * DemoTrackStore).
  *
+ * [group] nul : hors de la liste. C'est la mini-visite qui suit l'accueil du premier lancement, sans fenetre de fin,
+ * et qui n'est jamais proposee ni cochee.
+ *
  * L'ordre est celui de la liste, groupe par groupe ; c'est aussi celui des visites proposees a la suite.
  */
 enum class GuidedTour(
-    val group: TourGroup,
+    val group: TourGroup?,
     @StringRes val title: Int,
     @StringRes val summary: Int,
     @StringRes val endTitle: Int,
@@ -39,7 +42,18 @@ enum class GuidedTour(
     HYBRID_MAP(TourGroup.MAPS, R.string.tour_hybrid_title, R.string.tour_hybrid_summary, R.string.tour_hybrid_end, HybridMapTourSteps),
     DOWNLOAD_AREA(TourGroup.MAPS, R.string.tour_area_title, R.string.tour_area_summary, R.string.tour_area_end, DownloadAreaTourSteps),
     DOWNLOAD_ALONG_TRACK(TourGroup.MAPS, R.string.tour_along_title, R.string.tour_along_summary, R.string.tour_along_end, DownloadAlongTrackTourSteps,
-        needsDemoTrack = true);
+        needsDemoTrack = true),
+
+    /** Ou retrouver les visites : le menu, les reglages, puis leur logo (demande de Luc, 2026-12-22). */
+    FIND_TOURS(null, R.string.tours_title, R.string.tour_end_text, R.string.tours_title, FindToursSteps);
+
+    /** La visite deplace la carte ou y montre un exemple. La mini-visite, non : elle commence sans attendre la carte. */
+    val usesMap: Boolean get() = this != FIND_TOURS
+
+    companion object {
+        /** Les visites de la liste, celles que l'on choisit. */
+        val listed: List<GuidedTour> = entries.filter { it.group != null }
+    }
 }
 
 /** Ce qu'une visite peut montrer du doigt : l'element qui porte [tourTarget] avec cette valeur. */
@@ -50,10 +64,12 @@ enum class TourTarget {
     MAP_WAYPOINT, WAYPOINT_BUBBLE, WAYPOINT_EDIT, WAYPOINT_ADD_FIELD,
     LAYERS_BUTTON, LAYERS_FIRST_MAP, LAYERS_ADD, LAYERS_TABS, HYBRID_CREATE, HYBRID_FOREGROUND, HYBRID_BACKGROUND,
     OFFLINE_DOWNLOAD, AREA_FRAME, DOWNLOAD_WIDTH, DOWNLOAD_START,
-    DASHBOARD_BUTTON, DASHBOARD, DASHBOARD_TRACK, DASHBOARD_TRACK_DETAILS;
+    DASHBOARD_BUTTON, DASHBOARD, DASHBOARD_TRACK, DASHBOARD_TRACK_DETAILS,
+    MENU_BUTTON, SETTINGS_LOGO, SETTINGS_LOGO_MENU, SETTINGS_LOGO_MENU_TOURS;
 
     /** Un bouton rond de la carte : le trou du voile l'est aussi. */
-    val round: Boolean get() = this == PLANNER_BUTTON || this == LAYERS_BUTTON || this == DASHBOARD_BUTTON || this == MAP_WAYPOINT
+    val round: Boolean get() = this == PLANNER_BUTTON || this == LAYERS_BUTTON || this == DASHBOARD_BUTTON || this == MAP_WAYPOINT ||
+        this == MENU_BUTTON || this == SETTINGS_LOGO
 }
 
 /**

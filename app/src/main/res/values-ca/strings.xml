@@ -1230,4 +1230,20 @@
     <string name="tour_follow_dashboard_hint">Llisca el tauler</string>
     <string name="tour_follow_track_title">La traça seguida</string>
     <string name="tour_follow_track_text">El seu nom, el que queda per recórrer i la teva posició al perfil. La campana t\'avisa si te n\'allunyes.</string>
+    <string name="onboarding_title">Prepara les teves sortides, segueix les teves traces</string>
+    <string name="onboarding_account_text">El compte és gratuït. Inclou una prova de 7 dies dels punts d\'interès i de l\'edició de traces.</string>
+    <string name="onboarding_without_account">Sense compte, tens els mapes, el càlcul d\'itineraris i l\'enregistrament.</string>
+    <string name="onboarding_have_account">Ja tinc un compte</string>
+    <string name="onboarding_skip">Continua sense compte</string>
+    <string name="onboarding_register_next">Compte creat? Obre l\'enllaç rebut per correu i toca \"Ja tinc un compte\".</string>
+    <string name="onboarding_tours_title">Per on començar?</string>
+    <string name="onboarding_tours_text">Una visita guiada es fa a l\'aplicació real, en pocs passos.</string>
+    <string name="onboarding_all_tours">Mostra les %1$d visites</string>
+    <string name="onboarding_open_map">Ves al mapa</string>
+    <string name="tour_find_menu_title">Retrobar les visites</string>
+    <string name="tour_find_menu_text">Les visites guiades continuen disponibles a la configuració. S\'hi arriba per aquest menú.</string>
+    <string name="tour_find_settings_text">Aquest botó obre la configuració de l\'aplicació.</string>
+    <string name="tour_find_logo_title">El logotip d\'Otakam</string>
+    <string name="tour_find_logo_text">El seu menú conté les visites guiades. Hi pots tornar quan vulguis.</string>
+    <string name="tour_find_logo_hint">Toca el logotip</string>
 </resources>

@@ -100,10 +100,21 @@ class GuidedTourUiTest {
         waitFor { shown("settings_logo") }
         compose.onNodeWithTag("settings_logo").performClick()
         compose.onNodeWithTag("menu_guided_tours").performClick()
-        compose.onNodeWithText(app.getString(R.string.tours_title)).assertIsDisplayed()
+        compose.onNodeWithTag("tour_start_dialog").assertIsDisplayed()
+        compose.onNodeWithText(app.getString(R.string.onboarding_tours_title)).assertIsDisplayed()
         compose.onNodeWithTag("tour_row_ROUTE_PLANNER").performScrollTo().performClick()
         waitForStep(0)
         assertFalse("les reglages se referment", shown("settings_logo"))
+    }
+
+    @Test fun `la fenetre des reglages montre l'essentiel, puis toutes les visites`() {
+        compose.runOnIdle { tour.startOpen = true }
+        waitFor { shown("tour_start_dialog") }
+        assertFalse("hors de l'essentiel", shown("tour_row_HYBRID_MAP"))
+        compose.onNodeWithTag("tour_start_all").performScrollTo().performClick()
+        waitFor { shown("tour_list") }
+        assertFalse(shown("tour_start_dialog"))
+        compose.onNodeWithTag("tour_row_HYBRID_MAP").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun `Suivant mene la visite au bout, et le vrai planificateur n'a pas bouge`() {

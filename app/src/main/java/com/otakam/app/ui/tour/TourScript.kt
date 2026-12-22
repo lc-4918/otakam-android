@@ -31,8 +31,8 @@ interface TourScript {
     fun resultMs(index: Int): Long = 0L
 }
 
-/** Ou se joue une scene : sur la carte, dans le menu de la bibliotheque, ou dans le gestionnaire de couches. */
-enum class TourPlace { MAP, LIBRARY, LAYERS }
+/** Ou se joue une scene : sur la carte, dans le menu de la bibliotheque, le gestionnaire de couches ou les reglages. */
+enum class TourPlace { MAP, LIBRARY, LAYERS, SETTINGS }
 
 /**
  * Ce que l'ecran montre pendant une etape. La carte le met en place (cf. TourStage) : c'est la vraie interface,
@@ -68,7 +68,10 @@ enum class TourScene(val place: TourPlace) {
     /** Le telechargement le long de la trace d'exemple. */
     TRACK_DOWNLOAD(TourPlace.MAP),
     /** Le tableau de bord, nourri de chiffres d'exemple. */
-    DASHBOARD(TourPlace.MAP);
+    DASHBOARD(TourPlace.MAP),
+    SETTINGS(TourPlace.SETTINGS),
+    /** Le menu du logo ouvert, dans les reglages. */
+    SETTINGS_LOGO_MENU(TourPlace.SETTINGS);
 
     val showsProfile: Boolean get() = this == TRACK_PROFILE
     val showsWaypoint: Boolean get() = this == WAYPOINT_BUBBLE || this == WAYPOINT_EDITOR

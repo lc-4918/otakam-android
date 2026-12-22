@@ -91,3 +91,15 @@ val FollowTrackTourSteps = listOf(
     TourStep(TourTarget.DASHBOARD_TRACK_DETAILS, R.string.tour_follow_track_title, R.string.tour_follow_track_text,
         hint = null, showsGesture = false, intercepted = true, scene = TourScene.DASHBOARD),
 )
+
+/** La mini-visite qui suit "Aller a la carte", dans l'accueil du premier lancement. */
+val FindToursSteps = listOf(
+    TourStep(TourTarget.MENU_BUTTON, R.string.tour_find_menu_title, R.string.tour_find_menu_text,
+        R.string.tour_basemap_open_hint, intercepted = true, scene = TourScene.MAP),
+    TourStep(TourTarget.LIBRARY_SETTINGS, R.string.tour_library_settings_title, R.string.tour_find_settings_text,
+        R.string.tour_basemap_open_hint, intercepted = true, scene = TourScene.LIBRARY),
+    TourStep(TourTarget.SETTINGS_LOGO, R.string.tour_find_logo_title, R.string.tour_find_logo_text,
+        R.string.tour_find_logo_hint, intercepted = true, scene = TourScene.SETTINGS,
+        result = TourScene.SETTINGS_LOGO_MENU, resultTarget = TourTarget.SETTINGS_LOGO_MENU,
+        menuEntry = TourTarget.SETTINGS_LOGO_MENU_TOURS),
+)

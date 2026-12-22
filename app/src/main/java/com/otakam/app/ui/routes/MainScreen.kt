@@ -340,7 +340,11 @@ fun MainScreen(
      *
      * L'ecran n'en garde que ce qu'il AFFICHE - le symbole du repere, ci-dessous - et ce qu'il en lit.
      */
-    val location = rememberLocationControls(controller)
+    val location = rememberLocationControls(
+        controller,
+        // La demande d'autorisation attend la fin d'une visite : elle en couvrirait la premiere bulle.
+        holdPermissionRequest = tour?.running != null,
+    )
     // L'enregistrement de trace : un bouton de la colonne du pouce, sa boite de reprise, son trace en direct.
     val recording = rememberRecordingControls(location)
     RecordingLineEffect(controller, recording.drawnSegments, styleTick)
@@ -1113,6 +1117,7 @@ fun MainScreen(
     if (tour != null) TourStageEffects(
         tour = tour, vm = vm, controller = controller, drawerState = drawerState, chromeState = chromeState,
         offline = offline, dialogs = dialogs, defaultProfile = RoutingProfile.of(settings.routingProfile),
+        mapPlaced = positioned,
         screenHeightPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.roundToPx() },
         topPaddingPx = framingTopPx, sidePaddingPx = framingSidePx,
         clearMap = {

@@ -66,6 +66,7 @@ private class ThumbnailScope(
         GuidedTour.DOWNLOAD_AREA -> downloadArea()
         GuidedTour.DOWNLOAD_ALONG_TRACK -> downloadAlongTrack()
         GuidedTour.FOLLOW_TRACK -> followTrack()
+        GuidedTour.FIND_TOURS -> Unit // hors de la liste, donc sans miniature
     }
 
     private fun routePlanner() {

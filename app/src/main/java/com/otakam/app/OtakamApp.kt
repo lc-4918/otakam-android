@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import com.otakam.app.premium.PremiumStatus
 import org.maplibre.android.module.http.HttpRequestUtil
+import com.otakam.app.ui.onboarding.OnboardingPrefs
 import com.otakam.app.update.UpdateManager
 import com.otakam.app.watch.WatchExportService
 import com.otakam.app.watch.WatchExportSession
@@ -237,6 +238,8 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         initMapEngine()
+        // Avant que la base ne s'ouvre : son absence dit l'installation neuve.
+        decideOnboarding()
         repository = OtakamRepository(this)
         // L'enregistrement de trace repris du disque AVANT que quiconque le lise : la carte qui s'ouvre
         // doit retrouver le bouton dans l'etat ou on l'a laisse (cf. TrackRecorder).
@@ -252,6 +255,10 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         com.otakam.app.map.VectorStyleStore.directory = java.io.File(filesDir, "vector_styles")
         startBackgroundWork()
     }
+
+    /** L'accueil du premier lancement est-il a montrer ? Ouverte : les tests d'ecran partent de la carte. */
+    protected open fun decideOnboarding() =
+        OnboardingPrefs.decide(this, databaseExists = getDatabasePath(AppDatabase.FILE_NAME).exists())
 
     /** Ce que le demarrage lance en tache de fond. Separee et ouverte : voir la note de classe. */
     protected open fun startBackgroundWork() {

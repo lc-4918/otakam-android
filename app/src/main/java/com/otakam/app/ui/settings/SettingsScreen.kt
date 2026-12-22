@@ -77,7 +77,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.window.PopupProperties
 import com.otakam.app.R
+import com.otakam.app.ui.tour.LocalGuidedTour
+import com.otakam.app.ui.tour.TourScene
+import com.otakam.app.ui.tour.TourTarget
+import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.premium.PremiumOfferHost
 import com.otakam.app.ui.premium.rememberPremiumGate
@@ -343,32 +348,49 @@ fun SettingsScreen(
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back), Modifier.size(22.dp)) } },
                 actions = {
+                    // Une visite montre ce menu : elle l'ouvre, et seule l'entree des visites y repond.
+                    val tour = LocalGuidedTour.current?.takeIf { it.running != null }
                     Box {
                     // Le logo Otakam, nu : ni rond ni fond. Il ouvre "A propos" et "Aide" (l'avatar qu'il
                     // remplace a ete retire de l'application le 2026-11-15).
                     Icon(
                         painterResource(R.drawable.ic_otakam_logo), stringResource(R.string.about_title),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 14.dp).size(32.dp).testTag("settings_logo").clickable(
+                        modifier = Modifier.padding(end = 14.dp).tourTarget(TourTarget.SETTINGS_LOGO).size(32.dp).testTag("settings_logo").clickable(
                             interactionSource = remember { MutableInteractionSource() }, indication = null,
                         ) {
                             logoMenuOpen = true
                         },
                     )
-                    DropdownMenu(expanded = logoMenuOpen, onDismissRequest = { logoMenuOpen = false }) {
+                    // Ouvert par la visite, il ne prend ni le focus ni les touchers du dehors : la bulle est dans la
+                    // fenetre d'en dessous, et doit rester touchable (cf. le menu d'une trace, dans MainDrawer).
+                    val openedByTour = tour?.scene == TourScene.SETTINGS_LOGO_MENU
+                    DropdownMenu(
+                        expanded = logoMenuOpen || openedByTour,
+                        onDismissRequest = { logoMenuOpen = false },
+                        modifier = Modifier.tourTarget(TourTarget.SETTINGS_LOGO_MENU),
+                        properties = PopupProperties(focusable = !openedByTour, dismissOnClickOutside = !openedByTour,
+                            dismissOnBackPress = !openedByTour),
+                    ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.about_title)) },
-                            onClick = { logoMenuOpen = false; aboutOuvert = true },
+                            onClick = { if (tour != null) tour.menuEntryTouched(null) else { logoMenuOpen = false; aboutOuvert = true } },
                             modifier = Modifier.testTag("menu_about"),
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tours_title)) },
-                            onClick = { logoMenuOpen = false; onGuidedTours() },
-                            modifier = Modifier.testTag("menu_guided_tours"),
+                            onClick = {
+                                if (tour != null) tour.menuEntryTouched(TourTarget.SETTINGS_LOGO_MENU_TOURS)
+                                else { logoMenuOpen = false; onGuidedTours() }
+                            },
+                            modifier = Modifier.testTag("menu_guided_tours").then(
+                                if (tour?.step?.menuEntry == TourTarget.SETTINGS_LOGO_MENU_TOURS)
+                                    Modifier.background(MaterialTheme.colorScheme.primaryContainer) else Modifier),
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.help_title)) },
                             onClick = {
+                                if (tour != null) return@DropdownMenuItem tour.menuEntryTouched(null)
                                 logoMenuOpen = false
                                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, HelpUrl.toUri())) }
                             },

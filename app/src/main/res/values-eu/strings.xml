@@ -1230,4 +1230,20 @@
     <string name="tour_follow_dashboard_hint">Irristatu aginte-panela</string>
     <string name="tour_follow_track_title">Jarraitutako arrastoa</string>
     <string name="tour_follow_track_text">Bere izena, egiteko geratzen dena eta zure lekua profilean. Kanpaiak abisatzen dizu urruntzen bazara.</string>
+    <string name="onboarding_title">Prestatu zure irteerak, jarraitu zure ibilbideei</string>
+    <string name="onboarding_account_text">Kontua doakoa da. Interesguneak eta ibilbideen edizioa 7 egunez probatzeko aukera ematen du.</string>
+    <string name="onboarding_without_account">Konturik gabe, mapak, ibilbideen kalkulua eta grabazioa dituzu.</string>
+    <string name="onboarding_have_account">Badut kontua</string>
+    <string name="onboarding_skip">Jarraitu konturik gabe</string>
+    <string name="onboarding_register_next">Kontua sortu duzu? Ireki posta elektronikoz jasotako esteka, eta ukitu \"Badut kontua\".</string>
+    <string name="onboarding_tours_title">Nondik hasi?</string>
+    <string name="onboarding_tours_text">Bisita gidatua benetako aplikazioan egiten da, urrats gutxitan.</string>
+    <string name="onboarding_all_tours">Ikusi %1$d bisitak</string>
+    <string name="onboarding_open_map">Joan mapara</string>
+    <string name="tour_find_menu_title">Bisitak berriro aurkitu</string>
+    <string name="tour_find_menu_text">Bisita gidatuak ezarpenetan daude beti. Menu honetatik iristen da hara.</string>
+    <string name="tour_find_settings_text">Botoi honek aplikazioaren ezarpenak irekitzen ditu.</string>
+    <string name="tour_find_logo_title">Otakam logoa</string>
+    <string name="tour_find_logo_text">Bere menuan daude bisita gidatuak. Nahi duzunean itzul zaitezke.</string>
+    <string name="tour_find_logo_hint">Ukitu logoa</string>
 </resources>

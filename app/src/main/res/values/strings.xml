@@ -1233,4 +1233,20 @@
     <string name="tour_follow_dashboard_hint">Glissez le tableau de bord</string>
     <string name="tour_follow_track_title">La trace suivie</string>
     <string name="tour_follow_track_text">Son nom, ce qui reste à parcourir et votre place sur le profil. La cloche vous alerte si vous vous en éloignez.</string>
+    <string name="onboarding_title">Préparez vos sorties, suivez vos traces</string>
+    <string name="onboarding_account_text">Le compte est gratuit. Il ouvre un essai de 7 jours des points d\'intérêt et de la retouche des traces.</string>
+    <string name="onboarding_without_account">Sans compte, vous avez les cartes, le calcul d\'itinéraire et l\'enregistrement.</string>
+    <string name="onboarding_have_account">J\'ai déjà un compte</string>
+    <string name="onboarding_skip">Continuer sans compte</string>
+    <string name="onboarding_register_next">Compte créé ? Ouvrez le lien reçu par e-mail, puis touchez \"J\'ai déjà un compte\".</string>
+    <string name="onboarding_tours_title">Par où commencer ?</string>
+    <string name="onboarding_tours_text">Une visite guidée se joue sur la vraie application, en quelques étapes.</string>
+    <string name="onboarding_all_tours">Voir les %1$d visites</string>
+    <string name="onboarding_open_map">Aller à la carte</string>
+    <string name="tour_find_menu_title">Retrouver les visites</string>
+    <string name="tour_find_menu_text">Les visites guidées restent disponibles dans les paramètres. On y va par ce menu.</string>
+    <string name="tour_find_settings_text">Ce bouton ouvre les paramètres de l\'application.</string>
+    <string name="tour_find_logo_title">Le logo Otakam</string>
+    <string name="tour_find_logo_text">Son menu contient les visites guidées. Vous pourrez y revenir quand vous voulez.</string>
+    <string name="tour_find_logo_hint">Touchez le logo</string>
 </resources>

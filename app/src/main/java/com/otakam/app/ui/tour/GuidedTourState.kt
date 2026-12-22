@@ -34,7 +34,18 @@ import com.otakam.app.ui.planner.RoutePlannerState
 @Stable
 class GuidedTourState : ViewModel() {
 
+    /** La fenetre "Par ou commencer ?" (cf. [TourStartDialog]). */
+    var startOpen by mutableStateOf(false)
+
+    /** La liste de toutes les visites. */
     var listOpen by mutableStateOf(false)
+
+    /**
+     * La visite a ete choisie dans l'accueil du premier lancement : la carte s'ouvre avec elle, et doit etre
+     * placee avant que la visite ne la deplace a son tour (cf. TourStageEffects).
+     */
+    var opensMap = false
+        private set
 
     var running by mutableStateOf<GuidedTour?>(null)
         private set
@@ -54,6 +65,9 @@ class GuidedTourState : ViewModel() {
 
     /** Ce que l'ecran doit montrer ; null hors d'une visite faite de scenes. */
     val scene: TourScene? get() = (script as? SceneTourScript)?.scene
+
+    /** L'ecran a ete degage pour une visite : il reste a fermer sa derniere scene. */
+    var stageOpen = false
 
     /** Ou regardait la carte avant la visite, en latitude, longitude et zoom : elle y revient ensuite. */
     var cameraBefore: Triple<Double, Double, Double>? = null
@@ -80,8 +94,10 @@ class GuidedTourState : ViewModel() {
     /** Les elements dessines par la carte : ils n'ont pas de noeud Compose, leur cadre se recalcule. */
     private val drawnElements = HashMap<TourTarget, () -> Rect?>()
 
-    fun start(tour: GuidedTour) {
+    fun start(tour: GuidedTour, opensMap: Boolean = false) {
+        startOpen = false
         listOpen = false
+        this.opensMap = opensMap
         script = null
         stepIndex = 0
         running = tour
@@ -90,6 +106,7 @@ class GuidedTourState : ViewModel() {
     /** L'ecran de carte a fait place nette pour [tour] : elle commence, ou reprend apres une rotation. */
     fun prepare(tour: GuidedTour, prepared: TourScript, track: DemoTrack? = null) {
         if (running != tour || script != null) return
+        opensMap = false
         demoTrack = track
         if (stepIndex < tour.steps.size) prepared.enter(stepIndex)
         script = prepared
@@ -127,6 +144,7 @@ class GuidedTourState : ViewModel() {
 
     /** La croix, le retour du telephone, ou la fenetre de fin : l'ecran redevient celui d'avant. */
     fun quit() {
+        opensMap = false
         running = null
         script = null
         demoTrack = null
