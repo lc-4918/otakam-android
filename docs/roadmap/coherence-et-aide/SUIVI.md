@@ -19,7 +19,8 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 4 | [Les traces](session-4-traces.md) | faite le 2026-12-22 |
 | 5 | [La sortie](session-5-sortie.md) | faite le 2026-12-22 |
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | faite le 2026-12-22 |
-| 7 | [L'aide finale](session-7-aide-finale.md) | **a faire, la prochaine** |
+| 6 bis | [La relecture de Luc](session-6bis-relecture-de-luc.md) | **a faire, la prochaine** |
+| 7 | [L'aide finale](session-7-aide-finale.md) | commencee le 2026-12-22 : textes relus, SPEC et controles faits. Restent les captures (telephone), la mise en ligne et la version, **apres la 6 bis** |
 
 Point de depart : commits d09fb21, 619a3b6 et 52afd96 (application), 338045d (site), pousses le 2026-12-22, sans tag.
 Rien n'est deploye.
@@ -109,6 +110,9 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
   trazas, it Otakam tracce, ca Otakam traces, pt Otakam trilhos, eu Otakam arrastoak), choix de Luc. L'hybride livree
   s'affiche "Otakam + Otakam traces". Les noms en base ne changent pas.
 - 2026-12-22, session 6 : l'encadre du depart visible, dans Publier, prend le vert de Mousse (primaryContainer).
+- 2026-12-22, session 7 : la recherche d'un lieu par son nom marche sans reseau dans les regions telechargees pour
+  l'itineraire. L'aide disait le contraire, corrige dans les cinq langues. Elle dit aussi qu'une zone de la carte Otakam
+  se lit un mois sans reseau.
 
 ## Captures a refaire en session 7
 
@@ -152,8 +156,8 @@ Un defaut decouvert pendant une session et hors de sa fiche se note ici, sans et
 - Apres la session 1 : points 7 et 21 du releve remis en forme, avec cette ligne.
 - Session 3 : un echec des points d'interet ne se redemande qu'au deplacement suivant de la carte, une minute plus tard
   au moins. Une nouvelle tentative d'elle-meme serait plus commode.
-- Session 3 : la scene `poi-map` des captures vise overpass.private.coffee, en panne le 2026-12-22. Verifier son etat
-  avant la session 7.
+- Session 3 : la scene `poi-map` des captures vise overpass.private.coffee, en panne ce soir-la. Il repond de nouveau
+  en session 7.
 - Session 4 : les durees de plus d'un jour s'ecrivent "2 j 3 h" dans toutes les langues (`Format.duration`).
 - Session 4 : l'altitude d'un waypoint reste en metres quand l'application est reglee en miles et pieds.
 - Session 4 : les `<link>` d'un GPX venu d'une autre application sont ignores a l'import, sauf vers une image.

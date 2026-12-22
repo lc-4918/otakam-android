@@ -86,6 +86,6 @@ Pour calculer un itinéraire sans Internet, téléchargez les données de la ré
 2. Touchez la flèche à côté de {{settings_sw_planner}}.
 3. Sous {{settings_section_offline_routing}}, touchez {{routing_zones_add}}. Touchez une zone pour voir sa taille et la télécharger.
 
-Un pays entier peut occuper un gigaoctet. Faites-le en Wi-Fi. La recherche d'un lieu par son nom demande toujours Internet : sans réseau, choisissez les points sur la carte.
+Un pays entier peut occuper un gigaoctet. Faites-le en Wi-Fi. La recherche d'un lieu par son nom marche aussi sans réseau dans les régions téléchargées, mais pas celle d'une adresse avec son numéro.
 
 ![Les régions à télécharger](planner-offline)

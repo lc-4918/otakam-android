@@ -20,7 +20,7 @@ Mantén pulsado un mapa para moverlo en la lista.
 ## Añadir mapas a tu lista {#choose}
 
 1. Toca el botón de los mapas y después el signo más.
-2. La pestaña {{layer_tab_online}} (el globo) propone mapas por {{layer_scope_world}} y por {{layer_scope_country}}.
+2. La pestaña {{layer_tab_online}} propone mapas por {{layer_scope_world}} y por {{layer_scope_country}}.
 3. Toca la imagen de un mapa para ponerlo en tu lista o quitarlo.
 
 Toca el nombre de un mapa, marcado con una pequeña i, para ver sus detalles.
@@ -46,7 +46,7 @@ La pestaña {{layer_tab_composite}} ofrece dos ya preparados: el mapa Otakam con
 
 Para crear el tuyo:
 
-1. Abre la pestaña {{layer_tab_composite}} (las capas) y toca el signo más.
+1. Abre la pestaña {{layer_tab_composite}} y toca el signo más.
 2. Elige {{label_foreground_layer}} y su opacidad.
 3. Elige {{label_background_layer}}.
 4. Escribe un nombre y toca {{action_save}}.
@@ -65,7 +65,7 @@ Toca el icono de montaña en la parte superior de la lista de mapas. Las sombras
 El mapa descargado se ve sin red.
 
 1. Muestra el mapa que quieres llevar.
-2. Toca el botón de los mapas, el signo más y después la pestaña {{layer_tab_offline}} (la flecha en un círculo).
+2. Toca el botón de los mapas, el signo más y después la pestaña {{layer_tab_offline}}.
 3. Toca la flecha hacia abajo.
 4. Coloca el marco sobre la zona y toca {{action_next}}.
 5. El mapa lleva el nombre del municipio, que puedes cambiar. Comprueba el tamaño y toca {{offline_action_download}}.
@@ -92,6 +92,7 @@ Con el mapa Otakam se descarga todo el rectángulo alrededor de la traza. Con lo
 
 - Sin Premium, puedes guardar 4 GB de mapas descargados en total. Con Premium no hay límite en el total.
 - Una zona del mapa Otakam puede ocupar 2 GB como máximo. Haz varias si lo necesitas.
+- Una zona del mapa Otakam se puede leer durante un mes sin red. Después se vuelve a abrir en cuanto el teléfono se conecta.
 - Los archivos MBTiles que importas no cuentan.
 
 Para liberar espacio, elimina un mapa en la pestaña {{layer_tab_offline}}.

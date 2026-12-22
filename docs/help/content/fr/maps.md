@@ -92,6 +92,7 @@ Avec la carte Otakam, tout le rectangle autour de la trace est téléchargé. Av
 
 - Sans Premium, vous pouvez garder 4 Go de cartes téléchargées au total. Avec Premium, il n'y a pas de limite au total.
 - Une zone de la carte Otakam peut peser 2 Go au plus. Faites-en plusieurs si besoin.
+- Une zone de la carte Otakam se lit un mois sans réseau. Elle se rouvre ensuite dès que le téléphone repasse en ligne.
 - Les fichiers MBTiles que vous importez ne comptent pas.
 
 Pour faire de la place, supprimez une carte dans l'onglet {{layer_tab_offline}}.

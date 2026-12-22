@@ -44,7 +44,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    defait la derniere retouche. "Defaire" pour le second leverait le doute.
 3. CORRIGE le 2026-12-22. **A propos renvoie aux issues GitHub** pour signaler un probleme, alors que le formulaire Bug ou suggestion est dans
    le meme menu et ne demande pas de compte GitHub.
-4. **docs/SPEC.md est en retard sur l'application** : comptes, synchronisation, publication, alerte (son en boucle,
+4. CORRIGE le 2026-12-22. **docs/SPEC.md est en retard sur l'application** : comptes, synchronisation, publication, alerte (son en boucle,
    vibration, reglage de la cloche), ouverture du suivi, valeurs par defaut.
 5. CORRIGE le 2026-12-22. **Hors ligne : le bouton pour telecharger est un plus**, le meme signe qu'ajouter une carte en ligne ou hybride.
    Une fleche vers le bas serait plus lisible a cote de la fleche vers le haut de l'import.

@@ -60,7 +60,7 @@ When you sign out, you choose to keep the tracks on the phone or to erase them. 
 
 1. In the library, open the menu of the track and tap {{action_publish_layer}}.
 2. Check the name, add a description and choose the activity.
-3. Accept the licence, then tap {{publish_button}}.
+3. Accept the license, then tap {{publish_button}}.
 
 Anyone can then see and download the track. Times, waypoints and photos are not published. Afterwards, the menu of the track lets you update the publication or withdraw it.
 

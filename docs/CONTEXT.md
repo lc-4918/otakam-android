@@ -20,9 +20,10 @@ Otakam est le portage Android natif d'une application web personnelle (`tefecist
 `js/map.js` a fourni le registre de fonds de carte initial, et dont le profil altimétrique
 réimplémente la logique de `ol-elevation-profile`). Le dépôt démarre le 11 juillet 2026.
 
-C'est une application **personnelle**, écrite pour un usage de randonnée et de vélo, publiée sous
-**GPL v3**. Elle n'a ni utilisateurs à satisfaire, ni feuille de route commerciale, ni store à
-ménager. Cela explique plusieurs choix qui seraient discutables ailleurs.
+Elle est publiée sous **GPL v3**. Écrite au départ pour un usage **personnel** de randonnée et de vélo, sans
+utilisateurs ni store à ménager, elle a gardé de cette époque plusieurs choix qui seraient discutables
+ailleurs. Elle a depuis des utilisateurs, un site (otakam.com), un compte facultatif et quelques fonctions
+premium (cf. [`SPEC.md`](SPEC.md#19-compte-premium-et-publication)).
 
 ## Ce que l'application est, et n'est pas
 
@@ -30,20 +31,19 @@ ménager. Cela explique plusieurs choix qui seraient discutables ailleurs.
 dossiers, on les regarde sur une carte avec un profil altimétrique synchronisé, et on emporte le tout
 hors ligne.
 
-**N'est pas** : un enregistreur GPS, un service en ligne. Il n'y a ni compte, ni synchronisation, ni
-télémétrie. Tout vit sur l'appareil.
+**N'est pas** : un service en ligne. Tout vit sur l'appareil, le compte est facultatif, et il n'y a pas de
+télémétrie. La synchronisation avec le site ne concerne que les comptes premium.
 
-**Est devenu**, en cours de route, un retoucheur de traces : couper, joindre, fusionner, inverser un
+**Est devenu** un enregistreur de traces. C'était hors périmètre au démarrage. Le service qui suivait déjà la
+position écran éteint, pour l'alerte d'éloignement, en portait l'essentiel.
+
+**Est devenu** aussi un retoucheur de traces : couper, joindre, inverser un
 segment désigné du doigt (cf. [`SPEC.md`](SPEC.md#6-bis-retoucher-une-trace)). C'était un non-objectif au
 démarrage, et la nuance vaut d'être dite - retoucher ce qu'on a importé n'est pas le dessiner : il faut
 une trace pour commencer, l'outil ne fabrique rien à partir de rien, et la fonction reste **absente par
 défaut**. Elle s'allume dans les réglages, comme tout ce qui détourne les taps de la carte.
 
-Le dessin à la main et l'**enregistrement** d'une trace, eux, étaient explicitement hors périmètre au
-démarrage (cf. [`SPEC.md`](SPEC.md#1-périmètre)) et le restent. La position, elle, est bien suivie en temps
-réel depuis longtemps - le repère, l'alerte d'éloignement, le restant du profil - et depuis peu hors de
-l'écran, dans un service qui survit à sa mise en veille : c'est ce qui manquerait à un enregistreur si l'on
-en voulait un un jour, mais l'application n'écrit toujours rien de ce qu'elle reçoit.
+Le dessin à la main, lui, reste hors périmètre (cf. [`SPEC.md`](SPEC.md#1-périmètre)).
 
 ## Les contraintes qui expliquent tout le reste
 

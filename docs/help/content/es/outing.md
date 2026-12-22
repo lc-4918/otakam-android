@@ -41,7 +41,7 @@ Cuando la traza se sigue, el panel añade su nombre, la distancia, el desnivel y
 
 Te avisa cuando te alejas de la traza que sigues, incluso con la pantalla apagada.
 
-- La campana del panel de datos lo activa o lo desactiva.
+- La campana del panel de datos la activa o la desactiva.
 - Un mensaje rojo indica la distancia que te separa de la traza. La alerta termina cuando vuelves.
 - La alerta salta a 50 metros. Puedes elegir entre 20 y 500 metros.
 - El sonido y la vibración están desactivados al principio. Actívalos si el teléfono va en el bolsillo.

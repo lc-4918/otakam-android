@@ -92,6 +92,7 @@ With the Otakam map, the whole rectangle around the track is downloaded. With th
 
 - Without Premium, you can keep 4 GB of downloaded maps in total. With Premium, there is no limit on the total.
 - One area of the Otakam map can be 2 GB at most. Make several if you need to.
+- An area of the Otakam map can be read for a month without a network. After that, it opens again as soon as the phone is back online.
 - MBTiles files you import do not count.
 
 To free up space, delete a map in the {{layer_tab_offline}} tab.

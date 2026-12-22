@@ -7,7 +7,7 @@ Search for an address, ask about a point on the map and see what is around your 
 1. Tap the magnifying glass. If it is not on the map, turn on {{settings_sw_geocoding}} in {{settings_title}}, {{settings_tab_map}} tab.
 2. Type a name or an address in the field at the top of the screen, then choose a result.
 
-The map moves to the place and a bubble opens. Searching needs the Internet.
+The map moves to the place and a bubble opens. Without the Internet, the search finds the places in the [regions downloaded](planner#offline) for routes.
 
 ![The results](places-search)
 ![The place found](places-result)
@@ -51,7 +51,7 @@ When tracks or a route are shown, Otakam only looks for places nearby. The dista
 
 ## Photos on the map {#photos premium}
 
-In the list of points of interest, {{poi_photos}} shows photos taken in mainland France. They come from Wikimedia Commons. The author and the licence are written under each photo.
+In the list of points of interest, {{poi_photos}} shows photos taken in mainland France. They come from Wikimedia Commons. The author and the license are written under each photo.
 
 ## Places without a network {#poi-offline premium}
 

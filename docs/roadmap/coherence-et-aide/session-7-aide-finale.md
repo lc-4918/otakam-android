@@ -15,9 +15,14 @@ Points : incoherence 4, captures, mise en ligne, version.
    nvm en tete du PATH), `tools/help/publish.sh`, controle des adresses dans les cinq langues.
 6. Avec l'accord de Luc, version de l'application : numero, tag, push. Verifier l'entree Aide sur un appareil.
 
+## Deja fait le 2026-12-22
+
+Points 1 et 3, et le point 4 avec les anciennes captures (a repasser avec les nouvelles). L'image `onboarding-buttons`
+reste a ajouter dans `start.md`, entre `onboarding-account` et `onboarding-tours`, et dans `focus.json`.
+
 ## Pieges connus
 
-- `deploy.sh` veut un depot du site propre. `.claude/settings.json` y est modifie par Luc : ne pas le commiter ni le
-  retablir sans demander.
+- `deploy.sh` veut un depot du site propre, sauf `.claude/`, qu'il ignore. `.claude/settings.json` y est modifie par
+  Luc : ne pas le commiter ni le retablir.
 - Ne jamais ecrire dans les donnees de `com.otakam.app` ni de `com.otakam.app.debug`.
 - `publish.sh` n'a encore jamais tourne.

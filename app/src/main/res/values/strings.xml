@@ -854,7 +854,7 @@
     <string name="recording_finish_title">Terminer l\'enregistrement</string>
     <string name="action_continue">Continuer</string>
     <string name="recording_discard_title">Supprimer cette trace ?</string>
-    <string name="recording_discard_text">Il ne sera pas rangé et ne pourra pas être récupéré.</string>
+    <string name="recording_discard_text">Elle ne sera pas rangée et ne pourra pas être récupérée.</string>
     <string name="recording_notice_discarded">Trace supprimée</string>
     <string name="recording_finish_name">Nom de la trace</string>
     <string name="recording_finish_details">Détails</string>

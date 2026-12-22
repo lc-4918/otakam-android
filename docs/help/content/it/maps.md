@@ -92,6 +92,7 @@ Con la mappa Otakam viene scaricato tutto il rettangolo intorno alla traccia. Co
 
 - Senza Premium, puoi tenere 4 GB di mappe scaricate in tutto. Con Premium non c'è limite sul totale.
 - Una zona della mappa Otakam può occupare al massimo 2 GB. Se serve, scaricane diverse.
+- Una zona della mappa Otakam si legge per un mese senza rete. Poi si riapre appena il telefono torna online.
 - I file MBTiles che importi non contano.
 
 Per liberare spazio, elimina una mappa nella scheda {{layer_tab_offline}}.

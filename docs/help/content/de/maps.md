@@ -92,6 +92,7 @@ Bei der Otakam-Karte wird das ganze Rechteck um den Track heruntergeladen. Bei d
 
 - Ohne Premium kannst du insgesamt 4 GB heruntergeladene Karten behalten. Mit Premium gibt es insgesamt keine Grenze.
 - Ein Gebiet der Otakam-Karte darf höchstens 2 GB groß sein. Lade bei Bedarf mehrere herunter.
+- Ein Gebiet der Otakam-Karte ist einen Monat lang ohne Netz lesbar. Danach öffnet es sich wieder, sobald das Telefon online ist.
 - MBTiles-Dateien, die du importierst, zählen nicht.
 
 Um Platz zu schaffen, lösche eine Karte im Tab {{layer_tab_offline}}.

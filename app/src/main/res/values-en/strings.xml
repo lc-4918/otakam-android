@@ -617,9 +617,9 @@
     <string name="settings_label_poi_corridor">Maximum distance from a track</string>
     <string name="settings_poi_corridor_off">No limit</string>
     <string name="settings_poi_corridor_hint">Points of interest far from every displayed track and from the calculated route are not requested. At the far right, no limit applies. With no track or route displayed, nothing is filtered.</string>
-    <string name="settings_poi_attribution">Data: DATAtourisme, Etalab Open Licence 2.0, and OpenStreetMap, ODbL licence.</string>
+    <string name="settings_poi_attribution">Data: DATAtourisme, Etalab Open Licence 2.0, and OpenStreetMap, ODbL license.</string>
     <string name="poi_photos">Photos</string>
-    <string name="settings_photos_attribution">Photos: Wikimedia Commons, author and licence shown below each photo. Mainland France and Corsica.</string>
+    <string name="settings_photos_attribution">Photos: Wikimedia Commons, author and license shown below each photo. Mainland France and Corsica.</string>
     <string name="settings_clear_poi_cache">Clear the points of interest cache</string>
     <string name="settings_poi_cache_empty">No cached venue</string>
     <string name="settings_poi_cache_count">%1$d venues kept</string>
@@ -1098,7 +1098,7 @@
     <string name="publish_discipline_mtb">Mountain bike</string>
     <string name="publish_discipline_trekking">Hybrid bike</string>
     <string name="publish_warning">The start and finish will be visible to everyone. If the track starts from your home, shorten it before publishing.</string>
-    <string name="publish_license">I publish this track under the CC BY-SA 4.0 licence and confirm I have the right to share it.</string>
+    <string name="publish_license">I publish this track under the CC BY-SA 4.0 license and confirm I have the right to share it.</string>
     <string name="publish_terms">Terms of use</string>
     <string name="publish_button">Publish</string>
     <string name="publish_update_button">Update</string>
@@ -1123,10 +1123,10 @@
     <string name="publication_error_name">This name cannot be published.</string>
     <string name="publication_error_description">Description too long: 2,000 characters at most.</string>
     <string name="publication_error_other">Publishing failed (%1$s).</string>
-    <string name="community_attribution">Track published on otakam.com by %1$s, under the CC BY-SA 4.0 licence.</string>
+    <string name="community_attribution">Track published on otakam.com by %1$s, under the CC BY-SA 4.0 license.</string>
     <string name="community_map_name">Otakam tracks</string>
     <string name="community_by_author">by %1$s</string>
-    <string name="community_license">CC BY-SA 4.0 licence: you may reuse it if you credit its author.</string>
+    <string name="community_license">CC BY-SA 4.0 license: you may reuse it if you credit its author.</string>
     <string name="community_open_page">View on otakam.com</string>
     <string name="community_report">Report</string>
     <string name="community_add">Add to my library</string>

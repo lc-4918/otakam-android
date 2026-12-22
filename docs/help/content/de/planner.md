@@ -86,6 +86,6 @@ Um eine Route ohne Internet zu berechnen, lade vor der Tour die Daten der Region
 2. Tippe auf den Pfeil neben {{settings_sw_planner}}.
 3. Tippe unter {{settings_section_offline_routing}} auf {{routing_zones_add}}. Tippe auf ein Gebiet, um seine Größe zu sehen und es herunterzuladen.
 
-Ein ganzes Land kann ein Gigabyte belegen. Benutze dafür WLAN. Die Suche nach einem Ortsnamen braucht immer Internet: Wähle die Punkte ohne Netz auf der Karte.
+Ein ganzes Land kann ein Gigabyte belegen. Benutze dafür WLAN. Die Suche nach einem Ortsnamen funktioniert in den heruntergeladenen Regionen auch ohne Netz, die nach einer Adresse mit Hausnummer nicht.
 
 ![Die Regionen zum Herunterladen](planner-offline)

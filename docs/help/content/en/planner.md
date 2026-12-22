@@ -86,6 +86,6 @@ To plan a route without the Internet, download the data for the region before yo
 2. Tap the arrow next to {{settings_sw_planner}}.
 3. Under {{settings_section_offline_routing}}, tap {{routing_zones_add}}. Tap an area to see its size and download it.
 
-A whole country can take up a gigabyte. Use Wi-Fi. Searching for a place by name always needs the Internet: without a network, choose the points on the map.
+A whole country can take up a gigabyte. Use Wi-Fi. Searching for a place by name also works without a network in the regions you have downloaded, but not searching for an address with its number.
 
 ![The regions to download](planner-offline)

@@ -7,7 +7,7 @@ Eine Adresse suchen, eine Stelle der Karte abfragen und sehen, was es rund um de
 1. Tippe auf die Lupe. Ist sie nicht auf der Karte, schalte unter {{settings_title}} im Tab {{settings_tab_map}} {{settings_sw_geocoding}} ein.
 2. Gib im Feld oben auf dem Bildschirm einen Namen oder eine Adresse ein und wähle einen Treffer.
 
-Die Karte springt zu dem Ort und eine Sprechblase öffnet sich. Die Suche braucht Internet.
+Die Karte springt zu dem Ort und eine Sprechblase öffnet sich. Ohne Internet findet die Suche die Orte in den für Routen [heruntergeladenen Regionen](planner#offline).
 
 ![Die Treffer](places-search)
 ![Der gefundene Ort](places-result)

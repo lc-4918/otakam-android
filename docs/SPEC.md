@@ -15,22 +15,24 @@
 
 ## 1. Périmètre
 
-Otakam garde des traces et des points d'intérêt **localement**, les affiche sur une carte avec un profil
+Otakam garde des traces et des waypoints **sur le téléphone**, les affiche sur une carte avec un profil
 altimétrique synchronisé, et sait travailler sans réseau.
 
 Ce qu'elle fait :
 
 - consulter des traces importées (carte + profil), rangées en dossiers ;
 - importer GPX, GeoJSON, KML/KMZ ; exporter en GPX ou en GeoJSON ;
-- afficher un large choix de fonds de carte, y compris hors ligne ;
-- télécharger une zone pour l'emporter sans réseau ;
+- afficher un large choix de cartes, y compris hors ligne, dont la carte Otakam, celle du départ ;
+- télécharger une zone, ou les abords d'une trace, pour les emporter sans réseau ;
 - décrire un point : adresse, distances, mesures le long d'une trace ;
-- préparer un itinéraire par étapes ;
-- enregistrer la trace parcourue, avec des pauses, et la ranger à sa fin dans le dossier *Mes parcours* ;
-- afficher les points d'intérêt du parcours (hébergement, restauration, loisirs, services).
+- préparer un itinéraire par étapes, avec ou sans réseau, et le suivre sans l'enregistrer ;
+- suivre une trace, avec un tableau de bord et une alerte d'éloignement ;
+- enregistrer la trace parcourue, avec des pauses, et la ranger à sa fin dans la bibliothèque ;
+- afficher les points d'intérêt autour des traces (hébergement, restauration, loisirs, services) ;
+- avec un compte otakam.com, **facultatif**, retrouver ses traces sur le site et les publier (section 19).
 
-Ce qu'elle n'est pas : un éditeur de tracé à la main, ni un service en ligne - aucun compte, aucune
-synchronisation, aucune télémétrie.
+Ce qu'elle n'est pas : un éditeur de tracé à la main. Sans compte, tout marche sauf ce que la section 19
+réserve au compte ou au premium, et rien de la bibliothèque ne quitte le téléphone. Aucune télémétrie.
 
 ## 2. Pile technique
 
@@ -42,16 +44,21 @@ Architecture dépôt -> ViewModel (`StateFlow`) -> écrans Compose. Détail dans
 ## 3. Modèle de données
 
 ```
-Folder(id, name, parentId?, sortOrder)             // arborescence, racine = parentId null
-LayerEntity(id, name, folderId, link?, description?,
-      source, importedAt, geometryFile,            // source : import | bundled | record (enregistrement)
+FolderEntity(id, uuid, name, parentId?, sortKey, ...)   // arborescence, racine = parentId null
+LayerEntity(id, uuid, name, folderId, link?, description?,
+      source, geometryFile,                        // source : import | bundled | record (enregistrement)
       distance, ascent, descent, minEle, maxEle, movingTime?,
       hasZ, hasTime, hasLine, hasPoints,           // ce que la couche porte réellement
-      visible, color, sortOrder, west, south, east, north)
+      visible, color, slopeColored, sortKey, west, south, east, north,
+      routingProfile?, publicationId?)             // la discipline, et la copie publiée sur otakam.com
 ProviderEntity(...)                                // cf. BASEMAPS.md
 CompositeEntity(id, name, backgroundProviderId, foregroundProviderId, foregroundOpacity, ...)
 SettingsEntity(...)                                // tous les réglages, une seule ligne
 ```
+
+Les dossiers et les couches portent aussi ce que la synchronisation demande (section 19) : un identifiant
+commun au téléphone et au site, une date de modification par champ, la révision du serveur, et la marque de ce
+qui reste à envoyer ou à supprimer.
 
 Une couche importée peut porter des traces **et** des points dans un même fichier (`hasLine` /
 `hasPoints`) : c'est le fichier qui décide, pas l'application.
@@ -62,32 +69,51 @@ l'édition), un GeoJSON allégé pour le rendu, un profil précalculé pour le g
 
 ## 4. Fonds de carte
 
-Registre éditable : URL, clé, activation, dossiers, composites, sources locales. Voir
+Registre éditable : adresse, clé, activation, cartes hybrides, sources locales. Voir
 [`BASEMAPS.md`](BASEMAPS.md).
 
-Le **relief** est un fond comme les autres (un DEM converti en ombrage), et non une option à part : il
-figure dans le gestionnaire s'il est coché dans les réglages, comme n'importe quel fond, et un tap sur lui
-allume ou éteint son ombrage. Ces deux états sont distincts (cf. [`CONTEXT.md`](CONTEXT.md#le-relief-nest-pas-un-fond)).
-La force de l'ombrage se règle dans sa fiche.
+**La carte Otakam est celle du départ**, seule. Elle est gratuite, sans compte, dessinée pour la randonnée et
+le vélo. Ensuite, l'application rouvre la dernière carte consultée.
+
+**Le gestionnaire de cartes** s'ouvre par son bouton, en haut à droite, ou en glissant depuis le bord droit
+(réglage). Sa page principale est la liste de l'utilisateur, en mosaïque ou en liste, dans l'ordre où les
+cartes ont été ajoutées, qu'un appui long permet de changer. Le plus mène au catalogue et à ses trois onglets,
+**En ligne** (Monde et Pays), **Hors ligne** et **Hybride**. Dans les deux présentations, toucher l'image ajoute
+ou retire la carte, toucher le nom, marqué d'un petit « i », ouvre ses détails.
+
+- **Hybride** : une carte posée sur une autre, avec son opacité. Deux sont livrées : Otakam avec les voies
+  cyclables de l'Af3v, cochée, et Otakam avec les traces publiées, décochée.
+- **Otakam traces** : une carte transparente du Monde, qui porte les traces publiées (section 19). Son nom se
+  traduit, celui enregistré en base reste « Communauté ».
+
+Le **relief** est un DEM converti en ombrage. Il s'allume et s'éteint d'un appui sur l'icône de montagne, en
+tête du gestionnaire. La force de l'ombrage se règle dans sa fiche. Voir
+[`CONTEXT.md`](CONTEXT.md#le-relief-nest-pas-un-fond).
 
 ## 5. Cartes hors ligne
 
 - **Cache ambiant** MapLibre : les tuiles déjà consultées restent disponibles (taille réglable).
-- **Zone téléchargée** : deux façons de dire ce qu'on emporte, proposées au départ. Une **emprise
-  rectangulaire** dessinée sur la carte - pour un massif, une vallée, un secteur qu'on ne connaît pas
-  encore. Ou **le long d'une trace** : seules les tuiles qui bordent le parcours, sur une largeur réglable
-  de chaque côté ; une trace qui revient sur elle-même ne fait pas retélécharger les mêmes tuiles. Sur une
-  diagonale, le rectangle emporte l'essentiel pour rien.
-  Puis plage de zoom choisie, et téléchargement dans un **MBTiles** produit par l'application, qui devient
-  un fond local. Vaut pour tous les types de fonds. L'écran de configuration annonce le nombre de tuiles et
-  la taille avant de lancer, et les deux suivent la largeur du couloir.
+- **Zone téléchargée** : deux façons de dire ce qu'on emporte. Une **emprise rectangulaire** cadrée sur la
+  carte, depuis l'onglet Hors ligne du gestionnaire. Ou **le long d'une trace**, depuis le menu de la trace, en
+  entier ou sur une partie : seules les tuiles qui bordent la trace sont prises, sur une largeur réglable de
+  chaque côté, et une trace qui revient sur elle-même ne fait pas retélécharger les mêmes. L'écran de
+  configuration annonce la taille avant de lancer, et l'aperçu montre ce qui sera pris.
+- **Nom proposé** : la commune du centre de la zone, ou `Carte AAAA-MM-JJ` en attendant et sans réseau. Un
+  champ vide reprend ce nom.
+- **Une carte en ligne** se télécharge dans un **MBTiles** produit par l'application, qui devient une carte
+  locale. Certains services l'interdisent, l'application le dit et ne lance rien (`BulkDownloadPolicy`).
+- **La carte Otakam** a son propre circuit : le serveur découpe la zone, toujours en rectangle même le long
+  d'une trace, et l'envoie chiffrée. Une zone pèse **2 Go au plus**, premium ou non. Elle se lit **un mois**
+  sans réseau, puis se rouvre dès que le téléphone repasse en ligne.
+- **Limite au total** : 4 Go de cartes téléchargées hors premium, aucune avec. Les MBTiles importés ne comptent
+  pas. Ce qui est déjà là reste, seul un nouveau téléchargement est refusé.
+- **Importer un MBTiles** se fait dans le même onglet.
 - Les traces, elles, sont toujours disponibles : elles vivent en base et en fichiers.
 
 ## 6. Import et rangement
 
-- Bouton *Importer* -> sélecteur de fichiers -> lecture GPX / GeoJSON / KML / KMZ -> aperçu (nom,
-  distance, D+/D-, présence d'altitude et d'horodatage) -> choix de la destination.
-- Destination : dossier existant, ou nouveau dossier (racine ou sous-dossier).
+- Bouton *Importer* : une fenêtre demande le dossier (existant ou nouveau) et la discipline, puis ouvre le
+  sélecteur de fichiers. GPX, GeoJSON, KML et KMZ sont lus, plusieurs à la fois si l'on veut.
 - **Ouvrir un fichier depuis ailleurs** : Otakam figure dans le "Ouvrir avec" et le "Partager vers" du
   téléphone pour un GPX, un KML, un KMZ ou un GeoJSON. Un fichier reçu par courriel, posé dans un
   gestionnaire de fichiers ou téléchargé par le navigateur s'importe donc sans passer par le bouton, et
@@ -108,9 +134,10 @@ La force de l'ombrage se règle dans sa fiche.
 - Renommer, déplacer, supprimer dossiers et couches. Une action de dossier - l'oeil, la couleur commune,
   le cadrage - porte sur **tout** ce qu'il contient, sous-dossiers compris.
 - **Exporter une couche**, l'enregistrer où l'on veut ou l'**envoyer** à une autre application (montre,
-  messagerie). Le format se choisit à part, chacun disant ce qu'il vaut : le **GPX** est lu partout mais ne
-  garde que les champs standard d'un waypoint - photos, liens et champs libres n'y ont pas de place - ; le
-  **GeoJSON** est le format de stockage de l'application et ne perd rien, au prix d'une diffusion moindre.
+  messagerie). Le **GPX** est le format d'office, lu partout. Il emporte les liens des waypoints en `<link>` et
+  leurs champs libres en `<extensions>` (espace de noms `https://otakam.com/gpx/1`), que l'import sait relire,
+  mais pas les photos. Le mode expert propose aussi le **GeoJSON**, format de stockage de l'application, qui
+  garde tous les champs mais pas les fichiers des photos. Un dossier s'exporte en une archive ZIP.
   **Un export qui échoue le dit** - fichier non écrit, aucune application capable de recevoir ce qu'on
   partage. Il ne laissait rien auparavant : ni fichier, ni message, un tap qui n'avait servi à rien. La
   pire des deux issues n'est pas de croire l'application cassée, c'est de croire le fichier écrit et de
@@ -121,31 +148,25 @@ La force de l'ombrage se règle dans sa fiche.
 
 ## 6 bis. Retoucher une trace
 
-Les retouches vivent dans une **barre d'outils verticale** posée sur la carte, ouverte par un bouton de la
-colonne de gauche, sous le burger - et **absente par défaut** : ses outils modifient des traces importées,
-et son mode détourne les taps de la carte ; qui ne retouche pas ses traces n'a aucune raison de croiser ce
-bouton (réglage, onglet Carte). La barre s'ouvre du même côté que son bouton, centrée verticalement, et
-descend sous les commandes du haut quand le milieu de l'écran tombe dedans. Elles ne portent pas sur une couche mais sur un **segment** - parfois deux, parfois dans deux
-couches différentes -, et un segment se désigne du doigt : un menu d'arborescence n'a aucun moyen de dire
-"celui-là, pas l'autre". Tant qu'un outil est allumé, les taps sur une trace lui reviennent et n'ouvrent
-plus de profil.
+Les retouches vivent dans une **feuille en bas de l'écran**, ouverte par un bouton de la colonne de gauche,
+**absent par défaut** : ses outils modifient des traces importées, et son mode détourne les appuis de la carte
+(réglage, onglet Carte). Elles sont gratuites. On touche **d'abord la trace, puis l'outil**. Une retouche porte
+sur un segment, parfois deux, et un segment se désigne du doigt : un menu d'arborescence n'a aucun moyen de dire
+« celui-là, pas l'autre ». La trace choisie montre son sens, son départ et son arrivée. L'outil et la trace
+restent choisis après une retouche, et **Terminer** ferme le mode.
 
-- **Inverser** (flèche circulaire) : tapez la trace. Les horodatages tombent - un temps qui recule n'est
-  pas une trace valide -, ce qui est demandé avant quand la trace en porte.
-- **Couper** (ciseaux) : tapez la trace à l'endroit voulu. Un **marqueur** s'y pose, **n'importe où sur le
-  parcours** et pas seulement sur un sommet : le point visé est le projeté du doigt sur le tronçon, inséré
-  dans la trace au moment de la coupe. Un nouveau tap le déplace ; une barre demande confirmation. Le marqueur est une **bulle dont la pointe
-touche le point**, posée du côté - gauche, haut, droite ou bas - dont le corps **ne recouvre aucune portion de trace** - on regarde cet endroit pour
-décider si l'on coupe là, une pastille posée dessus le masquait. Au bord de l'écran, la carte se décale
-pour la montrer entière, avec une marge. Le
-  premier morceau reste dans la couche, le second devient sa voisine.
-- **Joindre** (maillon) : tapez le premier segment, puis le second - d'une même couche ou de deux couches.
-  Trois façons de les relier : **ligne droite**, **parcours réaliste** (le moteur d'itinéraire, dans la
-  discipline réglée) ou **sans jonction** (les deux segments se retrouvent dans la même couche, distincts).
-  Les deux segments sont raccordés par leurs extrémités les plus proches, celui qui a été enregistré à
-  l'envers étant retourné pour l'occasion. Faute d'itinéraire, la jonction se fait en ligne droite et le dit.
-- **Annuler** : défait la **dernière** retouche, y compris une couche créée ou supprimée, qui retrouve son
-  identité. Un seul niveau : une retouche fautive se voit tout de suite, sur la carte.
+- **Inverser** : le départ devient l'arrivée. Les heures de passage tombent, un temps qui recule n'étant pas une
+  trace valide, et le message de fin le dit.
+- **Couper** : des ciseaux glissent le long de la trace, **n'importe où** et pas seulement sur un sommet. Les deux
+  morceaux se voient en deux couleurs, avec leur longueur, avant de toucher **Couper ici**. Le premier morceau
+  reste dans la couche, le second devient sa voisine.
+- **Joindre** : la trace la plus proche est proposée, une autre se choisit du doigt. La liaison se fait **en ligne
+  droite** ou **par les chemins** (le moteur d'itinéraire, dans la discipline réglée), avec un aperçu en
+  pointillés avant de confirmer. **Regrouper sans relier**, dans les trois points, réunit les deux segments
+  dans la même couche. Les extrémités les plus proches sont raccordées, celui qui a été enregistré à l'envers
+  étant retourné pour l'occasion.
+- **Défaire** : la **dernière** retouche, y compris une couche créée ou supprimée, qui retrouve son identité. Un
+  seul niveau : une retouche fautive se voit tout de suite, sur la carte.
 
 ## 7. Menu latéral
 
@@ -154,9 +175,15 @@ Le menu d'un dossier donne ses **statistiques** : nombre de couches et de traces
 contient. La durée n'apparaît que si toutes ses traces sont horodatées : un total partiel serait plus petit
 que le temps réellement passé.
 
-L'arborescence des dossiers et des couches, pleine largeur, avec les cases d'affichage. Ouverture par
-bouton, par balayage, ou les deux (réglage). L'avatar en tête ouvre les réglages. Le gestionnaire de fonds
-y est accessible.
+L'arborescence des dossiers et des traces, pleine largeur, avec un interrupteur d'affichage par ligne. Ouverture
+par bouton, par balayage, ou les deux (réglage, les deux par défaut). La loupe est en haut, la barre du bas porte
+Importer, Nouveau dossier, le compte et les paramètres. Toucher une trace cadre la carte sur elle, toucher son
+icône change sa couleur, un appui long déplace la ligne.
+
+Le menu d'une trace, aux trois points : la voir sur la carte, la **suivre** (section 14 bis), ses statistiques,
+télécharger la carte autour d'elle, la colorer selon la pente, la renommer, la déplacer, l'exporter, la partager,
+la publier (section 19), la supprimer après confirmation. Sous son nom, les chiffres choisis dans les réglages,
+distance et D+ par défaut.
 
 La bande de geste du **balayage** occupe les 24 dp du bord gauche, mais **s'arrête au-dessus de la bande du
 planificateur** : sur toute la hauteur, elle recouvrait le centre du bouton que l'en-tête posait alors
@@ -179,24 +206,20 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
   qu'un double-tap de zoom n'ouvre pas un profil.
 - **Appui long** sur un endroit quelconque : voir la section 12.
 - Rotation activable, barre de statut transparente en option.
-- Les boutons posés sur la carte portent un fond blanc translucide dont la **taille se règle**, du carré
-  qui ne fait que la taille de l'icône au bouton Material plein. Seul le carré dessiné change : la zone
+- Les boutons posés sur la carte ont un aspect (relief par défaut, ou aplat), une opacité et une **taille qui se
+  règlent** en mode expert, du carré qui ne fait que la taille de l'icône au bouton Material plein, par défaut. Seul le carré dessiné change : la zone
   tactile reste aux 48 dp que Material impose, quel que soit le réglage.
 - **Un bouton allumé se lit à la couleur de son dessin**, jamais à un aplat qui le distinguerait de ses
   voisins, et cette couleur est le bleu du repère de position - la même pour le GPS, la retouche et ses
   outils. L'accent du thème, un vert sombre, allumait un trait de 2 dp sans qu'on le remarque au-dessus
   d'une carte, là où ce bleu ne se confond avec aucun fond topographique.
-- Le **repère de position** se choisit : la puce bleue à contour blanc (par défaut), une flèche de
-  navigation au trait, la même pleine, ou une croix traversante à cercle central. Couleur et taille
-  réglables ; les deux flèches suivent l'orientation du téléphone, dans le repère de la carte - elles
-  visent le nord vrai, déclinaison magnétique corrigée, et tournent donc avec la carte. Le halo de
-  l'imprécision reste dans tous les cas, à la couleur du symbole : c'est l'imprécision de CE repère-là.
-- Le bouton de **recentrage sur la position** n'apparaît que lorsque la position n'est pas au milieu de la
-  carte : centrée, il n'a rien à faire et s'efface plutôt que de proposer un geste sans effet - il
-  disparaît donc de lui-même au bout du recentrage qu'on vient de lui demander. Le disque au centre de son
-  icône porte le bleu du point de position. La comparaison se fait à l'écran et non sur les coordonnées :
-  la question est "la position est-elle au milieu de ce que je vois", et sa réponse doit valoir à tout
-  zoom. Le planificateur, sous lui, ne bouge pas pour autant : la colonne est alignée en bas.
+- Le **repère de position** se choisit : une flèche de navigation pleine (par défaut), la même au trait, une puce
+  à contour blanc, ou une croix traversante à cercle central. Chacun a sa couleur et sa taille d'origine,
+  réglables. Les deux flèches visent le nord vrai, déclinaison magnétique corrigée, et tournent donc avec la
+  carte. Le halo de l'imprécision reste dans tous les cas, à la couleur du symbole.
+- Le bouton de **centrage automatique** n'apparaît que la localisation allumée. Carte décentrée, un appui la
+  ramène sur la position. Carte centrée, un appui éteint ou rallume le centrage. Masqué dans les réglages, il n'y
+  a plus de centrage automatique du tout : on ne pourrait plus l'éteindre depuis la carte.
 - **Le repère ne vire plus au gris.** Il passait au gris au-delà de trente secondes sans mesure : l'idée
   était qu'un repère figé est visuellement identique à un repère juste. Mais un cycliste s'arrête - un col,
   un pique-nique, une réparation - et la couleur annonçait alors un doute qui n'existait pas, sur ce qui est
@@ -211,7 +234,7 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
   regardait une vallée pour préparer la suite, on touchait le bouton pour se situer, et l'on se retrouvait
   au coin d'une rue. Le recentrage lui-même est un réglage, éteint par défaut - « où suis-je » et
   « emmène-moi » sont deux questions distinctes.
-- **Suivre ma position** (réglage, onglet Carte, allumé par défaut) recentre la carte à chaque mesure, et se
+- **Le centrage automatique**, allumé par défaut, recentre la carte à chaque mesure, et se
   tait cinq secondes après chaque geste : regarder plus loin sur l'itinéraire est un besoin aussi réel que
   le suivi, et une carte qui revient sous les doigts est inutilisable. Trois choses le **suspendent**, parce
   qu'elles se servent de la carte ailleurs qu'à l'endroit où l'on se tient : la bande du planificateur
@@ -223,12 +246,10 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
   l'emprise de toutes les couches, ce qui la faisait dézoomer. On décentrait la carte, on tournait l'écran,
   et elle sautait ailleurs. Le suivi allumé et le capteur en marche, elle se replace désormais **sur la
   position**, au zoom qu'on avait : la rotation n'est pas une demande de changer d'endroit ni d'échelle.
-- **Les commandes se répartissent en trois coins.** En haut à gauche : le menu, l'interrupteur GPS, la
-  recherche de lieu (dont la barre de saisie se déplie juste dessous, ce qui la retient là) et la mesure
-  sur trace. En bas à droite, à portée du pouce : le recentrage sur la position, le bouton de suivi de trace
-  d'éloignement et le planificateur, ce dernier au plus près du coin - c'est celui qui reste, les autres
-  n'apparaissant que le capteur allumé ou le réglage coché, et un bouton qui change de place au gré du GPS
-  se chercherait à chaque fois. En bas à gauche : l'échelle graphique.
+- **Les commandes se répartissent en coins.** En haut à gauche : le menu, la recherche de lieu, les points
+  d'intérêt, la mesure et la retouche. En haut à droite : les cartes. En bas à droite, à portée du pouce : le
+  centrage, le tableau de bord, l'enregistrement et le calcul d'itinéraire, ce dernier au plus près du coin. En
+  bas à gauche : l'échelle graphique. Il n'y a plus de bouton de localisation : celle du téléphone en tient lieu.
 - **L'échelle se décale, les boutons non.** L'échelle se range au-dessus de la consigne de saisie qui
   occupe le bas, et s'efface quand le profil ou la bande du planificateur y sont : c'est une lecture, elle
   doit rester lisible. Les boutons du coin bas-droit gardent leur place, à la barre de navigation près, et
@@ -237,11 +258,13 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
 ## 9. Profil altimétrique
 
 - Synchronisé avec la carte dans les deux sens : un tap sur l'un place le curseur sur l'autre.
-- **Zoom** sur une portion, jusqu'à trois niveaux imbriqués, aux doigts (écartement ou double-tap).
-- **Lissage** réglable (1 à 100 m) avant calcul, pour les traces GPS à points espacés.
-- **Échelle verticale** : automatique (le profil remplit la hauteur) ou absolue en mètres par centimètre
-  physique, pour qu'une pente de 2 % n'apparaisse pas comme un mur.
-- Aire colorée par classe de pente, avec sa légende, et infos du point courant configurables.
+- **Zoom** sur une portion, aux doigts (écartement ou double-tap). Les totaux sont alors ceux de la portion.
+- Le panneau d'une trace se tire par **crans** : le titre, les chiffres et le profil, ou tout. Une autre trace
+  s'ouvre au même cran. Le profil cède la place aux **surfaces** ou aux **types de voies** (OpenStreetMap).
+- **Lissage** réglable (1 à 100 m, 5 par défaut) avant calcul, pour les traces GPS à points espacés.
+- **Échelle verticale** : 1 cm pour 300 m par défaut, une autre valeur, ou automatique (le profil remplit la
+  hauteur, sans dresser une pente douce en muraille).
+- Aire colorée par classe de pente quand la trace l'est sur la carte, avec sa légende, et infos du point courant configurables.
 - Une trace sans altitude s'affiche quand même, et le dit.
 
 ## 10. Infobulles
@@ -249,8 +272,9 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
 - **Marqueur** : ses propriétés, éditables (titre, champs texte, lien, image, ajout de champs, suppression
   du point). Alias des clés GPX usuelles (`ele` avec son unité, `desc`, `cmt`) ; `sym` et `type` sont
   masqués mais conservés à l'enregistrement. Image de garde épinglable, affichée au-dessus du titre.
-- **Placement** configurable : automatique, ou l'une des 9 positions autour du marqueur. Quand la position
-  demandée ne tient pas à l'écran, c'est la **carte** qui se décale : le marqueur ne bouge pas, et
+- **Placement** : automatique par défaut, du côté où la bulle tient sans couvrir le marqueur et en bougeant la
+  carte le moins possible, ou l'une des 9 positions fixes autour du marqueur (mode expert). Quand une position
+  fixe ne tient pas à l'écran, c'est la **carte** qui se décale : le marqueur ne bouge pas, et
   l'infobulle est bien là où elle a été réglée.
 - Ce réglage vaut pour les marqueurs d'une couche, **non pour les infobulles du géocodage** (lieu cherché,
   point désigné par un appui long). Celles-ci se posent dans celui des quatre coins du point qui **déplace
@@ -281,11 +305,15 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
 
 ## 11. Recherche de lieu / adresse
 
-À contre-courant du "hors ligne d'abord" : la fonction exige le réseau, elle est donc **désactivée par
-défaut** et s'active dans *Réglages / Carte*. Le service est **Photon**, choisi parmi les géocodeurs OSM
+La recherche interroge un service en ligne, elle est donc **désactivée par défaut** et s'active dans
+*Paramètres / Carte*. **Sans réseau**, ou si le service se tait, elle passe à l'index des lieux téléchargé avec
+les zones de l'itinéraire hors ligne (section 14) : villes, hameaux, sommets, rues, sans numéros ni commerces. Le
+service est **Photon**, choisi parmi les géocodeurs OSM
 parce qu'il est conçu pour l'autocomplétion au clavier (Nominatim l'interdit dans sa politique d'usage) et
-qu'il est **auto-hébergeable** : son URL est un réglage, une instance personnelle ne demande donc pas une
-nouvelle version de l'application.
+qu'il est **auto-hébergeable**. Son adresse est fixée par l'administration du site (section 15).
+
+Le champ s'ouvre en haut de l'écran, du menu au bord droit, au-dessus du clavier, et les boutons du haut à
+droite s'effacent pendant la recherche. Deux adresses de même libellé à moins de 20 km ne font qu'une ligne.
 
 Les propositions mêlent **importance du lieu et proximité**. L'importance seule laissait passer devant un
 homonyme d'un autre continent - l'orthographe collait, la notoriété faisait le reste - pendant que le lieu
@@ -352,7 +380,7 @@ et n'accepter que les endroits qui ont une adresse reviendrait à ne planifier q
 
 Les deux mesures donnent la **distance et la durée d'un itinéraire** suivant la voirie, non un vol
 d'oiseau, pour l'une des cinq disciplines réglables : vélo de route, VTC, gravel, VTT, à pied. Le moteur
-se règle lui aussi, entre **Valhalla** et **BRouter**. Chacun garde **sa** propre URL de service, comme le
+est fixé par l'administration du site, entre **Valhalla** et **BRouter**. Chacun garde **sa** propre URL de service, comme le
 géocodeur a la sienne : basculer pour comparer ne fait donc pas perdre l'adresse de l'autre, et n'envoie
 jamais la requête d'un moteur au serveur du voisin - une faute qui échouerait en silence.
 
@@ -404,26 +432,24 @@ Seules les traces **effectivement dessinées sous le doigt** sont lues, désign�
 la carte : lire le profil de toutes les couches visibles rendait l'attente proportionnelle à leur nombre,
 alors que la réponse ne pouvait venir que d'une trace visible sous le tap.
 
-L'infobulle du résultat s'ancre sur la portion mesurée, **au plus près de son milieu tout en restant dans
-l'emprise de la carte** : on zoome pour poser le second point, et le milieu est alors souvent hors écran.
-L'ancre glisse le long du parcours jusqu'au premier point visible, et revient au milieu dès qu'un
-déplacement le ramène à l'écran.
+**Le résultat est une feuille en bas de l'écran** : distance, durée, D+ et D-, à deux par ligne, et le profil de la
+portion. La durée est celle des heures de passage quand la trace en porte, sinon une estimation marquée d'un `~`.
+La portion se surligne sur la carte, les autres traces pâlissent. **A et B se glissent** le long de la trace,
+*Inverser A et B* donne les chiffres dans l'autre sens, *Nouvelle mesure* recommence. La carte ne se décale que si
+B ou la portion passaient sous la feuille, et ne zoome jamais d'elle-même vers l'avant.
 
-Fermer la bande après un seul point efface ce point : un point unique ne mesure rien, et son marqueur
-resterait sur la carte sans que rien ne l'explique. La croix de l'infobulle retire tout ; la mesure
-disparaît aussi si sa trace est masquée, ou si le réglage qui l'a fait naître est coupé.
+Fermer retire tout. La mesure disparaît aussi si sa trace est masquée, ou si son réglage est coupé.
 
 ## 14. Planificateur d'itinéraire
 
-Commandé lui aussi par un réglage désactivé par défaut, il ouvre une bande qui tient la liste des étapes -
+Commandé par un réglage **allumé par défaut**, il ouvre une bande qui tient la liste des étapes -
 au moins deux, jusqu'à 25, au-delà desquelles le moteur refuse la requête. Chaque étape est un lieu
 cherché par son nom, ou **la position du porteur**, résolue au moment du calcul et non au moment du choix :
 on pose ses étapes, puis on part de là où l'on est. Le parcours qui en part **ne se refait jamais tout
 seul quand on avance ou qu'on s'en écarte** : il reste celui qu'on a choisi de suivre, et sa pastille reste au
 point de départ du calcul. Rouvrir la bande, toucher le tracé ou relancer l'application ne le refont pas non
-plus : **Actualiser**, dans le menu 3 points, le refait depuis la position du moment ; s'il échoue,
-le parcours affiché reste, et un message bref dit pourquoi. Modifier les étapes, la
-discipline ou les réglages de calcul le refait aussi. Sans parcours affiché, rouvrir la bande retente le calcul.
+plus. Modifier les étapes, la
+discipline ou les réglages de calcul le refait. Sans parcours affiché, rouvrir la bande retente le calcul.
 En cas de panne - ni réseau, ni zone hors ligne -, un bouton rond **Actualiser** paraît dans l'en-tête et relance
 le calcul.
 
@@ -446,8 +472,8 @@ a rien à faire. L'historique survit à la fermeture de l'application (colonne `
 ligne par lieu, séparateurs tabulés - une adresse porte toujours des virgules, jamais de tabulation).
 
 **L'historique s'efface**, et c'est la contrepartie de son remplissage automatique : ce qui s'inscrit sans
-qu'on le demande doit pouvoir se retirer. Une croix sur chaque proposition en retire le lieu ; *Réglages /
-Itinéraires* porte le compte des lieux retenus et le bouton qui vide tout. Une croix visible plutôt qu'un
+qu'on le demande doit pouvoir se retirer. Une croix sur chaque proposition en retire le lieu ; *Paramètres /
+Système / Cache* porte le compte des lieux retenus et le bouton qui vide tout. Une croix visible plutôt qu'un
 appui long : un geste que rien n'annonce n'existe pas pour qui ne le connaît pas déjà. Sans confirmation -
 huit lieux se reconstituent en une promenade, la demander serait du cérémonial.
 
@@ -501,8 +527,14 @@ un itinéraire », il dit aussi « il y en a un rangé là-dessous ».
 identiques : un « Réduire » qui gardait tout, une croix qui fermait - donc effaçait - et qu'il fallait
 protéger d'une question. Ils n'en font plus qu'un : la **croix range** la bande, comme le faisait le
 chevron, et le seul geste qui efface est le bouton **« Réinitialiser »**, à sa gauche, qui rend une feuille
-vierge sans fermer la bande - c'est bien pour composer un autre trajet qu'on efface celui-là. Aucune
-confirmation n'a plus lieu d'être : rien ne se perd qu'on n'ait explicitement demandé à perdre.
+vierge sans fermer la bande. Il est dans le menu 3 points, et demande confirmation.
+
+**Suivre**, à côté d'*Enregistrer*, part tout de suite sur l'itinéraire sans rien ajouter à la bibliothèque : la
+bande se range, la carte se centre et le tableau de bord s'ouvre dessus (section 14 bis). Le menu 3 points porte
+aussi l'export en GPX et le son de l'alerte.
+
+**Sans réseau**, le calcul se fait sur le téléphone avec BRouter, à condition d'avoir téléchargé les zones de la
+région (onglet Carte, sous le calcul d'itinéraire). C'est gratuit.
 
 **Le retour Android** suit la même règle : bande déployée, il la range, et il s'arrête là. C'est le même
 geste que celui qui quitte l'application, donc celui qu'on fait sans y penser. Croix comme retour ferment
@@ -520,8 +552,7 @@ protégeait un itinéraire, pendant qu'un mouvement du poignet l'emportait sans 
 **Le suivi ne s'arrête pas avec l'écran.** Tant que la position est allumée, elle continue d'être reçue
 l'écran éteint, l'application en arrière-plan, le téléphone en poche - c'est là que le suivi sert, et il
 s'arrêtait jusqu'ici à la première mise en veille. Une **notification permanente** l'annonce, dit l'écart à
-la trace suivie quand il y en a une, et porte un bouton d'arrêt ; le bouton de position de la carte reste le
-second. Android impose cette notification dès que le suivi tourne, application à l'écran comprise (sans
+la trace suivie quand il y en a une, et porte un bouton d'arrêt. Android impose cette notification dès que le suivi tourne, application à l'écran comprise (sans
 l'autorisation de localisation "toujours", qu'Otakam ne demande pas, et qui ne dispenserait pas de la
 notification écran éteint). Elle est d'**importance basse** : un canal d'importance minimale, essayé en
 v0.36 tant que l'application était à l'écran, est refusé par Android pour un service au premier plan, qui
@@ -539,7 +570,7 @@ affichée. Elle est désormais gardée sur le disque et reprise au redémarrage,
 compris. Elle n'y reste que le temps du suivi : l'arrêter l'efface, sans quoi un suivi arrêté à midi
 reprendrait tout seul le soir.
 
-**Garder l'écran allumé** est un réglage à part (onglet Carte, éteint par défaut), et il ne sert plus à ce
+**Garder l'écran allumé** est un réglage à part (onglet Système, éteint par défaut), et il ne sert plus à ce
 qu'on croit : le suivi n'en a plus besoin pour vivre. Il sert à garder la carte **lisible** - téléphone sur
 un guidon, consulté d'un coup d'oeil sans y toucher toutes les minutes. Le drapeau n'est posé que **pendant
 le suivi** : allumer indéfiniment l'écran de qui consulte ses traces chez lui n'aurait aucun sens, et
@@ -547,12 +578,6 @@ l'écran se rendort dès que la position s'arrête.
 
 Le point courant du profil se déplace **de façon continue** le long du parcours : il se pose entre deux
 sommets, à l'endroit exact visé, et non d'échantillon en échantillon comme avant.
-
-Le capteur allumé et un profil ouvert, la position est **projetée sur la trace affichée** (réglage, onglet
-Carte > Profil altimétrique > Affichage) : la barre du
-profil annonce ce qui reste à parcourir et à monter jusqu'au bout - le D+ restant, parce que la distance
-seule ne dit pas si les trois derniers kilomètres sont une descente ou le mur du col. Au-delà de 50 m
-d'écart, l'écart à la trace est dit lui aussi : le "restant" ne décrit alors plus le chemin qu'on suit.
 
 Une trace **sans horodatage** reçoit un temps de marche estimé, marqué d'un `~`, calculé d'après la pente
 (fonction de Tobler) : cinq kilomètres de plat et cinq kilomètres de raide ne se marchent pas dans le même
@@ -570,8 +595,7 @@ rouge plein, fond allumé), ou il n'enregistre pas (même rond, fond éteint).
     reste dessiné sur la carte.
   - **Terminer** referme la bulle et ouvre la **boîte de fin** : le nom du parcours, pré-rempli, puis
     **Détails**, un accordéon qui déplie la discipline, le lissage des altitudes et le dossier de la
-    bibliothèque (*Mes parcours* par défaut, créé à la racine au premier enregistrement, retrouvé par son
-    identifiant, recréé s'il a été supprimé ; ou la racine, ou un autre dossier). "Enregistrer" range le
+    bibliothèque (la racine par défaut, ou un dossier existant). "Enregistrer" range le
     parcours et termine l'enregistrement ; "Annuler" le laisse en pause.
 - **En pause**, un appui ouvre la même bulle avec **Reprendre** et **Terminer**. Reprendre suit
   l'interrupteur *Système > Enregistrement > Continuer le même segment* : allumé (par défaut), un trait
@@ -605,71 +629,56 @@ rouge plein, fond allumé), ou il n'enregistre pas (même rond, fond éteint).
   sans rien ranger. Un échec du rangement laisse le parcours en pause : "Terminer" se refait. Un parcours en
   pause rangé par la v0.36 (qui rangeait à chaque pause) se termine dans sa couche, réécrite en place.
 
+### Tableau de bord et suivi
+
+Le **tableau de bord** s'ouvre par son bouton, masqué par défaut (onglet Carte), ou par **Suivre**. Il ne demande
+que la localisation du téléphone. Coupée, il mène au réglage d'Android.
+
+- **Le compteur** de la sortie : vitesse, distance, durée en mouvement, D+, D- et son profil. *Réinitialiser*
+  le remet à zéro.
+- **La trace suivie**, dès qu'il y en a une : son nom, la distance, le dénivelé et le temps restants, et la place
+  sur le profil. Le temps restant part de la vitesse **moyenne**, l'instantanée tombant à zéro à chaque arrêt.
+- Le panneau se tire par crans, jusqu'à 70 % de l'écran. Les champs et leur taille se choisissent dans les réglages.
+
+**Deux façons de suivre.** *Suivre*, dans le menu d'une trace ou le panneau de l'itinéraire, désigne la trace : le
+tableau de bord s'ouvre dessus et donne la distance à faire pour la rejoindre tant qu'on en est loin. Ouvert par
+son bouton, il **reconnaît seul** la trace affichée sur laquelle on se tient. Dans les deux cas, trois positions
+de suite à moins de **30 m** suffisent, sans avoir à avancer. La plus proche l'emporte. Le sens de parcours se
+déduit du déplacement et peut être inversé à la main. Une trace masquée n'est pas reconnue.
+
+**L'itinéraire suivi se montre comme une trace suivie** : premier plan et reflet animé, dans sa couleur, sans les
+marqueurs A, B ni les pastilles d'étapes. Revenir au panneau de calcul lui rend son aspect d'itinéraire, sans
+arrêter le suivi.
+
 ### Alerte d'éloignement
 
-Un bouton **Suivi de trace**, sous le planificateur, pour être **prévenu** au lieu d'avoir à surveiller.
-Il porte le dessin d'une route et non plus une cloche : une cloche disait l'alerte, quand ce bouton ouvre
-le suivi d'une trace dont l'alerte n'est qu'une conséquence. Commandée par un
-réglage désactivé par défaut (onglet Carte > Alerte d'éloignement), elle ne s'affiche jamais sans le bouton
-de localisation : une alerte n'a que la position pour matière, et l'allumer sans que rien ne montre ni ne
-coupe le capteur serait une position qui tourne en cachette. Les deux réglages sont donc liés dans les deux
-sens - cocher l'alerte affiche le bouton GPS, décocher le bouton GPS éteint l'alerte.
+Elle prévient quand on s'écarte de la trace suivie, écran éteint compris. Son interrupteur (onglet Carte,
+**allumé par défaut**) commande la **cloche** du tableau de bord : éteint, la cloche disparaît et rien ne sonne.
 
-Un tap sur le bouton demande **quelle trace on suit**, en proposant celles qui passent le plus près de la
-position, chacune avec son écart. Ce n'est pas la bibliothèque : suivre une trace, c'est suivre celle sur
-laquelle on se tient, et un catalogue de deux cents entrées ne répondrait pas à la question. Les couches
-masquées n'y figurent pas, et une couche qui porte plusieurs segments les numérote.
+- **Une trace reconnue toute seule** part cloche éteinte, et c'est un appui sur la cloche qui l'arme. Cloche
+  éteinte, s'éloigner fait simplement lâcher la trace.
+- **L'itinéraire calculé arme son alerte seul**, tableau de bord ouvert ou non. Au départ, aussitôt. Rejoint en
+  plein milieu, après 100 m le long du trajet, pour ne pas sonner quand on ne fait que le croiser. Il passe avant
+  les traces de la bibliothèque. Arrivé au bout, on le quitte sans alerte. Éteindre la cloche, ou « Arrêter »
+  dans la notification, refuse l'alerte pour cet itinéraire-là.
 
-**Le bouton n'exige pas le repère affiché.** Il consultait le bouton de localisation de la carte, qui ne
-commande que l'affichage, et refusait la liste alors que le téléphone savait parfaitement où l'on était.
-Seule la localisation du système, coupée, empêche - elle mène alors droit aux réglages, et la liste
-demandée s'ouvre au retour. Choisir une trace **allume le suivi tout seul** : c'est ce qu'on venait
-demander, et l'alerte a besoin du service pour mesurer l'écart écran éteint.
+Au-delà de l'**écart réglé** (50 m par défaut, de 20 à 500 m par pas de 10), une bannière rouge donne la distance
+et le nom de la trace, par-dessus tout ce qui occupe le bas, et une notification fait de même écran éteint. Le
+**son** et la **vibration**, éteints par défaut et indépendants, tournent **en boucle** tant qu'on n'a pas
+répondu : une notification d'une seconde passe sous un vent de face. Le son est une sonnerie du téléphone, choisie
+par le sélecteur du système, et suit le volume de la sonnerie. Il se règle aussi dans le menu 3 points de
+l'itinéraire.
 
-**Une trace suivie remplace la liste par un tableau de bord.** La fenêtre consacrait tout son espace à la
-seule chose dont on n'a plus besoin - choisir - quand la question devenue urgente est combien reste-t-il, et
-combien de montée. La trace suivie occupe un en-tête, et dessous neuf indicateurs à pictogrammes : vitesse,
-temps écoulé et restant, distance parcourue et restante, dénivelé positif et négatif faits et devant. Un
-appui long en donne le nom. Le dénivelé est interpolé aux deux bouts, sans quoi il sauterait à chaque sommet
-franchi ; le temps restant part de la vitesse **moyenne** tenue, l'instantanée tombant à zéro à chaque arrêt
-et annonçant alors l'infini. L'arrêt du suivi rend la liste.
-
-**Le parcours du planificateur y figure en premier**, dès qu'il en existe un, et sans avoir été importé
-dans la bibliothèque : c'est le cas le plus courant - on compose son trajet, on part, et on veut être
-prévenu si on le quitte. L'importer d'abord serait un détour, et laisserait derrière soi une couche dont on
-ne voulait pas. Il passe en tête hors classement, une trace de la bibliothèque qui passerait dix mètres
-plus près ne répondant pas à la question qu'on pose en touchant ce bouton. Le suivi s'arrête si le calcul
-d'itinéraire est fermé - le parcours quitte alors la carte, comme une couche qu'on masque ; un simple
-recalcul, lui, ne l'interrompt pas tant qu'on est sur le nouveau tracé, qui remplace aussitôt l'ancien.
-
-**L'itinéraire calculé arme son alerte tout seul**, tableau de bord ouvert ou non, dès que la localisation
-tourne et qu'on est dessus (trois positions à moins de 30 m). Au départ, l'alerte s'arme aussitôt ; rejoint en
-plein milieu, après 100 m le long du trajet, pour ne pas sonner quand on ne fait que le croiser. Il passe avant
-les traces de la bibliothèque. Arrivé au bout, on le quitte sans alerte. La cloche du tableau de bord éteinte,
-ou « Arrêter » dans la notification, refuse l'alerte pour cet itinéraire-là. L'interrupteur *Alerte
-d'éloignement* des réglages la coupe ; **le son se règle aussi dans le menu 3 points de l'itinéraire** : c'est le
-même réglage que *Émettre un son*.
-
-**Suivi par le tableau de bord ouvert, l'itinéraire se montre comme une trace suivie** : premier plan et reflet
-animé, dans sa couleur, sans les marqueurs A, B ni les pastilles d'étapes. Revenir au panneau de calcul lui rend
-son aspect d'itinéraire et ses marqueurs, sans arrêter le suivi.
-
-Ensuite, chaque position est projetée sur la trace suivie, et au-delà de l'**écart réglé** (de 20 à 500 m,
-par pas de 10) une bannière rouge s'affiche en bas de l'écran, avec la distance et le nom de la trace. Elle
-passe par-dessus tout ce qui occupe le bas - profil, bande du planificateur, consignes de saisie : c'est la
-seule barre à s'accorder ce droit, les autres accompagnant un geste qu'on vient de faire. Un **son** peut
-l'accompagner, choisi parmi les notifications du téléphone par le sélecteur du système ; il sonne à l'entrée
-en alerte, une fois, et non tant qu'on est loin.
-
-L'alerte s'allume à l'écart réglé mais ne se lâche qu'à 80 % de celui-ci : sans cette marge, une position
-qui oscille autour du seuil - le lot d'un GPS de téléphone sous couvert - rallumerait la bannière et son son
-toutes les deux secondes. La croix de la bannière tait l'écart du moment sans arrêter le suivi ; revenir sur
-la trace réarme l'alerte suivante. Le suivi, lui, s'arrête depuis son bouton, là où il a commencé - et de
-lui-même si le capteur s'éteint ou si la trace quitte la carte.
+**Répondre**, c'est toucher la bannière, la notification ou *Taire*. Revenir sur la trace coupe aussi l'alerte.
+Elle se lâche à 80 % de l'écart réglé : sans cette marge, une position qui oscille autour du seuil la
+rallumerait toutes les deux secondes. Pour **allumer l'écran** et s'afficher par-dessus le verrouillage, elle a
+besoin depuis Android 14 d'une autorisation que l'application propose d'ouvrir quand on allume le son. Le réveil de
+l'écran n'est pas une réponse : la sonnerie continue.
 
 ## 14 ter. Points d'intérêt
 
-Une couche de **points d'intérêt** se pose sur la carte, tirée de **deux sources** : **DATAtourisme**, la
+Une couche de **points d'intérêt**, fonction **premium** ouverte par l'essai de 7 jours (section 19), se pose sur la
+carte, tirée de **deux sources** : **DATAtourisme**, la
 base publique française du tourisme (Licence Ouverte Etalab 2.0), et **OpenStreetMap** (licence ODbL), toutes
 deux mentionnées sous l'interrupteur des points d'intérêt (onglet Carte).
 
@@ -681,9 +690,7 @@ restauration**. Le partage n'a rien d'arbitraire : sur un écran de carte autour
 zéro borne de recharge, là où OSM en porte plusieurs centaines. Sur le centre d'Albi, il rend **6 restaurants
 contre 150**, et les six sont des hôtels : un restaurant de quartier n'est pas un objet touristique, il
 n'entre dans cette base que s'il est adossé à un hébergement. Un même lieu connu des deux ne paraît qu'une
-fois. Un groupe limité au thème vélo, lui, reste à DATAtourisme où qu'on soit : OpenStreetMap ne porte pas
-l'équivalent de ce thème, et montrer des hébergements quelconques sous un filtre "vélo" serait promettre ce
-qu'on ne sait pas.
+fois.
 
 **Le complément se coupe.** Une requête OpenStreetMap est longue, et un réglage - *Compléter avec
 OpenStreetMap* - rend la France à la base touristique seule, pour qui préfère une carte immédiate à une carte
@@ -696,18 +703,17 @@ des toilettes, et disparaissent si l'on masque les toilettes. Les filtres décid
 jamais de ce qu'un lieu **est** - faute de quoi la carte promet des restaurants et montre des hôtels.
 
 Un lieu d'OpenStreetMap n'a **pas toujours de nom** - une fontaine ou des toilettes n'en portent presque
-jamais - et son infobulle prend alors le nom de sa catégorie. Son bouton n'apparaît sur
+jamais - et son infobulle prend alors le nom de sa catégorie, au singulier. Son bouton n'apparaît sur
 la carte que si un réglage l'y met - comme la recherche de lieu ou la mesure : c'est une commande qui
 s'ajoute volontairement, et elle interroge un service tiers à chaque déplacement de carte.
 
-**Vingt-sept catégories, en quatre groupes** - hébergement, restauration, loisirs, pratique - reprises du
-planificateur de France Vélo Tourisme. Le réglage les décline en cases à cocher par groupe, avec un « tout
-sélectionner » et un filtre **thème vélo** propre à chaque groupe : on veut des hébergements qui accueillent
-les cyclistes sans exiger la même chose des points d'eau. Ce sont les catégories **masquées** qui sont
-enregistrées, si bien qu'un réglage vierge montre tout, et qu'une catégorie ajoutée plus tard apparaît
-d'elle-même.
+**Des catégories en quatre groupes** - hébergement, restauration, loisirs, pratique - reprises du planificateur de
+France Vélo Tourisme. Elles se cochent dans la **bulle du bouton**, sur la carte, par groupe ou une à une. Aucune
+ne l'est au départ. L'oeil de la bulle masque les lieux sans perdre les choix, la corbeille les décoche tous. La
+bulle allume aussi les **photos** de Wikimedia Commons, en France métropolitaine, avec auteur et licence.
+Les lieux de baignade d'Espagne sont livrés avec l'application.
 
-Chaque lieu est un **marqueur en forme de goutte**, à la couleur de son groupe et portant le pictogramme de
+Chaque lieu est une **pastille ronde**, ou un marqueur en forme de goutte au choix (mode expert), à la couleur de son groupe et portant le pictogramme de
 sa catégorie - une tente pour un camping, un panier pour un marché, une goutte pour un point d'eau. Un tap
 ouvre son infobulle : sa **photo en image de garde** quand il en publie une (un lieu sur trois environ), son
 nom par-dessus sur fond blanc, cliquable vers son site s'il en a un, et le badge de sa catégorie. À l'autre
@@ -755,20 +761,13 @@ une connexion plutôt que de laisser croire à une région sans un seul café.
 rafale aux heures chargées, parfois plusieurs minutes durant, et il lui arrive de refuser la liaison tout
 court : insister sur le même serveur ne mène alors nulle part. Le groupe *Manger* - que la base touristique
 ne connaît qu'à travers les hôtels qui servent à manger, et qui vient donc d'OpenStreetMap - disparaissait
-de la carte sans explication, pendant que l'hébergement, servi par l'autre source, restait là. Après deux
-tentatives, la requête part donc vers des **instances de secours**, qui servent la même base. Une URL
-**réglée** par l'utilisateur n'a pas ce repli : viser sa propre instance est un choix - un réseau fermé, une
-base à soi - et l'envoyer en cachette chez des tiers le trahirait.
+de la carte sans explication, pendant que l'hébergement, servi par l'autre source, restait là. Les instances
+publiques sont donc essayées dans l'ordre openstreetmap.fr, private.coffee, overpass-api.de, mail.ru. Une
+instance en échec passe après les autres pendant 5 minutes, et n'est attendue que 20 secondes s'il en reste une
+derrière. La carte annonce une recherche qui dure plus de 3 secondes, et dit quand aucune n'a répondu.
 
-Deux détails font la différence entre un repli théorique et une carte qui se remplit. Les instances de
-secours ont un **délai de lecture plus court** que l'instance d'origine (vingt-cinq secondes contre une
-minute) : essayées l'une après l'autre, elles faisaient sinon attendre trois minutes avant de renoncer. Et
-la **dernière qui a répondu passe en tête** la fois suivante, le temps de la session : la carte se charge
-par groupes et par quadrants, la première tuile paie la recherche, les autres partent droit au but. Sur un
-réseau d'où l'instance par défaut est injoignable - cela arrive, et pas seulement aux heures chargées -,
-c'est ce qui sépare un groupe *Manger* qui arrive en quelques secondes d'un groupe qui n'arrive jamais.
-
-**Le couloir des traces, et l'itinéraire avec elles.** Un réglage - *Distance maximale à une trace* - écarte
+**Le couloir des traces, et l'itinéraire avec elles.** Un réglage - *Distance maximale à une trace*, 5 km par
+défaut, sans limite tout à droite - écarte
 les lieux éloignés de tout ce que la carte montre comme parcours : on cherche où dormir et où manger **le
 long du trajet**, pas au hasard d'une ville traversée. Le réglage gouverne la **requête** et pas seulement
 l'affichage : à plusieurs centaines de kilomètres de toute trace, on interrogeait les deux services pour
@@ -794,7 +793,7 @@ manquait pour tenir la promesse du hors-ligne : le cache ordinaire ne retient qu
 l'endroit où elle sert le plus. Chercher un point d'eau à 18 h dans une vallée sans réseau est exactement le
 cas d'usage.
 
-**Le cache se vide à la demande**, dans *Réglages / Système / Stockage* : il porte le compte des
+**Le cache se vide à la demande**, dans *Paramètres / Système / Cache* : il porte le compte des
 lieux retenus et la corbeille qui les efface. C'est ce qui manquait quand une source rend une fiche fausse -
 rien ne permettait alors de la forcer à redemander, et il fallait attendre la semaine de péremption. Les
 lieux **emportés** avec une zone hors ligne, eux, ne sont pas touchés, et l'écran le dit : un cache se refait
@@ -807,65 +806,55 @@ sans se transformer en erreur.
 
 ## 15. Réglages
 
-Trois onglets : **Carte**, **Parcours** (mode expert du compte administrateur seulement : il ne porte que
-des réglages experts ; faute de comptes, le téléphone est administrateur) et **Système**.
+Les paramètres ont deux onglets, **Carte** et **Système**, et un troisième, **Profil**, une fois connecté (section
+19). Le **logo Otakam**, en haut à droite, ouvre un menu : Visites guidées, Aide, Bug ou suggestion, À propos.
 
-Un seul niveau de titre : groupes et rubriques ont fusionné, tous les titres ont le style des groupes. Le
-titre qui s'ancre sous les onglets en défilant a la police et la taille du titre dans le corps de l'onglet.
+- L'**aide** est en ligne, sur `https://otakam.com/help/`, en cinq langues.
+- **Bug ou suggestion** envoie un titre, une description et jusqu'à 4 captures, sans compte. Le message devient une
+  issue publique du dépôt GitHub. Un bug joint les réglages, moins ceux qui sont personnels.
 
-Dans toutes les cartes, **le contenu d'un accordéon est en retrait** sous la ligne qui l'ouvre, filets
-compris, et il se déroule vers le bas. Une ligne d'accordéon porte un chevron ; un appui l'ouvre, un autre
-la referme. Le **calcul d'itinéraire**, l'**alerte d'éloignement**, les **points d'intérêt** et, en mode
-expert, le **tableau de bord** portent un interrupteur au bout de la ligne et, à sa gauche, un chevron qui n'apparaît qu'allumé : éteinte, un appui sur la ligne l'allume (et l'ouvre) ;
-allumée, il ouvre ou ferme l'accordéon.
+Le **mode expert**, gratuit et éteint par défaut, s'allume en tête de l'onglet Système. Il ajoute les réglages
+marqués ci-dessous « expert ». L'éteindre les cache et garde leurs valeurs.
+
+Une ligne d'accordéon porte un chevron, un appui l'ouvre ou la ferme. Le calcul d'itinéraire, le tableau de bord,
+l'alerte et les points d'intérêt portent en plus un interrupteur : éteinte, la ligne s'allume et s'ouvre d'un appui.
+Le contenu d'un accordéon est en retrait sous la ligne qui l'ouvre. Un « i » explique un réglage.
 
 - **Carte** :
-  - En tête, sans titre, **Cartes en ligne** (le catalogue des fournisseurs) et **Cartes hors ligne** (les
-    MBTiles et les composites), chacune une ligne en accordéon. Ouverte, la ligne des cartes en ligne porte
-    elle-même ses gestes Importer et Exporter, à la hauteur d'une ligne ordinaire ; celle des cartes hors
-    ligne garde son en-tête collant (Importer, Télécharger, Composite), répartis à égale distance.
-  - Un appui sur un fond (hors interrupteur) ouvre sa **bulle**, au dessin de celle des points d'intérêt,
-    sous la ligne ou au-dessus selon la place : une miniature (une tuile prise à un endroit représentatif,
-    Grenoble ou un massif du pays d'un fond national) et le nom, une description (nature, couverture,
-    niveaux de zoom), puis **Éditer** et **Activer**. Éditer remplace le contenu par un en-tête (retour et
-    nom de la carte) et les détails : URL, clé d'API, zoom. Un appui à côté ferme la bulle.
-  - Les lignes des **cartes hors ligne** n'ont plus de crayon ni de corbeille : un appui ouvre la même
-    bulle. Pour une carte téléchargée, la miniature est l'aperçu précis de son éditeur et la description
-    dit les zooms téléchargés ; pour un composite, la miniature superpose ses deux couches et la
-    description dit leurs noms et l'opacité du premier plan. Les deux
-    portent trois boutons : Éditer, Supprimer et (Dés)activer.
-  - Hors mode expert, ni groupe ni titre : une carte par bouton de la carte, dans l'ordre calcul
-    d'itinéraire, enregistrement, tableau de bord, alerte d'éloignement, points d'intérêt, recherche de
-    lieu, mesure sur trace, retouche des traces ; puis le repère de position.
-  - Sous le **calcul d'itinéraire** se déplient la discipline par défaut, les numéros des étapes (mode
-    expert), l'**itinéraire hors ligne** et, tout en bas, la coloration suivant la pente. La notification
-    d'une zone à mettre à jour ouvre cet onglet, accordéon ouvert.
-  - Sous le **tableau de bord**, en mode expert : les champs affichés. Juste après lui, une carte à part
-    pour l'**alerte d'éloignement** (son interrupteur, allumé par défaut ; éteinte, la cloche disparaît du
-    tableau de bord et rien ne sonne ; ses réglages en accordéon). Sous les **points d'intérêt** : la distance maximale à une trace (sa valeur, dont
-    le curseur s'ouvre en bulle), le complément OpenStreetMap dessous (mode expert), puis l'attribution.
-  - Le **repère de position** tient en une ligne, *Symbole* : son dessin, sa couleur et sa taille ; un appui
-    sur la taille (« 20 dp ») ouvre une bulle avec son curseur.
-  - En mode expert : **Affichage des boutons** (les interrupteurs ci-dessus), **Présentation**
-    (le **gestionnaire de couches** en tête, une ligne en accordéon : largeur et opacité du panneau, dont
-    le curseur s'ouvre en bulle ; puis échelle, rotation, et la ligne *Traces* en accordéon : largeur du trait, sens de parcours,
-    simplification des traces), **GPS** (recentrer à l'allumage, symbole), **Points d'intérêt** (taille
-    des marqueurs, et Style de l'infobulle en accordéon), **Profil altimétrique** (cf. section 6).
-  - Quatre boutons sont posés sur la carte **par défaut** : le burger, le GPS, le gestionnaire de fonds et
-    le planificateur - plus le fond blanc translucide qui les porte. La recherche de lieu, la mesure sur
-    trace, la retouche des traces et l'alerte d'éloignement ne le sont pas : ce sont celles qui s'ajoutent
-    volontairement. Il n'y a plus de fond par défaut à choisir : le fond affiché au démarrage est le dernier
-    consulté, que le panneau de la carte enregistre à chaque choix.
-- **Parcours** : **Préférences du calcul** en accordéon (discipline, voies, relief, revêtement, et en bas
-  « Réinitialiser les valeurs par défaut », pour les cinq disciplines), moteur et services (géocodeur,
-  Overpass, moteur d'itinéraire).
-- **Système** : **Affichage** (une carte : écran allumé, barre d'état, thème, langue ; en mode expert les
-  unités et *Boutons de la carte*, une ligne dont la taille et l'opacité ouvrent chacune une bulle),
-  **Interaction** (*Accès au menu latéral* et *Accès aux cartes*, une ligne à choix chacune ; *Tolérance de
-  tap* en accordéon, mode expert), **Enregistrement** (interrupteur de reprise dans le même segment, cf.
-  section 14 bis, mode expert), **Stockage** (*Cache* en accordéon ; *Dossiers* et *Sauvegarde* en accordéon, mode
-  expert), **Mises à jour** (Auto ou Manuel, une ligne à choix), puis une carte seule, hors groupe, pour la remise à zéro. Le titre du menu
-  latéral n'est plus réglable : il vaut toujours Otakam.
+  - Un interrupteur par bouton de la carte : calcul d'itinéraire (sous lui, la discipline par défaut,
+    l'itinéraire hors ligne, la coloration selon la pente et, expert, les numéros des étapes), enregistrement,
+    tableau de bord (ses champs et leur taille), recherche de lieu, mesure, retouche.
+  - Le bouton de centrage automatique, le symbole de position (dessin, couleur, taille) et l'alerte d'éloignement.
+  - Les points d'intérêt (la distance aux traces et, expert, le complément OpenStreetMap). Hors premium, ils sont
+    dans une **zone à contour doré**, avec la présentation du premium.
+  - Expert : échelle, rotation, dessin des traces (largeur, chevrons du sens, simplification), recentrage à
+    l'allumage de la localisation, symbole des points d'intérêt, style des infobulles, profil altimétrique.
+- **Système** : mode expert, écran allumé, barre de statut, thème, langue, accès au menu latéral et aux cartes,
+  vibration à la sélection, chiffres sous les traces de la bibliothèque, cache, sauvegarde et restauration, mises
+  à jour, remise à zéro. Expert : unités, boutons de la carte, tolérance de tap, reprise d'un enregistrement dans
+  le même segment, dossiers.
+
+**Valeurs par défaut** d'une installation neuve :
+
+| Réglage | Au départ |
+|---|---|
+| Boutons affichés | menu, cartes, calcul d'itinéraire, enregistrement, centrage automatique |
+| Boutons masqués | recherche de lieu, tableau de bord, points d'intérêt, mesure, retouche |
+| Carte | Otakam, sans ombrage du relief |
+| Thème | clair |
+| Accès au menu et aux cartes | bouton et glissement |
+| Discipline | VTC |
+| Alerte d'éloignement | allumée, 50 m, sans son ni vibration |
+| Points d'intérêt | aucune catégorie cochée, à 5 km des traces au plus |
+| Écran allumé, rotation, coloration de l'itinéraire selon la pente | éteints |
+| Vibration à la sélection, échelle graphique | allumées |
+| Mises à jour | automatiques |
+
+La page « Vos boutons sur la carte » du premier lancement propose d'allumer les cinq boutons masqués.
+
+**Certains réglages ne sont plus dans l'application** : les préférences du calcul par discipline, le moteur
+d'itinéraire, les adresses des services, les largeurs et l'opacité du gestionnaire de cartes. L'administration du
+site les fixe dans `app/src/main/assets/mobile-settings.json`, livré avec chaque version.
 
 Tout tient dans une seule ligne de base, écrite à chaque changement.
 
@@ -882,12 +871,14 @@ choisit dans les réglages, indépendamment de celle du système.
 
 ## 18. Premier lancement et visites guidées
 
-Une installation neuve s'ouvre sur un accueil en deux pages, une seule fois. Une mise à jour ne le montre pas
+Une installation neuve s'ouvre sur un accueil en trois pages, une seule fois. Une mise à jour ne le montre pas
 (la base existe déjà), ni une sauvegarde restaurée par Android.
 
 1. **Le compte**, sur une photo en plein écran : *Continuer avec Google*, *Créer un compte* (sur le site),
    *J'ai déjà un compte*, *Continuer sans compte*. Le voile sombre suit la hauteur du texte.
-2. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 11 visites*, *Aller à la carte*. Une phrase y dit
+2. **Vos boutons sur la carte** : un interrupteur pour chacun des cinq boutons masqués. Rien ne s'écrit avant
+   *Continuer*.
+3. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 11 visites*, *Aller à la carte*. Une phrase y dit
    ce qu'est une visite guidée et à quoi elle sert.
 
 *Aller à la carte* enchaîne sur une mini-visite de trois étapes, qui montre où retrouver les autres : le menu, le
@@ -905,3 +896,50 @@ fenêtre de fin sont ceux d'un exemple. Celle de la personnalisation montre tous
 puis demande s'il faut personnaliser ou revenir à la carte, ce qui termine la visite. La suite ouvre les vrais
 paramètres (boutons, accès au menu latéral et aux cartes, écran allumé, barre de statut, statistiques des traces) : c'est la seule dont
 les changements sont conservés.
+
+## 19. Compte, premium et publication
+
+### Compte
+
+Facultatif et gratuit, c'est celui du site otakam.com. Il s'ouvre depuis l'accueil ou la barre du bas de la
+bibliothèque, avec Google ou une adresse e-mail. L'inscription par e-mail se fait sur le site et demande d'ouvrir
+un lien. L'onglet **Profil** change le pseudonyme, l'adresse et le mot de passe, télécharge les données du compte
+en archive ZIP, déconnecte et supprime le compte. La suppression efface ce que garde le serveur, pas les traces du
+téléphone.
+
+### Premium
+
+| Fonction | Sans premium | Avec premium |
+|---|---|---|
+| Points d'intérêt | essai de 7 jours | oui |
+| Traces synchronisées avec otakam.com | non | oui |
+| Publication d'une trace | non | oui |
+| Cartes téléchargées | 4 Go au total | sans limite au total |
+
+Tout le reste est gratuit : calcul d'itinéraire avec ou sans réseau, suivi, alerte, enregistrement, recherche,
+mesure, retouche, mode expert.
+
+Un appui sur une fonction premium présente l'offre. **L'essai** se lance de là, une seule fois par compte, et c'est
+le serveur qui le tient. À sa fin, la fonction se referme et rien n'est effacé.
+
+### Synchronisation des traces
+
+Les dossiers et les traces, avec leurs waypoints et leurs photos, sont les mêmes sur le téléphone et sur le site.
+
+- Un passage a lieu à la connexion et au démarrage, 10 secondes après une modification, et toutes les 6 heures.
+  WorkManager attend le réseau, ou le Wi-Fi seul si on le demande. *Synchroniser maintenant* passe outre ce choix.
+- Le téléphone envoie d'abord, puis lit. En cas de conflit, le serveur tranche **champ par champ**, le plus récent
+  gagne, et une suppression l'emporte sur une modification.
+- Les photos partent réduites à 2048 pixels.
+- À la déconnexion, on garde les traces sur le téléphone ou on les efface. À la fin du premium, les échanges
+  s'arrêtent et rien n'est effacé.
+
+### Publication
+
+*Publier sur otakam.com*, au menu d'une trace, demande un nom, une description, une discipline et l'accord sur la
+licence **CC BY-SA 4.0**. Seule la ligne part : ni heures de passage, ni waypoints, ni photos. La trace est
+publiée **entière**, et la fenêtre avertit que le départ et l'arrivée seront visibles de tous. Le menu permet
+ensuite de mettre à jour la publication ou de la retirer.
+
+Les traces publiées se voient sur la carte **Otakam traces**, gratuite. Toucher l'une d'elles ouvre sa fiche :
+l'ajouter à sa bibliothèque, ouvrir sa page du site, ou la signaler, ce qui demande un compte.
