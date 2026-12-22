@@ -35,7 +35,7 @@ class PoiStateTest {
      */
     @Test fun `le message de zoom se leve avant les points`() {
         val poi = couche()
-        poi.tooFar()
+        poi.tooFar(trackOnScreen = true)
         assertTrue(poi.tooFar)
         poi.nearEnough()
         assertFalse("le message doit tomber tout de suite", poi.tooFar)
@@ -54,10 +54,10 @@ class PoiStateTest {
      */
     @Test fun `le message de zoom ne revient pas au dezoom suivant`() {
         val poi = couche()
-        poi.tooFar()
+        poi.tooFar(trackOnScreen = true)
         assertTrue("il se dit une fois", poi.tooFar)
         poi.nearEnough()
-        poi.tooFar()
+        poi.tooFar(trackOnScreen = true)
         assertFalse("mais plus jamais ensuite", poi.tooFar)
     }
 
@@ -67,14 +67,32 @@ class PoiStateTest {
         poi.nearEnough()
         poi.showLayer(false)
         poi.showLayer(true)
-        poi.tooFar()
+        poi.tooFar(trackOnScreen = true)
+        assertTrue(poi.tooFar)
+    }
+
+    /** Sans trace a l'ecran, pas de banniere, ni au demarrage ni au deplacement qui en croise une. */
+    @Test fun `trace hors de l'ecran, pas de message de zoom`() {
+        val poi = couche()
+        poi.tooFar(trackOnScreen = false)
+        assertFalse(poi.tooFar)
+        poi.tooFar(trackOnScreen = true)
+        assertFalse("le demarrage est passe", poi.tooFar)
+    }
+
+    /** Au demarrage, les traces se lisent apres la carte : l'avertissement les attend. */
+    @Test fun `le message de zoom attend que les traces soient lues`() {
+        val poi = couche()
+        poi.tooFar(trackOnScreen = null)
+        assertFalse(poi.tooFar)
+        poi.tooFar(trackOnScreen = true)
         assertTrue(poi.tooFar)
     }
 
     /** La couche eteinte, il n'y a rien a avertir : le message ne se leve pas, meme trop loin. */
     @Test fun `couche eteinte, pas de message de zoom`() {
         val poi = PoiState()
-        poi.tooFar()
+        poi.tooFar(trackOnScreen = true)
         assertFalse(poi.tooFar)
     }
 

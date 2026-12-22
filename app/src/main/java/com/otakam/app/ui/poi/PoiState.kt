@@ -111,6 +111,10 @@ class PoiState {
     /**
      * La carte est trop dézoomée pour charger quoi que ce soit (cf. [PoiLoading.MIN_ZOOM]), et il reste
      * quelque chose à en dire : la couche vient d'être allumée sur une vue trop large, et rien n'apparaît.
+     * L'allumage a lieu au démarrage de l'application, ou quand on coche une première catégorie.
+     *
+     * **Seulement si une trace est à l'écran** : c'est le long d'un parcours qu'on cherche des points
+     * d'intérêt, et sur une carte sans trace la bannière ne faisait que gêner.
      *
      * **Une seule fois, à l'allumage**, et non chaque fois que la vue redevient large : le message
      * resurgissait sinon à chaque dézoom - au moment précis où l'on prend du recul pour se situer. Il
@@ -121,7 +125,9 @@ class PoiState {
 
     /**
      * L'avertissement de zoom est-il encore DÛ. Armé quand la couche s'allume, désarmé dès qu'on a zoomé
-     * assez : la question posée a trouvé sa réponse, et elle ne se repose pas au dézoom suivant.
+     * assez : la question posée a trouvé sa réponse, et elle ne se repose pas au dézoom suivant. Désarmé
+     * aussi quand les traces affichées sont hors de l'écran : il surgirait sinon bien après le démarrage,
+     * au premier déplacement qui en croise une.
      */
     private var armed = false
 
@@ -218,9 +224,13 @@ class PoiState {
      * Le message ne se leve que si l'avertissement est encore [armed] - la couche vient d'etre allumee et
      * l'on n'a pas encore zoome. Ce qui est deja affiche reste en place : dezoomer pour se situer ne doit
      * pas vider la carte de ce qu'on regardait.
+     *
+     * @param trackOnScreen une trace se voit-elle dans la vue. Null quand aucune n'est affichee, ou pas
+     *   encore lue : rien ne se dit, mais l'avertissement reste du.
      */
-    fun tooFar() {
-        tooFar = armed
+    fun tooFar(trackOnScreen: Boolean?) {
+        if (trackOnScreen == false) armed = false
+        tooFar = armed && trackOnScreen == true
         partial = false
         awayFromTracks = false
     }

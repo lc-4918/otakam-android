@@ -132,8 +132,24 @@ object PoiCorridor {
         val dLat = maxM / M_PER_DEG_LAT
         val cosMin = cos(Math.toRadians(max(abs(box.south), abs(box.north)))).coerceAtLeast(1e-6)
         val dLon = dLat / cosMin
-        val large = Boite(box.west - dLon, box.south - dLat, box.east + dLon, box.north + dLat)
-        return utiles.any { track ->
+        return anyInside(Boite(box.west - dLon, box.south - dLat, box.east + dLon, box.north + dLat), utiles)
+    }
+
+    /**
+     * Une des [tracks] se voit-elle dans [view] ? Null quand aucune trace n'est affichee : au demarrage,
+     * elles se lisent apres la carte, et "pas encore" n'est pas "ailleurs" (cf. [PoiState.tooFar]).
+     *
+     * Ni le seuil du couloir ni son reglage n'entrent ici : c'est de l'ecran qu'il s'agit.
+     */
+    fun trackOnScreen(view: Bbox, tracks: List<List<Pair<Double, Double>>>): Boolean? {
+        val drawnTracks = tracks.filter { it.isNotEmpty() }
+        if (drawnTracks.isEmpty()) return null
+        return anyInside(Boite(view.west, view.south, view.east, view.north), drawnTracks)
+    }
+
+    /** Une des [tracks], toutes non vides, passe-t-elle dans [large]. */
+    private fun anyInside(large: Boite, tracks: List<List<Pair<Double, Double>>>): Boolean =
+        tracks.any { track ->
             // Rejet par l'enveloppe d'abord : deux comparaisons contre quelques milliers de segments.
             val b = boite(track, 0.0)
             if (b.west > large.east || b.east < large.west ||
@@ -142,7 +158,6 @@ object PoiCorridor {
             if (track.any { (lon, lat) -> large.contient(lon, lat) }) return@any true
             (1 until track.size).any { i -> coupe(large, track[i - 1], track[i]) }
         }
-    }
 
     /** Le segment [a,b] traverse-t-il la boite, aucun de ses bouts n'y etant. Decoupage de Liang-Barsky,
      *  ramene a ce qu'on en demande : oui ou non, sans le morceau retenu. */

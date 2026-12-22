@@ -97,7 +97,11 @@ fun PoiEffects(
         // Le zoom se lit AVANT l'attente, et le message se leve avec lui : attendre pour le lever laissait
         // l'ecran reclamer un zoom qu'on venait de faire.
         val zoom = controller.cameraState()?.third ?: return@LaunchedEffect
-        if (zoom < PoiLoading.MIN_ZOOM) { state.tooFar(); return@LaunchedEffect }
+        if (zoom < PoiLoading.MIN_ZOOM) {
+            val view = controller.visibleBounds() ?: return@LaunchedEffect
+            state.tooFar(withContext(Dispatchers.Default) { PoiCorridor.trackOnScreen(view, corridorTracks) })
+            return@LaunchedEffect
+        }
         state.nearEnough()
         delay(PoiLoading.DEBOUNCE_MS)
         val vue = controller.visibleBounds() ?: return@LaunchedEffect

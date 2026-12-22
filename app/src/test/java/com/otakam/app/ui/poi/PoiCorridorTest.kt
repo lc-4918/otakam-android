@@ -147,4 +147,21 @@ class PoiCorridorTest {
     @Test fun `sans trace affichee, toute vue merite une requete`() {
         assertTrue(PoiCorridor.crosses(vue(10.0, 48.0, 10.2, 48.2), emptyList(), 5_000.0))
     }
+
+    // ---------- Une trace se voit-elle a l'ecran ? ----------
+
+    @Test fun `une trace dans la vue est a l'ecran, meme sans sommet dedans`() {
+        assertEquals(true, PoiCorridor.trackOnScreen(vue(5.05, 44.95, 5.15, 45.05), listOf(trace)))
+        val sparseTrack = listOf(4.0 to 45.0, 7.0 to 45.0)
+        assertEquals(true, PoiCorridor.trackOnScreen(vue(5.4, 44.99, 5.6, 45.01), listOf(sparseTrack)))
+    }
+
+    /** Proche ne suffit pas : le couloir la retiendrait, mais on ne la voit pas. */
+    @Test fun `une trace juste hors de la vue n'est pas a l'ecran`() {
+        assertEquals(false, PoiCorridor.trackOnScreen(vue(5.05, 45.018, 5.15, 45.03), listOf(trace)))
+    }
+
+    @Test fun `sans trace affichee, la question reste ouverte`() {
+        assertEquals(null, PoiCorridor.trackOnScreen(vue(5.05, 44.95, 5.15, 45.05), emptyList()))
+    }
 }

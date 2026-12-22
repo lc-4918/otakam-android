@@ -132,7 +132,7 @@ class PoiLoadingTest {
         val etat = PoiState().apply { showLayer(true) }
         etat.show(listOf(poi("a")), pending = false, cache = false, missing = false)
         etat.viewed(capped = true, away = false)
-        etat.tooFar()
+        etat.tooFar(trackOnScreen = true)
         assertTrue(etat.tooFar)
         assertFalse(etat.partial)
         assertEquals(1, etat.pois.size)
