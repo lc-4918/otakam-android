@@ -705,6 +705,7 @@
     <string name="feedback_add_screenshots">Aggiungi schermate</string>
     <string name="feedback_remove_screenshot">Rimuovi la schermata</string>
     <string name="feedback_public_notice">Il messaggio e le schermate saranno pubblicati su GitHub, visibili a tutti, senza il suo nome né il suo account. Sono allegati la versione dell\'applicazione, la lingua e il modello del telefono.</string>
+    <string name="feedback_settings_notice">Le impostazioni dell\'applicazione sono allegate al bug, senza le sue chiavi, gli indirizzi cercati, la posizione né le cartelle.</string>
     <string name="feedback_send">Invia</string>
     <string name="feedback_sent_title">Grazie!</string>
     <string name="feedback_sent_text">Il messaggio è pubblicato. Può seguire la risposta su GitHub.</string>

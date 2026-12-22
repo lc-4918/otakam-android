@@ -707,6 +707,7 @@
     <string name="feedback_add_screenshots">Ajouter des captures</string>
     <string name="feedback_remove_screenshot">Retirer la capture</string>
     <string name="feedback_public_notice">Votre message et vos captures seront publiés sur GitHub, visibles de tous, sans votre nom ni votre compte. La version de l\'application, la langue et le modèle du téléphone y sont joints.</string>
+    <string name="feedback_settings_notice">Les paramètres de l\'application sont joints au bug, sans vos clés, vos adresses recherchées, votre position ni vos dossiers.</string>
     <string name="feedback_send">Envoyer</string>
     <string name="feedback_sent_title">Merci !</string>
     <string name="feedback_sent_text">Votre message est publié. Vous pouvez suivre la réponse sur GitHub.</string>

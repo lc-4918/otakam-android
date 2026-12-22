@@ -12,7 +12,7 @@ import java.io.IOException
 
 class FeedbackApiTest {
     private val message = FeedbackMessage(FeedbackKind.SUGGESTION, "Titre", "Texte", listOf("QUJD"), "1.0",
-        "Android 12", "samsung", "fr")
+        "Android 12", "samsung", "fr", "clair", null)
 
     private fun api(transport: HttpTransport) = FeedbackApi("https://otakam.test", "1.0", transport)
 
@@ -32,6 +32,13 @@ class FeedbackApiTest {
             api { _, _, _, _ -> HttpResponse(429, emptyMap(), """{"code":"too_many_requests"}""") }.send(message))
         assertEquals(ApiResult.Refused(201, "unreadable_response"),
             api { _, _, _, _ -> HttpResponse(201, emptyMap(), "<html>") }.send(message))
+    }
+
+    @Test fun `le theme systeme rappelle celui de l'appareil`() {
+        assertEquals("clair", feedbackTheme("light", systemDark = true))
+        assertEquals("sombre", feedbackTheme("dark", systemDark = false))
+        assertEquals("système (sombre)", feedbackTheme("system", systemDark = true))
+        assertEquals("système (clair)", feedbackTheme("system", systemDark = false))
     }
 
     @Test fun `sans reseau le dit`() {

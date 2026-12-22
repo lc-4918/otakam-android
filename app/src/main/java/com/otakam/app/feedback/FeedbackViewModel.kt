@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.otakam.app.BuildConfig
 import com.otakam.app.OtakamApp
 import com.otakam.app.account.ApiResult
+import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.data.sync.AndroidPhotoCompressor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,13 +67,14 @@ class FeedbackViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun send() {
+    /** @param theme le theme affiche, tel que l'issue le dira (cf. [feedbackTheme]) */
+    fun send(theme: String, settings: SettingsEntity) {
         val draft = state.value
         if (!draft.canSend) return
         mutableState.update { it.copy(sending = true, error = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                getApplication<OtakamApp>().feedbackApi.send(messageOf(draft))
+                getApplication<OtakamApp>().feedbackApi.send(messageOf(draft, theme, settings))
             }
             mutableState.update {
                 when (result) {
@@ -88,7 +90,7 @@ class FeedbackViewModel(app: Application) : AndroidViewModel(app) {
     /** L'envoi confirme est lu : la prochaine ouverture montre un formulaire vide. */
     fun acknowledge() { mutableState.value = FeedbackState() }
 
-    private fun messageOf(draft: FeedbackState) = FeedbackMessage(
+    private fun messageOf(draft: FeedbackState, theme: String, settings: SettingsEntity) = FeedbackMessage(
         kind = draft.kind,
         title = draft.title.trim(),
         description = draft.description.trim(),
@@ -97,6 +99,8 @@ class FeedbackViewModel(app: Application) : AndroidViewModel(app) {
         system = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
         device = "${Build.MANUFACTURER} ${Build.MODEL}",
         language = java.util.Locale.getDefault().language,
+        theme = theme,
+        settings = if (draft.kind == FeedbackKind.BUG) FeedbackSettings.of(settings) else null,
     )
 
     /** La reduction lit un fichier : l'image choisie passe par le cache, le temps de la lire. */

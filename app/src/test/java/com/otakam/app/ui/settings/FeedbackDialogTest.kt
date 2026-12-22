@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -21,11 +22,16 @@ import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
 import com.otakam.app.account.HttpResponse
 import com.otakam.app.account.HttpTransport
+import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.feedback.FeedbackKind
 import com.otakam.app.feedback.FeedbackViewModel
 import com.otakam.app.ui.routes.TestOtakamApp
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -43,7 +49,7 @@ class FeedbackDialogTest {
     private val viewModel by lazy { ViewModelProvider(compose.activity)[FeedbackViewModel::class.java] }
 
     private fun open() {
-        compose.setContent { MaterialTheme { ProvideSettingsPalette(false) { FeedbackDialog(onDismiss = {}) } } }
+        compose.setContent { MaterialTheme { ProvideSettingsPalette(false) { FeedbackDialog(SettingsEntity(theme = "system"), onDismiss = {}) } } }
     }
 
     private fun fill() {
@@ -67,8 +73,11 @@ class FeedbackDialogTest {
 
     @Test fun `un message rempli part avec ses captures et montre l'issue`() {
         var screenshotCount = -1
+        var theme = ""
         app.feedbackTransport = HttpTransport { _, _, _, body ->
-            screenshotCount = Json.parseToJsonElement(body!!.toString(Charsets.UTF_8)).jsonObject["screenshots"]!!.jsonArray.size
+            val message = Json.parseToJsonElement(body!!.toString(Charsets.UTF_8)).jsonObject
+            screenshotCount = message["screenshots"]!!.jsonArray.size
+            theme = message["theme"]!!.jsonPrimitive.content
             HttpResponse(201, emptyMap(), """{"number":7,"url":"https://github.test/7"}""")
         }
         open()
@@ -86,6 +95,27 @@ class FeedbackDialogTest {
         waitForTag(FeedbackTags.Open)
         compose.onNodeWithTag(FeedbackTags.Open).assertIsDisplayed()
         assertEquals(3, screenshotCount)
+        assertEquals("système (clair)", theme)
+    }
+
+    @Test fun `les parametres partent avec un bug, pas avec une suggestion`() {
+        val sentSettings = mutableListOf<JsonElement>()
+        app.feedbackTransport = HttpTransport { _, _, _, body ->
+            sentSettings += Json.parseToJsonElement(body!!.toString(Charsets.UTF_8)).jsonObject.getValue("settings")
+            HttpResponse(500, emptyMap(), "{}")
+        }
+        open()
+        fill()
+        compose.onAllNodesWithTag(FeedbackTags.SettingsNotice).assertCountEquals(1)
+        compose.onNodeWithTag(FeedbackTags.Send).performClick()
+        waitForTag(FeedbackTags.Error)
+        compose.onNodeWithTag(FeedbackTags.Kind + FeedbackKind.SUGGESTION.name).performClick()
+        compose.onNodeWithTag(FeedbackTags.Kind + FeedbackKind.SUGGESTION.name).assertIsSelected()
+        compose.onAllNodesWithTag(FeedbackTags.SettingsNotice).assertCountEquals(0)
+        compose.onNodeWithTag(FeedbackTags.Send).performClick()
+        compose.waitUntil(5_000) { compose.waitForIdle(); sentSettings.size == 2 }
+        assertEquals("system", sentSettings[0].jsonObject["theme"]!!.jsonPrimitive.content)
+        assertEquals(JsonNull, sentSettings[1])
     }
 
     @Test fun `sans reseau le message reste dans le formulaire`() {

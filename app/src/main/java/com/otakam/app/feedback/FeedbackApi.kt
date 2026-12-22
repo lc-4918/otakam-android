@@ -6,6 +6,7 @@ import com.otakam.app.account.HttpTransport
 import com.otakam.app.account.UrlConnectionTransport
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
@@ -23,7 +24,20 @@ data class FeedbackMessage(
     val system: String,
     val device: String,
     val language: String,
+    val theme: String,
+    /** Les parametres de l'application (cf. [FeedbackSettings]), pour un bug seulement. */
+    val settings: JsonObject?,
 )
+
+/**
+ * Le theme tel que l'issue le dit, en francais comme le reste de ses details. "system" ne dit pas ce qu'on a
+ * sous les yeux : le theme de l'appareil suit entre parentheses.
+ */
+fun feedbackTheme(themePreference: String, systemDark: Boolean): String = when (themePreference) {
+    "light" -> "clair"
+    "dark" -> "sombre"
+    else -> if (systemDark) "système (sombre)" else "système (clair)"
+}
 
 /** L'issue publiee, et son adresse. */
 @Serializable

@@ -705,6 +705,7 @@
     <string name="feedback_add_screenshots">Adicionar capturas</string>
     <string name="feedback_remove_screenshot">Retirar a captura</string>
     <string name="feedback_public_notice">A sua mensagem e as suas capturas serão publicadas no GitHub, visíveis para todos, sem o seu nome nem a sua conta. A versão da aplicação, o idioma e o modelo do telefone são incluídos.</string>
+    <string name="feedback_settings_notice">As definições da aplicação são anexadas ao erro, sem as suas chaves, moradas pesquisadas, posição nem pastas.</string>
     <string name="feedback_send">Enviar</string>
     <string name="feedback_sent_title">Obrigado!</string>
     <string name="feedback_sent_text">A sua mensagem está publicada. Pode acompanhar a resposta no GitHub.</string>

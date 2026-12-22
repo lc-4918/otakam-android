@@ -705,6 +705,7 @@
     <string name="feedback_add_screenshots">Screenshots hinzufügen</string>
     <string name="feedback_remove_screenshot">Screenshot entfernen</string>
     <string name="feedback_public_notice">Ihre Nachricht und Ihre Screenshots werden auf GitHub veröffentlicht, für alle sichtbar, ohne Ihren Namen und Ihr Konto. App-Version, Sprache und Telefonmodell werden beigefügt.</string>
+    <string name="feedback_settings_notice">Die App-Einstellungen werden dem Fehler beigefügt, ohne Ihre Schlüssel, gesuchten Adressen, Position und Ordner.</string>
     <string name="feedback_send">Senden</string>
     <string name="feedback_sent_title">Danke!</string>
     <string name="feedback_sent_text">Ihre Nachricht ist veröffentlicht. Die Antwort können Sie auf GitHub verfolgen.</string>

@@ -711,12 +711,12 @@ private val ChipShape = RoundedCornerShape(12.dp)
 
 /**
  * Une puce du panneau (Monde, Pays) : un fond opaque qui suit exactement son contour arrondi, une
- * bordure fine, sans halo exterieur. La puce choisie prend le fond d'accent clair
+ * bordure fine, sans halo exterieur. Le formulaire "Bug ou suggestion" reprend la meme (demande de Luc). La puce choisie prend le fond d'accent clair
  * (cf. [LayerPanelPalette.activeFill]), son libelle n'a pas de halo ; les graisses sont celles des onglets.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LayerChip(label: String, selected: Boolean, role: Role, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LayerChip(label: String, selected: Boolean, role: Role, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val palette = LocalLayerPanelPalette.current
     val style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp,
         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold)

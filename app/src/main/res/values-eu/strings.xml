@@ -705,6 +705,7 @@
     <string name="feedback_add_screenshots">Gehitu pantaila-argazkiak</string>
     <string name="feedback_remove_screenshot">Kendu pantaila-argazkia</string>
     <string name="feedback_public_notice">Zure mezua eta pantaila-argazkiak GitHuben argitaratuko dira, denen bistan, zure izenik eta konturik gabe. Aplikazioaren bertsioa, hizkuntza eta telefonoaren modeloa eransten dira.</string>
+    <string name="feedback_settings_notice">Aplikazioaren ezarpenak akatsari eransten zaizkio, zure gakorik, bilatutako helbiderik, kokapenik eta karpetarik gabe.</string>
     <string name="feedback_send">Bidali</string>
     <string name="feedback_sent_title">Eskerrik asko!</string>
     <string name="feedback_sent_text">Zure mezua argitaratuta dago. Erantzuna GitHuben jarrai dezakezu.</string>

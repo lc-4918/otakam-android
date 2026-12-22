@@ -705,6 +705,7 @@
     <string name="feedback_add_screenshots">Add screenshots</string>
     <string name="feedback_remove_screenshot">Remove the screenshot</string>
     <string name="feedback_public_notice">Your message and screenshots will be published on GitHub, visible to everyone, without your name or account. The app version, language and phone model are included.</string>
+    <string name="feedback_settings_notice">The app settings are attached to the bug, without your keys, searched addresses, position or folders.</string>
     <string name="feedback_send">Send</string>
     <string name="feedback_sent_title">Thank you!</string>
     <string name="feedback_sent_text">Your message is published. You can follow the reply on GitHub.</string>
