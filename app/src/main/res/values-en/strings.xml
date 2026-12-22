@@ -1124,7 +1124,7 @@
     <string name="publication_error_description">Description too long: 2,000 characters at most.</string>
     <string name="publication_error_other">Publishing failed (%1$s).</string>
     <string name="community_attribution">Track published on otakam.com by %1$s, under the CC BY-SA 4.0 licence.</string>
-    <string name="community_map_name">Community</string>
+    <string name="community_map_name">Otakam tracks</string>
     <string name="community_by_author">by %1$s</string>
     <string name="community_license">CC BY-SA 4.0 licence: you may reuse it if you credit its author.</string>
     <string name="community_open_page">View on otakam.com</string>
@@ -1327,6 +1327,13 @@
     <string name="onboarding_have_account">I already have an account</string>
     <string name="onboarding_skip">Continue without an account</string>
     <string name="onboarding_register_next">Account created? Open the link sent by email, then tap \"I already have an account\".</string>
+    <string name="onboarding_buttons_title">Your map buttons</string>
+    <string name="onboarding_buttons_text">Turn on the ones you will use. You can change this later in %1$s, %2$s tab.</string>
+    <string name="onboarding_button_search">Find a town, an address or a summit.</string>
+    <string name="onboarding_button_dashboard">Speed, distance and outing figures, track following.</string>
+    <string name="onboarding_button_poi">Water, campsites, shops. Premium feature, 7-day trial.</string>
+    <string name="onboarding_button_measure">Distance and elevation between two points of a track.</string>
+    <string name="onboarding_button_edit">Split, join or reverse a track.</string>
     <string name="onboarding_tours_title">Where to start?</string>
     <string name="onboarding_tours_text">A guided tour shows you, step by step, how to use a feature: where to tap and what it is for.</string>
     <string name="onboarding_all_tours">See all %1$d tours</string>

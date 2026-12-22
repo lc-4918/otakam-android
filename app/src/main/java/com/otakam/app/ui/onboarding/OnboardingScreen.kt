@@ -83,24 +83,29 @@ import com.otakam.app.ui.tour.GuidedTour
 import com.otakam.app.ui.tour.TourStartContent
 import kotlinx.coroutines.launch
 
-/** Les deux pages de l'accueil : le compte, puis les visites guidees. */
-internal enum class OnboardingPage { ACCOUNT, TOURS }
+/** Les pages de l'accueil : le compte, les boutons de la carte, puis les visites guidees. */
+internal enum class OnboardingPage { ACCOUNT, BUTTONS, TOURS }
 
 private const val GoogleProvider = "google"
 
 /**
  * L'accueil du premier lancement (maquette docs/test-onboarding.html, variante A bis choisie par Luc le
- * 2026-12-22) : le compte sur la crete en plein ecran, puis "Par ou commencer ?" avec les visites guidees.
+ * 2026-12-22) : le compte sur la crete en plein ecran, les boutons masques de la carte, puis "Par ou commencer ?"
+ * avec les visites guidees.
  *
  * Il se montre A LA PLACE de la carte et non par-dessus : elle demande l'autorisation de localisation des son
  * ouverture, et la question tomberait au milieu de l'accueil.
  *
+ * @param shownButtons les boutons facultatifs allumes dans les reglages.
+ * @param onButtonsChosen le choix de la page des boutons, a ecrire dans les reglages.
  * @param onOpenMap l'accueil est fini : la carte s'ouvre.
  */
 @Composable
 internal fun OnboardingScreen(
     session: AccountSession?,
     completedTours: Set<GuidedTour>,
+    shownButtons: Set<OptionalMapButton>,
+    onButtonsChosen: (Set<OptionalMapButton>) -> Unit,
     onChooseTour: (GuidedTour) -> Unit,
     onAllTours: () -> Unit,
     onOpenMap: () -> Unit,
@@ -108,13 +113,16 @@ internal fun OnboardingScreen(
     var page by rememberSaveable { mutableStateOf(OnboardingPage.ACCOUNT) }
     var signInOpen by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Null tant que rien n'est touche : la page montre alors les reglages. Rien ne s'ecrit avant "Continuer".
+    var chosenButtons by rememberSaveable { mutableStateOf<ArrayList<OptionalMapButton>?>(null) }
 
     val accountState = session?.state?.collectAsState()?.value
     val signedIn = accountState is AccountState.SignedIn
     LaunchedEffect(signedIn) {
         if (signedIn) {
             signInOpen = false
-            page = OnboardingPage.TOURS
+            // Seulement depuis le compte : un ecran recree plus loin reste ou il est.
+            if (page == OnboardingPage.ACCOUNT) page = OnboardingPage.BUTTONS
         }
     }
     // Le retour de Google. Suivi d'ici et non de la page du compte : la session s'ouvre un instant avant que
@@ -131,11 +139,19 @@ internal fun OnboardingScreen(
         OnboardingPage.ACCOUNT -> AccountPage(
             session = session, message = error, onMessage = { error = it },
             onSignIn = { error = null; signInOpen = true },
-            onSkip = { page = OnboardingPage.TOURS },
+            onSkip = { page = OnboardingPage.BUTTONS },
         )
-        OnboardingPage.TOURS -> {
+        OnboardingPage.BUTTONS -> {
             // Connecte, il n'y a plus de compte a proposer : le retour mene a la carte.
             BackHandler { if (signedIn) onOpenMap() else page = OnboardingPage.ACCOUNT }
+            val shown = chosenButtons?.toSet() ?: shownButtons
+            ButtonsPage(shown, onChange = { chosenButtons = ArrayList(it) }, onContinue = {
+                onButtonsChosen(shown)
+                page = OnboardingPage.TOURS
+            })
+        }
+        OnboardingPage.TOURS -> {
+            BackHandler { page = OnboardingPage.BUTTONS }
             ToursPage(completedTours, onChooseTour, onAllTours, onOpenMap)
         }
     }

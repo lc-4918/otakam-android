@@ -57,7 +57,7 @@ Search for a word, or pick a chapter or a task.
 | [Track recording](outing#record) | Map button | |
 | [Place and address search](places#search) | Map button | |
 | [Points of interest](places#poi) | Map button | Premium or trial |
-| [Community tracks](account#community) | {{content_desc_basemap_control}} | |
+| [Published tracks](account#community) | {{content_desc_basemap_control}} | |
 | [Your tracks on your phone and on otakam.com](account#sync) | {{settings_tab_profile}} | Premium |
 | [Publishing a track](account#publish) | Menu of a track | Premium |
 | [Backup and restore](support#backup) | {{settings_tab_general}} | |

@@ -68,7 +68,7 @@ Tutti possono allora vedere e scaricare la traccia. Gli orari di passaggio, i wa
 
 ![La pubblicazione](account-publish)
 
-## Le tracce della Community {#community}
+## Le tracce pubblicate {#community}
 
 La mappa {{community_map_name}} mostra le tracce pubblicate dagli altri. È gratuita.
 

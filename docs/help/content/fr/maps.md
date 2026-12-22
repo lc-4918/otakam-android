@@ -42,7 +42,7 @@ Touchez le nom d'une carte, marqué d'un petit i, pour voir ses détails.
 
 Une carte hybride pose une carte sur une autre. Par exemple, des itinéraires balisés sur une photo aérienne.
 
-L'onglet {{layer_tab_composite}} en propose deux toutes prêtes : la carte Otakam avec les voies cyclables de l'Af3v, et la carte Otakam avec les traces de la {{community_map_name}}. La première est déjà dans votre liste. Touchez l'image de la seconde pour l'ajouter.
+L'onglet {{layer_tab_composite}} en propose deux toutes prêtes : la carte Otakam avec les voies cyclables de l'Af3v, et la carte Otakam avec la carte {{community_map_name}}. La première est déjà dans votre liste. Touchez l'image de la seconde pour l'ajouter.
 
 Pour créer la vôtre :
 

@@ -68,7 +68,7 @@ Anyone can then see and download the track. Times, waypoints and photos are not 
 
 ![Publishing](account-publish)
 
-## Community tracks {#community}
+## Published tracks {#community}
 
 The {{community_map_name}} map shows the tracks published by others. It is free.
 

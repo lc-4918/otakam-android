@@ -1124,7 +1124,7 @@
     <string name="publication_error_description">Beschreibung zu lang: höchstens 2.000 Zeichen.</string>
     <string name="publication_error_other">Veröffentlichen fehlgeschlagen (%1$s).</string>
     <string name="community_attribution">Auf otakam.com von %1$s veröffentlichter Track, unter der Lizenz CC BY-SA 4.0.</string>
-    <string name="community_map_name">Community</string>
+    <string name="community_map_name">Otakam Tracks</string>
     <string name="community_by_author">von %1$s</string>
     <string name="community_license">Lizenz CC BY-SA 4.0: Du darfst ihn weiterverwenden, wenn du den Autor nennst.</string>
     <string name="community_open_page">Auf otakam.com ansehen</string>
@@ -1327,6 +1327,13 @@
     <string name="onboarding_have_account">Ich habe schon ein Konto</string>
     <string name="onboarding_skip">Ohne Konto fortfahren</string>
     <string name="onboarding_register_next">Konto erstellt? Öffne den Link aus der E-Mail und tippe dann auf \"Ich habe schon ein Konto\".</string>
+    <string name="onboarding_buttons_title">Deine Schaltflächen auf der Karte</string>
+    <string name="onboarding_buttons_text">Schalte ein, was du brauchst. Du kannst es später unter %1$s im Tab %2$s ändern.</string>
+    <string name="onboarding_button_search">Eine Stadt, eine Adresse oder einen Gipfel finden.</string>
+    <string name="onboarding_button_dashboard">Geschwindigkeit, Distanz und Werte der Tour, einem Track folgen.</string>
+    <string name="onboarding_button_poi">Wasser, Campingplätze, Geschäfte. Premium-Funktion, 7 Tage Test.</string>
+    <string name="onboarding_button_measure">Distanz und Höhenmeter zwischen zwei Punkten eines Tracks.</string>
+    <string name="onboarding_button_edit">Einen Track teilen, verbinden oder umkehren.</string>
     <string name="onboarding_tours_title">Womit anfangen?</string>
     <string name="onboarding_tours_text">Ein Rundgang zeigt dir Schritt für Schritt, wie du eine Funktion nutzt: wo du tippst und wozu sie dient.</string>
     <string name="onboarding_all_tours">Alle %1$d Rundgänge ansehen</string>

@@ -1124,7 +1124,7 @@
     <string name="publication_error_description">Descripció massa llarga: 2000 caràcters com a màxim.</string>
     <string name="publication_error_other">La publicació ha fallat (%1$s).</string>
     <string name="community_attribution">Traça publicada a otakam.com per %1$s, amb llicència CC BY-SA 4.0.</string>
-    <string name="community_map_name">Comunitat</string>
+    <string name="community_map_name">Otakam traces</string>
     <string name="community_by_author">per %1$s</string>
     <string name="community_license">Llicència CC BY-SA 4.0: la pots reutilitzar citant-ne l\'autor.</string>
     <string name="community_open_page">Mostra-ho a otakam.com</string>
@@ -1327,6 +1327,13 @@
     <string name="onboarding_have_account">Ja tinc un compte</string>
     <string name="onboarding_skip">Continua sense compte</string>
     <string name="onboarding_register_next">Compte creat? Obre l\'enllaç rebut per correu i toca \"Ja tinc un compte\".</string>
+    <string name="onboarding_buttons_title">Els teus botons al mapa</string>
+    <string name="onboarding_buttons_text">Activa els que faràs servir. Ho podràs canviar a %1$s, pestanya %2$s.</string>
+    <string name="onboarding_button_search">Trobar una ciutat, una adreça o un cim.</string>
+    <string name="onboarding_button_dashboard">Velocitat, distància i dades de la sortida, seguiment d\'una traça.</string>
+    <string name="onboarding_button_poi">Aigua, càmpings, comerços. Funció premium, 7 dies de prova.</string>
+    <string name="onboarding_button_measure">Distància i desnivell entre dos punts d\'una traça.</string>
+    <string name="onboarding_button_edit">Tallar, unir o invertir una traça.</string>
     <string name="onboarding_tours_title">Per on començar?</string>
     <string name="onboarding_tours_text">Una visita guiada et mostra, pas a pas, com fer servir una funció: on tocar i per a què serveix.</string>
     <string name="onboarding_all_tours">Mostra les %1$d visites</string>

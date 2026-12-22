@@ -68,7 +68,7 @@ Tout le monde peut alors voir et télécharger la trace. Les heures de passage, 
 
 ![La publication](account-publish)
 
-## Les traces de la Communauté {#community}
+## Les traces publiées {#community}
 
 La carte {{community_map_name}} montre les traces publiées par les autres. Elle est gratuite.
 

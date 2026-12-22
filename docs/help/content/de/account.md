@@ -68,7 +68,7 @@ Danach können alle den Track sehen und herunterladen. Uhrzeiten, Wegpunkte und 
 
 ![Die Veröffentlichung](account-publish)
 
-## Tracks der Community {#community}
+## Veröffentlichte Tracks {#community}
 
 Die Karte {{community_map_name}} zeigt die Tracks, die andere veröffentlicht haben. Sie ist kostenlos.
 

@@ -1124,7 +1124,7 @@
     <string name="publication_error_description">Descrição demasiado longa: no máximo 2000 caracteres.</string>
     <string name="publication_error_other">A publicação falhou (%1$s).</string>
     <string name="community_attribution">Trilho publicado em otakam.com por %1$s, com licença CC BY-SA 4.0.</string>
-    <string name="community_map_name">Comunidade</string>
+    <string name="community_map_name">Otakam trilhos</string>
     <string name="community_by_author">por %1$s</string>
     <string name="community_license">Licença CC BY-SA 4.0: pode reutilizá-lo citando o autor.</string>
     <string name="community_open_page">Ver em otakam.com</string>
@@ -1327,6 +1327,13 @@
     <string name="onboarding_have_account">Já tenho uma conta</string>
     <string name="onboarding_skip">Continuar sem conta</string>
     <string name="onboarding_register_next">Conta criada? Abra a ligação recebida por e-mail e toque em \"Já tenho uma conta\".</string>
+    <string name="onboarding_buttons_title">Os seus botões no mapa</string>
+    <string name="onboarding_buttons_text">Ative os que lhe vão servir. Pode mudar de ideias em %1$s, separador %2$s.</string>
+    <string name="onboarding_button_search">Encontrar uma cidade, um endereço ou um cume.</string>
+    <string name="onboarding_button_dashboard">Velocidade, distância e dados da saída, seguimento de um trilho.</string>
+    <string name="onboarding_button_poi">Água, parques de campismo, lojas. Função premium, 7 dias de teste.</string>
+    <string name="onboarding_button_measure">Distância e desnível entre dois pontos de um trilho.</string>
+    <string name="onboarding_button_edit">Cortar, juntar ou inverter um trilho.</string>
     <string name="onboarding_tours_title">Por onde começar?</string>
     <string name="onboarding_tours_text">Uma visita guiada mostra-lhe, passo a passo, como usar uma função: onde tocar e para que serve.</string>
     <string name="onboarding_all_tours">Ver as %1$d visitas</string>

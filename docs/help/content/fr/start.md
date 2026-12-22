@@ -8,7 +8,9 @@ La première page propose d'ouvrir un compte. Vous pouvez aussi toucher {{onboar
 
 Le compte est gratuit. Il sert sur le site otakam.com et permet d'essayer pendant 7 jours les [points d'intérêt](places#poi), une fonction premium.
 
-La page suivante propose des visites guidées. {{onboarding_open_map}} la ferme.
+La page suivante montre les boutons masqués au départ. Allumez ceux qui vous serviront, puis touchez {{action_continue}}.
+
+La dernière page propose des visites guidées. {{onboarding_open_map}} la ferme.
 
 ![La page du compte](onboarding-account)
 ![Le choix d'une visite](onboarding-tours)
@@ -26,7 +28,7 @@ La page suivante propose des visites guidées. {{onboarding_open_map}} la ferme.
 9. {{recording_action_record}} : garde la [trace de votre passage](outing#record).
 10. {{planner_title}} : [calcule un itinéraire](planner).
 
-> Il vous manque un bouton ? Plusieurs sont masqués au départ pour laisser de la place à la carte. Allumez-les dans {{settings_title}}, onglet {{settings_tab_map}}. Le bouton de centrage apparaît quand la localisation est allumée.
+> Il vous manque un bouton ? Plusieurs sont masqués au départ pour laisser de la place à la carte. Vous pouvez les allumer à tout moment dans {{settings_title}}, onglet {{settings_tab_map}}. Le bouton de centrage apparaît quand la localisation est allumée.
 
 ![Les boutons de la carte](map-buttons)
 

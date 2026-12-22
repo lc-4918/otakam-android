@@ -57,7 +57,7 @@ Cerca una parola o scegli un capitolo o un'attività.
 | [Registrazione di una traccia](outing#record) | Pulsante della mappa | |
 | [Ricerca di luoghi e indirizzi](places#search) | Pulsante della mappa | |
 | [Punti di interesse](places#poi) | Pulsante della mappa | Premium o prova |
-| [Tracce della Community](account#community) | {{content_desc_basemap_control}} | |
+| [Tracce pubblicate](account#community) | {{content_desc_basemap_control}} | |
 | [Le tue tracce sul telefono e su otakam.com](account#sync) | {{settings_tab_profile}} | Premium |
 | [Pubblicazione di una traccia](account#publish) | Menu di una traccia | Premium |
 | [Backup e ripristino](support#backup) | {{settings_tab_general}} | |

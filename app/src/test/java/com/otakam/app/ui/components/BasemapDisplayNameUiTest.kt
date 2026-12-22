@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** La carte Communaute se traduit a l'affichage, sous le nom francais garde en base. */
+/** La carte des traces publiees s'affiche "Otakam traces", traduit, sous l'ancien nom "Communaute" garde en base. */
 @RunWith(RobolectricTestRunner::class)
 class BasemapDisplayNameUiTest {
     @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
@@ -23,7 +23,7 @@ class BasemapDisplayNameUiTest {
 
     @Test @Config(qualifiers = "es") fun `the community map follows the language`() {
         show(CommunityBasemap.PROVIDER_ID, CommunityBasemap.NAME)
-        compose.onNodeWithText("Comunidad").assertIsDisplayed()
+        compose.onNodeWithText("Otakam trazas").assertIsDisplayed()
     }
 
     @Test @Config(qualifiers = "es") fun `a name chosen by the user is kept`() {
@@ -38,7 +38,7 @@ class BasemapDisplayNameUiTest {
 
     @Test @Config(qualifiers = "es") fun `the shipped community composite follows the language`() {
         show(com.otakam.app.map.compositeBasemapId(4), com.otakam.app.data.seed.Composites.COMMUNITY_NAME)
-        compose.onNodeWithText("Otakam + Comunidad").assertIsDisplayed()
+        compose.onNodeWithText("Otakam + Otakam trazas").assertIsDisplayed()
     }
 
     @Test @Config(qualifiers = "es") fun `a composite named by the user is kept`() {

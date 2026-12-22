@@ -8,7 +8,9 @@ Die erste Seite bietet an, ein Konto anzulegen. Du kannst auch auf {{onboarding_
 
 Das Konto ist kostenlos. Es gilt auf der Website otakam.com, und du kannst damit die [nützlichen Orte](places#poi), eine Premium-Funktion, 7 Tage lang testen.
 
-Die nächste Seite bietet Rundgänge an. {{onboarding_open_map}} schließt sie.
+Die nächste Seite zeigt die Schaltflächen, die am Anfang ausgeblendet sind. Schalte ein, was du brauchst, und tippe dann auf {{action_continue}}.
+
+Die letzte Seite bietet Rundgänge an. {{onboarding_open_map}} schließt sie.
 
 ![Die Seite zum Konto](onboarding-account)
 ![Einen Rundgang auswählen](onboarding-tours)
@@ -26,7 +28,7 @@ Die nächste Seite bietet Rundgänge an. {{onboarding_open_map}} schließt sie.
 9. {{recording_action_record}}: speichert, [wo du warst](outing#record).
 10. {{planner_title}}: [berechnet eine Route](planner).
 
-> Fehlt eine Schaltfläche? Einige sind am Anfang ausgeblendet, damit die Karte mehr Platz hat. Schalte sie unter {{settings_title}} im Tab {{settings_tab_map}} ein. Die Schaltfläche zum Zentrieren erscheint, wenn der Standort eingeschaltet ist.
+> Fehlt eine Schaltfläche? Einige sind am Anfang ausgeblendet, damit die Karte mehr Platz hat. Du kannst sie jederzeit unter {{settings_title}} im Tab {{settings_tab_map}} einschalten. Die Schaltfläche zum Zentrieren erscheint, wenn der Standort eingeschaltet ist.
 
 ![Die Schaltflächen der Karte](map-buttons)
 

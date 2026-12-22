@@ -8,10 +8,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.otakam.app.OtakamApp
+import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.data.imp.ImportInbox
 import com.otakam.app.ui.account.rememberAccountSession
 import com.otakam.app.ui.components.MapLibreSurface
@@ -23,6 +26,8 @@ import com.otakam.app.ui.settings.SETTINGS_TAB_ZONES
 import com.otakam.app.ui.settings.SettingsScreen
 import com.otakam.app.ui.onboarding.OnboardingPrefs
 import com.otakam.app.ui.onboarding.OnboardingScreen
+import com.otakam.app.ui.onboarding.OptionalMapButton
+import com.otakam.app.ui.onboarding.withOptionalButtons
 import com.otakam.app.ui.tour.GuidedTour
 import com.otakam.app.ui.tour.GuidedTourDialogs
 import com.otakam.app.ui.tour.GuidedTourOverlay
@@ -35,6 +40,7 @@ import com.otakam.app.update.UpdateCheck
 import com.otakam.app.update.UpdateFlow
 import com.otakam.app.update.UpdateManager
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 
 /**
@@ -60,6 +66,8 @@ fun AppRoot(
     }
     val tour: GuidedTourState = viewModel()
     val context = LocalContext.current
+    val repository = (context.applicationContext as? OtakamApp)?.repository
+    val scope = rememberCoroutineScope()
     // L'accueil du premier lancement, a la place de la carte (cf. OnboardingScreen).
     var onboardingPending by remember { mutableStateOf(OnboardingPrefs.pending(context)) }
     // Un fichier ouvert depuis une autre application passe d'abord : l'accueil attend le lancement suivant.
@@ -76,6 +84,13 @@ fun AppRoot(
     CompositionLocalProvider(LocalGuidedTour provides tour) { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         if (showsOnboarding) OnboardingScreen(
             session = rememberAccountSession(),
+            shownButtons = OptionalMapButton.shownIn(repository?.settingsFlow?.collectAsState(null)?.value ?: SettingsEntity()),
+            onButtonsChosen = { shown ->
+                scope.launch {
+                    val settings = repository?.settings ?: return@launch
+                    settings.upsert((settings.get() ?: SettingsEntity()).withOptionalButtons(shown))
+                }
+            },
             completedTours = remember { GuidedTourPrefs.completed(context) },
             onChooseTour = { tour.start(it, opensMap = true); finishOnboarding() },
             onAllTours = { tour.listOpen = true },

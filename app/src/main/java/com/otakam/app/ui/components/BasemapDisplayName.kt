@@ -9,9 +9,9 @@ import com.otakam.app.map.CommunityBasemap
 import com.otakam.app.map.compositeIdFromBasemapId
 
 /**
- * Le nom d'une carte tel qu'il s'affiche. La carte Communaute est enregistree sous son nom francais dans toutes les
- * langues, de meme que la carte hybride livree avec elle : elles se traduisent ici, sans toucher a la
- * base. Un nom choisi par l'utilisateur est garde tel quel.
+ * Le nom d'une carte tel qu'il s'affiche. La carte des traces publiees est enregistree sous son ancien nom,
+ * "Communaute", et s'appelle "Otakam traces" a l'ecran (Luc, 2026-12-22), traduit dans chaque langue. La carte hybride
+ * livree avec elle suit : tout se fait ici, sans toucher a la base. Un nom choisi par l'utilisateur est garde tel quel.
  */
 @Composable
 internal fun basemapDisplayName(basemapId: String, storedName: String): String = when {
@@ -21,7 +21,7 @@ internal fun basemapDisplayName(basemapId: String, storedName: String): String =
     else -> storedName
 }
 
-/** Le nom d'une carte hybride : celle livree avec la Communaute se traduit comme elle. */
+/** Le nom d'une carte hybride : celle livree avec les traces publiees suit leur nom. */
 @Composable
 internal fun compositeDisplayName(storedName: String): String =
     if (storedName == Composites.COMMUNITY_NAME)

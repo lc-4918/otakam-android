@@ -2,6 +2,11 @@ package com.otakam.app.ui.settings
 
 import com.otakam.app.domain.geo.ProfileScale
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -279,36 +284,73 @@ import kotlinx.coroutines.launch
     UpdateFlow(release = found, onDone = { found = null })
 }
 
-/** Choix de la discipline : les cinq icônes en ligne, la retenue en pastille pleine. Un select déroulant
- *  aurait caché quatre choix sur cinq derrière un tap, pour un réglage qu'on change au gré de la sortie. */
-/** Ligne des disciplines. Partagee avec le planificateur, qui doit offrir exactement le meme choix, dans
- *  la meme forme : c'est le meme reglage, une fois par defaut et une fois pour le trajet en cours. */
+/** Autour du libelle d'une discipline, et entre deux disciplines. */
+private val DisciplineCellPadding = 2.dp
+private val DisciplineCellSpacing = 4.dp
+
+/**
+ * Combien de disciplines par rangee : cinq si le mot le plus long tient dans une case, sinon trois, deux ou une.
+ * Un mot plus large que sa case se couperait au milieu ("Biciclet a de", vu en espagnol).
+ */
+internal fun disciplineColumns(longestWordPx: Float, availablePx: Float, spacingPx: Float, cellPaddingPx: Float): Int =
+    listOf(5, 3, 2).firstOrNull { columns ->
+        (availablePx - spacingPx * (columns - 1)) / columns - 2 * cellPaddingPx >= longestWordPx
+    } ?: 1
+
+/** Les morceaux d'un libelle entre lesquels une ligne peut se couper : apres une espace ou un trait d'union. */
+internal fun unbreakableParts(label: String): List<String> =
+    label.split(Regex("\\s+|(?<=-)")).filter { it.isNotEmpty() }
+
+/**
+ * Choix de la discipline a l'import et a la fin d'un enregistrement : les cinq icones d'un coup d'oeil, la retenue
+ * sur un aplat. Une seule rangee quand les libelles y tiennent, plusieurs sinon (cf. [disciplineColumns]).
+ */
 @Composable internal fun RoutingProfilePicker(current: RoutingProfile, onSelect: (RoutingProfile) -> Unit) {
-    // Marge egale sur les quatre cotes, et non un simple decalage vers le bas : la rangee se pose ainsi au
-    // milieu de la carte qui la porte, sans blanc en trop au-dessus de la pastille retenue, et les
-    // disciplines des extremites detachent leurs quatre angles arrondis comme celles du milieu - collees au
-    // bord, leurs deux angles exterieurs disparaissaient dans l'arrondi de la carte.
-    Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        RoutingProfile.entries.forEach { p ->
-            val selected = p == current
-            val label = routingProfileLabel(p)
-            Column(
-                Modifier.weight(1f).clip(MaterialTheme.shapes.small)
-                    // Aplat d'accent translucide plutot que le couple primary/onPrimary : `onPrimary`
-                    // appartient au jeu par defaut de Material, que l'application ne redefinit pas - il
-                    // est violet. Le meme bleu, pose a 18 %, dit "retenu" dans les deux themes.
-                    .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent)
-                    .clickable { onSelect(p) }
-                    .padding(vertical = 6.dp, horizontal = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(routingProfileIcon(p), label, modifier = Modifier.size(24.dp),
-                    tint = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current)
-                Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2,
-                    textAlign = TextAlign.Center,
-                    color = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+    val labelStyle = MaterialTheme.typography.labelSmall
+    val textMeasurer = rememberTextMeasurer()
+    val labels = RoutingProfile.entries.associateWith { routingProfileLabel(it) }
+    // Marge egale sur les quatre cotes : la rangee se pose au milieu de la carte qui la porte, et les disciplines
+    // des extremites gardent leurs angles arrondis.
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(DisciplineCellSpacing)) {
+        val density = LocalDensity.current
+        val columns = remember(labels, labelStyle, density, constraints.maxWidth) {
+            val longestWordPx = labels.values.flatMap(::unbreakableParts)
+                .maxOf { textMeasurer.measure(it, labelStyle, softWrap = false, maxLines = 1).size.width }
+            with(density) {
+                disciplineColumns(longestWordPx.toFloat(), constraints.maxWidth.toFloat(),
+                    DisciplineCellSpacing.toPx(), DisciplineCellPadding.toPx())
             }
         }
+        Column(verticalArrangement = Arrangement.spacedBy(DisciplineCellSpacing)) {
+            RoutingProfile.entries.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DisciplineCellSpacing)) {
+                    row.forEach { profile ->
+                        DisciplineCell(profile, labels.getValue(profile), selected = profile == current, Modifier.weight(1f)) {
+                            onSelect(profile)
+                        }
+                    }
+                    // Une rangee incomplete garde la largeur de case des autres.
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun DisciplineCell(
+    profile: RoutingProfile, label: String, selected: Boolean, modifier: Modifier, onSelect: () -> Unit,
+) {
+    val color = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+    Column(
+        modifier.clip(MaterialTheme.shapes.small)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(vertical = 6.dp, horizontal = DisciplineCellPadding)
+            .testTag("discipline_${profile.name}"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(routingProfileIcon(profile), null, modifier = Modifier.size(24.dp), tint = color)
+        Text(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, color = color)
     }
 }
 

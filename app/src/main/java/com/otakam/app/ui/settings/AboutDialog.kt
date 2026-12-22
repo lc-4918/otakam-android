@@ -1,27 +1,22 @@
 package com.otakam.app.ui.settings
 
 import com.otakam.app.ui.theme.brandedText
-import android.content.Intent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.otakam.app.BuildConfig
 import com.otakam.app.R
-
-/** Ou l'on signale ce qui ne va pas : le suivi de bugs du depot, ouvert a tous. */
-const val IssuesUrl = "https://github.com/lc-4918/otakam-android/issues"
+import com.otakam.app.ui.theme.secondaryButtonBorder
+import com.otakam.app.ui.theme.secondaryButtonColors
 
 /**
  * "A propos" : le nom, la version installee, et ou signaler un probleme.
@@ -29,10 +24,11 @@ const val IssuesUrl = "https://github.com/lc-4918/otakam-android/issues"
  * La VERSION est ce qu'on vient chercher ici : sans elle, un rapport de bug ne dit pas sur quoi il porte,
  * et l'on ne sait pas si le defaut est deja corrige. Elle vient de la compilation, donc du tag Git qui l'a
  * produite (cf. build.gradle.kts), et non d'une constante qu'on oublierait d'incrementer.
+ *
+ * @param onFeedback ouvre "Bug ou suggestion" : le formulaire ne demande pas de compte GitHub.
  */
 @Composable
-fun AboutDialog(onDismiss: () -> Unit) {
-    val ctx = LocalContext.current
+fun AboutDialog(onFeedback: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(brandedText(stringResource(R.string.app_name))) },
@@ -41,15 +37,11 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME))
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.about_report_intro))
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    IssuesUrl,
-                    color = settingsPalette.accent,
-                    textDecoration = TextDecoration.Underline,
-                    modifier = Modifier
-                        .clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, IssuesUrl.toUri())) } }
-                        .testTag("about_issues_link"),
-                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onFeedback, colors = secondaryButtonColors(), border = secondaryButtonBorder(),
+                    modifier = Modifier.testTag("about_feedback"),
+                ) { Text(stringResource(R.string.feedback_title)) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },

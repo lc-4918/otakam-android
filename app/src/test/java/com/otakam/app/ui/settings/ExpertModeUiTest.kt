@@ -537,8 +537,8 @@ class ExpertModeUiTest {
         assertEquals(tops.sorted().distinct(), tops)
     }
 
-    /** "A propos" dit la version installee et ou signaler un probleme. */
-    @Test fun `a propos dit la version et le lien`() {
+    /** "A propos" dit la version installee, et son bouton ouvre le formulaire Bug ou suggestion. */
+    @Test fun `a propos dit la version et ouvre le formulaire`() {
         runBlocking { app.repository.ensureSeed() }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitForIdle()
@@ -546,6 +546,9 @@ class ExpertModeUiTest {
         compose.onNodeWithTag("menu_about").performClick()
         compose.waitForIdle()
         compose.onNodeWithText(app.getString(R.string.about_version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
-        compose.onNodeWithTag("about_issues_link").assertIsDisplayed()
+        compose.onNodeWithTag("about_feedback").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("feedback_dialog").assertExists()
+        compose.onNodeWithTag("about_feedback").assertDoesNotExist()
     }
 }

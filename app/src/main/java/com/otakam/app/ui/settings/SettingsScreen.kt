@@ -579,7 +579,7 @@ fun SettingsScreen(
             }
         }
     }
-    if (aboutOuvert) AboutDialog(onDismiss = { aboutOuvert = false })
+    if (aboutOuvert) AboutDialog(onFeedback = { aboutOuvert = false; feedbackOpen = true }, onDismiss = { aboutOuvert = false })
     if (feedbackOpen) FeedbackDialog(cur, onDismiss = { feedbackOpen = false })
     // "Ouvrir mon compte" : l'onglet Profil, ou la connexion si on ne l'est pas.
     PremiumOfferHost(premiumGate, onProfile = { tab = SETTINGS_TAB_PROFILE })

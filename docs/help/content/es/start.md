@@ -8,7 +8,9 @@ La primera página propone abrir una cuenta. También puedes tocar {{onboarding_
 
 La cuenta es gratuita. Sirve en el sitio otakam.com y permite probar durante 7 días los [puntos de interés](places#poi), una función premium.
 
-La página siguiente propone visitas guiadas. {{onboarding_open_map}} la cierra.
+La página siguiente muestra los botones ocultos al principio. Activa los que vayas a usar y toca {{action_continue}}.
+
+La última página propone visitas guiadas. {{onboarding_open_map}} la cierra.
 
 ![La página de la cuenta](onboarding-account)
 ![Elegir una visita](onboarding-tours)
@@ -26,7 +28,7 @@ La página siguiente propone visitas guiadas. {{onboarding_open_map}} la cierra.
 9. {{recording_action_record}}: guarda [la traza de tu paso](outing#record).
 10. {{planner_title}}: [calcula una ruta](planner).
 
-> ¿Te falta un botón? Varios están ocultos al principio para dejar sitio al mapa. Actívalos en {{settings_title}}, pestaña {{settings_tab_map}}. El botón de centrado aparece cuando la ubicación está activada.
+> ¿Te falta un botón? Varios están ocultos al principio para dejar sitio al mapa. Puedes activarlos en cualquier momento en {{settings_title}}, pestaña {{settings_tab_map}}. El botón de centrado aparece cuando la ubicación está activada.
 
 ![Los botones del mapa](map-buttons)
 

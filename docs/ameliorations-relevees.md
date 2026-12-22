@@ -42,7 +42,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    parametres).
 2. CORRIGE le 2026-12-22. **Retouche, outil Joindre : deux boutons Annuler a l'ecran.** Vu. Celui du haut abandonne l'outil, celui de la barre
    defait la derniere retouche. "Defaire" pour le second leverait le doute.
-3. **A propos renvoie aux issues GitHub** pour signaler un probleme, alors que le formulaire Bug ou suggestion est dans
+3. CORRIGE le 2026-12-22. **A propos renvoie aux issues GitHub** pour signaler un probleme, alors que le formulaire Bug ou suggestion est dans
    le meme menu et ne demande pas de compte GitHub.
 4. **docs/SPEC.md est en retard sur l'application** : comptes, synchronisation, publication, alerte (son en boucle,
    vibration, reglage de la cloche), ouverture du suivi, valeurs par defaut.
@@ -56,7 +56,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    retouche est gratuite et sa presentation Premium est retiree.
 8. CORRIGE le 2026-12-22. **Telecharger une carte : le bouton reste gris sans explication** tant que le nom est vide. Vu. Un nom propose
    d'office (la commune au centre de la zone) eviterait la question.
-9. **Encadre du depart visible, fenetre Publier** : turquoise, seule couleur hors du theme Mousse de tout le parcours.
+9. CORRIGE le 2026-12-22. **Encadre du depart visible, fenetre Publier** : turquoise, seule couleur hors du theme Mousse de tout le parcours.
 10. CORRIGE le 2026-12-22. **Message "zones telechargees" perime.** Lu (`dialog_no_route_data_text`). Il envoie vers "Parametres > Trajets",
     un onglet qui n'existe plus (c'est Carte, sous Calcul d'itineraire), et il tutoie alors que le francais de
     l'application vouvoie.
@@ -83,8 +83,9 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 16. CORRIGE le 2026-12-22. **Unites de taille dans la langue du telephone.** Vu : "1.4 Go" et "603.0 Mo" dans l'application en anglais.
 17. CORRIGE le 2026-12-22. **La carte "Communauté" garde son nom francais** dans toutes les langues (`CommunityBasemap.NAME`), alors que les
     autres textes parlent de "Comunidad" ou de "Community".
+    Renommee "Otakam traces" le 2026-12-22 (choix de Luc), "Otakam tracks", "Otakam trazas"... ailleurs.
 18. CORRIGE le 2026-12-22. **VTC en anglais : deux noms.** "Hybrid bike" a l'import et au calcul d'itineraire, "Trekking bike" a la publication.
-19. **Import en espagnol : disciplines coupees au milieu des mots.** Vu : "Biciclet a de", trois fois, sans voir s'il
+19. CORRIGE le 2026-12-22. **Import en espagnol : disciplines coupees au milieu des mots.** Vu : "Biciclet a de", trois fois, sans voir s'il
     s'agit de route, de VTC ou de VTT.
 20. CORRIGE le 2026-12-22. **Onglets des cartes sans texte.** Vu en espagnol : trop longs, les noms des trois onglets disparaissent et il ne
     reste que les icones.
@@ -99,7 +100,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 
 ## Ameliorations possibles
 
-1. **Boutons masques au depart** (recherche, mesure, retouche, points d'interet, tableau de bord). L'aide doit dire a
+1. CORRIGE le 2026-12-22. **Boutons masques au depart** (recherche, mesure, retouche, points d'interet, tableau de bord). L'aide doit dire a
    chaque fonction comment allumer son bouton. Une invitation au premier lancement, hors visite guidee, aiderait.
 2. CORRIGE le 2026-12-22. **Recherche d'un lieu : resultats en double.** Vu : "Annecy, Haute-Savoie, France" propose deux fois de suite dans
    l'itineraire, sans rien qui distingue les deux lignes. Les fusionner, ou dire commune et centre-ville.

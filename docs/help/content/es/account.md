@@ -68,7 +68,7 @@ Todo el mundo puede entonces ver y descargar la traza. Las horas de paso, los wa
 
 ![La publicación](account-publish)
 
-## Las trazas de la Comunidad {#community}
+## Las trazas publicadas {#community}
 
 El mapa {{community_map_name}} muestra las trazas publicadas por los demás. Es gratuito.
 

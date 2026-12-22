@@ -57,7 +57,7 @@ Suche nach einem Wort oder wähle ein Kapitel oder eine Aufgabe.
 | [Aufzeichnung eines Tracks](outing#record) | Schaltfläche auf der Karte | |
 | [Suche nach Orten und Adressen](places#search) | Schaltfläche auf der Karte | |
 | [Nützliche Orte](places#poi) | Schaltfläche auf der Karte | Premium oder Test |
-| [Tracks der Community](account#community) | {{content_desc_basemap_control}} | |
+| [Veröffentlichte Tracks](account#community) | {{content_desc_basemap_control}} | |
 | [Deine Tracks auf dem Telefon und auf otakam.com](account#sync) | {{settings_tab_profile}} | Premium |
 | [Veröffentlichen eines Tracks](account#publish) | Menü eines Tracks | Premium |
 | [Sicherung und Wiederherstellung](support#backup) | {{settings_tab_general}} | |

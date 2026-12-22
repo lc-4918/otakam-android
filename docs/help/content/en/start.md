@@ -8,7 +8,9 @@ The first page offers to open an account. You can also tap {{onboarding_skip}}: 
 
 The account is free. It works on the otakam.com site and lets you try [points of interest](places#poi), a premium feature, for 7 days.
 
-The next page offers guided tours. {{onboarding_open_map}} closes it.
+The next page shows the buttons that are hidden at first. Turn on the ones you will use, then tap {{action_continue}}.
+
+The last page offers guided tours. {{onboarding_open_map}} closes it.
 
 ![The account page](onboarding-account)
 ![Choosing a tour](onboarding-tours)
@@ -26,7 +28,7 @@ The next page offers guided tours. {{onboarding_open_map}} closes it.
 9. {{recording_action_record}}: keeps [a track of where you went](outing#record).
 10. {{planner_title}}: [plans a route](planner).
 
-> Is a button missing? Several are hidden at first to leave room for the map. Turn them on in {{settings_title}}, {{settings_tab_map}} tab. The centering button appears when location is on.
+> Is a button missing? Several are hidden at first to leave room for the map. You can turn them on at any time in {{settings_title}}, {{settings_tab_map}} tab. The centering button appears when location is on.
 
 ![The map buttons](map-buttons)
 

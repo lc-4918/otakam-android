@@ -1127,7 +1127,7 @@
     <string name="publication_error_description">Description trop longue : 2 000 caractères au plus.</string>
     <string name="publication_error_other">La publication a échoué (%1$s).</string>
     <string name="community_attribution">Trace publiée sur otakam.com par %1$s, sous licence CC BY-SA 4.0.</string>
-    <string name="community_map_name">Communauté</string>
+    <string name="community_map_name">Otakam traces</string>
     <string name="community_by_author">par %1$s</string>
     <string name="community_license">Licence CC BY-SA 4.0 : vous pouvez la réutiliser en citant son auteur.</string>
     <string name="community_open_page">Voir sur otakam.com</string>
@@ -1330,6 +1330,13 @@
     <string name="onboarding_have_account">J\'ai déjà un compte</string>
     <string name="onboarding_skip">Continuer sans compte</string>
     <string name="onboarding_register_next">Compte créé ? Ouvrez le lien reçu par e-mail, puis touchez \"J\'ai déjà un compte\".</string>
+    <string name="onboarding_buttons_title">Vos boutons sur la carte</string>
+    <string name="onboarding_buttons_text">Allumez ceux qui vous serviront. Vous pourrez changer d\'avis dans %1$s, onglet %2$s.</string>
+    <string name="onboarding_button_search">Trouver une ville, une adresse ou un sommet.</string>
+    <string name="onboarding_button_dashboard">Vitesse, distance et chiffres de la sortie, suivi d\'une trace.</string>
+    <string name="onboarding_button_poi">Eau, campings, commerces. Fonction premium, 7 jours d\'essai.</string>
+    <string name="onboarding_button_measure">Distance et dénivelé entre deux points d\'une trace.</string>
+    <string name="onboarding_button_edit">Couper, joindre ou inverser une trace.</string>
     <string name="onboarding_tours_title">Par où commencer ?</string>
     <string name="onboarding_tours_text">Une visite guidée vous montre, pas à pas, comment utiliser une fonction : où toucher et à quoi elle sert.</string>
     <string name="onboarding_all_tours">Voir les %1$d visites</string>

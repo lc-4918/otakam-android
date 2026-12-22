@@ -243,6 +243,8 @@ class HelpCaptureTest {
             open(onboarding = true)
             pilot.shot("onboarding-account")
             pilot.tap("#onboarding_skip"); pilot.settle(1_500)
+            pilot.shot("onboarding-buttons")
+            pilot.tap("#onboarding_buttons_continue"); pilot.settle(1_500)
             pilot.shot("onboarding-tours")
         },
         "tours" to {

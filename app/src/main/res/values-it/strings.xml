@@ -1124,7 +1124,7 @@
     <string name="publication_error_description">Descrizione troppo lunga: al massimo 2000 caratteri.</string>
     <string name="publication_error_other">Pubblicazione non riuscita (%1$s).</string>
     <string name="community_attribution">Traccia pubblicata su otakam.com da %1$s, con licenza CC BY-SA 4.0.</string>
-    <string name="community_map_name">Comunità</string>
+    <string name="community_map_name">Otakam tracce</string>
     <string name="community_by_author">di %1$s</string>
     <string name="community_license">Licenza CC BY-SA 4.0: puoi riutilizzarla citandone l\'autore.</string>
     <string name="community_open_page">Vedi su otakam.com</string>
@@ -1327,6 +1327,13 @@
     <string name="onboarding_have_account">Ho già un account</string>
     <string name="onboarding_skip">Continua senza account</string>
     <string name="onboarding_register_next">Account creato? Apri il link ricevuto via e-mail, poi tocca \"Ho già un account\".</string>
+    <string name="onboarding_buttons_title">I tuoi pulsanti sulla mappa</string>
+    <string name="onboarding_buttons_text">Attiva quelli che ti serviranno. Potrai cambiare idea in %1$s, scheda %2$s.</string>
+    <string name="onboarding_button_search">Trovare una città, un indirizzo o una cima.</string>
+    <string name="onboarding_button_dashboard">Velocità, distanza e dati dell\'uscita, per seguire una traccia.</string>
+    <string name="onboarding_button_poi">Acqua, campeggi, negozi. Funzione premium, 7 giorni di prova.</string>
+    <string name="onboarding_button_measure">Distanza e dislivello tra due punti di una traccia.</string>
+    <string name="onboarding_button_edit">Tagliare, unire o invertire una traccia.</string>
     <string name="onboarding_tours_title">Da dove iniziare?</string>
     <string name="onboarding_tours_text">Una visita guidata ti mostra, passo dopo passo, come usare una funzione: dove toccare e a cosa serve.</string>
     <string name="onboarding_all_tours">Vedi le %1$d visite</string>

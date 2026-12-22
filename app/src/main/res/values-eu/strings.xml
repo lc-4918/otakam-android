@@ -1124,7 +1124,7 @@
     <string name="publication_error_description">Deskribapen luzeegia: gehienez 2000 karaktere.</string>
     <string name="publication_error_other">Argitaratzeak huts egin du (%1$s).</string>
     <string name="community_attribution">%1$s erabiltzaileak otakam.com-en argitaratutako arrastoa, CC BY-SA 4.0 lizentziarekin.</string>
-    <string name="community_map_name">Komunitatea</string>
+    <string name="community_map_name">Otakam arrastoak</string>
     <string name="community_by_author">egilea: %1$s</string>
     <string name="community_license">CC BY-SA 4.0 lizentzia: berrerabil dezakezu egilea aipatuz.</string>
     <string name="community_open_page">Ikusi otakam.com-en</string>
@@ -1327,6 +1327,13 @@
     <string name="onboarding_have_account">Badut kontua</string>
     <string name="onboarding_skip">Jarraitu konturik gabe</string>
     <string name="onboarding_register_next">Kontua sortu duzu? Ireki posta elektronikoz jasotako esteka, eta ukitu \"Badut kontua\".</string>
+    <string name="onboarding_buttons_title">Zure botoiak mapan</string>
+    <string name="onboarding_buttons_text">Piztu erabiliko dituzunak. Geroago alda dezakezu: %1$s, %2$s fitxa.</string>
+    <string name="onboarding_button_search">Hiri, helbide edo gailur bat aurkitu.</string>
+    <string name="onboarding_button_dashboard">Abiadura, distantzia eta irteeraren datuak, arrasto bati jarraitzeko.</string>
+    <string name="onboarding_button_poi">Ura, kanpinak, dendak. Premium funtzioa, 7 eguneko proba.</string>
+    <string name="onboarding_button_measure">Arrasto bateko bi punturen arteko distantzia eta desnibela.</string>
+    <string name="onboarding_button_edit">Arrasto bat moztu, lotu edo alderantzikatu.</string>
     <string name="onboarding_tours_title">Nondik hasi?</string>
     <string name="onboarding_tours_text">Bisita gidatu batek urratsez urrats erakusten dizu funtzio bat nola erabili: non ukitu eta zertarako balio duen.</string>
     <string name="onboarding_all_tours">Ikusi %1$d bisitak</string>

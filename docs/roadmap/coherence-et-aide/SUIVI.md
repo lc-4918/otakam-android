@@ -18,8 +18,8 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 3 | [Les lieux](session-3-lieux.md) | faite le 2026-12-22 |
 | 4 | [Les traces](session-4-traces.md) | faite le 2026-12-22 |
 | 5 | [La sortie](session-5-sortie.md) | faite le 2026-12-22 |
-| 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | **a faire, la prochaine** |
-| 7 | [L'aide finale](session-7-aide-finale.md) | a faire |
+| 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | faite le 2026-12-22 |
+| 7 | [L'aide finale](session-7-aide-finale.md) | **a faire, la prochaine** |
 
 Point de depart : commits d09fb21, 619a3b6 et 52afd96 (application), 338045d (site), pousses le 2026-12-22, sans tag.
 Rien n'est deploye.
@@ -99,6 +99,16 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
   (`PositionJump.kt`). La vitesse du capteur releve ce plafond en voiture ou en train. Un nouvel endroit confirme
   pendant 10 s est repris sans compter le saut.
 - 2026-12-22, session 5 : les trois services parlent la langue de l'application, noms des canaux compris.
+- 2026-12-22, session 6 : l'accueil gagne une page "Vos boutons sur la carte" entre le compte et les visites, avec un
+  interrupteur pour chacun des cinq boutons masques. Rien ne s'ecrit avant "Continuer". Les valeurs par defaut ne changent
+  pas (choix de Luc).
+- 2026-12-22, session 6 : a l'import et a la fin d'un enregistrement, les disciplines passent sur deux rangees ou plus des
+  qu'un mot ne tient pas dans sa case (`disciplineColumns`). C'est aussi le cas en francais sur le telephone de Luc.
+- 2026-12-22, session 6 : A propos ouvre le formulaire Bug ou suggestion, l'adresse GitHub en est retiree.
+- 2026-12-22, session 6 : la carte Communaute s'affiche "Otakam traces" (en Otakam tracks, de Otakam Tracks, es Otakam
+  trazas, it Otakam tracce, ca Otakam traces, pt Otakam trilhos, eu Otakam arrastoak), choix de Luc. L'hybride livree
+  s'affiche "Otakam + Otakam traces". Les noms en base ne changent pas.
+- 2026-12-22, session 6 : l'encadre du depart visible, dans Publier, prend le vert de Mousse (primaryContainer).
 
 ## Captures a refaire en session 7
 
@@ -126,6 +136,11 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | library-export | Texte du GPX | 4 |
 | waypoint-bubble, waypoint-editor | Altitude avec la virgule | 4 |
 | recording-finish | Nom propose des l'ouverture | 5 |
+| layers, layers-online, layers-hybrid | Nom "Otakam traces" | 6 |
+| library-import | Disciplines sur deux rangees | 6 |
+| recording-finish | Disciplines sur deux rangees, si les details sont ouverts | 6 |
+| account-publish | Encadre du depart aux couleurs du theme | 6 |
+| onboarding-buttons | **Nouvelle** : la page des boutons. La scene existe, l'image reste a ajouter dans `start.md` (cinq langues) et `focus.json` | 6 |
 | Toutes celles qui montrent un profil ou la legende des pentes | Police et marge des axes | 4 |
 
 ## Restes trouves en route
@@ -144,3 +159,5 @@ Un defaut decouvert pendant une session et hors de sa fiche se note ici, sans et
 - Session 4 : les `<link>` d'un GPX venu d'une autre application sont ignores a l'import, sauf vers une image.
 - Session 5 : le repere sur la carte et l'alerte d'eloignement suivent encore un saut de position impossible. Seuls le
   compteur et la trace enregistree l'ecartent.
+- Session 6 : le turquoise du theme (tertiaryContainer) reste sur le bandeau "Trace sans altimetrie" et sur les puces
+  retenues des reglages.

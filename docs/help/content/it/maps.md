@@ -42,7 +42,7 @@ Tocca il nome di una mappa, segnato da una piccola i, per vederne i dettagli.
 
 Una mappa ibrida mette una mappa sopra un'altra. Per esempio, dei sentieri segnalati sopra una foto aerea.
 
-La scheda {{layer_tab_composite}} ne propone due già pronte: la mappa Otakam con le piste ciclabili di Af3v e la mappa Otakam con le tracce della {{community_map_name}}. La prima è già nel tuo elenco. Tocca l'immagine della seconda per aggiungerla.
+La scheda {{layer_tab_composite}} ne propone due già pronte: la mappa Otakam con le piste ciclabili di Af3v e la mappa Otakam con la mappa {{community_map_name}}. La prima è già nel tuo elenco. Tocca l'immagine della seconda per aggiungerla.
 
 Per creare la tua:
 

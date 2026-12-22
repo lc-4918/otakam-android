@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -92,12 +94,44 @@ class OnboardingUiTest {
     private fun waitFor(condition: () -> Boolean) = compose.waitUntil(15_000, condition)
     private fun touch(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
 
+    private fun skipToTours() {
+        touch("onboarding_skip")
+        waitFor { shown("onboarding_buttons") }
+        compose.onNodeWithTag("onboarding_buttons_continue").performClick()
+        waitFor { shown("onboarding_tours") }
+    }
+
+    private fun savedSettings() = runBlocking { app.repository.settings.get()!! }
+
+    @Test fun `les boutons choisis s'allument a Continuer, les autres restent masques`() {
+        openApp()
+        touch("onboarding_skip")
+        waitFor { shown("onboarding_buttons") }
+        OptionalMapButton.entries.forEach { compose.onNodeWithTag("onboarding_button_${it.name}").assertIsOff() }
+        touch("onboarding_button_PLACE_SEARCH")
+        touch("onboarding_button_MEASURE")
+        touch("onboarding_button_TRACK_EDIT")
+        touch("onboarding_button_TRACK_EDIT")
+        compose.onNodeWithTag("onboarding_button_PLACE_SEARCH").assertIsOn()
+        assertTrue("rien ne s'ecrit avant Continuer", OptionalMapButton.shownIn(savedSettings()).isEmpty())
+        compose.onNodeWithTag("onboarding_buttons_continue").performClick()
+        val expected = setOf(OptionalMapButton.PLACE_SEARCH, OptionalMapButton.MEASURE)
+        waitFor { OptionalMapButton.shownIn(savedSettings()) == expected }
+    }
+
+    @Test fun `continuer sans rien toucher ne change pas les reglages`() {
+        openApp()
+        val before = savedSettings()
+        skipToTours()
+        compose.waitForIdle()
+        assertEquals(before, savedSettings())
+    }
+
     @Test fun `sans compte, puis la carte, et l'accueil ne revient pas`() {
         openApp()
         compose.onNodeWithTag("onboarding_account").assertIsDisplayed()
         assertFalse("la carte demanderait la localisation", mapShown)
-        touch("onboarding_skip")
-        waitFor { shown("onboarding_tours") }
+        skipToTours()
         assertTrue(OnboardingPrefs.pending(app))
         compose.onNodeWithTag("onboarding_open_map").performClick()
         waitFor { mapShown }
@@ -107,8 +141,7 @@ class OnboardingUiTest {
 
     private fun openMapFromOnboarding() {
         openApp()
-        touch("onboarding_skip")
-        waitFor { shown("onboarding_tours") }
+        skipToTours()
         compose.onNodeWithTag("onboarding_open_map").performClick()
         waitForFindToursStep(0)
     }
@@ -143,8 +176,7 @@ class OnboardingUiTest {
 
     @Test fun `la mini-visite n'attend pas que la carte soit chargee`() {
         openApp()
-        touch("onboarding_skip")
-        waitFor { shown("onboarding_tours") }
+        skipToTours()
         val before = compose.mainClock.currentTime
         // La carte de ce test ne se declare jamais prete : une visite qui l'attend y passerait quatre secondes.
         compose.onNodeWithTag("onboarding_open_map").performClick()
@@ -170,18 +202,18 @@ class OnboardingUiTest {
         assertEquals(app.getString(R.string.tour_quit_message), ShadowToast.getTextOfLatestToast())
     }
 
-    @Test fun `le retour du telephone revient des visites au compte`() {
+    @Test fun `le retour du telephone revient des visites aux boutons, puis au compte`() {
         openApp()
-        touch("onboarding_skip")
-        waitFor { shown("onboarding_tours") }
+        skipToTours()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitFor { shown("onboarding_buttons") }
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         waitFor { shown("onboarding_account") }
     }
 
     @Test fun `une visite choisie ouvre la carte et commence`() {
         openApp()
-        touch("onboarding_skip")
-        waitFor { shown("tour_start") }
+        skipToTours()
         touch("tour_row_ROUTE_PLANNER")
         waitFor { mapShown && shown("tour_bubble") }
         assertEquals(GuidedTour.ROUTE_PLANNER, tour.running)
@@ -190,8 +222,7 @@ class OnboardingUiTest {
 
     @Test fun `une visite hors de l'essentiel se choisit dans la liste complete`() {
         openApp()
-        touch("onboarding_skip")
-        waitFor { shown("tour_start") }
+        skipToTours()
         touch("tour_start_all")
         waitFor { shown("tour_list") }
         touch("tour_row_HYBRID_MAP")
@@ -225,7 +256,7 @@ class OnboardingUiTest {
         val session = AccountSession(AccountApi("https://otakam.test", "0.57.0", server), store,
             "com.otakam.app.debug:/oauth", Dispatchers.Unconfined)
         compose.setContent {
-            OtakamTheme { OnboardingScreen(session, emptySet(), onChooseTour = {}, onAllTours = {}, onOpenMap = {}) }
+            OtakamTheme { OnboardingScreen(session, emptySet(), emptySet(), onButtonsChosen = {}, onChooseTour = {}, onAllTours = {}, onOpenMap = {}) }
         }
         return session
     }
@@ -243,7 +274,7 @@ class OnboardingUiTest {
         compose.onNodeWithTag("onboarding_skip").assertIsDisplayed()
     }
 
-    @Test fun `Google ouvre le navigateur, et son retour mene aux visites`() {
+    @Test fun `Google ouvre le navigateur, et son retour mene aux boutons`() {
         server.reply = { request ->
             when {
                 request.url.endsWith("/auth/providers") -> HttpResponse(200, emptyMap(), """["google"]""")
@@ -256,7 +287,7 @@ class OnboardingUiTest {
         compose.waitForIdle()
         assertTrue(openedAddress()!!.contains("/google"))
         runBlocking { session.handleExternalReturn("com.otakam.app.debug:/oauth?code=c") }
-        waitFor { shown("onboarding_tours") }
+        waitFor { shown("onboarding_buttons") }
         // L'issue est lue : laissee la, elle fermerait la prochaine fenetre de connexion.
         waitFor { session.externalOutcome.value == null }
     }
@@ -293,9 +324,9 @@ class OnboardingUiTest {
         compose.onNodeWithTag("sign_in_dialog").assertIsDisplayed()
     }
 
-    @Test fun `deja connecte, l'accueil commence aux visites`() {
+    @Test fun `deja connecte, l'accueil commence aux boutons`() {
         store.saveSession("token", Account(7, "jeanne", "jeanne@example.org", hasPassword = true))
         showScreen()
-        waitFor { shown("onboarding_tours") }
+        waitFor { shown("onboarding_buttons") }
     }
 }
