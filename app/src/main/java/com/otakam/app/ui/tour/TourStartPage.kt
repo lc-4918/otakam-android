@@ -37,11 +37,11 @@ import com.otakam.app.R
 import com.otakam.app.ui.theme.smallButtonBackground
 import com.otakam.app.ui.theme.smallButtonContent
 
-/** Les velos, au cadrage regle par Luc sur la maquette (zoom 100, x 50, y 84). */
-private val BikesAlignment = BiasAlignment(horizontalBias = 0f, verticalBias = 0.68f)
+/** La vallee, au cadrage regle par Luc sur la maquette (zoom 100, x 50, y 87). */
+private val ValleyAlignment = BiasAlignment(horizontalBias = 0f, verticalBias = 0.74f)
 
 /**
- * "Par ou commencer ?" : les velos, les visites de l'essentiel, et toutes les autres a un geste.
+ * "Par ou commencer ?" : la vallee, les visites de l'essentiel, et toutes les autres a un geste.
  *
  * Commune a l'accueil du premier lancement et a la fenetre qu'ouvre "Visites guidees" dans les reglages.
  */
@@ -57,12 +57,12 @@ internal fun TourStartContent(
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // Assombrie en haut : la barre de statut passe dessus.
         Image(
-            painterResource(R.drawable.onboarding_bikes), null,
+            painterResource(R.drawable.tours_valley), null,
             Modifier.fillMaxWidth().height(photoHeight).drawWithContent {
                 drawContent()
                 drawRect(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.47f), 0.3f to Color.Transparent))
             },
-            alignment = BikesAlignment, contentScale = ContentScale.Crop,
+            alignment = ValleyAlignment, contentScale = ContentScale.Crop,
         )
         Column(
             Modifier.verticalScroll(rememberScrollState()).widthIn(max = 528.dp).fillMaxWidth()

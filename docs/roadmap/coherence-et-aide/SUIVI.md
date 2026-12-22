@@ -20,6 +20,7 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 5 | [La sortie](session-5-sortie.md) | faite le 2026-12-22 |
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | faite le 2026-12-22 |
 | 6 bis | [La relecture de Luc](session-6bis-relecture-de-luc.md) | faite le 2026-12-22 |
+| 6 ter | [Les photos](session-6ter-photos.md) | faite le 2026-12-22 |
 | 7 | [L'aide finale](session-7-aide-finale.md) | commencee le 2026-12-22 : textes relus, SPEC et controles faits. **La prochaine** : restent les captures (telephone), la mise en ligne et la version |
 
 Point de depart : commits d09fb21, 619a3b6 et 52afd96 (application), 338045d (site), pousses le 2026-12-22, sans tag.
@@ -116,6 +117,8 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
 - 2026-12-22, session 6 bis : pour joindre deux traces, la discipline remplace "Par les chemins" (choix de Luc). C'est
   celle de la premiere trace, sinon celle des reglages. Un appui la retient, un appui de plus ouvre le menu.
 - 2026-12-22, session 6 bis : les puces Monde / Pays sont partout `LayerChip`.
+- 2026-12-22, session 6 ter : la vallee pour les visites guidees, fenetre et accueil ensemble, le lac turquoise pour la
+  tete de l'onglet Profil, voile a 44 (choix de Luc sur maquette).
 
 ## Captures a refaire en session 7
 
@@ -150,6 +153,8 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | layers | Pastilles 3 et 4 : le pilote est corrige, verifier qu'elles tombent sur l'en-tete | 6 bis |
 | edit-join | Discipline au lieu de "Par les chemins" | 6 bis |
 | layers-new-online | Puces Monde / Pays | 6 bis |
+| onboarding-tours, tours-list | Photo de la vallee | 6 ter |
+| account-profile, account-profile-free | Photo du lac turquoise | 6 ter |
 | onboarding-buttons | **Nouvelle** : la page des boutons. La scene existe, l'image reste a ajouter dans `start.md` (cinq langues) et `focus.json` | 6 |
 | Toutes celles qui montrent un profil ou la legende des pentes | Police et marge des axes | 4 |
 

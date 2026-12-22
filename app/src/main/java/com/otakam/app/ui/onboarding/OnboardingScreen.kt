@@ -315,7 +315,7 @@ private val AccountBenefits = listOf(
     R.string.onboarding_account_text, R.string.onboarding_account_site, R.string.onboarding_account_trial,
 )
 
-/** La page des visites : les velos en bandeau, l'essentiel des visites, et la carte toujours a un geste. */
+/** La page des visites : la vallee en bandeau, l'essentiel des visites, et la carte toujours a un geste. */
 @Composable
 private fun ToursPage(completed: Set<GuidedTour>, onChoose: (GuidedTour) -> Unit, onAllTours: () -> Unit, onOpenMap: () -> Unit) {
     // Une Surface, et non un simple fond : elle donne aussi leur couleur aux textes du theme sombre.

@@ -43,12 +43,12 @@ import com.otakam.app.ui.premium.PremiumBadge
 import java.text.DateFormat
 import java.util.Date
 
-/** Le cadrage retenu par Luc sur la maquette (x 60, y 45), en biais : 50 % vaut 0. */
-private val LakeAlignment = BiasAlignment(horizontalBias = 0.2f, verticalBias = -0.1f)
+/** Le cadrage retenu par Luc sur la maquette (x 50, y 68), rapporte a l'image, deja rognee en haut et en bas. */
+private val LakeAlignment = BiasAlignment(horizontalBias = 0f, verticalBias = 0.02f)
 
 private val HeaderHeight = 190.dp
 private val VeilColor = Color(0xFF0A1004)
-private const val VeilAlpha = 0.55f
+private const val VeilAlpha = 0.44f
 
 /** Le voile du bas de la photo : le nom reste lisible, le sommet et le ciel restent intacts. */
 private val PhotoVeil = Brush.verticalGradient(
@@ -71,7 +71,7 @@ internal fun ProfileHeader(account: Account, premium: Boolean, premiumUntilMs: L
     val typography = MaterialTheme.typography
     Box(Modifier.fillMaxWidth().heightIn(min = HeaderHeight).testTag("profile_header"), contentAlignment = Alignment.BottomStart) {
         Image(
-            painterResource(R.drawable.profile_lake), null, Modifier.matchParentSize(),
+            painterResource(R.drawable.profile_turquoise_lake), null, Modifier.matchParentSize(),
             alignment = LakeAlignment, contentScale = ContentScale.Crop,
         )
         Box(Modifier.matchParentSize().background(PhotoVeil))
