@@ -1034,4 +1034,43 @@
     <string name="premium_showcase_publish_title">Ibilbideen argitalpena</string>
     <string name="premium_showcase_publish_short">Partekatu zure ibilbideak komunitatearekin</string>
     <string name="premium_showcase_publish_body"><![CDATA[Argitaratu ibilbide bat otakam.com-en ezagutarazteko: beste mendizale eta txirrindulari batzuek aurkitu, ikusi eta deskargatzen dute. Zuk aukeratzen duzu zer argitaratu.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Argitaratu otakam.com-en</string>
+    <string name="action_update_publication">Eguneratu argitalpena</string>
+    <string name="action_withdraw_publication">Kendu argitalpena</string>
+    <string name="publication_marker">otakam.com-en argitaratua</string>
+    <string name="publish_intro">Ibilbidearen kopia bat otakam.com-eko Liburutegian sartzen da, mapan denek ikusteko moduan. Denborak, puntuak eta argazkiak ez dira argitaratzen.</string>
+    <string name="publish_name">Izena</string>
+    <string name="publish_description">Deskribapena</string>
+    <string name="publish_discipline">Diziplina</string>
+    <string name="publish_discipline_hiking">Mendi-ibilaldia</string>
+    <string name="publish_discipline_mtb">Mendiko bizikleta</string>
+    <string name="publish_discipline_trekking">Trekking bizikleta</string>
+    <string name="publish_warning">Irteera eta helmuga denek ikusiko dituzte. Ibilbidea zure etxetik abiatzen bada, laburtu argitaratu aurretik.</string>
+    <string name="publish_license">Ibilbide hau CC BY-SA 4.0 lizentziapean argitaratzen dut, eta partekatzeko eskubidea dudala bermatzen dut.</string>
+    <string name="publish_terms">Erabilera-baldintzak</string>
+    <string name="publish_button">Argitaratu</string>
+    <string name="publish_update_button">Eguneratu</string>
+    <string name="publish_done_title">Ibilbidea argitaratu da</string>
+    <string name="publish_updated_title">Argitalpena eguneratu da</string>
+    <string name="publish_done_body">Dagoeneko otakam.com-eko mapan dago, bere herrialdeko Komunitatea karpetan. Gunearen hurrengo eguneratzean Liburutegian sartuko da.</string>
+    <string name="publish_open_page">Ikusi orria</string>
+    <string name="withdraw_publication_title">Argitalpena kendu?</string>
+    <string name="withdraw_publication_body">\"%1$s\" berehala desagertzen da otakam.com-eko mapatik. Ibilbidea zure telefonoan geratzen da.</string>
+    <string name="withdraw_publication_button">Kendu</string>
+    <string name="publication_withdrawn">Argitalpena kendu da.</string>
+    <string name="publication_gone">Argitalpen hau ez dago jada otakam.com-en: ibilbideak ahaztu egiten du.</string>
+    <string name="publication_error_offline">Ez dago konexiorik otakam.com-ekin. Saiatu berriro geroago.</string>
+    <string name="publication_error_signed_out">Hasi saioa zure kontuan argitaratzeko.</string>
+    <string name="publication_error_no_line">Geruza honek ez du argitaratzeko lerrorik.</string>
+    <string name="publication_error_premium">Argitaratzeko Otakam Premium behar da.</string>
+    <string name="publication_error_forbidden">Kontu honi argitaratzeko eskubidea kendu zaio.</string>
+    <string name="publication_error_outside">Ibilbide hau Liburutegiak diziplina hau duen herrialdeetatik kanpo dago.</string>
+    <string name="publication_error_too_short">Ibilbide laburregia: gutxienez 500 m.</string>
+    <string name="publication_error_too_long">Ibilbide luzeegia: gehienez 1000 km.</string>
+    <string name="publication_error_daily_limit">Muga gaindituta: 20 argitalpen egunean.</string>
+    <string name="publication_error_name">Izen hau ezin da argitaratu.</string>
+    <string name="publication_error_description">Deskribapen luzeegia: gehienez 2000 karaktere.</string>
+    <string name="publication_error_other">Argitaratzeak huts egin du (%1$s).</string>
 </resources>

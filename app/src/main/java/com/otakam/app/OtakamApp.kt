@@ -138,6 +138,17 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         SyncCoordinator(AppDatabase.get(this), engine, store, accountSession, SyncScheduler(this))
     }
 
+    /** Publier une trace sur otakam.com (premium, sans essai), la mettre a jour, la retirer. */
+    val layerPublisher: com.otakam.app.data.publication.LayerPublisher by lazy {
+        com.otakam.app.data.publication.LayerPublisher(
+            api = com.otakam.app.data.publication.PublicationApi(
+                BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-')),
+            layers = AppDatabase.get(this).layers(),
+            files = repository,
+            token = { accountSession.currentSession()?.first },
+        )
+    }
+
     /**
      * Le droit au fond Otakam (gratuit pour tous, compte premium reconnu) et le jeton que la carte joint a ses
      * tuiles (cf. basemap/BasemapAccess, TM-22).

@@ -1034,4 +1034,43 @@
     <string name="premium_showcase_publish_title">Spuren veröffentlichen</string>
     <string name="premium_showcase_publish_short">Teile deine Spuren mit der Community</string>
     <string name="premium_showcase_publish_body"><![CDATA[Veröffentliche eine Spur auf otakam.com: Andere Wanderer und Radfahrer finden sie, sehen sie an und laden sie herunter. Du entscheidest, was du veröffentlichst.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Auf otakam.com veröffentlichen</string>
+    <string name="action_update_publication">Veröffentlichung aktualisieren</string>
+    <string name="action_withdraw_publication">Veröffentlichung zurückziehen</string>
+    <string name="publication_marker">Auf otakam.com veröffentlicht</string>
+    <string name="publish_intro">Eine Kopie der Strecke kommt in die Bibliothek von otakam.com, für alle auf der Karte sichtbar. Zeiten, Punkte und Fotos werden nicht veröffentlicht.</string>
+    <string name="publish_name">Name</string>
+    <string name="publish_description">Beschreibung</string>
+    <string name="publish_discipline">Sportart</string>
+    <string name="publish_discipline_hiking">Wandern</string>
+    <string name="publish_discipline_mtb">Mountainbike</string>
+    <string name="publish_discipline_trekking">Trekkingrad</string>
+    <string name="publish_warning">Start und Ziel sind für alle sichtbar. Wenn die Strecke bei dir zu Hause beginnt, kürze sie vor dem Veröffentlichen.</string>
+    <string name="publish_license">Ich veröffentliche diese Strecke unter der Lizenz CC BY-SA 4.0 und versichere, dass ich sie teilen darf.</string>
+    <string name="publish_terms">Nutzungsbedingungen</string>
+    <string name="publish_button">Veröffentlichen</string>
+    <string name="publish_update_button">Aktualisieren</string>
+    <string name="publish_done_title">Strecke veröffentlicht</string>
+    <string name="publish_updated_title">Veröffentlichung aktualisiert</string>
+    <string name="publish_done_body">Sie ist schon auf der Karte von otakam.com, im Ordner Community ihres Landes. Beim nächsten Update der Website kommt sie in die Bibliothek.</string>
+    <string name="publish_open_page">Seite ansehen</string>
+    <string name="withdraw_publication_title">Veröffentlichung zurückziehen?</string>
+    <string name="withdraw_publication_body">\"%1$s\" verschwindet sofort von der Karte von otakam.com. Die Strecke bleibt auf deinem Handy.</string>
+    <string name="withdraw_publication_button">Zurückziehen</string>
+    <string name="publication_withdrawn">Die Veröffentlichung ist zurückgezogen.</string>
+    <string name="publication_gone">Diese Veröffentlichung gibt es auf otakam.com nicht mehr: die Strecke vergisst sie.</string>
+    <string name="publication_error_offline">Keine Verbindung zu otakam.com. Versuche es später noch einmal.</string>
+    <string name="publication_error_signed_out">Melde dich in deinem Konto an, um zu veröffentlichen.</string>
+    <string name="publication_error_no_line">Diese Ebene hat keine Linie zum Veröffentlichen.</string>
+    <string name="publication_error_premium">Veröffentlichen erfordert Otakam Premium.</string>
+    <string name="publication_error_forbidden">Diesem Konto wurde das Recht zum Veröffentlichen entzogen.</string>
+    <string name="publication_error_outside">Diese Strecke liegt außerhalb der Länder, in denen die Bibliothek diese Sportart hat.</string>
+    <string name="publication_error_too_short">Strecke zu kurz: mindestens 500 m.</string>
+    <string name="publication_error_too_long">Strecke zu lang: höchstens 1.000 km.</string>
+    <string name="publication_error_daily_limit">Limit erreicht: 20 Veröffentlichungen pro Tag.</string>
+    <string name="publication_error_name">Dieser Name kann nicht veröffentlicht werden.</string>
+    <string name="publication_error_description">Beschreibung zu lang: höchstens 2.000 Zeichen.</string>
+    <string name="publication_error_other">Veröffentlichen fehlgeschlagen (%1$s).</string>
 </resources>

@@ -22,6 +22,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Folder
@@ -320,7 +321,17 @@ internal fun LayerRow(
         }
         }
         Column(Modifier.weight(1f).alpha(contentAlpha)) {
-            Text(layer.name, fontSize = 14.sp, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(layer.name, fontSize = 14.sp, color = scheme.onSurface, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                // Publiee sur otakam.com : une petite marque apres le nom, la meme icone que la presentation
+                // premium (la communaute).
+                if (layer.publicationId != null) {
+                    Icon(Icons.Outlined.Groups, stringResource(R.string.publication_marker), Modifier
+                        .padding(start = 4.dp).size(14.dp).testTag("layer_published_${layer.id}"),
+                        tint = scheme.primary)
+                }
+            }
             if (details.isNotEmpty()) {
                 Text(details, fontSize = 11.5.sp, lineHeight = 14.sp, color = scheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)

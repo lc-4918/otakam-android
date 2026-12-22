@@ -123,6 +123,7 @@ class LibrarySyncMigrationTest {
         val migrated = database("schema") { createVersion94(it) }
         LibrarySyncMigration.migrate(migrated, now = 1L)
         MigrationSql.ADD_LAYER_GEOMETRY_SYNC.forEach(migrated::execSQL)
+        migrated.execSQL(MigrationSql.ADD_LAYER_PUBLICATION)
         val fresh = AppDatabase.get(context).openHelper.writableDatabase
         for (table in listOf("folders", "layers")) {
             val describe = { db: SupportSQLiteDatabase ->

@@ -1037,4 +1037,43 @@
     <string name="premium_showcase_publish_title">Publication des traces</string>
     <string name="premium_showcase_publish_short">Partagez vos traces avec la communauté</string>
     <string name="premium_showcase_publish_body"><![CDATA[Publiez une trace sur otakam.com pour la faire découvrir : les autres randonneurs et cyclistes la trouvent, la consultent et la téléchargent. Vous choisissez ce que vous publiez.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Publier sur otakam.com</string>
+    <string name="action_update_publication">Mettre à jour la publication</string>
+    <string name="action_withdraw_publication">Retirer la publication</string>
+    <string name="publication_marker">Publiée sur otakam.com</string>
+    <string name="publish_intro">Une copie de la trace entre dans la Bibliothèque d\'otakam.com, visible de tous sur la carte. Les temps de passage, les points et les photos ne sont pas publiés.</string>
+    <string name="publish_name">Nom</string>
+    <string name="publish_description">Description</string>
+    <string name="publish_discipline">Discipline</string>
+    <string name="publish_discipline_hiking">Randonnée</string>
+    <string name="publish_discipline_mtb">VTT</string>
+    <string name="publish_discipline_trekking">VTC</string>
+    <string name="publish_warning">Le départ et l\'arrivée seront visibles de tous. Si la trace part de chez vous, raccourcissez-la avant de la publier.</string>
+    <string name="publish_license">Je publie cette trace sous licence CC BY-SA 4.0 et je garantis avoir le droit de la partager.</string>
+    <string name="publish_terms">Conditions d\'utilisation</string>
+    <string name="publish_button">Publier</string>
+    <string name="publish_update_button">Mettre à jour</string>
+    <string name="publish_done_title">Trace publiée</string>
+    <string name="publish_updated_title">Publication mise à jour</string>
+    <string name="publish_done_body">Elle est déjà sur la carte d\'otakam.com, dans le dossier Communauté de son pays. Elle entre dans la Bibliothèque à la prochaine mise à jour du site.</string>
+    <string name="publish_open_page">Voir sa page</string>
+    <string name="withdraw_publication_title">Retirer la publication ?</string>
+    <string name="withdraw_publication_body">\"%1$s\" disparaît tout de suite de la carte d\'otakam.com. La trace reste sur votre téléphone.</string>
+    <string name="withdraw_publication_button">Retirer</string>
+    <string name="publication_withdrawn">La publication est retirée.</string>
+    <string name="publication_gone">Cette publication n\'existe plus sur otakam.com : la trace l\'oublie.</string>
+    <string name="publication_error_offline">Pas de connexion à otakam.com. Réessayez plus tard.</string>
+    <string name="publication_error_signed_out">Connectez-vous à votre compte pour publier.</string>
+    <string name="publication_error_no_line">Cette couche n\'a pas de ligne à publier.</string>
+    <string name="publication_error_premium">Publier demande Otakam Premium.</string>
+    <string name="publication_error_forbidden">Le droit de publier a été retiré à ce compte.</string>
+    <string name="publication_error_outside">Cette trace est hors des pays où la Bibliothèque a cette discipline.</string>
+    <string name="publication_error_too_short">Trace trop courte : 500 m au moins.</string>
+    <string name="publication_error_too_long">Trace trop longue : 1 000 km au plus.</string>
+    <string name="publication_error_daily_limit">Limite atteinte : 20 publications par jour.</string>
+    <string name="publication_error_name">Ce nom ne peut pas être publié.</string>
+    <string name="publication_error_description">Description trop longue : 2 000 caractères au plus.</string>
+    <string name="publication_error_other">La publication a échoué (%1$s).</string>
 </resources>

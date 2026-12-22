@@ -63,6 +63,8 @@ enum class PremiumFeature(@StringRes val label: Int, val trial: Boolean) {
      * 2026-12-21).
      */
     SYNC(R.string.premium_feature_sync, trial = false),
+    /** Publier une trace sur otakam.com, sans essai comme la synchro : le serveur la refuse sans abonnement. */
+    PUBLISH(R.string.premium_showcase_publish_title, trial = false),
 }
 
 /** Le premium, ou l'essai en cours pour une fonction qui s'essaie. */

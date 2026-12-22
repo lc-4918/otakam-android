@@ -1034,4 +1034,43 @@
     <string name="premium_showcase_publish_title">Publicação dos trilhos</string>
     <string name="premium_showcase_publish_short">Partilhe os seus trilhos com a comunidade</string>
     <string name="premium_showcase_publish_body"><![CDATA[Publique um trilho em otakam.com para o dar a conhecer: outros caminhantes e ciclistas encontram-no, consultam-no e descarregam-no. É você quem escolhe o que publica.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Publicar no otakam.com</string>
+    <string name="action_update_publication">Atualizar a publicação</string>
+    <string name="action_withdraw_publication">Retirar a publicação</string>
+    <string name="publication_marker">Publicado no otakam.com</string>
+    <string name="publish_intro">Uma cópia do trilho entra na Biblioteca do otakam.com, visível para todos no mapa. Os tempos, os pontos e as fotos não são publicados.</string>
+    <string name="publish_name">Nome</string>
+    <string name="publish_description">Descrição</string>
+    <string name="publish_discipline">Modalidade</string>
+    <string name="publish_discipline_hiking">Caminhada</string>
+    <string name="publish_discipline_mtb">BTT</string>
+    <string name="publish_discipline_trekking">Bicicleta de trekking</string>
+    <string name="publish_warning">A partida e a chegada ficarão visíveis para todos. Se o trilho parte da sua casa, encurte-o antes de o publicar.</string>
+    <string name="publish_license">Publico este trilho sob a licença CC BY-SA 4.0 e garanto que tenho o direito de o partilhar.</string>
+    <string name="publish_terms">Condições de utilização</string>
+    <string name="publish_button">Publicar</string>
+    <string name="publish_update_button">Atualizar</string>
+    <string name="publish_done_title">Trilho publicado</string>
+    <string name="publish_updated_title">Publicação atualizada</string>
+    <string name="publish_done_body">Já está no mapa do otakam.com, na pasta Comunidade do seu país. Entra na Biblioteca na próxima atualização do site.</string>
+    <string name="publish_open_page">Ver a página</string>
+    <string name="withdraw_publication_title">Retirar a publicação?</string>
+    <string name="withdraw_publication_body">\"%1$s\" desaparece logo do mapa do otakam.com. O trilho fica no seu telemóvel.</string>
+    <string name="withdraw_publication_button">Retirar</string>
+    <string name="publication_withdrawn">A publicação foi retirada.</string>
+    <string name="publication_gone">Esta publicação já não existe no otakam.com: o trilho esquece-a.</string>
+    <string name="publication_error_offline">Sem ligação ao otakam.com. Tente mais tarde.</string>
+    <string name="publication_error_signed_out">Inicie sessão na sua conta para publicar.</string>
+    <string name="publication_error_no_line">Esta camada não tem nenhuma linha para publicar.</string>
+    <string name="publication_error_premium">Publicar requer o Otakam Premium.</string>
+    <string name="publication_error_forbidden">O direito de publicar foi retirado a esta conta.</string>
+    <string name="publication_error_outside">Este trilho está fora dos países onde a Biblioteca tem esta modalidade.</string>
+    <string name="publication_error_too_short">Trilho demasiado curto: pelo menos 500 m.</string>
+    <string name="publication_error_too_long">Trilho demasiado longo: no máximo 1000 km.</string>
+    <string name="publication_error_daily_limit">Limite atingido: 20 publicações por dia.</string>
+    <string name="publication_error_name">Este nome não pode ser publicado.</string>
+    <string name="publication_error_description">Descrição demasiado longa: no máximo 2000 caracteres.</string>
+    <string name="publication_error_other">A publicação falhou (%1$s).</string>
 </resources>

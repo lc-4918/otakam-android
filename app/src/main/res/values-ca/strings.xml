@@ -1034,4 +1034,43 @@
     <string name="premium_showcase_publish_title">Publicació de traces</string>
     <string name="premium_showcase_publish_short">Comparteix les teves traces amb la comunitat</string>
     <string name="premium_showcase_publish_body"><![CDATA[Publica una traça a otakam.com per donar-la a conèixer: altres excursionistes i ciclistes la troben, la consulten i la descarreguen. Tu tries què publiques.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Publica a otakam.com</string>
+    <string name="action_update_publication">Actualitza la publicació</string>
+    <string name="action_withdraw_publication">Retira la publicació</string>
+    <string name="publication_marker">Publicada a otakam.com</string>
+    <string name="publish_intro">Una còpia de la traça entra a la Biblioteca d\'otakam.com, visible per a tothom al mapa. Els temps, els punts i les fotos no es publiquen.</string>
+    <string name="publish_name">Nom</string>
+    <string name="publish_description">Descripció</string>
+    <string name="publish_discipline">Disciplina</string>
+    <string name="publish_discipline_hiking">Senderisme</string>
+    <string name="publish_discipline_mtb">BTT</string>
+    <string name="publish_discipline_trekking">Bici de trekking</string>
+    <string name="publish_warning">La sortida i l\'arribada seran visibles per a tothom. Si la traça surt de casa teva, escurça-la abans de publicar-la.</string>
+    <string name="publish_license">Publico aquesta traça amb la llicència CC BY-SA 4.0 i garanteixo que tinc dret a compartir-la.</string>
+    <string name="publish_terms">Condicions d\'ús</string>
+    <string name="publish_button">Publica</string>
+    <string name="publish_update_button">Actualitza</string>
+    <string name="publish_done_title">Traça publicada</string>
+    <string name="publish_updated_title">Publicació actualitzada</string>
+    <string name="publish_done_body">Ja és al mapa d\'otakam.com, a la carpeta Comunitat del seu país. Entra a la Biblioteca amb la propera actualització del lloc.</string>
+    <string name="publish_open_page">Mostra\'n la pàgina</string>
+    <string name="withdraw_publication_title">Vols retirar la publicació?</string>
+    <string name="withdraw_publication_body">\"%1$s\" desapareix de seguida del mapa d\'otakam.com. La traça es queda al teu telèfon.</string>
+    <string name="withdraw_publication_button">Retira</string>
+    <string name="publication_withdrawn">La publicació s\'ha retirat.</string>
+    <string name="publication_gone">Aquesta publicació ja no existeix a otakam.com: la traça l\'oblida.</string>
+    <string name="publication_error_offline">Sense connexió amb otakam.com. Torna-ho a provar més tard.</string>
+    <string name="publication_error_signed_out">Inicia la sessió al teu compte per publicar.</string>
+    <string name="publication_error_no_line">Aquesta capa no té cap línia per publicar.</string>
+    <string name="publication_error_premium">Publicar requereix Otakam Premium.</string>
+    <string name="publication_error_forbidden">S\'ha retirat a aquest compte el dret de publicar.</string>
+    <string name="publication_error_outside">Aquesta traça és fora dels països on la Biblioteca té aquesta disciplina.</string>
+    <string name="publication_error_too_short">Traça massa curta: 500 m com a mínim.</string>
+    <string name="publication_error_too_long">Traça massa llarga: 1000 km com a màxim.</string>
+    <string name="publication_error_daily_limit">Límit assolit: 20 publicacions al dia.</string>
+    <string name="publication_error_name">Aquest nom no es pot publicar.</string>
+    <string name="publication_error_description">Descripció massa llarga: 2000 caràcters com a màxim.</string>
+    <string name="publication_error_other">La publicació ha fallat (%1$s).</string>
 </resources>

@@ -9,6 +9,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -1116,5 +1119,51 @@ class MainScreenUiTest {
         waitForTag("layer_menu_$id")
         compose.onNodeWithTag("layer_menu_$id").performClick()
         attend { present("menu_send_to_watch") }
+    }
+
+    // ---------- La publication sur otakam.com (2026-12-22) ----------
+
+    private fun openLayerMenu(id: Long) {
+        openDrawer()
+        waitForTag("layer_menu_$id")
+        compose.onNodeWithTag("layer_menu_$id").performClick()
+        attend { present("menu_publish") }
+    }
+
+    /** Hors premium, "Publier sur otakam.com" presente l'offre, sans essai. */
+    @Test fun `publishing outside premium shows the offer`() {
+        app.setPremium(false)
+        val id = insertLibraryLayer("Tour du Vercors", null, hasLine = true)
+        openLayerMenu(id)
+        compose.onNodeWithTag("menu_publish").performClick()
+        attend { present("premium_offer") }
+        assertFalse(present("publish_send"))
+    }
+
+    /** En premium, la fenetre s'ouvre ; Publier attend la licence, et sans connexion rien ne part. */
+    @Test fun `the publish window waits for the licence and asks to sign in`() {
+        app.setPremium(true)
+        val id = insertLibraryLayer("Tour du Vercors", null, hasLine = true)
+        openLayerMenu(id)
+        compose.onNodeWithTag("menu_publish").performClick()
+        attend { present("publish_send") }
+        compose.onNodeWithTag("publish_send").assertIsNotEnabled()
+        compose.onNodeWithTag("publish_license").performScrollTo().performClick()
+        compose.onNodeWithTag("publish_send").assertIsEnabled().performClick()
+        attend { texte(R.string.publication_error_signed_out) }
+        assertNull(runBlocking { app.repository.layers.byId(id)?.publicationId })
+    }
+
+    /** Une trace publiee porte sa marque, et son menu propose la mise a jour et le retrait. */
+    @Test fun `a published layer shows its mark, update and withdraw`() {
+        app.setPremium(true)
+        val id = insertLibraryLayer("Tour du Vercors", null, hasLine = true)
+        runBlocking { app.repository.layers.setPublicationId(id, "pub-1") }
+        openLayerMenu(id)
+        // L'icone est dans la ligne, dont la semantique fusionne ses enfants : on la cherche dans l'arbre complet.
+        assertTrue(compose.onAllNodesWithTag("layer_published_$id", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        compose.onNode(hasText(libelle(R.string.action_update_publication)) and hasAnyAncestor(isPopup())).assertExists()
+        compose.onNodeWithTag("menu_withdraw_publication").performClick()
+        attend { present("withdraw_confirm") }
     }
 }

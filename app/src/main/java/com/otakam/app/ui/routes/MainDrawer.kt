@@ -31,6 +31,10 @@ import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Groups
+import com.otakam.app.ui.premium.LocalPremiumGate
+import com.otakam.app.ui.premium.PremiumFeature
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -525,6 +529,22 @@ internal fun RowMenu(
                 MenuEntry(Icons.Outlined.Share, stringResource(R.string.action_share)) {
                     open = false; layerActions.onShare(layer)
                 }
+                // Publier sur otakam.com : une trace seulement (une couche de points n'a rien a publier).
+                // Une fois publiee, la mise a jour et le retrait remplacent l'entree.
+                if (layer.hasLine) {
+                    layerActions.onPublish?.let { publish ->
+                        MenuEntry(Icons.Outlined.Groups,
+                            stringResource(if (layer.publicationId == null) R.string.action_publish_layer
+                                else R.string.action_update_publication),
+                            modifier = Modifier.testTag("menu_publish")) { open = false; publish(layer) }
+                    }
+                    if (layer.publicationId != null) {
+                        layerActions.onWithdrawPublication?.let { withdraw ->
+                            MenuEntry(Icons.Outlined.CloudOff, stringResource(R.string.action_withdraw_publication),
+                                modifier = Modifier.testTag("menu_withdraw_publication")) { open = false; withdraw(layer) }
+                        }
+                    }
+                }
             }
             // Le seul geste qui detruit : a part, sous un filet, et en rouge.
             HorizontalDivider(Modifier.padding(horizontal = 6.dp, vertical = Spacing.xs),
@@ -570,6 +590,10 @@ class LayerActions(
     val onSlopeColored: (LayerEntity, Boolean) -> Unit = { _, _ -> },
     /** Exporter les traces d'un dossier, sous-dossiers compris, en archive ZIP. */
     val onExportFolder: (FolderEntity) -> Unit = {},
+    /** Publier la trace sur otakam.com, ou mettre a jour sa publication ; null pour ne pas proposer l'entree. */
+    val onPublish: ((LayerEntity) -> Unit)? = null,
+    /** Retirer sa publication ; null pour ne pas proposer l'entree. */
+    val onWithdrawPublication: ((LayerEntity) -> Unit)? = null,
 )
 
 /** Les couches que porte un dossier, sous-dossiers compris : ce sur quoi portent ses actions (oeil,
@@ -706,9 +730,16 @@ internal fun DrawerContent(
         }
     }
     var layerStatsTarget by remember { mutableStateOf<LayerEntity?>(null) }
+    // Publier sur otakam.com : premium, sans essai (cf. PremiumFeature.PUBLISH). Hors premium, ou sans compte,
+    // la presentation premium s'ouvre a la place, et mene a la connexion.
+    val premiumGate = LocalPremiumGate.current
+    var publishTarget by remember { mutableStateOf<LayerEntity?>(null) }
+    var withdrawTarget by remember { mutableStateOf<LayerEntity?>(null) }
     val layerActions = LayerActions(onExport = onExportLayer, onShare = onShareLayer, onExportFolder = onExportFolder,
         onStats = { layerStatsTarget = it }, onDownloadMap = onDownloadMap, onSendToWatch = onSendToWatch,
-        onSlopeColored = { l, on -> vm.setLayerSlopeColored(l, on) })
+        onSlopeColored = { l, on -> vm.setLayerSlopeColored(l, on) },
+        onPublish = { layer -> premiumGate.require(PremiumFeature.PUBLISH) { publishTarget = layer } },
+        onWithdrawPublication = { withdrawTarget = it })
     var searchQuery by remember { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
@@ -899,6 +930,13 @@ internal fun DrawerContent(
             onOpenViewer = { w, v, initial -> layerStatsTarget = null; onWaysViewer(l, w, v, initial) },
             onDismiss = { layerStatsTarget = null },
         )
+    }
+
+    publishTarget?.let { layer ->
+        PublishLayerDialog(layer = layer, defaultProfile = settings.routingProfile, onDismiss = { publishTarget = null })
+    }
+    withdrawTarget?.let { layer ->
+        WithdrawPublicationDialog(layer = layer, onDismiss = { withdrawTarget = null })
     }
 
     statsTarget?.let { f ->

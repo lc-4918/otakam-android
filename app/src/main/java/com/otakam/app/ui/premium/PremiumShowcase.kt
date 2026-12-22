@@ -61,7 +61,8 @@ import com.otakam.app.map.offline.TileMath
  * sur la maquette docs/test-premium.html : accordeon, la fonction demandee en tete et deja depliee.
  *
  * [feature] : la fonction qu'un appui peut demander (cf. PremiumGate.require), nulle pour ce qui ne se
- * demande pas (les cartes au-dela de la limite gratuite, la publication). [soon] : pas encore disponible.
+ * demande pas (les cartes au-dela de la limite gratuite). [soon] : pas encore disponible (aucune depuis la
+ * publication des traces, le 2026-12-22).
  * Les images sont dans res/drawable-nodpi (640 x 320, WebP) : les remplacer suffit a les changer.
  */
 enum class PremiumShowcaseItem(
@@ -81,9 +82,8 @@ enum class PremiumShowcaseItem(
         R.string.premium_showcase_sync_short, R.string.premium_showcase_sync_body, R.drawable.premium_showcase_sync),
     OFFLINE_MAPS(null, Icons.Outlined.Map, R.string.premium_showcase_maps_title,
         R.string.premium_showcase_maps_short, R.string.premium_showcase_maps_body, R.drawable.premium_showcase_maps),
-    PUBLISH(null, Icons.Outlined.Groups, R.string.premium_showcase_publish_title,
-        R.string.premium_showcase_publish_short, R.string.premium_showcase_publish_body, R.drawable.premium_showcase_publish,
-        soon = true);
+    PUBLISH(PremiumFeature.PUBLISH, Icons.Outlined.Groups, R.string.premium_showcase_publish_title,
+        R.string.premium_showcase_publish_short, R.string.premium_showcase_publish_body, R.drawable.premium_showcase_publish);
 
     companion object {
         /** L'ordre de la liste : la fonction demandee en tete, les autres a leur place. */

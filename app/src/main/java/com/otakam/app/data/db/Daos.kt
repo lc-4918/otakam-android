@@ -72,6 +72,9 @@ interface LayerDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(l: LayerEntity): Long
     /** Une ligne entiere : seulement depuis LibraryWrites, qui date les champs changes. */
     @Update suspend fun update(l: LayerEntity)
+    /** La publication sur otakam.com : locale, sans date ni synchronisation. */
+    @Query("UPDATE layers SET publicationId=:publicationId WHERE id=:id")
+    suspend fun setPublicationId(id: Long, publicationId: String?)
     @Query("UPDATE layers SET name=:name, nameUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")
     suspend fun rename(id: Long, name: String, now: Long)
     @Query("UPDATE layers SET folderId=:folderId, sortKey=:sortKey, positionUpdatedAt=:now, updatedAt=:now, pendingSync=(localOnly=0 AND source!='bundled') WHERE id=:id")

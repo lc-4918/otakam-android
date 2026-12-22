@@ -16,6 +16,8 @@ class DaoWritesTest {
     private val localOnlyColumns = setOf(
         "visible", "slopeColored", "localOnly", "pendingSync",
         "serverRevision", "geometryVersion", "geometrySyncedAt", "uuid",
+        // La publication sur otakam.com : propre a l'appareil, hors synchronisation (base 105).
+        "publicationId",
     )
 
     private fun updateQueries(): List<String> {

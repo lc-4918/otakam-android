@@ -1813,4 +1813,14 @@ class MigrationsTest {
         assertEquals("disc", SettingsEntity().poiSymbol)
         db.close()
     }
+
+    /** Aucune couche n'est publiee apres la migration ; ses autres champs ne bougent pas. */
+    @Test fun `104 vers 105 ajoute la publication des couches, vide`() {
+        val db = freshDb("m104105")
+        db.execSQL("CREATE TABLE layers (id INTEGER PRIMARY KEY NOT NULL, name TEXT NOT NULL)")
+        db.execSQL("INSERT INTO layers VALUES (1, 'Boucle')")
+        db.execSQL(MigrationSql.ADD_LAYER_PUBLICATION)
+        assertEquals("Boucle:-", scalar(db, "SELECT name || ':' || ifnull(publicationId, '-') FROM layers") { it.getString(0) })
+        db.close()
+    }
 }

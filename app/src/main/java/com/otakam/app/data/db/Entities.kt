@@ -96,6 +96,12 @@ data class LayerEntity(
     val geometryVersion: Int? = null,
     /** La date de trace ([geometryUpdatedAt]) que le serveur a deja : differente, le trace est a renvoyer. */
     val geometrySyncedAt: Long? = null,
+    /**
+     * L'identifiant de sa publication sur otakam.com, null si elle n'est pas publiee (base 105). Propre a cet
+     * appareil, hors synchronisation : la publication est une copie figee, le site la retrouve par son
+     * parcours d'origine.
+     */
+    val publicationId: String? = null,
 )
 
 /** Dossier de l'arborescence du gestionnaire de fonds de plan (Basemap Control), distinct de `folders`. */

@@ -1034,4 +1034,43 @@
     <string name="premium_showcase_publish_title">Publicación de trazas</string>
     <string name="premium_showcase_publish_short">Comparte tus trazas con la comunidad</string>
     <string name="premium_showcase_publish_body"><![CDATA[Publica una traza en otakam.com para darla a conocer: otros senderistas y ciclistas la encuentran, la consultan y la descargan. Tú eliges lo que publicas.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Publicar en otakam.com</string>
+    <string name="action_update_publication">Actualizar la publicación</string>
+    <string name="action_withdraw_publication">Retirar la publicación</string>
+    <string name="publication_marker">Publicada en otakam.com</string>
+    <string name="publish_intro">Una copia de la ruta entra en la Biblioteca de otakam.com, visible para todos en el mapa. Los tiempos, los puntos y las fotos no se publican.</string>
+    <string name="publish_name">Nombre</string>
+    <string name="publish_description">Descripción</string>
+    <string name="publish_discipline">Disciplina</string>
+    <string name="publish_discipline_hiking">Senderismo</string>
+    <string name="publish_discipline_mtb">BTT</string>
+    <string name="publish_discipline_trekking">Bici de trekking</string>
+    <string name="publish_warning">La salida y la llegada serán visibles para todos. Si la ruta sale de tu casa, acórtala antes de publicarla.</string>
+    <string name="publish_license">Publico esta ruta bajo la licencia CC BY-SA 4.0 y garantizo que tengo derecho a compartirla.</string>
+    <string name="publish_terms">Condiciones de uso</string>
+    <string name="publish_button">Publicar</string>
+    <string name="publish_update_button">Actualizar</string>
+    <string name="publish_done_title">Ruta publicada</string>
+    <string name="publish_updated_title">Publicación actualizada</string>
+    <string name="publish_done_body">Ya está en el mapa de otakam.com, en la carpeta Comunidad de su país. Entra en la Biblioteca con la próxima actualización del sitio.</string>
+    <string name="publish_open_page">Ver su página</string>
+    <string name="withdraw_publication_title">¿Retirar la publicación?</string>
+    <string name="withdraw_publication_body">\"%1$s\" desaparece enseguida del mapa de otakam.com. La ruta se queda en tu teléfono.</string>
+    <string name="withdraw_publication_button">Retirar</string>
+    <string name="publication_withdrawn">La publicación está retirada.</string>
+    <string name="publication_gone">Esta publicación ya no existe en otakam.com: la ruta la olvida.</string>
+    <string name="publication_error_offline">Sin conexión con otakam.com. Inténtalo más tarde.</string>
+    <string name="publication_error_signed_out">Inicia sesión en tu cuenta para publicar.</string>
+    <string name="publication_error_no_line">Esta capa no tiene ninguna línea que publicar.</string>
+    <string name="publication_error_premium">Publicar requiere Otakam Premium.</string>
+    <string name="publication_error_forbidden">A esta cuenta se le ha retirado el derecho a publicar.</string>
+    <string name="publication_error_outside">Esta ruta está fuera de los países donde la Biblioteca tiene esta disciplina.</string>
+    <string name="publication_error_too_short">Ruta demasiado corta: 500 m como mínimo.</string>
+    <string name="publication_error_too_long">Ruta demasiado larga: 1000 km como máximo.</string>
+    <string name="publication_error_daily_limit">Límite alcanzado: 20 publicaciones al día.</string>
+    <string name="publication_error_name">Este nombre no se puede publicar.</string>
+    <string name="publication_error_description">Descripción demasiado larga: 2000 caracteres como máximo.</string>
+    <string name="publication_error_other">La publicación ha fallado (%1$s).</string>
 </resources>

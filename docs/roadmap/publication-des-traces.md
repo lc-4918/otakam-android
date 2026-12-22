@@ -151,3 +151,26 @@ l'instant). Le fichier porte `"source": "community"`, `auteur`, `licence`, `url`
    publique, Mes publications, onglet d'administration, CGU.
 3. Application : entree du menu, fenetre de publication, colonne locale et migration, mise a jour et
    retrait, `PremiumFeature.PUBLISH`, la ligne "Bientot" de la presentation premium devient active.
+
+## 10. Application et chaine sur le VPS (session 3, 2026-12-22)
+
+Application (base 105) :
+
+- Menu d'une trace (une couche avec une ligne) : **Publier sur otakam.com**, puis, une fois publiee,
+  **Mettre a jour la publication** et **Retirer la publication**. La ligne de la couche porte une petite
+  marque (icone de la communaute) tant qu'elle est publiee.
+- `PremiumFeature.PUBLISH`, sans essai. Hors premium ou sans compte, la presentation premium s'ouvre, la
+  ligne "Publication des traces" n'est plus marquee "Bientot".
+- Fenetre : nom et description preremplis, discipline (randonnee, VTT, VTC, proposee d'apres
+  l'enregistrement puis les reglages ; route et gravel vont en VTC), avertissement sur le depart et
+  l'arrivee, case de la licence a cocher a chaque envoi (le serveur la demande a chaque fois), lien vers
+  les conditions d'utilisation. Une fois publiee : "Voir sa page".
+- Ce qui part : les lignes seules (coordonnees et altitudes), sans points, sans attributs : ni temps de
+  passage, ni chemins de photos du telephone (`PublicationDocument`). `sourceNodeId` = uuid de la couche.
+- Colonne locale `layers.publicationId`, hors synchronisation. Une publication que le site ne connait plus
+  (404 `publication_not_found`, 409 `withdrawn`) est oubliee par la couche.
+
+Chaine sur le VPS (otakam-web) : l'API demande la chaine a l'hote (`deploy/publish-on-host.sh`, service
+systemd `otakam-publication`), qui la lance dans `/opt/otakam/pipeline/`. Le bouton Publier de
+l'administration marche en production, et l'integration de nuit est allumee. Detail dans
+`deploy/README.md` du site.

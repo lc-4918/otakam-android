@@ -52,7 +52,8 @@ class PremiumShowcaseUiTest {
         // Les fonctions de l'essai sont marquees, les autres restent montrees.
         assertTrue(shown(app.getString(R.string.premium_showcase_in_trial)))
         compose.onNodeWithTag("premium_showcase_PUBLISH").performScrollTo().assertIsDisplayed()
-        assertTrue(shown(app.getString(R.string.premium_showcase_soon)))
+        // La publication des traces est ouverte depuis le 2026-12-22 : plus rien n'est marque "Bientot".
+        assertFalse(shown(app.getString(R.string.premium_showcase_soon)))
         assertTrue(shown(app.getString(R.string.premium_offer_trial_lead, app.getString(R.string.settings_sw_poi))))
     }
 
@@ -62,6 +63,14 @@ class PremiumShowcaseUiTest {
         assertEquals(5, PremiumShowcaseItem.ordered(PremiumFeature.TRACK_EDIT).size)
         // L'itineraire hors ligne est gratuit depuis le 2026-12-21 : la presentation ne le montre plus.
         assertTrue(PremiumShowcaseItem.entries.none { it.name == "OFFLINE_ROUTING" })
+    }
+
+    @Test fun `publishing is asked like the other features, and comes first`() {
+        assertEquals(PremiumShowcaseItem.PUBLISH, PremiumShowcaseItem.ordered(PremiumFeature.PUBLISH).first())
+        val gate = show()
+        compose.runOnIdle { gate.require(PremiumFeature.PUBLISH) {} }
+        compose.waitForIdle()
+        compose.onNodeWithTag("premium_showcase_detail_PUBLISH").assertIsDisplayed()
     }
 
     @Test fun `one feature open at a time`() {

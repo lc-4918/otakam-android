@@ -68,5 +68,9 @@ class PremiumGateTest {
         gate.require(PremiumFeature.SYNC) { runs++ }
         assertEquals(trialFeatures.size, runs)
         assertEquals(PremiumFeature.SYNC, gate.offered)
+        // La publication non plus : premium seulement, sans essai (Luc, 2026-12-21).
+        gate.require(PremiumFeature.PUBLISH) { runs++ }
+        assertEquals(trialFeatures.size, runs)
+        assertEquals(PremiumFeature.PUBLISH, gate.offered)
     }
 }

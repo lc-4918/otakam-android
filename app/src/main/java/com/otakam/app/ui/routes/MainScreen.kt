@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import com.otakam.app.data.db.BasemapControlMode
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -74,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.otakam.app.R
+import com.otakam.app.ui.premium.LocalPremiumGate
 import com.otakam.app.ui.premium.PremiumOfferHost
 import com.otakam.app.ui.premium.rememberPremiumGate
 import com.otakam.app.ui.premium.rememberPremiumStatus
@@ -1100,6 +1102,8 @@ fun MainScreen(
             ModalDrawerSheet(Modifier.fillMaxWidth(), drawerShape = RectangleShape,
                 // Une surface teintee de la palette, et non surface, presque blanche dans tous les jeux.
                 drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                // La porte premium de l'ecran : "Publier sur otakam.com" du menu d'une trace la demande.
+                CompositionLocalProvider(LocalPremiumGate provides premiumGate) {
                 DrawerContent(
                     folders = folders, layers = layers, settings = settings, vm = vm,
                     open = drawerState.isOpen,
@@ -1173,6 +1177,7 @@ fun MainScreen(
                         }
                     },
                 )
+                }
             }
         }
     ) {

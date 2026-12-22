@@ -1034,4 +1034,43 @@
     <string name="premium_showcase_publish_title">Track publishing</string>
     <string name="premium_showcase_publish_short">Share your tracks with the community</string>
     <string name="premium_showcase_publish_body"><![CDATA[Publish a track on otakam.com to share it: other hikers and cyclists find it, view it and download it. You choose what you publish.]]></string>
+
+    <!-- Publication des traces sur otakam.com -->
+    <string name="action_publish_layer">Publish on otakam.com</string>
+    <string name="action_update_publication">Update the publication</string>
+    <string name="action_withdraw_publication">Withdraw the publication</string>
+    <string name="publication_marker">Published on otakam.com</string>
+    <string name="publish_intro">A copy of the track joins the otakam.com Library, visible to everyone on the map. Times, points and photos are not published.</string>
+    <string name="publish_name">Name</string>
+    <string name="publish_description">Description</string>
+    <string name="publish_discipline">Activity</string>
+    <string name="publish_discipline_hiking">Hiking</string>
+    <string name="publish_discipline_mtb">Mountain bike</string>
+    <string name="publish_discipline_trekking">Trekking bike</string>
+    <string name="publish_warning">The start and finish will be visible to everyone. If the track starts from your home, shorten it before publishing.</string>
+    <string name="publish_license">I publish this track under the CC BY-SA 4.0 licence and confirm I have the right to share it.</string>
+    <string name="publish_terms">Terms of use</string>
+    <string name="publish_button">Publish</string>
+    <string name="publish_update_button">Update</string>
+    <string name="publish_done_title">Track published</string>
+    <string name="publish_updated_title">Publication updated</string>
+    <string name="publish_done_body">It is already on the otakam.com map, in the Community folder of its country. It joins the Library at the next site update.</string>
+    <string name="publish_open_page">See its page</string>
+    <string name="withdraw_publication_title">Withdraw the publication?</string>
+    <string name="withdraw_publication_body">\"%1$s\" disappears from the otakam.com map at once. The track stays on your phone.</string>
+    <string name="withdraw_publication_button">Withdraw</string>
+    <string name="publication_withdrawn">The publication is withdrawn.</string>
+    <string name="publication_gone">This publication no longer exists on otakam.com: the track forgets it.</string>
+    <string name="publication_error_offline">No connection to otakam.com. Try again later.</string>
+    <string name="publication_error_signed_out">Sign in to your account to publish.</string>
+    <string name="publication_error_no_line">This layer has no line to publish.</string>
+    <string name="publication_error_premium">Publishing requires Otakam Premium.</string>
+    <string name="publication_error_forbidden">This account is no longer allowed to publish.</string>
+    <string name="publication_error_outside">This track is outside the countries where the Library has this activity.</string>
+    <string name="publication_error_too_short">Track too short: 500 m at least.</string>
+    <string name="publication_error_too_long">Track too long: 1,000 km at most.</string>
+    <string name="publication_error_daily_limit">Limit reached: 20 publications a day.</string>
+    <string name="publication_error_name">This name cannot be published.</string>
+    <string name="publication_error_description">Description too long: 2,000 characters at most.</string>
+    <string name="publication_error_other">Publishing failed (%1$s).</string>
 </resources>
