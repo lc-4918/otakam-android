@@ -276,7 +276,7 @@
     <string name="settings_track_direction">Sentido de la marcha</string>
     <string name="settings_track_direction_info">Unos chevrones a lo largo de la línea indican en qué sentido se recorre el track.</string>
     <string name="settings_profile_slope_legend">Leyenda de pendientes</string>
-    <string name="settings_section_font_sizes">Estilos</string>
+    <string name="settings_section_font_sizes">Estilo del gráfico</string>
     <string name="font_axes">Ejes</string>
     <string name="font_title">Título</string>
     <string name="font_title_bar_info">Info (barra de título)</string>
@@ -301,7 +301,7 @@
     <string name="info_name_alt_max">Altitud máxima</string>
 
     <!-- Ajustes: Burbujas -->
-    <string name="settings_section_bubbles">Burbujas informativas</string>
+    <string name="settings_section_bubbles">Estilo de la burbuja informativa</string>
     <string name="settings_font_size">Tamaño de fuente</string>
     <string name="settings_bubble_attributes">Atributos</string>
     <string name="settings_bold_abbrev">N</string>
@@ -505,9 +505,6 @@
     <string name="settings_label_buttons_bg_opacity">Opacidad del fondo de los botones</string>
     <string name="settings_sw_status_bar_sub">El mapa pasa por debajo</string>
     <string name="settings_sw_simplify_sub">Visualización más rápida</string>
-    <string name="settings_section_elevation_fill">Altimetría ausente</string>
-    <string name="settings_label_fill_elevation">Completar al importar</string>
-    <string name="settings_fill_elevation_hint">Los archivos sin altitud la reciben de un modelo del terreno: IGN en Francia, OpenTopography en el resto. Una traza solo se completa si lo son todos sus puntos.</string>
     <string name="content_desc_off_track_alert">Alerta de alejamiento</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Itinerario en curso</string>

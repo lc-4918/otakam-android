@@ -241,35 +241,20 @@ class ExpertModeUiTest {
     }
 
     /** Le profil altimetrique, en mode expert : la grille, puis des lignes qui se deplient. */
-    @Test fun `le profil altimetrique deplie le calcul et l'altimetrie manquante`() {
+    @Test fun `le profil altimetrique porte la grille, le style du graphique et le calcul`() {
         reglagesEnMode(expert = true)
-        defileVers(app.getString(R.string.settings_section_elevation_fill))
+        defileVers(app.getString(R.string.settings_section_profile_calc))
         assertTrue(present(R.string.settings_profile_grid))
+        assertTrue(present(R.string.settings_section_font_sizes))
         assertTrue(present(R.string.settings_section_profile_calc))
-        assertFalse("replie", present(R.string.settings_label_fill_elevation))
-        compose.onNodeWithText(app.getString(R.string.settings_section_elevation_fill)).performClick()
-        compose.waitUntil(5_000) { present(R.string.settings_label_fill_elevation) }
     }
 
-    /**
-     * Les adresses des services altimetriques et la cle du service mondial sont fixees par l'administration
-     * du site : l'altimetrie manquante ne porte plus que son interrupteur, meme allume et en mode expert.
-     */
-    @Test fun `l'altimetrie manquante n'a plus les champs des services`() {
-        runBlocking {
-            app.repository.ensureSeed()
-            val s = app.repository.settings.get() ?: SettingsEntity()
-            app.setPremium(true)
-            app.repository.settings.upsert(s.copy(expertMode = true, fillMissingElevation = true))
-        }
-        compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
-        compose.waitForIdle()
-        defileVers(app.getString(R.string.settings_section_elevation_fill))
-        compose.onNodeWithText(app.getString(R.string.settings_section_elevation_fill)).performClick()
-        compose.waitUntil(5_000) { present(R.string.settings_label_fill_elevation) }
-        assertFalse("service France", presentLiteral("Service France"))
-        assertFalse("service monde", presentLiteral("Service monde"))
-        assertFalse("cle du service monde", presentLiteral("Clé du service monde"))
+    /** L'altimetrie manquante se complete toujours a l'import, mais ne se regle plus dans l'application. */
+    @Test fun `l'altimetrie manquante n'est plus dans les reglages`() {
+        reglagesEnMode(expert = true)
+        defileVers(app.getString(R.string.settings_section_profile_calc))
+        assertFalse(presentLiteral("Altimétrie manquante"))
+        assertFalse(presentLiteral("Compléter à l'import"))
     }
 
     /** Le couloir des traces, et en mode expert le complement OpenStreetMap, sous l'interrupteur des points d'interet. */

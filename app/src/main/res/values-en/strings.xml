@@ -276,7 +276,7 @@
     <string name="settings_track_direction">Direction of travel</string>
     <string name="settings_track_direction_info">Chevrons along the line show which way the track goes.</string>
     <string name="settings_profile_slope_legend">Slope legend</string>
-    <string name="settings_section_font_sizes">Styles</string>
+    <string name="settings_section_font_sizes">Chart style</string>
     <string name="font_axes">Axes</string>
     <string name="font_title">Title</string>
     <string name="font_title_bar_info">Info (title bar)</string>
@@ -301,7 +301,7 @@
     <string name="info_name_alt_max">Maximum altitude</string>
 
     <!-- Settings: Bubbles -->
-    <string name="settings_section_bubbles">Info bubbles</string>
+    <string name="settings_section_bubbles">Info bubble style</string>
     <string name="settings_font_size">Font size</string>
     <string name="settings_bubble_attributes">Attributes</string>
     <string name="settings_bold_abbrev">B</string>
@@ -505,9 +505,6 @@
     <string name="settings_label_buttons_bg_opacity">Button background opacity</string>
     <string name="settings_sw_status_bar_sub">The map runs underneath</string>
     <string name="settings_sw_simplify_sub">Faster display</string>
-    <string name="settings_section_elevation_fill">Missing elevation</string>
-    <string name="settings_label_fill_elevation">Fill in on import</string>
-    <string name="settings_fill_elevation_hint">Files without elevation get it from a terrain model: IGN in France, OpenTopography elsewhere. A track is only filled in if every one of its points is.</string>
     <string name="content_desc_off_track_alert">Off-track alert</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Route in progress</string>

@@ -276,7 +276,7 @@
     <string name="settings_track_direction">Fahrtrichtung</string>
     <string name="settings_track_direction_info">Winkel entlang der Linie zeigen, in welche Richtung der Track verläuft.</string>
     <string name="settings_profile_slope_legend">Steigungslegende</string>
-    <string name="settings_section_font_sizes">Stile</string>
+    <string name="settings_section_font_sizes">Diagrammstil</string>
     <string name="font_axes">Achsen</string>
     <string name="font_title">Titel</string>
     <string name="font_title_bar_info">Infos (Titelleiste)</string>
@@ -301,7 +301,7 @@
     <string name="info_name_alt_max">Maximale Höhe</string>
 
     <!-- Einstellungen: Infoblasen -->
-    <string name="settings_section_bubbles">Infoblasen</string>
+    <string name="settings_section_bubbles">Stil der Infoblase</string>
     <string name="settings_font_size">Schriftgröße</string>
     <string name="settings_bubble_attributes">Attribute</string>
     <string name="settings_bold_abbrev">F</string>
@@ -505,9 +505,6 @@
     <string name="settings_label_buttons_bg_opacity">Deckkraft des Schaltflächenhintergrunds</string>
     <string name="settings_sw_status_bar_sub">Die Karte liegt darunter</string>
     <string name="settings_sw_simplify_sub">Schnellere Anzeige</string>
-    <string name="settings_section_elevation_fill">Fehlende Höhen</string>
-    <string name="settings_label_fill_elevation">Beim Import ergänzen</string>
-    <string name="settings_fill_elevation_hint">Dateien ohne Höhe erhalten sie aus einem Geländemodell: IGN in Frankreich, OpenTopography sonst. Eine Spur wird nur ergänzt, wenn alle ihre Punkte es werden.</string>
     <string name="content_desc_off_track_alert">Abweichungsalarm</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Laufende Route</string>

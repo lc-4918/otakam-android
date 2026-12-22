@@ -276,7 +276,7 @@
     <string name="settings_track_direction">Sentit de la marxa</string>
     <string name="settings_track_direction_info">Uns xebrons al llarg de la línia indiquen en quin sentit es recorre el track.</string>
     <string name="settings_profile_slope_legend">Llegenda de pendents</string>
-    <string name="settings_section_font_sizes">Estils</string>
+    <string name="settings_section_font_sizes">Estil del gràfic</string>
     <string name="font_axes">Eixos</string>
     <string name="font_title">Títol</string>
     <string name="font_title_bar_info">Info (barra de títol)</string>
@@ -301,7 +301,7 @@
     <string name="info_name_alt_max">Altitud màxima</string>
 
     <!-- Configuració: Bombolles -->
-    <string name="settings_section_bubbles">Bombolles informatives</string>
+    <string name="settings_section_bubbles">Estil de la bombolla informativa</string>
     <string name="settings_font_size">Mida de lletra</string>
     <string name="settings_bubble_attributes">Atributs</string>
     <string name="settings_bold_abbrev">N</string>
@@ -505,9 +505,6 @@
     <string name="settings_label_buttons_bg_opacity">Opacitat del fons dels botons</string>
     <string name="settings_sw_status_bar_sub">El mapa passa per sota</string>
     <string name="settings_sw_simplify_sub">Visualització més ràpida</string>
-    <string name="settings_section_elevation_fill">Altimetria absent</string>
-    <string name="settings_label_fill_elevation">Completa en importar</string>
-    <string name="settings_fill_elevation_hint">Els fitxers sense altitud la reben d\'un model del terreny: IGN a França, OpenTopography a la resta. Una traça només es completa si ho són tots els seus punts.</string>
     <string name="content_desc_off_track_alert">Alerta d\'allunyament</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Itinerari en curs</string>

@@ -107,7 +107,7 @@ internal fun rememberBubbleFrame(
 /**
  * L'infobulle d'un waypoint : ses proprietes, ou un spinner tant qu'elles chargent.
  *
- * Affichée dès le tap, placée selon le réglage Carte / Infobulles. Le placement est calculé dans la phase de layout, une fois la
+ * Affichée dès le tap, placée selon le réglage Carte / Style de l'infobulle. Le placement est calculé dans la phase de layout, une fois la
  * taille réelle mesurée : la bulle apparaît donc directement au bon endroit, sans le saut que
  * provoquait un premier passage à taille nulle.
  *

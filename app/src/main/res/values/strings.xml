@@ -276,7 +276,7 @@
     <string name="settings_track_direction">Sens de parcours</string>
     <string name="settings_track_direction_info">Des chevrons le long du trait montrent dans quel sens la trace se parcourt.</string>
     <string name="settings_profile_slope_legend">Légende des pentes</string>
-    <string name="settings_section_font_sizes">Styles</string>
+    <string name="settings_section_font_sizes">Style du graphique</string>
     <string name="font_axes">Axes</string>
     <string name="font_title">Titre</string>
     <string name="font_title_bar_info">Infos (barre de titre)</string>
@@ -303,7 +303,7 @@
     <string name="info_name_alt_max">Altitude maximale</string>
 
     <!-- Paramètres : Bulles -->
-    <string name="settings_section_bubbles">Infobulles</string>
+    <string name="settings_section_bubbles">Style de l\'infobulle</string>
     <string name="settings_font_size">Taille de police</string>
     <string name="settings_bubble_attributes">Attributs</string>
     <string name="settings_bold_abbrev">G</string>
@@ -507,9 +507,6 @@
     <string name="settings_label_buttons_bg_opacity">Opacité du fond des boutons</string>
     <string name="settings_sw_status_bar_sub">La carte passe dessous</string>
     <string name="settings_sw_simplify_sub">Affichage plus rapide</string>
-    <string name="settings_section_elevation_fill">Altimétrie manquante</string>
-    <string name="settings_label_fill_elevation">Compléter à l\'import</string>
-    <string name="settings_fill_elevation_hint">Les fichiers sans altitude reçoivent celle d\'un modèle de terrain : l\'IGN en France, OpenTopography ailleurs. Une trace n\'est complétée que si tous ses points le sont.</string>
     <string name="content_desc_off_track_alert">Alerte d\'éloignement</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Itinéraire en cours</string>

@@ -82,7 +82,7 @@ import com.otakam.app.update.UpdateManager
 import kotlinx.coroutines.launch
 
 /**
- * Les reglages du profil, de l'altimetrie manquante et des mises a jour, poses dans l'onglet "Carte" et
+ * Les reglages du profil et des mises a jour, poses dans l'onglet "Carte" et
  * l'onglet "Systeme".
  *
  * L'ancien onglet "Parcours" (preferences de trace, moteur d'itineraire, services, gestionnaire de
@@ -224,16 +224,6 @@ import kotlinx.coroutines.launch
                     profileVerticalScale = ProfileScale.store(ProfileScale.DEFAULT),
                 ))
             }
-        }
-        RowDivider()
-        // L'altimetrie manquante, completee a l'import : la matiere du profil, venue de l'onglet Trajets.
-        AccordionLine(stringResource(R.string.settings_section_elevation_fill)) {
-            SwitchLine(
-                stringResource(R.string.settings_label_fill_elevation), cur.fillMissingElevation,
-                info = stringResource(R.string.settings_fill_elevation_hint),
-            ) { vm.save(cur.copy(fillMissingElevation = it)) }
-            // Les adresses des services altimetriques ne se reglent plus ici : elles sont fixees par
-            // l'administration du site (cf. MobileAdminSettings).
         }
     }
 }

@@ -276,7 +276,7 @@
     <string name="settings_track_direction">Senso di percorrenza</string>
     <string name="settings_track_direction_info">Delle frecce lungo la linea indicano in che senso si percorre la traccia.</string>
     <string name="settings_profile_slope_legend">Legenda pendenze</string>
-    <string name="settings_section_font_sizes">Stili</string>
+    <string name="settings_section_font_sizes">Stile del grafico</string>
     <string name="font_axes">Assi</string>
     <string name="font_title">Titolo</string>
     <string name="font_title_bar_info">Info (barra del titolo)</string>
@@ -301,7 +301,7 @@
     <string name="info_name_alt_max">Altitudine massima</string>
 
     <!-- Impostazioni: Fumetti -->
-    <string name="settings_section_bubbles">Fumetti informativi</string>
+    <string name="settings_section_bubbles">Stile del fumetto informativo</string>
     <string name="settings_font_size">Dimensione carattere</string>
     <string name="settings_bubble_attributes">Attributi</string>
     <string name="settings_bold_abbrev">G</string>
@@ -505,9 +505,6 @@
     <string name="settings_label_buttons_bg_opacity">Opacità dello sfondo dei pulsanti</string>
     <string name="settings_sw_status_bar_sub">La mappa passa sotto</string>
     <string name="settings_sw_simplify_sub">Visualizzazione più rapida</string>
-    <string name="settings_section_elevation_fill">Altimetria mancante</string>
-    <string name="settings_label_fill_elevation">Completa all\'importazione</string>
-    <string name="settings_fill_elevation_hint">I file senza quota la ricevono da un modello del terreno: IGN in Francia, OpenTopography altrove. Una traccia viene completata solo se lo sono tutti i suoi punti.</string>
     <string name="content_desc_off_track_alert">Allarme di allontanamento</string>
     <string name="alert_track_segment">%1$s (%2$d/%3$d)</string>
     <string name="alert_track_planned">Itinerario in corso</string>

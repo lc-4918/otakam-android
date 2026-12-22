@@ -1898,4 +1898,16 @@ class MigrationsTest {
                 "opacityPct FROM providers WHERE id = 'community'") { it.getString(0) })
         db.close()
     }
+
+    /** L'interrupteur a quitte les reglages : personne ne doit rester bloque sur "eteint". */
+    @Test fun `108 vers 109 rallume le completement de l altitude sans toucher au reste`() {
+        val db = freshDb("m108109")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, fillMissingElevation INTEGER NOT NULL, markerSize INTEGER NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (0, 0, 42), (1, 1, 36)")
+        db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
+        assertEquals("1:42|1:36", scalar(db,
+            "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
+        assertEquals(listOf(108 to 109), AppDatabase.ALL_MIGRATIONS.takeLast(1).map { it.startVersion to it.endVersion })
+        db.close()
+    }
 }

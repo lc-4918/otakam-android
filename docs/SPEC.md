@@ -96,7 +96,7 @@ La force de l'ombrage se règle dans sa fiche.
   dans un dossier que rien à l'écran ne montrerait autrement. Renoncer au dossier renonce à l'import.
 - Les **photos des waypoints GPX** (OruxMaps, OsmAnd, Locus, Garmin) sont récupérées et copiées dans le
   stockage de l'application.
-- **Altimétrie manquante** (réglage, désactivé par défaut) : un fichier sans altitude en reçoit une, tirée
+- **Altimétrie manquante** (activée par défaut, sans réglage dans l'application) : un fichier sans altitude en reçoit une, tirée
   d'un modèle de terrain - l'**IGN** sur la France (RGE ALTI, au mètre), **OpenTopography** ailleurs
   (Copernicus GLO-90, à 90 m). Aucune frontière n'est
   codée : on demande d'abord à l'IGN, qui répond lui-même là où il ne sait pas. Une trace est complétée
@@ -845,7 +845,7 @@ allumée, il ouvre ou ferme l'accordéon.
     (le **gestionnaire de couches** en tête, une ligne en accordéon : largeur et opacité du panneau, dont
     le curseur s'ouvre en bulle ; puis échelle, rotation, et la ligne *Traces* en accordéon : largeur du trait, sens de parcours,
     simplification des traces), **GPS** (recentrer à l'allumage, symbole), **Points d'intérêt** (taille
-    des marqueurs, et Infobulles en accordéon), **Profil altimétrique** (cf. section 6).
+    des marqueurs, et Style de l'infobulle en accordéon), **Profil altimétrique** (cf. section 6).
   - Quatre boutons sont posés sur la carte **par défaut** : le burger, le GPS, le gestionnaire de fonds et
     le planificateur - plus le fond blanc translucide qui les porte. La recherche de lieu, la mesure sur
     trace, la retouche des traces et l'alerte d'éloignement ne le sont pas : ce sont celles qui s'ajoutent

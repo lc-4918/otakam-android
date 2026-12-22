@@ -1,7 +1,7 @@
 package com.otakam.app.domain.model
 
 /**
- * Placement de l'infobulle par rapport au marqueur tapé (réglage Carte / Infobulles).
+ * Placement de l'infobulle par rapport au marqueur tapé (réglage Carte / Style de l'infobulle).
  *
  * [AUTO], le défaut et le seul placement hors premium : celui des quatre côtés de l'épingle où la bulle tient
  * sans la couvrir, la carte ne bougeant que si aucun ne tient (cf. computeAutoPlacement).
