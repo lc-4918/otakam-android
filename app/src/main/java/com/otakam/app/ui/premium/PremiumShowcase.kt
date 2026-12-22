@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Place
@@ -76,8 +75,6 @@ enum class PremiumShowcaseItem(
 ) {
     POI(PremiumFeature.POI, Icons.Outlined.Place, R.string.settings_sw_poi,
         R.string.premium_showcase_poi_short, R.string.premium_showcase_poi_body, R.drawable.premium_showcase_poi),
-    TRACK_EDIT(PremiumFeature.TRACK_EDIT, Icons.Outlined.ContentCut, R.string.settings_sw_track_edit,
-        R.string.premium_showcase_edit_short, R.string.premium_showcase_edit_body, R.drawable.premium_showcase_edit),
     SYNC(PremiumFeature.SYNC, Icons.Outlined.Sync, R.string.premium_feature_sync,
         R.string.premium_showcase_sync_short, R.string.premium_showcase_sync_body, R.drawable.premium_showcase_sync),
     OFFLINE_MAPS(null, Icons.Outlined.Map, R.string.premium_showcase_maps_title,

@@ -158,6 +158,7 @@
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->
     <string name="profile_road_short">Carretera</string>
     <string name="planner_action_save">Desa</string>
+    <string name="action_follow_track">Segueix</string>
     <string name="planner_action_export">Exporta</string>
     <string name="planner_alert_sound">So de l\'alerta d\'allunyament</string>
     <string name="planner_start">Sortida</string>
@@ -666,6 +667,10 @@
     <string name="dash_set_descent">Desnivell negatiu</string>
     <string name="dash_reset">Restableix</string>
     <string name="dash_counter_title">Comptador</string>
+    <string name="dash_join_route">Ves cap al recorregut</string>
+    <string name="dash_join_route_away">Ves cap al recorregut, a %1$s</string>
+    <string name="dash_join_track">Ves cap a la traça</string>
+    <string name="dash_join_track_away">Ves cap a la traça, a %1$s</string>
     <string name="dash_follow_title">Traça seguida:</string>
     <string name="dash_reverse">Inverteix</string>
     <string name="dash_show_profile">Mostra el perfil</string>
@@ -1028,7 +1033,7 @@
     <string name="settings_sw_expert_mode">Mode expert</string>
     <string name="premium_feature_sync">Els teus recorreguts a otakam.com</string>
     <string name="premium_trial_title">Prova gratuïta de 7 dies</string>
-    <string name="premium_trial_terms">Una sola prova per compte Otakam, que demana iniciar sessió. Quan acaba, aquestes funcions es tanquen, no s\'esborra res.</string>
+    <string name="premium_trial_terms">Una sola prova per compte Otakam, que demana iniciar sessió. Quan acaba, la funció es tanca, no s\'esborra res.</string>
     <string name="premium_trial_start">Provar 7 dies</string>
     <string name="premium_trial_ended">La teva prova gratuïta de 7 dies ha acabat.</string>
     <string name="premium_trial_offline">Sense connexió: la prova no ha pogut començar.</string>
@@ -1041,8 +1046,6 @@
     <string name="premium_showcase_soon">Aviat</string>
     <string name="premium_showcase_poi_short">Aigua, bany, allotjaments, cafès, restaurants... al mapa</string>
     <string name="premium_showcase_poi_body"><![CDATA[Els <b>punts d\'aigua</b>, les <b>zones de bany</b>, els <b>allotjaments</b>, els <b>bars i restaurants</b>... d\'OpenStreetMap apareixen al mapa i al llarg de la traça seguida. A França s\'hi afegeixen els llocs de <b>DATAtourisme</b>: patrimoni, espais naturals, activitats...]]></string>
-    <string name="premium_showcase_edit_short">Tallar, unir, invertir, redibuixar un tram</string>
-    <string name="premium_showcase_edit_body"><![CDATA[Una edició pensada per al dit, directament al mapa: tallar, unir, invertir, moure un punt o redibuixar un tram. La màxima llibertat per <b>corregir</b> un itinerari o <b>millorar-lo</b>.]]></string>
     <string name="premium_showcase_sync_short">Els teus recorreguts al telèfon i a otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Del telèfon a l\'ordinador</b>: les traces enregistrades o importades al telèfon apareixen a otakam.com, per planificar els propers itineraris a partir d\'elles.<br><br><b>De l\'ordinador al telèfon</b>: els itineraris calculats al web arriben al telèfon, a punt per seguir.]]></string>
     <string name="premium_showcase_maps_title">Mapes sense connexió sense límit</string>
@@ -1155,7 +1158,7 @@
     <string name="tour_planner_order_text">Hem afegit una segona etapa, mal col·locada. Arrossega un cercle numerat, o mantén premut el camp: el recorregut es torna a calcular.</string>
     <string name="tour_planner_order_hint">Arrossega el cercle 1 sota el 2</string>
     <string name="tour_planner_save_title">Conservar el recorregut</string>
-    <string name="tour_planner_save_text">Desa guarda el recorregut a la teva biblioteca, com una traça importada. Després podràs exportar-lo o seguir-lo.</string>
+    <string name="tour_planner_save_text">Desa guarda el recorregut a la teva biblioteca, com una traça importada. Per sortir de seguida, toca Segueix: no es desa res.</string>
     <string name="tour_planner_save_hint">Durant la visita no es desa res</string>
     <plurals name="tour_step_count">
         <item quantity="one">%d pas</item>
@@ -1289,7 +1292,7 @@
     <string name="onboarding_title">Prepara les teves sortides, segueix les teves traces</string>
     <string name="onboarding_account_text">Crea el teu compte, és gratuït.</string>
     <string name="onboarding_account_site">Planifica els teus itineraris en pantalla gran amb el lloc web otakam.com: traçat sobre itineraris existents o lliure, distància, durada, desnivell i exportació GPX. El teu compte desa els teus recorreguts.</string>
-    <string name="onboarding_account_trial">Prova durant 7 dies algunes funcions premium de l\'aplicació: punts d\'interès i edició de traces. La prova comença quan tu ho decideixis.</string>
+    <string name="onboarding_account_trial">Prova durant 7 dies els punts d\'interès, una funció premium de l\'aplicació. La prova comença quan tu ho decideixis.</string>
     <string name="onboarding_have_account">Ja tinc un compte</string>
     <string name="onboarding_skip">Continua sense compte</string>
     <string name="onboarding_register_next">Compte creat? Obre l\'enllaç rebut per correu i toca \"Ja tinc un compte\".</string>

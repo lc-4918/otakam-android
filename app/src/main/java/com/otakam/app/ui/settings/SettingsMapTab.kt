@@ -316,8 +316,9 @@ internal val MapCardGap = 12.dp
 
 /**
  * Les interrupteurs gratuits des boutons de la carte, dans l'ordre ou on les lit : le calcul d'itineraire,
- * ce qui sert pendant la sortie (enregistrement, tableau de bord, recherche de lieu), puis la mesure. Le
- * tableau de bord et la recherche de lieu, un temps premium, sont redevenus gratuits (Luc, 2026-12-15).
+ * ce qui sert pendant la sortie (enregistrement, tableau de bord, recherche de lieu), puis les outils
+ * (mesure, retouche). Un temps premium, le tableau de bord et la recherche de lieu sont redevenus gratuits
+ * le 2026-12-15, la retouche le 2026-12-22 (Luc).
  */
 private fun freeMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean,
@@ -331,6 +332,12 @@ private fun freeMapButtonRows(
     {
         SwitchLine(stringResource(R.string.settings_sw_measure), cur.trackMeasureEnabled) { vm.save(cur.copy(trackMeasureEnabled = it)) }
     },
+    {
+        SwitchLine(
+            stringResource(R.string.settings_sw_track_edit), cur.trackEditEnabled,
+            info = stringResource(R.string.settings_sw_track_edit_sub),
+        ) { vm.save(cur.copy(trackEditEnabled = it)) }
+    },
 )
 
 /**
@@ -341,27 +348,20 @@ private fun freeMapButtonRows(
 private fun classicMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel, revealRoutingZones: Boolean,
 ): List<@Composable ColumnScopeMarker.() -> Unit> {
-    val (planner, recording, dashboard, geocoding, measure) = freeMapButtonRows(cur, vm, revealRoutingZones)
-    val (poi, trackEdit) = premiumMapButtonRows(cur, vm)
-    return listOf(planner, recording, dashboard, poi, geocoding, measure, trackEdit)
+    val freeRows = freeMapButtonRows(cur, vm, revealRoutingZones)
+    val beforePoi = 3 // itineraire, enregistrement, tableau de bord
+    return freeRows.take(beforePoi) + premiumMapButtonRows(cur, vm) + freeRows.drop(beforePoi)
 }
 
 /**
- * Les interrupteurs premium : points d'interet, puis retouche des traces. Hors premium, un appui presente
- * l'offre au lieu de changer le reglage (cf. [PremiumGate]). Ils gardent leur valeur : le bouton reste
- * visible sur la carte, et son appui presente aussi l'offre.
+ * L'interrupteur premium : les points d'interet. Hors premium, un appui presente l'offre au lieu de changer
+ * le reglage (cf. [PremiumGate]). Il garde sa valeur : le bouton reste visible sur la carte, et son appui
+ * presente aussi l'offre.
  */
 private fun premiumMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel,
 ): List<@Composable ColumnScopeMarker.() -> Unit> = listOf(
     { PoiSwitch(cur, vm) },
-    {
-        val gate = LocalPremiumGate.current
-        SwitchLine(
-            stringResource(R.string.settings_sw_track_edit), cur.trackEditEnabled,
-            info = stringResource(R.string.settings_sw_track_edit_sub),
-        ) { gate.require(PremiumFeature.TRACK_EDIT) { vm.save(cur.copy(trackEditEnabled = it)) } }
-    },
 )
 
 /**

@@ -50,7 +50,7 @@ class PremiumShowcaseUiTest {
         compose.runOnIdle { gate.require(PremiumFeature.POI) {} }
         compose.waitForIdle()
         compose.onNodeWithTag("premium_showcase_detail_POI").assertIsDisplayed()
-        assertFalse(exists("premium_showcase_detail_TRACK_EDIT"))
+        assertFalse(exists("premium_showcase_detail_SYNC"))
         // Les fonctions de l'essai sont marquees, les autres restent montrees.
         assertTrue(shown(app.getString(R.string.premium_showcase_in_trial)))
         compose.onNodeWithTag("premium_showcase_PUBLISH").performScrollTo().assertIsDisplayed()
@@ -62,7 +62,9 @@ class PremiumShowcaseUiTest {
     @Test fun `the order puts the asked feature first`() {
         assertEquals(PremiumShowcaseItem.SYNC, PremiumShowcaseItem.ordered(PremiumFeature.SYNC).first())
         assertEquals(PremiumShowcaseItem.entries.toList(), PremiumShowcaseItem.ordered(null))
-        assertEquals(5, PremiumShowcaseItem.ordered(PremiumFeature.TRACK_EDIT).size)
+        assertEquals(4, PremiumShowcaseItem.ordered(PremiumFeature.POI).size)
+        // La retouche des traces est gratuite depuis le 2026-12-22.
+        assertTrue(PremiumShowcaseItem.entries.none { it.name == "TRACK_EDIT" })
         // L'itineraire hors ligne est gratuit depuis le 2026-12-21 : la presentation ne le montre plus.
         assertTrue(PremiumShowcaseItem.entries.none { it.name == "OFFLINE_ROUTING" })
     }

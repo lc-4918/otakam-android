@@ -51,10 +51,9 @@ import kotlinx.coroutines.launch
  * Les fonctions premium qu'un appui peut demander, chacune avec le nom que lui donnent les reglages.
  * [trial] : elle s'ouvre aussi pendant l'essai de 7 jours ; l'itineraire hors ligne, non (decision de Luc du
  * 2026-12-15). Le tableau de bord, l'alerte d'eloignement et la recherche de lieu sont redevenus gratuits
- * le meme jour.
+ * le meme jour, la retouche des traces le 2026-12-22 : seuls les points d'interet s'essaient encore.
  */
 enum class PremiumFeature(@StringRes val label: Int, val trial: Boolean) {
-    TRACK_EDIT(R.string.settings_sw_track_edit, trial = true),
     POI(R.string.settings_sw_poi, trial = true),
     /**
      * La synchronisation des parcours avec le site, sans essai : le serveur la refuse sans abonnement (402

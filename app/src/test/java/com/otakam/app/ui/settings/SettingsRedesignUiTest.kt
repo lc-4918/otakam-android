@@ -118,18 +118,28 @@ class SettingsRedesignUiTest {
         assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 
-    /** Sans compte, la popup d'une fonction qui s'essaie (la retouche) propose l'essai de 7 jours. */
-    @Test fun `hors premium, la retouche propose l'essai de 7 jours`() {
+    /** Sans compte, la popup d'une fonction qui s'essaie (les points d'interet) propose l'essai de 7 jours. */
+    @Test fun `hors premium, les points d'interet proposent l'essai de 7 jours`() {
+        open(premium = false) { it.copy(poiEnabled = false) }
+        val poi = app.getString(R.string.settings_sw_poi)
+        scrollTo(poi)
+        compose.onNodeWithText(poi, substring = true).performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("bouton de l'essai", compose.onAllNodesWithTag("premium_offer_trial").fetchSemanticsNodes().isNotEmpty())
+        assertTrue("titre de l'essai", present(R.string.premium_trial_title))
+        assertFalse(settings().poiEnabled)
+    }
+
+    /** La retouche des traces est gratuite (Luc, 2026-12-22) : son interrupteur change le reglage, sans popup. */
+    @Test fun `hors premium, la retouche s'allume sans popup`() {
         open(premium = false) { it.copy(trackEditEnabled = false) }
         val trackEdit = app.getString(R.string.settings_sw_track_edit)
         scrollTo(trackEdit)
         compose.onNodeWithText(trackEdit, substring = true).performScrollTo().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue("bouton de l'essai", compose.onAllNodesWithTag("premium_offer_trial").fetchSemanticsNodes().isNotEmpty())
-        assertTrue("titre de l'essai", present(R.string.premium_trial_title))
+        compose.waitUntil(5_000) { settings().trackEditEnabled }
+        assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 
-    /** En essai, les fonctions qui s'essaient s'ouvrent ; l'itineraire hors ligne reste au premium, sans essai. */
     /** "Decouvrir Otakam Premium", en bas de la zone doree, ouvre la presentation des fonctions, sans offre d'essai. */
     @Test fun `hors premium, Decouvrir Otakam Premium ouvre la presentation`() {
         open(premium = false) { it }
@@ -141,20 +151,20 @@ class SettingsRedesignUiTest {
         assertTrue(compose.onAllNodesWithTag("premium_offer_trial").fetchSemanticsNodes().isEmpty())
     }
 
-    @Test fun `en essai, la retouche s'allume`() {
+    @Test fun `en essai, les points d'interet s'allument`() {
         app.setTrialActive()
         runBlocking {
             app.repository.ensureSeed()
-            app.repository.settings.upsert(settings().copy(trackEditEnabled = false))
+            app.repository.settings.upsert(settings().copy(poiEnabled = false))
         }
         compose.setContent { MaterialTheme { SettingsScreen(onBack = {}) } }
         compose.waitUntil(5_000) {
             compose.onAllNodesWithTag("settings_logo", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        val trackEdit = app.getString(R.string.settings_sw_track_edit)
-        scrollTo(trackEdit)
-        compose.onNodeWithText(trackEdit, substring = true).performScrollTo().performClick()
-        compose.waitUntil(5_000) { settings().trackEditEnabled }
+        val poi = app.getString(R.string.settings_sw_poi)
+        scrollTo(poi)
+        compose.onNodeWithText(poi, substring = true).performScrollTo().performClick()
+        compose.waitUntil(5_000) { settings().poiEnabled }
         assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 

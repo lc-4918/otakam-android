@@ -786,7 +786,9 @@ class LocationService : Service() {
             // tourne, tableau de bord ouvert ou non.
             TripWatch.add(fix)
             val reglages = settings
-            val dashboardFollows = reglages?.offTrackAlertVisible != false && TrackWatch.dashboard.value
+            // Ouvert par "Suivre", le tableau de bord suit meme si le reglage masque son bouton.
+            val dashboardFollows = TrackWatch.dashboard.value &&
+                (reglages?.offTrackAlertVisible != false || TrackWatch.dashboardRequested.value)
             val routeWanted = routeAlertWanted()
             val route = FollowCatalog.route.value
             // Le reglage eteint, ou le tableau de bord ferme : aucune trace n'est plus suivie de personne,
@@ -805,6 +807,18 @@ class LocationService : Service() {
             val seuil = (reglages?.offTrackAlertDistanceM ?: DEFAULT_ALERT_M).toDouble()
             val suivie = TrackWatch.followed.value
             if (suivie == null) {
+                // Une trace demandee par "Suivre" : elle seule compte, jusqu'a ce qu'on la rejoigne.
+                val request = TrackWatch.requested.value
+                if (request != null) {
+                    val started = TrackWatch.stepRequest(fix.lat, fix.lon, fix.accuracyM.toDouble(), seuil,
+                        SystemClock.elapsedRealtime(), arm = reglages?.offTrackAlertActive != false)
+                    if (started) FixLog.write(this@LocationService) { "suivi demande commence sur \"${request.name}\"" }
+                    notice.value = TrackWatch.requestedAwayM.value?.takeIf { !started }?.let { awayM ->
+                        getString(R.string.location_notice_following, request.name,
+                            Format.shortDistance(awayM, reglages?.units == "imperial"))
+                    }
+                    return@collect
+                }
                 notice.value = null
                 // Une position plus floue que le couloir de reconnaissance ne reconnait rien : elle
                 // accrocherait aussi bien la trace d'a cote, et c'est ce qu'on suivrait ensuite.
@@ -964,7 +978,7 @@ class LocationService : Service() {
      */
     private fun watchBackgroundNeed() = scope.launch {
         combine(
-            TrackWatch.followed.map { it != null },
+            combine(TrackWatch.followed, TrackWatch.requested) { followed, requested -> followed != null || requested != null },
             TrackRecorder.recording.map { it.phase },
         ) { followed, phase -> BackgroundTracking.needed(followed, phase) }
             .distinctUntilChanged()

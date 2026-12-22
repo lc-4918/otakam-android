@@ -158,6 +158,7 @@
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->
     <string name="profile_road_short">Route</string>
     <string name="planner_action_save">Enregistrer</string>
+    <string name="action_follow_track">Suivre</string>
     <string name="planner_action_export">Exporter</string>
     <string name="planner_alert_sound">Son de l\'alerte d\'éloignement</string>
     <string name="planner_start">Départ</string>
@@ -668,6 +669,10 @@
     <string name="dash_set_descent">Dénivelé négatif</string>
     <string name="dash_reset">Réinitialiser</string>
     <string name="dash_counter_title">Compteur</string>
+    <string name="dash_join_route">Rejoignez l\'itinéraire</string>
+    <string name="dash_join_route_away">Rejoignez l\'itinéraire, à %1$s</string>
+    <string name="dash_join_track">Rejoignez la trace</string>
+    <string name="dash_join_track_away">Rejoignez la trace, à %1$s</string>
     <string name="dash_follow_title">Trace suivie :</string>
     <string name="dash_reverse">Inverser</string>
     <string name="dash_show_profile">Afficher le profil</string>
@@ -1031,7 +1036,7 @@
     <string name="settings_sw_expert_mode">Mode expert</string>
     <string name="premium_feature_sync">Vos parcours sur otakam.com</string>
     <string name="premium_trial_title">Essai gratuit de 7 jours</string>
-    <string name="premium_trial_terms">Un seul essai par compte Otakam, qui demande la connexion. À sa fin, ces fonctions se referment, rien n\'est effacé.</string>
+    <string name="premium_trial_terms">Un seul essai par compte Otakam, qui demande la connexion. À sa fin, la fonction se referme, rien n\'est effacé.</string>
     <string name="premium_trial_start">Essayer 7 jours</string>
     <string name="premium_trial_ended">Votre essai gratuit de 7 jours est terminé.</string>
     <string name="premium_trial_offline">Pas de connexion : l\'essai n\'a pas pu commencer.</string>
@@ -1044,8 +1049,6 @@
     <string name="premium_showcase_soon">Bientôt</string>
     <string name="premium_showcase_poi_short">Eau, baignade, hébergements, cafés, restaurants... sur la carte</string>
     <string name="premium_showcase_poi_body"><![CDATA[Les <b>points d\'eau</b>, les <b>zones de baignade</b>, les <b>hébergements</b>, les <b>bars et restaurants</b>... d\'OpenStreetMap s\'affichent sur la carte et le long de la trace suivie. En France, s\'y ajoutent les lieux de <b>DATAtourisme</b> : patrimoine, sites naturels, activités...]]></string>
-    <string name="premium_showcase_edit_short">Couper, joindre, inverser, redessiner un passage</string>
-    <string name="premium_showcase_edit_body"><![CDATA[Une retouche pensée pour le doigt, directement sur la carte : couper, joindre, inverser, déplacer un point ou redessiner un passage. La plus grande liberté pour <b>corriger</b> un itinéraire ou l\'<b>améliorer</b>.]]></string>
     <string name="premium_showcase_sync_short">Vos parcours sur le téléphone et sur otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Du téléphone vers l\'ordinateur</b> : les traces enregistrées ou importées sur le téléphone se retrouvent sur otakam.com, pour planifier vos prochains itinéraires en vous appuyant sur elles.<br><br><b>De l\'ordinateur vers le téléphone</b> : les itinéraires calculés sur le site arrivent sur le téléphone, prêts à suivre.]]></string>
     <string name="premium_showcase_maps_title">Cartes hors ligne sans limite</string>
@@ -1158,7 +1161,7 @@
     <string name="tour_planner_order_text">Nous avons ajouté une deuxième étape, mal placée. Faites glisser une pastille numérotée, ou appuyez longuement sur le champ : le parcours est recalculé.</string>
     <string name="tour_planner_order_hint">Glissez la pastille 1 sous la 2</string>
     <string name="tour_planner_save_title">Garder le parcours</string>
-    <string name="tour_planner_save_text">Enregistrer range le parcours dans votre bibliothèque, comme une trace importée. Vous pourrez alors l\'exporter ou le suivre.</string>
+    <string name="tour_planner_save_text">Enregistrer range le parcours dans votre bibliothèque, comme une trace importée. Pour partir tout de suite, touchez Suivre : rien n\'est enregistré.</string>
     <string name="tour_planner_save_hint">Pendant la visite, rien n\'est enregistré</string>
     <plurals name="tour_step_count">
         <item quantity="one">%d étape</item>
@@ -1292,7 +1295,7 @@
     <string name="onboarding_title">Préparez vos sorties, suivez vos traces</string>
     <string name="onboarding_account_text">Créez votre compte, c\'est gratuit.</string>
     <string name="onboarding_account_site">Planifiez vos itinéraires sur grand écran avec le site otakam.com : tracé sur les itinéraires existants ou libre, distance, durée, dénivelé, export GPX. Votre compte garde vos parcours.</string>
-    <string name="onboarding_account_trial">Essayez pendant 7 jours des fonctions premium de l\'application : points d\'intérêt et retouche des traces. L\'essai commence quand vous le décidez.</string>
+    <string name="onboarding_account_trial">Essayez pendant 7 jours les points d\'intérêt, une fonction premium de l\'application. L\'essai commence quand vous le décidez.</string>
     <string name="onboarding_have_account">J\'ai déjà un compte</string>
     <string name="onboarding_skip">Continuer sans compte</string>
     <string name="onboarding_register_next">Compte créé ? Ouvrez le lien reçu par e-mail, puis touchez \"J\'ai déjà un compte\".</string>

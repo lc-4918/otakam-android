@@ -158,6 +158,7 @@
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->
     <string name="profile_road_short">Rennrad</string>
     <string name="planner_action_save">Speichern</string>
+    <string name="action_follow_track">Folgen</string>
     <string name="planner_action_export">Exportieren</string>
     <string name="planner_alert_sound">Ton des Abweichungsalarms</string>
     <string name="planner_start">Start</string>
@@ -666,6 +667,10 @@
     <string name="dash_set_descent">Gesamtabstieg</string>
     <string name="dash_reset">Zurücksetzen</string>
     <string name="dash_counter_title">Zähler</string>
+    <string name="dash_join_route">Begib dich zur Route</string>
+    <string name="dash_join_route_away">Begib dich zur Route, noch %1$s</string>
+    <string name="dash_join_track">Begib dich zum Track</string>
+    <string name="dash_join_track_away">Begib dich zum Track, noch %1$s</string>
     <string name="dash_follow_title">Verfolgte Strecke:</string>
     <string name="dash_reverse">Umkehren</string>
     <string name="dash_show_profile">Profil anzeigen</string>
@@ -1028,7 +1033,7 @@
     <string name="settings_sw_expert_mode">Expertenmodus</string>
     <string name="premium_feature_sync">Deine Touren auf otakam.com</string>
     <string name="premium_trial_title">7 Tage kostenlos testen</string>
-    <string name="premium_trial_terms">Ein Test pro Otakam-Konto, Anmeldung erforderlich. Danach werden diese Funktionen wieder geschlossen, nichts wird gelöscht.</string>
+    <string name="premium_trial_terms">Ein Test pro Otakam-Konto, Anmeldung erforderlich. Danach wird die Funktion wieder geschlossen, nichts wird gelöscht.</string>
     <string name="premium_trial_start">7 Tage testen</string>
     <string name="premium_trial_ended">Ihr kostenloser 7-Tage-Test ist beendet.</string>
     <string name="premium_trial_offline">Keine Verbindung: Der Test konnte nicht starten.</string>
@@ -1041,8 +1046,6 @@
     <string name="premium_showcase_soon">Demnächst</string>
     <string name="premium_showcase_poi_short">Wasser, Badestellen, Unterkünfte, Cafés, Restaurants... auf der Karte</string>
     <string name="premium_showcase_poi_body"><![CDATA[<b>Trinkwasser</b>, <b>Badestellen</b>, <b>Unterkünfte</b>, <b>Bars und Restaurants</b>... aus OpenStreetMap erscheinen auf der Karte und entlang der verfolgten Spur. In Frankreich kommen die Orte von <b>DATAtourisme</b> hinzu: Kulturerbe, Naturstätten, Aktivitäten...]]></string>
-    <string name="premium_showcase_edit_short">Schneiden, verbinden, umkehren, einen Abschnitt neu zeichnen</string>
-    <string name="premium_showcase_edit_body"><![CDATA[Eine Bearbeitung für den Finger, direkt auf der Karte: schneiden, verbinden, umkehren, einen Punkt verschieben oder einen Abschnitt neu zeichnen. Größte Freiheit, um eine Route zu <b>korrigieren</b> oder zu <b>verbessern</b>.]]></string>
     <string name="premium_showcase_sync_short">Deine Touren auf dem Handy und auf otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>Vom Handy zum Computer</b>: Auf dem Handy aufgezeichnete oder importierte Spuren erscheinen auf otakam.com, damit du deine nächsten Routen darauf aufbauen kannst.<br><br><b>Vom Computer zum Handy</b>: Auf der Website geplante Routen kommen auf dein Handy, bereit zum Folgen.]]></string>
     <string name="premium_showcase_maps_title">Unbegrenzte Offline-Karten</string>
@@ -1155,7 +1158,7 @@
     <string name="tour_planner_order_text">Wir haben ein zweites Zwischenziel an der falschen Stelle hinzugefügt. Ziehe einen nummerierten Punkt oder halte das Feld gedrückt: Die Route wird neu berechnet.</string>
     <string name="tour_planner_order_hint">Ziehe Punkt 1 unter Punkt 2</string>
     <string name="tour_planner_save_title">Die Route behalten</string>
-    <string name="tour_planner_save_text">Speichern legt die Route in deiner Bibliothek ab, wie einen importierten Track. Danach kannst du sie exportieren oder ihr folgen.</string>
+    <string name="tour_planner_save_text">Speichern legt die Route in deiner Bibliothek ab, wie einen importierten Track. Um gleich loszugehen, tippe auf Folgen: Es wird nichts gespeichert.</string>
     <string name="tour_planner_save_hint">Während des Rundgangs wird nichts gespeichert</string>
     <plurals name="tour_step_count">
         <item quantity="one">%d Schritt</item>
@@ -1289,7 +1292,7 @@
     <string name="onboarding_title">Plane deine Touren, folge deinen Spuren</string>
     <string name="onboarding_account_text">Erstelle dein Konto, es ist kostenlos.</string>
     <string name="onboarding_account_site">Plane deine Routen am großen Bildschirm auf der Website otakam.com: entlang bestehender Routen oder frei, mit Distanz, Dauer, Höhenmetern und GPX-Export. Dein Konto speichert deine Routen.</string>
-    <string name="onboarding_account_trial">Teste 7 Tage lang einige Premium-Funktionen der App: Sehenswürdigkeiten und die Bearbeitung von Spuren. Du entscheidest, wann der Test beginnt.</string>
+    <string name="onboarding_account_trial">Teste 7 Tage lang die Sehenswürdigkeiten, eine Premium-Funktion der App. Du entscheidest, wann der Test beginnt.</string>
     <string name="onboarding_have_account">Ich habe schon ein Konto</string>
     <string name="onboarding_skip">Ohne Konto fortfahren</string>
     <string name="onboarding_register_next">Konto erstellt? Öffne den Link aus der E-Mail und tippe dann auf \"Ich habe schon ein Konto\".</string>

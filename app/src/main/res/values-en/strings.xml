@@ -158,6 +158,7 @@
     <!-- Libelles courts de la ligne de discipline : ils tiennent sous une icone, dans un bouton etroit. -->
     <string name="profile_road_short">Road</string>
     <string name="planner_action_save">Save</string>
+    <string name="action_follow_track">Follow</string>
     <string name="planner_action_export">Export</string>
     <string name="planner_alert_sound">Off-track alert sound</string>
     <string name="planner_start">Start</string>
@@ -666,6 +667,10 @@
     <string name="dash_set_descent">Total descent</string>
     <string name="dash_reset">Reset</string>
     <string name="dash_counter_title">Counter</string>
+    <string name="dash_join_route">Head to the route</string>
+    <string name="dash_join_route_away">Head to the route, %1$s away</string>
+    <string name="dash_join_track">Head to the track</string>
+    <string name="dash_join_track_away">Head to the track, %1$s away</string>
     <string name="dash_follow_title">Followed track:</string>
     <string name="dash_reverse">Reverse</string>
     <string name="dash_show_profile">Show profile</string>
@@ -1028,7 +1033,7 @@
     <string name="settings_sw_expert_mode">Expert mode</string>
     <string name="premium_feature_sync">Your routes on otakam.com</string>
     <string name="premium_trial_title">7-day free trial</string>
-    <string name="premium_trial_terms">One trial per Otakam account, which requires signing in. When it ends, these features close again, nothing is deleted.</string>
+    <string name="premium_trial_terms">One trial per Otakam account, which requires signing in. When it ends, the feature closes again, nothing is deleted.</string>
     <string name="premium_trial_start">Try for 7 days</string>
     <string name="premium_trial_ended">Your 7-day free trial has ended.</string>
     <string name="premium_trial_offline">No connection: the trial could not start.</string>
@@ -1041,8 +1046,6 @@
     <string name="premium_showcase_soon">Coming soon</string>
     <string name="premium_showcase_poi_short">Water, swimming spots, accommodation, cafés, restaurants... on the map</string>
     <string name="premium_showcase_poi_body"><![CDATA[<b>Drinking water</b>, <b>swimming spots</b>, <b>accommodation</b>, <b>bars and restaurants</b>... from OpenStreetMap appear on the map and along the track you follow. In France, places from <b>DATAtourisme</b> are added: heritage, natural sites, activities...]]></string>
-    <string name="premium_showcase_edit_short">Cut, join, reverse, redraw a section</string>
-    <string name="premium_showcase_edit_body"><![CDATA[Editing designed for your finger, right on the map: cut, join, reverse, move a point or redraw a section. The greatest freedom to <b>fix</b> a route or <b>improve</b> it.]]></string>
     <string name="premium_showcase_sync_short">Your routes on your phone and on otakam.com</string>
     <string name="premium_showcase_sync_body"><![CDATA[<b>From phone to computer</b>: tracks recorded or imported on your phone show up on otakam.com, so you can plan your next routes based on them.<br><br><b>From computer to phone</b>: routes planned on the website arrive on your phone, ready to follow.]]></string>
     <string name="premium_showcase_maps_title">Unlimited offline maps</string>
@@ -1155,7 +1158,7 @@
     <string name="tour_planner_order_text">We added a second waypoint, in the wrong place. Drag a numbered badge, or press and hold the field: the route is computed again.</string>
     <string name="tour_planner_order_hint">Drag badge 1 below badge 2</string>
     <string name="tour_planner_save_title">Keep the route</string>
-    <string name="tour_planner_save_text">Save stores the route in your library, like an imported track. You can then export it or follow it.</string>
+    <string name="tour_planner_save_text">Save stores the route in your library, like an imported track. To set off right away, tap Follow: nothing is saved.</string>
     <string name="tour_planner_save_hint">Nothing is saved during the tour</string>
     <plurals name="tour_step_count">
         <item quantity="one">%d step</item>
@@ -1289,7 +1292,7 @@
     <string name="onboarding_title">Plan your outings, follow your tracks</string>
     <string name="onboarding_account_text">Create your account, it\'s free.</string>
     <string name="onboarding_account_site">Plan your routes on a big screen with the otakam.com website: draw along existing routes or freely, see distance, time and elevation, export to GPX. Your account keeps your routes.</string>
-    <string name="onboarding_account_trial">Try some of the app\'s premium features for 7 days: points of interest and track editing. The trial starts when you decide.</string>
+    <string name="onboarding_account_trial">Try points of interest, a premium feature of the app, for 7 days. The trial starts when you decide.</string>
     <string name="onboarding_have_account">I already have an account</string>
     <string name="onboarding_skip">Continue without an account</string>
     <string name="onboarding_register_next">Account created? Open the link sent by email, then tap \"I already have an account\".</string>

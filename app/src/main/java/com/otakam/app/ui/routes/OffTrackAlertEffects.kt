@@ -25,7 +25,7 @@ import com.otakam.app.ui.location.LocationControls
  * alerte qui ne se declenche que sous les yeux de celui qu'elle doit prevenir n'alerte personne. Ce qui
  * reste ici est ce qui EST une affaire d'ecran : ce que la carte affiche, et ce que les reglages permettent.
  *
- * @param alertEnabled le reglage "tableau de bord" est allume.
+ * @param alertEnabled le tableau de bord peut s'afficher : son reglage est allume, ou "Suivre" l'a ouvert.
  * @param dashboardOpen le tableau de bord est affiche (cf. TrackWatch.dashboard).
  * @param followed la trace actuellement suivie, telle que la veille la publie.
  * @param routeSamples la geometrie du parcours que le planificateur affiche, s'il y en a un : elle se
@@ -38,6 +38,8 @@ internal fun OffTrackAlertEffects(
     location: LocationControls,
     layers: List<LayerEntity>,
     followed: TrackWatch.Followed?,
+    /** La trace demandee par "Suivre" et pas encore rejointe. */
+    requested: TrackWatch.FollowRequest?,
     dashboardOpen: Boolean,
     alertEnabled: Boolean,
     routeSamples: List<Sample>?,
@@ -94,6 +96,13 @@ internal fun OffTrackAlertEffects(
         val suivie = followed ?: return@LaunchedEffect
         if (suivie.layerId == PlannedRouteLayerId || layers.isEmpty()) return@LaunchedEffect
         if (layers.none { it.id == suivie.layerId && it.visible }) TrackWatch.stop()
+    }
+    // La trace demandee qui quitte la carte avant qu'on l'ait rejointe : plus rien a rejoindre.
+    LaunchedEffect(layers, requested, routeSamples != null) {
+        val request = requested ?: return@LaunchedEffect
+        val onMap = if (request.layerId == PlannedRouteLayerId) routeSamples != null
+            else layers.any { it.id == request.layerId && it.visible }
+        if (!onMap) TrackWatch.cancelRequest()
     }
     /*
      * Même règle pour le parcours du planificateur : refermé ou redevenu incalculable, il quitte la carte,

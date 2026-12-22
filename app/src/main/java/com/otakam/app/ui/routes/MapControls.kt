@@ -136,7 +136,7 @@ class MapChromeState {
 @Composable
 internal fun BoxScope.MapTopLeftControls(
     settings: SettingsEntity,
-    /** Recherche et points d'interet sont premium : hors premium, leur appui presente l'offre. */
+    /** Les points d'interet sont premium : hors premium, leur appui presente l'offre. */
     premiumGate: PremiumGate,
     chrome: MapChrome,
     insets: MapInsetsState,
@@ -324,7 +324,6 @@ internal fun BoxScope.MapTopLeftControls(
         // qu'un outil attend son point. Dans la colonne de gauche, sous le burger, avec les
         // deux autres fonctions qui s'ouvrent en mode.
         if (settings.trackEditEnabled) {
-            // La barre s'ouvre pour tous ; ce sont ses outils qui sont premium (cf. TrackEditSheet).
             IconButton(onClick = {
                 if (!edit.open) {
                     // Le bas de l'ecran revient a la feuille de retouche, comme pour la mesure : le profil

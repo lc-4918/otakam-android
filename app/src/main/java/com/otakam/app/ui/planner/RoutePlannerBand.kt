@@ -93,8 +93,8 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
-import com.otakam.app.ui.components.ImportButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -165,6 +165,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import com.otakam.app.location.AlertWakeScreen
@@ -187,6 +188,8 @@ import com.otakam.app.ui.components.SheetDetentMinGap
 import com.otakam.app.ui.components.SheetDetents
 import com.otakam.app.ui.components.SheetEasing
 import com.otakam.app.ui.components.detentAnchor
+import com.otakam.app.ui.components.FilledPillButton
+import com.otakam.app.ui.components.OutlinedPillButton
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -274,6 +277,8 @@ fun RoutePlannerBand(
     onPlaceChosen: (GeocodePlace) -> Unit,
     onPlaceForgotten: (GeocodePlace) -> Unit,
     onImport: () -> Unit,
+    /** "Suivre" : le tableau de bord s'ouvre sur le parcours calcule, sans l'enregistrer. */
+    onFollow: () -> Unit,
     onDownload: () -> Unit,
     /** Le son de l'alerte d'eloignement, allume ou eteint depuis le menu. */
     onAlertSound: (Boolean) -> Unit = {},
@@ -539,6 +544,7 @@ fun RoutePlannerBand(
             onRefresh = { if (state.canRefreshPosition) state.refreshCurrentPosition() else state.retryRoute() },
             onCollapse = collapseAnimated,
             onSave = onImport,
+            onFollow = onFollow,
             onExport = onDownload,
             // L'alerte eteinte dans les reglages n'a pas de son a regler. Elle est gratuite depuis la v0.54.1.
             alertSound = settings.offTrackAlertSound.takeIf { settings.offTrackAlertActive },
@@ -551,7 +557,8 @@ fun RoutePlannerBand(
             ResultsBlock(state, imperial, settings, lastLabelInsetPx, sheet)
             StepList(
                 state, onPickCurrentPosition, onPickOnMap, sensorEnabled, geocoding, history, onPlaceChosen,
-                onPlaceForgotten, onSave = onImport, slopeLegend = slopeLegend, stepLabels = railLabels, stepFieldAreas = stepFieldAreas,
+                onPlaceForgotten, onSave = onImport, onFollow = onFollow, slopeLegend = slopeLegend,
+                stepLabels = railLabels, stepFieldAreas = stepFieldAreas,
                 sheet = sheet, rowPositions = rowPositions, highlight = highlight,
                 modifier = Modifier.padding(top = Spacing.s),
             )
@@ -609,9 +616,9 @@ private const val QuickHighlightMs = 1000
  * change rarement apres : 60 dp de ligne pleine pour elle repoussaient les etapes. Elle reste visible a
  * cote du titre - elle conditionne tout le calcul.
  *
- * **Enregistrer est mis en avant sous les etapes** (cf. GhostAddRow), et non plus par une icone de dossier
- * ici, qu'on ne remarquait pas (choix de Luc du 2026-12-21, maquette docs/test-import-itineraire.html). Il
- * reste en tete du menu, pour l'atteindre au cran le plus bas. Actualiser, Exporter, le son de l'alerte et
+ * **Enregistrer et Suivre sont mis en avant sous les etapes** (cf. StepList), et non plus par une icone de
+ * dossier ici, qu'on ne remarquait pas (choix de Luc du 2026-12-21, maquette docs/test-import-itineraire.html).
+ * Ils restent en tete du menu, pour les atteindre au cran le plus bas. Actualiser, Exporter, le son de l'alerte et
  * Reinitialiser, plus rares, sont aussi dans le menu. Reinitialiser, seul geste qui efface, demande toujours
  * confirmation.
  *
@@ -624,6 +631,7 @@ private fun BandHeader(
     onRefresh: () -> Unit,
     onCollapse: () -> Unit,
     onSave: () -> Unit,
+    onFollow: () -> Unit,
     onExport: () -> Unit,
     alertSound: Boolean?,
     onAlertSound: (Boolean) -> Unit,
@@ -666,6 +674,12 @@ private fun BandHeader(
                         shape = MaterialTheme.shapes.medium,
                         containerColor = scheme.surfaceContainer,
                     ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_follow_track)) },
+                            leadingIcon = { Icon(Icons.Filled.Navigation, null, Modifier.size(20.dp)) },
+                            onClick = { menuOpen = false; onFollow() },
+                            modifier = Modifier.testTag("planner_menu_follow"),
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.planner_action_save)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_settings_import), null, Modifier.size(20.dp)) },
@@ -758,8 +772,10 @@ private fun StepList(
     history: PlannerHistory,
     onPlaceChosen: (GeocodePlace) -> Unit,
     onPlaceForgotten: (GeocodePlace) -> Unit,
-    /** Enregistrer le parcours calcule dans la bibliotheque, au bout de la ligne d'ajout. */
+    /** Enregistrer le parcours calcule dans la bibliotheque, sous la ligne d'ajout. */
     onSave: () -> Unit,
+    /** Suivre le parcours calcule tout de suite, sans l'enregistrer. */
+    onFollow: () -> Unit,
     /** Les reglages de la legende des pentes, quand son "i" doit se poser au bout de la ligne d'ajout. */
     slopeLegend: SettingsEntity? = null,
     /** Libelle des pastilles par etape ; nul quand le reglage les masque. */
@@ -867,24 +883,24 @@ private fun StepList(
                 }
             }
         }
-        // Grise tant qu'aucun parcours n'est calcule : la ligne garde sa forme quand le resultat arrive.
-        val saveButton: @Composable () -> Unit = {
-            ImportButton(onSave, Modifier.testTag("planner_save").tourTarget(TourTarget.PLANNER_SAVE),
-                label = stringResource(R.string.planner_action_save), enabled = state.route is RouteState.Done)
-        }
-        if (state.canAddStep) {
-            GhostAddRow(
+        // Le cran des etapes montre aussi les deux boutons quand la ligne d'ajout le porte.
+        Column(if (anchorRow >= state.steps.size) Modifier.detentAnchor(sheet, AnchorStepsRow) else Modifier) {
+            if (state.canAddStep) GhostAddRow(
                 onAdd = { state.addStep() },
-                modifier = if (anchorRow == state.steps.size) Modifier.detentAnchor(sheet, AnchorStepsRow) else Modifier,
-                action = saveButton,
                 trailing = if (slopeLegend != null) legendButton else null,
             )
-        } else {
-            // Planificateur plein : plus de ligne d'ajout, Enregistrer reste seul a droite.
-            Row(Modifier.fillMaxWidth().padding(vertical = FieldGap), horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically) {
-                saveButton()
-                if (slopeLegend != null) {
+            // Grises tant qu'aucun parcours n'est calcule : la ligne garde sa forme quand le resultat arrive.
+            val computed = state.route is RouteState.Done
+            Row(Modifier.fillMaxWidth().padding(top = Spacing.xs, bottom = FieldGap),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedPillButton(onSave, painterResource(R.drawable.ic_settings_import),
+                    stringResource(R.string.planner_action_save),
+                    Modifier.weight(1f).testTag("planner_save").tourTarget(TourTarget.PLANNER_SAVE), enabled = computed)
+                FilledPillButton(onFollow, rememberVectorPainter(Icons.Filled.Navigation),
+                    stringResource(R.string.action_follow_track),
+                    Modifier.weight(1f).testTag("planner_follow"), enabled = computed)
+                // Planificateur plein : plus de ligne d'ajout pour porter le "i" de la legende.
+                if (!state.canAddStep && slopeLegend != null) {
                     Box(Modifier.width(TrashSlotWidth).offset(x = Spacing.s), contentAlignment = Alignment.Center) {
                         legendButton()
                     }
@@ -906,15 +922,13 @@ private val TrashSlotWidth = 36.dp
 
 /**
  * "Ajouter une etape" : une etape a venir. Un rond pointille portant un "+" sur le rail, puis un champ au
- * contour pointille portant le libelle ; l'un et l'autre ajoutent l'etape. Le champ partage la ligne avec
- * [action] (Enregistrer), qui prend la place de la corbeille des etapes : la ligne ne gagne pas de hauteur.
- * [trailing] (le "i" de la legende des pentes) se pose apres, dans la colonne des corbeilles.
+ * contour pointille portant le libelle ; l'un et l'autre ajoutent l'etape. [trailing] (le "i" de la legende
+ * des pentes) se pose apres, dans la colonne des corbeilles.
  */
 @Composable
 private fun GhostAddRow(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
-    action: @Composable () -> Unit = {},
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -961,8 +975,6 @@ private fun GhostAddRow(
             Text(addLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                 color = primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.width(Spacing.s))
-        action()
         if (trailing != null) {
             Box(Modifier.width(TrashSlotWidth).offset(x = Spacing.s), contentAlignment = Alignment.Center) { trailing() }
         }

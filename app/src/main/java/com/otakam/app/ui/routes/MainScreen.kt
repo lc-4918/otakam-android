@@ -97,11 +97,13 @@ import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.geocode.NetworkStatus
 import com.otakam.app.geocode.Photon
 import com.otakam.app.geocode.offline.OfflinePlaces
+import com.otakam.app.location.FollowCatalog
 import com.otakam.app.location.LocationHub
 import com.otakam.app.location.TrackWatch
 import com.otakam.app.location.TripStore
 import com.otakam.app.location.TripWatch
 import com.otakam.app.ui.alert.Dashboard
+import com.otakam.app.ui.alert.TrackToJoin
 import com.otakam.app.ui.alert.DashboardField
 import com.otakam.app.ui.alert.DashboardMath
 import com.otakam.app.ui.alert.DashboardProfileKind
@@ -398,6 +400,12 @@ fun MainScreen(
      * efface de la carte. Son bouton le ramene ; le fermer, d'ou que ce soit, oublie qu'il etait range.
      */
     var dashboardCollapsed by rememberSaveable { mutableStateOf(false) }
+    // "Suivre" : la trace demandee et pas encore rejointe, et le tableau de bord qu'il a ouvert, montre meme
+    // si le reglage masque son bouton.
+    val requested by TrackWatch.requested.collectAsState()
+    val requestedAwayM by TrackWatch.requestedAwayM.collectAsState()
+    val dashboardRequested by TrackWatch.dashboardRequested.collectAsState()
+    val dashboardEnabled = alertEnabled || dashboardRequested
     LaunchedEffect(dashboardOpen) { if (!dashboardOpen) dashboardCollapsed = false }
     // La croix a ete touchee et le panneau descend : son bouton est deja eteint quand il le decouvre.
     var dashboardClosing by remember { mutableStateOf(false) }
@@ -548,7 +556,7 @@ fun MainScreen(
      * bande deployee du planificateur, le viewer des voies, une consigne de saisie - ou qu'on l'a range
      * par sa poignee. Son bouton, lui, ne se montre que panneau absent : il le ferait doublon.
      */
-    val dashboardPanelShown = alertEnabled && dashboardOpen && !dashboardCollapsed && activeLayerId == null &&
+    val dashboardPanelShown = dashboardEnabled && dashboardOpen && !dashboardCollapsed && activeLayerId == null &&
         !planner.expanded && !layerViewer.isOpen && insets.promptBarPx == 0 && tour?.running == null
     // ---------- retouche des traces ----------
     val edit = screen.edit
@@ -577,7 +585,7 @@ fun MainScreen(
     val followsRoute = followed?.layerId == PlannedRouteLayerId && planner === userPlanner
     val routeShownAsFollowed = TrackEmphasis.routeShownAsFollowed(
         followsRoute = followsRoute,
-        dashboardOpen = alertEnabled && dashboardOpen,
+        dashboardOpen = dashboardEnabled && dashboardOpen,
         planning = planner.expanded || planner.pickingStep != null,
         hasRoute = planner.done != null,
     )
@@ -623,18 +631,20 @@ fun MainScreen(
      * Déclaré ICI et non avec les autres lectures de la veille, en haut : il lui faut le planificateur,
      * qui naît quelques lignes plus haut.
      */
+    // Le nom que le parcours prendrait a l'import - "Position actuelle - Saint-Girons" -, celui qu'on
+    // lui connait deja ; le libelle generique seulement quand il n'a pas encore d'etapes nommees.
+    val routeLabel = defaultRouteName(userPlanner.targets, stringResource(R.string.planner_current_position))
+        .ifBlank { stringResource(R.string.alert_track_planned) }
     OffTrackAlertEffects(
         alert = alert,
         location = location,
         layers = layers,
         followed = followed,
+        requested = requested,
         dashboardOpen = dashboardOpen,
-        alertEnabled = alertEnabled,
+        alertEnabled = dashboardEnabled,
         routeSamples = userPlanner.done?.track?.samples,
-        // Le nom que le parcours prendrait a l'import - "Position actuelle - Saint-Girons" -, celui qu'on
-        // lui connait deja ; le libelle generique seulement quand il n'a pas encore d'etapes nommees.
-        routeLabel = defaultRouteName(userPlanner.targets, stringResource(R.string.planner_current_position))
-            .ifBlank { stringResource(R.string.alert_track_planned) },
+        routeLabel = routeLabel,
     )
     // Bande repliée ou fermée : elle ne pose plus rien, et la hauteur relevée à sa dernière pose ne vaut
     // plus. Sans cette remise à zéro, le cadrage d'un parcours dégagerait un bas d'écran désormais vide -
@@ -1035,6 +1045,35 @@ fun MainScreen(
             planner.chooseProfile(RoutingProfile.of(settings.routingProfile))
         }
     }
+    /*
+     * "Suivre", depuis le calcul d'itineraire ou le menu d'une trace : un seul geste range ce qui occupe
+     * l'ecran, allume la position, arme le recentrage et ouvre le tableau de bord sur la trace.
+     *
+     * La position deja connue sert tout de suite : sur la trace, le suivi commence sans attendre la suivante.
+     */
+    fun startFollowing(request: TrackWatch.FollowRequest) {
+        closeUnderPlanner({ vm.closeOnEmpty() }, mapPoint, poi, geo)
+        layerViewer.close()
+        if (planner.expanded) planner.collapse(true)
+        // Lu par l'allumage du capteur, avant que la recomposition ne le remette a jour.
+        location.plannerExpanded = false
+        dashboardCollapsed = false
+        TrackWatch.request(request, arm = settings.offTrackAlertActive)
+        if (location.gpsActive) LocationHub.fix.value?.let { fix ->
+            TrackWatch.stepRequest(fix.lat, fix.lon, fix.accuracyM.toDouble(), alertDistanceM.toDouble(),
+                SystemClock.elapsedRealtime(), arm = settings.offTrackAlertActive)
+        }
+        alert.onOpen(location.sensorEnabled)
+        if (location.sensorEnabled && !location.gpsActive) {
+            location.withLocationPermission { location.startGps(forFollow = true) }
+        }
+        // Comme au demarrage d'un enregistrement : bouton de recentrage masque, la carte ne bouge pas.
+        if (settings.autoCenterButtonShown) {
+            vm.setMapFollowPosition(true)
+            location.clearUserGesture()
+            location.recenterOnGps()
+        }
+    }
     MapFollowEffect(
         settings = settings,
         location = location,
@@ -1188,6 +1227,12 @@ fun MainScreen(
                         }
                     }),
                     onFailure = { message -> dialogs.failed(message) },
+                    onFollow = { l ->
+                        scope.launch {
+                            drawerState.close()
+                            vm.followRequest(l)?.let { startFollowing(it) }
+                        }
+                    },
                     // La geometrie se relit du disque, comme pour "Telecharger la carte" : le rond d'attente
                     // dit que la fenetre vient.
                     // Seulement pour un compte qui a achete l'application de la montre (Luc, 2026-12-15).
@@ -1348,7 +1393,8 @@ fun MainScreen(
                     planner = planner,
                     vm = vm,
                     routingUrl = routingUrl,
-                    dashboardEnabled = alertEnabled,
+                    // Ouvert par "Suivre", bouton masque dans les reglages : il s'en va avec le panneau.
+                    dashboardEnabled = alertEnabled || (dashboardRequested && !dashboardClosing),
                     dashboardOpen = dashboardOpen && !dashboardClosing,
                     alerting = alerting && offTrackAlertActive && !dashboardClosing,
                     dashboardPx = insets.dashboardPx,
@@ -1477,6 +1523,13 @@ fun MainScreen(
                         onPlaceChosen = { lieu -> vm.rememberPlannerPlace(lieu) },
                         onPlaceForgotten = { lieu -> vm.forgetPlannerPlace(lieu.label) },
                         onImport = { planner.importDialog = true },
+                        // Une visite guidee montre un parcours d'exemple : il ne se suit pas.
+                        onFollow = {
+                            val samples = planner.done?.track?.samples
+                            if (planner === userPlanner && samples != null && samples.size >= 2) startFollowing(
+                                TrackWatch.FollowRequest(PlannedRouteLayerId, routeLabel,
+                                    listOf(FollowCatalog.candidate(PlannedRouteLayerId, routeLabel, 0, 1, samples))))
+                        },
                         onAlertSound = { on ->
                             vm.setOffTrackAlertSound(on)
                             // Demander le son, c'est redemander l'alerte qu'on avait refusee.
@@ -1628,6 +1681,9 @@ fun MainScreen(
                         cursorInfosCsv = settings.cursorInfos,
                         profileVerticalScale = settings.profileVerticalScale,
                         onTrackCursor = { followCursorM = it },
+                        joining = requested?.let {
+                            TrackToJoin(it.name, isRoute = it.layerId == PlannedRouteLayerId, awayM = requestedAwayM)
+                        },
                     )
                     DisposableEffect(Unit) {
                         onDispose {
@@ -1706,7 +1762,7 @@ fun MainScreen(
                     )
                     TrackEditSheet(
                         edit = edit, layers = layers, canUndo = canUndo, imperial = imperialUnits,
-                        insets = insets, vm = vm, premiumGate = premiumGate,
+                        insets = insets, vm = vm,
                     )
                     TrackEditNotice(edit = edit, bottomPx = insets.editSheetPx, canUndo = canUndo, vm = vm)
                 }

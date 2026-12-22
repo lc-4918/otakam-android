@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
@@ -440,6 +441,8 @@ fun Dashboard(
      * d'enregistrement ; null quand le curseur est sur la position, le profil ferme ou le panneau parti.
      */
     onTrackCursor: (Double?) -> Unit = {},
+    /** La trace demandee par "Suivre" et pas encore rejointe, null s'il n'y en a pas. */
+    joining: TrackToJoin? = null,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
     val following = trackName != null && progress != null
@@ -509,7 +512,7 @@ fun Dashboard(
             backgroundAlpha = PanelAlpha,
             // Deplie en entier, il suit son contenu ; pose sur un cran, il s'y recale une fois les blocs poses.
             followContentGrowth = true,
-            resnapKey = layout,
+            resnapKey = layout to (joining != null),
             // Il monte du bas de l'ecran a son ouverture, deplie.
             openTarget = { detents -> detents.last() },
             onVisibleHeight = onVisibleHeight,
@@ -557,6 +560,7 @@ fun Dashboard(
                     }
                 }
             }
+            if (!following && joining != null) JoinTrackBlock(joining, imperial)
             if (following) {
                 AnimatedVisibility(layout.followShown, enter = blockEnter, exit = blockExit) {
                     Column(Modifier.tourTarget(TourTarget.DASHBOARD_TRACK_DETAILS), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -607,6 +611,32 @@ fun Dashboard(
                 TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
+    }
+}
+
+/** La trace qu'on a demande a suivre : son nom, et la distance qui en separe, null avant la premiere position. */
+data class TrackToJoin(val name: String, val isRoute: Boolean, val awayM: Double?)
+
+/** "Rejoignez l'itineraire, a 850 m" : ce que dit le tableau de bord entre "Suivre" et le debut du suivi. */
+@Composable
+private fun JoinTrackBlock(joining: TrackToJoin, imperial: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val distance = joining.awayM?.let { Format.shortDistance(it, imperial) }
+    val message = when {
+        distance == null -> stringResource(if (joining.isRoute) R.string.dash_join_route else R.string.dash_join_track)
+        else -> stringResource(if (joining.isRoute) R.string.dash_join_route_away else R.string.dash_join_track_away, distance)
+    }
+    Column(Modifier.fillMaxWidth().testTag("dashboard_join"), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        HorizontalDivider(Modifier.padding(start = Spacing.xs, end = Spacing.xs, top = 6.dp), color = scheme.outlineVariant)
+        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.xs), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Icon(Icons.Filled.Navigation, null, Modifier.size(22.dp), tint = scheme.primary)
+            Column(Modifier.weight(1f)) {
+                Text(message, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(joining.name, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 

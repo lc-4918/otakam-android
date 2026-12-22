@@ -71,6 +71,7 @@ class RoutePlannerBandUiTest {
         maxHeight: androidx.compose.ui.unit.Dp = 600.dp, stretchMaxHeight: androidx.compose.ui.unit.Dp = maxHeight,
         onAlertSound: (Boolean) -> Unit = {},
         onImport: () -> Unit = {},
+        onFollow: () -> Unit = {},
     ) = compose.setContent {
         MaterialTheme {
             // Dans une Box, en bas, comme sur la carte : Surface seule lui imposerait toute la hauteur.
@@ -90,6 +91,7 @@ class RoutePlannerBandUiTest {
                     onPlaceChosen = {},
                     onPlaceForgotten = {},
                     onImport = onImport,
+                    onFollow = onFollow,
                     onDownload = {},
                     onAlertSound = onAlertSound,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
@@ -353,21 +355,22 @@ class RoutePlannerBandUiTest {
     }
 
     /**
-     * Avant tout calcul, Enregistrer est deja sur la ligne d'ajout, mais grise et sans effet ; le menu des
+     * Avant tout calcul, Enregistrer et Suivre sont deja sous la ligne d'ajout, mais grises et sans effet ; le menu des
      * autres gestes n'apparait qu'une fois un parcours calcule.
      */
     @Test fun `save is disabled until route is computed`() {
         var saved = 0
         affiche(planificateurOuvert(), onImport = { saved++ })
         compose.onNodeWithTag("planner_save").assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithTag("planner_follow").assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithTag("planner_save").performClick()
         compose.waitForIdle()
         assertEquals(0, saved)
         assertFalse(existe("planner_more"))
     }
 
-    /** Parcours calcule : Enregistrer s'active sur la ligne d'ajout, et ouvre l'import. */
-    @Test fun `save button on the add row opens the import`() {
+    /** Parcours calcule : Enregistrer s'active sous la ligne d'ajout, et ouvre l'import. */
+    @Test fun `save button under the add row opens the import`() {
         var saved = 0
         affiche(calcule(), onImport = { saved++ })
         compose.onNodeWithTag("planner_add_step").assertIsDisplayed()
@@ -377,6 +380,27 @@ class RoutePlannerBandUiTest {
         compose.waitForIdle()
         assertEquals(1, saved)
     }
+
+    /** "Suivre" d'un toucher, sous les etapes comme dans le menu : enregistrer n'est pas un passage oblige. */
+    @Test fun `follow starts from its button and from the menu`() {
+        var followed = 0
+        var saved = 0
+        affiche(calcule(), onImport = { saved++ }, onFollow = { followed++ })
+        compose.onNodeWithTag("planner_follow").assertIsEnabled()
+            .assert(hasText(ctx.getString(R.string.action_follow_track))).performClick()
+        compose.waitForIdle()
+        assertEquals(1, followed)
+        compose.onNodeWithTag("planner_more").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("planner_menu_follow").performClick()
+        compose.waitForIdle()
+        assertEquals(2, followed)
+        assertEquals("rien ne s'enregistre", 0, saved)
+    }
+
+    /** Le parcours calcule, la bande s'arrete sous les deux boutons, pas entre l'ajout et eux. */
+    @Config(qualifiers = "fr-w360dp-h760dp")
+    @Test fun `le parcours calcule, Suivre se voit entier`() = assertWholeOnceComputed(false, "planner_follow")
 
     /** L'en-tete n'a plus d'icone de dossier : Enregistrer, Exporter et Reinitialiser sont dans le menu. */
     @Test fun `actions shown once route is computed`() {
@@ -399,6 +423,7 @@ class RoutePlannerBandUiTest {
         affiche(state)
         assertFalse(existe("planner_add_step"))
         compose.onNodeWithTag("planner_save").performScrollTo().assertIsEnabled()
+        compose.onNodeWithTag("planner_follow").performScrollTo().assertIsEnabled()
     }
 
     /** Actualiser est retire du menu, meme quand une etape est sur la position actuelle (cf. RefreshMenuShown). */

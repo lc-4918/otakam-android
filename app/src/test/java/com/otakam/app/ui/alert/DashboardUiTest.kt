@@ -68,6 +68,7 @@ class DashboardUiTest {
         tripShown: Trip = trip,
         direction: Int = 1,
         onTrackCursor: (Double?) -> Unit = {},
+        joining: TrackToJoin? = null,
     ) = compose.setContent {
         Dashboard(
             trip = tripShown, speedMps = 2.5f, progress = progress, trackName = trackName, armed = armed,
@@ -75,7 +76,27 @@ class DashboardUiTest {
             onBell = onBell, onReset = onReset, onCollapse = onCollapse, onClose = onClose, onClosing = onClosing,
             tripProfile = tripProfile, trackSamples = trackSamples, trackPositionM = 1_000.0,
             onReverse = onReverse, direction = direction, onTrackCursor = onTrackCursor,
+            joining = joining,
         )
+    }
+
+    /** "Suivre" loin de la trace : le tableau de bord dit a quelle distance elle est. */
+    @Test fun `une trace demandee mais lointaine dit la distance a rejoindre`() {
+        tableau(joining = TrackToJoin("Annecy - Faverges", isRoute = true, awayM = 850.0))
+        compose.onNodeWithText(ctx.getString(R.string.dash_join_route_away, "850 m")).assertIsDisplayed()
+        compose.onNodeWithText("Annecy - Faverges").assertIsDisplayed()
+        compose.onNodeWithTag("dashboard_bell").assertDoesNotExist()
+    }
+
+    @Test fun `sans position encore, la trace a rejoindre se nomme sans distance`() {
+        tableau(joining = TrackToJoin("Tour du lac", isRoute = false, awayM = null))
+        compose.onNodeWithText(ctx.getString(R.string.dash_join_track)).assertIsDisplayed()
+    }
+
+    @Test fun `une fois la trace suivie, plus rien a rejoindre`() {
+        tableau(progress = progress, trackName = "Tour du lac", joining = TrackToJoin("Tour du lac", false, 10.0))
+        compose.onNodeWithTag("dashboard_join").assertDoesNotExist()
+        compose.onNodeWithTag("dashboard_track").assertIsDisplayed()
     }
 
     private fun texte(res: Int) = ctx.getString(res)

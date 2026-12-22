@@ -101,8 +101,8 @@ class TrackEditScreenTest {
     }
 
     private fun open(): TrackEditStateHolder {
-        // Les outils de la retouche sont premium.
-        app.setPremium(true)
+        // La retouche est gratuite (Luc, 2026-12-22) : tout ce fichier passe hors premium.
+        app.setPremium(false)
         compose.setContent { MaterialTheme { MainScreen(onSettings = {}, map = surface) } }
         compose.waitForIdle()
         waitFor { surface.controller != null }

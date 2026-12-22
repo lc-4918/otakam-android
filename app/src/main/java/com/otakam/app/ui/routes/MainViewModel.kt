@@ -39,6 +39,8 @@ import com.otakam.app.domain.model.RouteEngine
 import com.otakam.app.data.db.routeUrl
 import com.otakam.app.routing.Router
 import com.otakam.app.routing.TraceMatch
+import com.otakam.app.location.FollowCatalog
+import com.otakam.app.location.TrackWatch
 import com.otakam.app.ui.planner.PlannerViewer
 import com.otakam.app.routing.FolderExport
 import com.otakam.app.routing.GpxWriter
@@ -983,6 +985,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Le profil de chaque ligne de la couche, dans l'ordre des lignes : ce que montrent la rubrique et le
      *  VIEWER "Elevation", et ce sur quoi se posent les categories mises en evidence (cf. RouteDetails.pieces). */
     suspend fun layerProfiles(layer: LayerEntity): List<ComputedTrack> = repo.loadProfiles(layer)
+
+    /**
+     * La demande de suivi d'une trace de la bibliotheque (cf. TrackWatch.request), chaque segment a part, ou
+     * null si elle n'a rien a suivre. Masquee, elle s'affiche d'abord : on ne suit pas une trace qu'on ne
+     * voit pas, et le suivi d'une couche masquee s'arrete de lui-meme (cf. OffTrackAlertEffects).
+     */
+    suspend fun followRequest(layer: LayerEntity): TrackWatch.FollowRequest? {
+        if (!layer.visible) {
+            repo.layers.setVisible(layer.id, true)
+            layers.first { list -> list.any { it.id == layer.id && it.visible } }
+        }
+        val tracks = repo.loadProfiles(layer)
+        val candidates = tracks.mapIndexedNotNull { index, track ->
+            track.samples.takeIf { it.size >= 2 }
+                ?.let { FollowCatalog.candidate(layer.id, layer.name, index, tracks.size, it) }
+        }
+        return candidates.takeIf { it.isNotEmpty() }?.let { TrackWatch.FollowRequest(layer.id, layer.name, it) }
+    }
 
     /** Les echantillons de chaque ligne de la couche, tous les points de la trace (cf. LayerWaysViewerState.detailedSamples). */
     suspend fun layerDetailedSamples(layer: LayerEntity): List<List<Sample>> = repo.loadDetailedSamples(layer)

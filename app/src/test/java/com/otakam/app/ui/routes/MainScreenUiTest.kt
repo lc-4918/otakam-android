@@ -1181,4 +1181,97 @@ class MainScreenUiTest {
         compose.onNodeWithTag("menu_withdraw_publication").performClick()
         attend { present("withdraw_confirm") }
     }
+
+    // ---------- Le bouton "Suivre" (2026-12-22) ----------
+
+    /** Le reflet de la trace suivie glisse sans fin : l'ecran ne se reposerait jamais. */
+    private fun withoutAnimations(block: () -> Unit) {
+        val resolver = app.contentResolver
+        val scale = android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
+        android.provider.Settings.Global.putFloat(resolver, scale, 0f)
+        try { block() } finally {
+            compose.runOnUiThread { TrackWatch.setDashboard(false); TrackWatch.stop() }
+            android.provider.Settings.Global.putFloat(resolver, scale, 1f)
+        }
+    }
+
+    private fun publishFix(lon: Double, lat: Double) = compose.runOnUiThread {
+        LocationHub.setTracking(true)
+        LocationHub.publish(android.location.Location("gps").apply {
+            longitude = lon; latitude = lat; accuracy = 5f
+            time = System.currentTimeMillis()
+            elapsedRealtimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
+        })
+    }
+
+    /**
+     * Du menu d'une trace MASQUEE, tableau de bord masque dans les reglages : elle s'affiche, le tableau de
+     * bord s'ouvre dessus, et le suivi part de la position deja connue. La croix le referme pour de bon.
+     */
+    @Test fun `following a library track opens the dashboard even when its button is hidden`() = withoutAnimations {
+        reglages { it.copy(sideMenuMode = "both", offTrackAlertEnabled = false, offTrackAlertActive = true) }
+        val id = poseUneTrace()
+        runBlocking { app.repository.layers.setVisible(id, false) }
+        ecran()
+        attend { surface.controller != null }
+        publishFix(1.87, 43.095)
+        compose.onNodeWithContentDescription(libelle(R.string.action_menu)).performClick()
+        waitForTag("layer_menu_$id")
+        compose.onNodeWithTag("layer_menu_$id").performClick()
+        attend { present("menu_follow") }
+        compose.onNodeWithTag("menu_follow").performScrollTo().performClick()
+
+        attend { panneauDuTableauDeBord() && TrackWatch.followed.value?.layerId == id }
+        compose.waitForIdle()
+        assertTrue("l'alerte part avec le suivi", TrackWatch.armed.value)
+        assertTrue("la trace s'affiche", runBlocking { app.repository.layers.byId(id)!!.visible })
+        assertEquals("le suivi tient", id, TrackWatch.followed.value?.layerId)
+
+        compose.onNodeWithTag("dashboard_close").performClick()
+        attend { !TrackWatch.dashboard.value && !panneauDuTableauDeBord() }
+        assertNull(TrackWatch.followed.value)
+        assertFalse("le bouton reste masque", affiche(R.string.content_desc_dashboard))
+    }
+
+    /** Loin de la trace : le tableau de bord dit de la rejoindre, et rien n'est encore suivi. */
+    @Test fun `following a track from far away asks to join it`() = withoutAnimations {
+        reglages { it.copy(sideMenuMode = "both") }
+        val id = poseUneTrace()
+        ecran()
+        attend { surface.controller != null }
+        publishFix(1.87, 43.2)
+        compose.onNodeWithContentDescription(libelle(R.string.action_menu)).performClick()
+        waitForTag("layer_menu_$id")
+        compose.onNodeWithTag("layer_menu_$id").performClick()
+        attend { present("menu_follow") }
+        compose.onNodeWithTag("menu_follow").performScrollTo().performClick()
+        attend { present("dashboard_join") }
+        assertNull(TrackWatch.followed.value)
+        // Supprimee avant d'etre rejointe : plus rien a rejoindre.
+        runBlocking { app.repository.layers.setVisible(id, false) }
+        attend { !present("dashboard_join") && TrackWatch.requested.value == null }
+    }
+
+    /** Du calcul au suivi en un toucher : la bande se range, le parcours se suit, et rien n'est enregistre. */
+    @Test fun `following the computed route takes one tap and saves nothing`() = withoutAnimations {
+        reglages { calculLocal(it) }
+        val before = runBlocking { app.repository.layers.all().first().size }
+        ecran()
+        attend { surface.controller != null }
+        publishFix(1.87, 43.0955)
+        ouvreLeCalcul()
+        val states = ViewModelProvider(compose.activity)[MapScreenStates::class.java]
+        val points = List(20) { com.otakam.app.domain.model.TrackPoint(1.86 + it * 0.001, 43.09 + it * 0.00055, 200.0, null) }
+        compose.runOnUiThread {
+            states.planner.publish(com.otakam.app.ui.planner.RouteState.Done(
+                2000.0, 1200.0, com.otakam.app.domain.geo.TrackMath.compute(points)))
+        }
+        attend { states.planner.done != null }
+        compose.onNodeWithTag("planner_follow").performScrollTo().performClick()
+
+        attend { TrackWatch.followsRoute && panneauDuTableauDeBord() }
+        assertTrue("la bande se range", states.planner.collapsed)
+        assertTrue(TrackWatch.armed.value)
+        assertEquals(before, runBlocking { app.repository.layers.all().first().size })
+    }
 }

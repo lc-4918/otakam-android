@@ -10,6 +10,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
@@ -322,16 +324,12 @@ class ExpertModeUiTest {
         defileVers(app.getString(R.string.settings_sw_planner))
         val gratuits = listOf(
             R.string.settings_sw_planner, R.string.settings_sw_recording, R.string.settings_sw_track_follow,
-            R.string.settings_sw_geocoding, R.string.settings_sw_measure,
+            R.string.settings_sw_geocoding, R.string.settings_sw_measure, R.string.settings_sw_track_edit,
         ).map { top(it) }
         assertTrue("gratuits $gratuits", gratuits.zipWithNext().all { (a, b) -> a < b })
-        // Puis la zone Premium : points d'interet, puis retouche.
-        defileVers(app.getString(R.string.settings_sw_track_edit))
-        val premium = listOf(R.string.settings_sw_poi, R.string.settings_sw_track_edit).map { top(it) }
-        assertTrue("premium $premium", premium.zipWithNext().all { (a, b) -> a < b })
     }
 
-    /** Les fonctions premium sont sous la puce de la zone Premium, hors premium comme en essai. */
+    /** Les points d'interet sont dans la zone Premium, sous sa puce, sans la retouche (gratuite), hors premium comme en essai. */
     private fun fonctionsDansLaZone(trial: Boolean) {
         reglagesEnMode(expert = false)
         if (trial) {
@@ -344,8 +342,12 @@ class ExpertModeUiTest {
         val puce = compose.onAllNodesWithTag("premium_chip", useUnmergedTree = true).fetchSemanticsNodes()
             .maxOf { it.positionInRoot.y }
         val pointsInteret = top(R.string.settings_sw_poi)
-        val retouche = top(R.string.settings_sw_track_edit)
-        assertTrue("puce $puce, points d'interet $pointsInteret, retouche $retouche", puce < pointsInteret && pointsInteret < retouche)
+        assertTrue("puce $puce, points d'interet $pointsInteret", puce < pointsInteret)
+        fun inPremiumZone(res: Int) = compose.onAllNodes(
+            hasText(app.getString(res), substring = true) and hasAnyAncestor(hasTestTag("premium_zone")), useUnmergedTree = true,
+        ).fetchSemanticsNodes().isNotEmpty()
+        assertTrue("points d'interet dans la zone", inPremiumZone(R.string.settings_sw_poi))
+        assertFalse("retouche hors de la zone", inPremiumZone(R.string.settings_sw_track_edit))
     }
 
     @Test fun `hors premium, les fonctions premium sont dans la zone Premium`() = fonctionsDansLaZone(trial = false)

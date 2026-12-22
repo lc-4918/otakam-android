@@ -91,6 +91,7 @@ object TrackWatch {
      * celle-ci. L'ecart est en revanche connu d'emblee - c'est celui qui a servi a classer les candidates.
      */
     fun follow(f: Followed, awayM: Double, thresholdM: Double, alongM: Double? = null, nowMs: Long = 0L) {
+        clearRequest()
         _followed.value = f
         _awayM.value = awayM
         _alongM.value = alongM
@@ -137,7 +138,8 @@ object TrackWatch {
      * (cf. [bellKey]). Tous les autres arrets sont des gestes, et l'oublient.
      */
     fun stop(forgetBell: Boolean = true) {
-        if (forgetBell) _bellKey.value = null
+        // La localisation coupee ne retire pas la demande de suivi : elle attend, comme la cloche.
+        if (forgetBell) { _bellKey.value = null; clearRequest() }
         _armed.value = false
         _direction.value = 1
         horsSeuil = 0
@@ -184,6 +186,10 @@ object TrackWatch {
     val dashboard: StateFlow<Boolean> = _dashboard.asStateFlow()
 
     fun setDashboard(open: Boolean) {
+        if (!open) {
+            clearRequest()
+            _dashboardRequested.value = false
+        }
         if (!open && followsRoute && !routeAlertDeclined) {
             closedFollow = null
             _dashboard.value = false
@@ -192,6 +198,94 @@ object TrackWatch {
         if (!open) closedFollow = _followed.value?.let { ClosedFollow(it, _direction.value, _startedAtMs.value, _armed.value) }
         _dashboard.value = open
         if (!open) stop()
+    }
+
+    // ---------- Le suivi demande : le bouton "Suivre" ----------
+
+    /**
+     * La trace que "Suivre" a designee, tant qu'on ne l'a pas rejointe : l'itineraire du planificateur ou
+     * une couche de la bibliotheque, dont chaque segment est une candidate.
+     *
+     * Tant qu'elle attend, le service ne cherche plus qu'elle : une autre trace croisee en chemin ne prend
+     * pas la place de celle qu'on a choisie.
+     */
+    data class FollowRequest(val layerId: Long, val name: String, val candidates: List<AutoFollow.Candidate>)
+
+    private val _requested = MutableStateFlow<FollowRequest?>(null)
+    val requested: StateFlow<FollowRequest?> = _requested.asStateFlow()
+
+    private val _requestedAwayM = MutableStateFlow<Double?>(null)
+
+    /** Ce qui separe la derniere position de la trace demandee (m), null avant la premiere position. */
+    val requestedAwayM: StateFlow<Double?> = _requestedAwayM.asStateFlow()
+
+    private val _dashboardRequested = MutableStateFlow(false)
+
+    /**
+     * Le tableau de bord a ete ouvert par "Suivre" : il se montre alors meme si son bouton est masque dans
+     * les reglages, jusqu'a sa fermeture.
+     */
+    val dashboardRequested: StateFlow<Boolean> = _dashboardRequested.asStateFlow()
+
+    /**
+     * "Suivre" : ouvre le tableau de bord sur cette trace. Deja suivie et toujours sous les pieds - un
+     * itineraire calcule s'accroche tout seul -, elle le reste sans repartir de zero, son alerte allumee si
+     * [arm]. Sinon le suivi en cours s'arrete, et [stepRequest] commencera le nouveau : quitter la trace puis
+     * demander a la suivre, c'est demander a la rejoindre, et non sonner l'alerte.
+     */
+    fun request(request: FollowRequest, arm: Boolean = false) {
+        if (request.candidates.isEmpty()) return
+        closedFollow = null
+        if (request.layerId == FollowCatalog.ROUTE_ID) acceptRouteAlert()
+        val alreadyFollowed = _followed.value?.let { current ->
+            (_awayM.value ?: 0.0) <= AutoFollow.ON_TRACK_M &&
+                request.candidates.any { it.id == current.layerId && it.samples == current.samples }
+        } ?: false
+        if (alreadyFollowed) {
+            if (arm) setArmed(true)
+        } else {
+            stop()
+            _requested.value = request
+        }
+        _dashboardRequested.value = true
+        _dashboard.value = true
+    }
+
+    /**
+     * Une position de plus, la trace demandee pas encore rejointe : l'ecart se met a jour, et le suivi
+     * commence des la premiere position precise a moins de [AutoFollow.ON_TRACK_M]. Pas de reconnaissance
+     * en plusieurs positions, elle ne sert qu'a deviner la trace, et celle-ci a ete choisie.
+     *
+     * [arm] : l'alerte est allumee dans les reglages, et part avec le suivi. Demander a suivre, c'est
+     * demander a etre prevenu. Rend vrai quand le suivi commence.
+     */
+    @Synchronized
+    fun stepRequest(
+        lat: Double, lon: Double, accuracyM: Double, thresholdM: Double, nowMs: Long, arm: Boolean,
+    ): Boolean {
+        val request = _requested.value ?: return false
+        // Recalcule entre-temps, l'itineraire a rejoindre est le nouveau.
+        val candidates = if (request.layerId == FollowCatalog.ROUTE_ID)
+            listOf(FollowCatalog.route.value ?: request.candidates.first()) else request.candidates
+        val (candidate, projection) = candidates
+            .mapNotNull { candidate -> TrackMeasure.project(candidate.samples, lon, lat)?.let { candidate to it } }
+            .minByOrNull { (_, projection) -> projection.awayM } ?: return false
+        _requestedAwayM.value = projection.awayM
+        if (accuracyM > AutoFollow.ON_TRACK_M || projection.awayM > AutoFollow.ON_TRACK_M) return false
+        follow(
+            Followed(candidate.id, candidate.name, candidate.trackIndex, candidate.trackCount, candidate.samples),
+            projection.awayM, thresholdM, projection.alongM, nowMs,
+        )
+        if (arm) setArmed(true)
+        return true
+    }
+
+    /** La trace demandee a quitte la carte : elle n'est plus a rejoindre. */
+    fun cancelRequest() = clearRequest()
+
+    private fun clearRequest() {
+        _requested.value = null
+        _requestedAwayM.value = null
     }
 
     /** Le suivi tel qu'il etait a la fermeture du tableau de bord (cf. [resumeAfterReopen]). */
@@ -323,7 +417,7 @@ object TrackWatch {
 
     /** "Arreter", dans la notification : plus de suivi, et l'itineraire ne le relance pas de lui-meme. */
     fun stopFromNotification() {
-        if (followsRoute) routeAlertDeclined = true
+        if (followsRoute || _requested.value?.layerId == FollowCatalog.ROUTE_ID) routeAlertDeclined = true
         stop()
     }
 
