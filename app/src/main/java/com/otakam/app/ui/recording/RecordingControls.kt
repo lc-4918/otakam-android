@@ -145,6 +145,9 @@ class RecordingControls internal constructor(
     /** La boite de fin refermee sans rien ranger : le parcours reste en pause. */
     fun onFinishDismissed() { finishDialogOpen = false }
 
+    /** Le nom propose des l'ouverture de la boite de fin (cf. RecordingSession.provisionalName). */
+    fun provisionalName(): String = session.provisionalName()
+
     /** Le nom propose par la boite de fin (cf. RecordingSession.suggestedName). */
     suspend fun suggestedName(): String = session.suggestedName()
 

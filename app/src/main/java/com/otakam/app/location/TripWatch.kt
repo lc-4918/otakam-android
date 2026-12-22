@@ -1,6 +1,7 @@
 package com.otakam.app.location
 
 import android.content.Context
+import com.otakam.app.domain.geo.PositionJump
 import com.otakam.app.domain.geo.Trip
 import com.otakam.app.domain.geo.TripStats
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,9 @@ object TripWatch {
     /** Les compteurs ont deja servi dans ce processus : ce qui est sur le disque est plus vieux qu'eux. */
     @Volatile private var touched = false
 
+    /** Le tri des sauts impossibles (cf. [PositionJump]). */
+    private var jumpState = PositionJump.State()
+
     /** Une position de plus (cf. [TripStats.add]). Rend vrai quand les compteurs ont change. */
     fun add(fix: LocationHub.Fix): Boolean {
         touched = true
@@ -34,7 +38,14 @@ object TripWatch {
         // reveil, des positions mesurees a plusieurs minutes d'intervalle. Datees de leur livraison,
         // elles passeraient sous le trou de TripStats.MAX_GAP_MS et seraient reliees en ligne droite -
         // des kilometres de chemin sinueux ramenes a leur corde.
-        val apres = TripStats.add(avant, fix.lat, fix.lon, fix.accuracyM, fix.altitudeM, fix.elapsedAtMs)
+        val examined = PositionJump.examine(jumpState, fix.lat, fix.lon, fix.accuracyM, fix.speedMps, fix.elapsedAtMs)
+        jumpState = examined.state
+        val apres = when (examined.verdict) {
+            PositionJump.Verdict.KEPT ->
+                TripStats.add(avant, fix.lat, fix.lon, fix.accuracyM, fix.altitudeM, fix.elapsedAtMs)
+            PositionJump.Verdict.DISCARDED -> avant
+            PositionJump.Verdict.RELOCATED -> TripStats.anchor(avant, fix.lat, fix.lon, fix.altitudeM, fix.elapsedAtMs)
+        }
         _trip.value = apres
         return apres.distanceM != avant.distanceM || apres.ascentM != avant.ascentM ||
             apres.descentM != avant.descentM || apres.movingMs != avant.movingMs
@@ -43,6 +54,7 @@ object TripWatch {
     /** Le bouton du tableau de bord : tout repart de zero, l'ancre comprise. */
     fun reset() {
         touched = true
+        jumpState = PositionJump.State()
         _trip.value = Trip()
     }
 

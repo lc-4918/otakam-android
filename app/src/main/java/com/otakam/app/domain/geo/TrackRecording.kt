@@ -95,6 +95,12 @@ object TrackRecording {
         if (recording.phase == RecordingPhase.RECORDING) recording.copy(segments = withNewSegment(recording.segments))
         else recording
 
+    /**
+     * Le porteur se retrouve ailleurs sans chemin connu (cf. [PositionJump]) : la suite va dans un nouveau
+     * segment, plutot que d'etre reliee par un trait qu'il n'a pas parcouru.
+     */
+    fun relocated(recording: Recording): Recording = recording.copy(segments = withNewSegment(recording.segments))
+
     /** Ouvre un segment vide, sauf si le dernier l'est deja. */
     private fun withNewSegment(segments: List<List<RecordedPoint>>): List<List<RecordedPoint>> =
         if (segments.lastOrNull()?.isEmpty() == true) segments else segments + listOf(emptyList())

@@ -56,7 +56,7 @@ Diese Einstellungen findest du unter {{settings_title}} im Tab {{settings_tab_ma
 2. Der Track wird rot gezeichnet. Die Aufzeichnung läuft bei ausgeschaltetem Bildschirm weiter und eine Benachrichtigung erinnert daran.
 3. Tippe für eine Pause auf dieselbe Schaltfläche und dann auf {{recording_action_pause_short}}. Mit {{recording_action_resume_short}} geht es weiter.
 4. Tippe am Ziel auf {{recording_action_finish}}.
-5. Gib einen Namen ein. Unter {{recording_finish_details}} wählst du Disziplin und Ordner.
+5. Behalte den vorgeschlagenen Namen oder gib einen eigenen ein. Unter {{recording_finish_details}} wählst du Disziplin und Ordner.
 6. Tippe auf {{action_save}}. Der Track kommt in die Bibliothek.
 
 {{action_continue}} kehrt zur Karte zurück, ohne die Tour zu beenden. Der Papierkorb löscht den Track endgültig.

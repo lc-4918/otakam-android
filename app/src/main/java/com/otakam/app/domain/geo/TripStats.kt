@@ -117,8 +117,7 @@ object TripStats {
         val lastTime = t.lastTimeMs
         // Premiere position, ou reprise apres un trou : elle devient l'ancre, sans rien compter.
         if (lastLat == null || lastLon == null || lastTime == null || timeMs - lastTime > MAX_GAP_MS || timeMs < lastTime) {
-            return t.copy(lastLat = lat, lastLon = lon, lastTimeMs = timeMs, anchorTimeMs = timeMs,
-                refAltM = altitudeM ?: t.refAltM)
+            return anchor(t, lat, lon, altitudeM, timeMs)
         }
         val d = TrackMath.haversine(lastLon, lastLat, lon, lat)
         var next = t.copy(lastTimeMs = timeMs)
@@ -143,4 +142,8 @@ object TripStats {
         }
         return next
     }
+
+    /** L'ancre posee ici, sans rien compter : premiere position, trou, ou saut reconnu (cf. [PositionJump]). */
+    fun anchor(t: Trip, lat: Double, lon: Double, altitudeM: Double?, timeMs: Long): Trip =
+        t.copy(lastLat = lat, lastLon = lon, lastTimeMs = timeMs, anchorTimeMs = timeMs, refAltM = altitudeM ?: t.refAltM)
 }

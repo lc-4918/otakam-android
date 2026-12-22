@@ -147,8 +147,9 @@ internal fun recordingFolderOptions(folders: List<FolderEntity>): List<Recording
  * La boite de fin : le nom du parcours, pre-rempli, et sous "Details" ce qui se regle moins souvent - la
  * discipline, le lissage des altitudes, le dossier (la racine par defaut).
  *
- * Le nom propose arrive un instant apres l'ouverture : il demande les communes de depart et d'arrivee (cf.
- * RecordingSession.suggestedName). Il ne remplace pas ce qu'on aurait deja commence a taper.
+ * [provisionalName] est la des l'ouverture : on peut enregistrer sans attendre. [suggestName] cherche les
+ * communes de depart et d'arrivee, parfois longtemps, et son nom prend la place du premier, sauf si l'on a
+ * deja touche au champ. Un champ vide reprend le nom propose.
  *
  * Trois issues, en bas, d'apres la maquette de Luc : la corbeille (le parcours est jete, apres
  * confirmation - une sortie perdue d'un appui malheureux ne se rattrape pas), "Continuer" (la boite se
@@ -160,13 +161,15 @@ fun RecordingFinishDialog(
     folders: List<FolderEntity>,
     defaultProfile: RoutingProfile,
     smoothByDefault: Boolean,
+    provisionalName: String,
     suggestName: suspend () -> String,
     onSave: (RecordingSession.FinishChoice) -> Unit,
     onDismiss: () -> Unit,
     onDiscard: () -> Unit,
 ) {
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
-    var name by rememberSaveable { mutableStateOf("") }
+    var suggestedName by rememberSaveable { mutableStateOf(provisionalName) }
+    var name by rememberSaveable { mutableStateOf(provisionalName) }
     var typed by rememberSaveable { mutableStateOf(false) }
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
     var profile by remember { mutableStateOf(defaultProfile) }
@@ -174,6 +177,7 @@ fun RecordingFinishDialog(
     var folder by remember { mutableStateOf<RecordingFolder>(RecordingFolder.Root) }
     LaunchedEffect(Unit) {
         val suggested = runCatching { suggestName() }.getOrNull() ?: return@LaunchedEffect
+        suggestedName = suggested
         if (!typed) name = suggested
     }
     val rootName = stringResource(R.string.label_root)
@@ -254,8 +258,7 @@ fun RecordingFinishDialog(
                         Text(stringResource(R.string.action_continue), maxLines = 1, softWrap = false)
                     }
                     Button(
-                        onClick = { onSave(RecordingSession.FinishChoice(name.trim(), folder, profile.key, smooth)) },
-                        enabled = name.isNotBlank(),
+                        onClick = { onSave(RecordingSession.FinishChoice(name.trim().ifBlank { suggestedName }, folder, profile.key, smooth)) },
                         contentPadding = FinishButtonPadding,
                     ) { Text(stringResource(R.string.action_save), maxLines = 1, softWrap = false) }
                 }

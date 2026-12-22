@@ -85,18 +85,24 @@ class RecordingSession(
     /** Met en pause. Vrai si l'enregistrement etait en cours. */
     fun pause(): Boolean = TrackRecorder.pause()
 
+    /** Le nom propose des l'ouverture de la boite de fin, sans rien chercher : "Trace_AAAAMMJJ". */
+    fun provisionalName(): String {
+        val recording = TrackRecorder.recording.value
+        val startedAtMs = recording.startedAtMs ?: TrackRecording.ends(recording)?.first?.timeMs ?: System.currentTimeMillis()
+        return RecordingName.of(null, null, startedAtMs, ctx.getString(R.string.recording_default_name))
+    }
+
     /**
-     * Le nom propose dans la boite de fin : "Depart-Arrivee_AAAAMMJJ" (cf. [RecordingName]), ou le nom par
+     * Le nom qui remplace [provisionalName] une fois les communes trouvees : "Depart-Arrivee_AAAAMMJJ" (cf. [RecordingName]), ou le nom par
      * defaut et la date quand aucune commune ne se trouve.
      */
     suspend fun suggestedName(): String {
         val recording = TrackRecorder.recording.value
-        val fallback = ctx.getString(R.string.recording_default_name)
-        val (first, last) = TrackRecording.ends(recording)
-            ?: return RecordingName.of(null, null, recording.startedAtMs ?: System.currentTimeMillis(), fallback)
+        val (first, last) = TrackRecording.ends(recording) ?: return provisionalName()
         val startTown = runCatching { townAt(first.lon, first.lat) }.getOrNull()
         val endTown = runCatching { townAt(last.lon, last.lat) }.getOrNull()
-        return RecordingName.of(startTown, endTown, recording.startedAtMs ?: first.timeMs, fallback)
+        return RecordingName.of(startTown, endTown, recording.startedAtMs ?: first.timeMs,
+            ctx.getString(R.string.recording_default_name))
     }
 
     /** Termine l'enregistrement : le range selon [choice], en arriere-plan. */

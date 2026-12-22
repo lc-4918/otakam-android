@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.otakam.app.MainActivity
 import com.otakam.app.R
 import com.otakam.app.OtakamApp
+import com.otakam.app.data.LocalePrefs
 import com.otakam.app.map.offline.TileMath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,11 @@ import kotlinx.coroutines.launch
  * carre est garde.
  */
 class BrouterDownloadService : Service() {
+
+    /** Les notifications dans la langue de l'application, et non dans celle du telephone. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocalePrefs.wrap(newBase))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var suivi: Job? = null
@@ -131,10 +137,11 @@ class BrouterDownloadService : Service() {
         nm.notify(DONE_NOTIF_ID, n)
     }
 
-    private fun ensureChannel() {
+    /** Visible des tests. */
+    internal fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        // Recree meme s'il existe : c'est ainsi que son nom suit un changement de langue.
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, getString(R.string.routing_download_channel_name),
                 NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },

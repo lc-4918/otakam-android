@@ -56,7 +56,7 @@ Estos ajustes están en {{settings_title}}, pestaña {{settings_tab_map}}, debaj
 2. La traza se dibuja en rojo. La grabación sigue con la pantalla apagada y una notificación lo recuerda.
 3. Para una parada, toca el mismo botón y después {{recording_action_pause_short}}. Toca {{recording_action_resume_short}} para seguir.
 4. Al llegar, toca {{recording_action_finish}}.
-5. Ponle un nombre. {{recording_finish_details}} permite elegir la disciplina y la carpeta.
+5. Deja el nombre propuesto o escribe el tuyo. {{recording_finish_details}} permite elegir la disciplina y la carpeta.
 6. Toca {{action_save}}. La traza pasa a la biblioteca.
 
 {{action_continue}} vuelve al mapa sin detener la salida. La papelera elimina la traza para siempre.

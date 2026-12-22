@@ -59,7 +59,7 @@ class RecordingSessionTest {
     private fun fix(northM: Double) = LocationHub.Fix(
         lat = 45.0 + northM / 111_195.0, lon = 2.35, accuracyM = 5f, bearingDeg = null, speedMps = 2f,
         altitudeM = 100.0, timeMs = System.currentTimeMillis() + clockMs, receivedAtMs = clockMs, elapsedAtMs = clockMs,
-    ).also { clockMs += 2_000L }
+    ).also { clockMs += 40_000L }
 
     private fun record(vararg northM: Double) = northM.forEach { TrackRecorder.add(fix(it)) }
 
@@ -228,5 +228,12 @@ class RecordingSessionTest {
         record(0.0, 50.0)
         finish("Brut")
         assertTrue(repository.loadTrackLines(layerNamed("Brut")).single().all { it.ele == 100.0 })
+    }
+
+    @Test fun `le nom provisoire porte le mot de l'application et le jour, sans chercher de commune`() {
+        TrackRecorder.start()
+        record(0.0, 50.0)
+        session.pause()
+        assertEquals("${ctx.getString(R.string.recording_default_name)}_$today", session.provisionalName())
     }
 }

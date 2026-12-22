@@ -1,6 +1,7 @@
 package com.otakam.app.location
 
 import android.os.SystemClock
+import com.otakam.app.domain.geo.PositionJump
 import com.otakam.app.domain.geo.RecordedPoint
 import com.otakam.app.domain.geo.Recording
 import com.otakam.app.domain.geo.RecordingPhase
@@ -49,6 +50,9 @@ object TrackRecorder {
      * du disque le repose.
      */
     @Volatile private var notBeforeMs = 0L
+
+    /** Le tri des sauts impossibles (cf. [PositionJump]). */
+    private var jumpState = PositionJump.State()
 
     /**
      * Le dossier de l'application, et la reprise de ce qui s'y trouve. Appele au demarrage de l'application,
@@ -112,13 +116,23 @@ object TrackRecorder {
 
     /** Une position de plus. Vrai quand elle a ete gardee. */
     fun add(fix: LocationHub.Fix): Boolean = synchronized(lock) {
-        val current = _recording.value
-        if (current.phase != RecordingPhase.RECORDING) return@synchronized false
+        // En pause aussi : la reprise doit connaitre la derniere position sure.
+        val examined = PositionJump.examine(jumpState, fix.lat, fix.lon, fix.accuracyM, fix.speedMps, fix.elapsedAtMs)
+        jumpState = examined.state
+        val before = _recording.value
+        if (before.phase != RecordingPhase.RECORDING || examined.verdict == PositionJump.Verdict.DISCARDED) {
+            return@synchronized false
+        }
+        val current = if (examined.verdict == PositionJump.Verdict.RELOCATED) TrackRecording.relocated(before) else before
         val point = TrackRecording.accept(
             current, fix.lat, fix.lon, fix.accuracyM, fix.altitudeM, fix.timeMs, fix.elapsedAtMs, notBeforeMs,
         ) ?: return@synchronized false
         _recording.value = TrackRecording.append(current, point)
-        write { RecordingStore.appendPoint(it, point) }
+        val segmentOpened = current.segments.size != before.segments.size
+        write {
+            if (segmentOpened) RecordingStore.appendSegmentBreak(it)
+            RecordingStore.appendPoint(it, point)
+        }
         true
     }
 
@@ -126,6 +140,7 @@ object TrackRecorder {
     internal fun resetForTest() = synchronized(lock) {
         directory = null
         notBeforeMs = 0L
+        jumpState = PositionJump.State()
         _recording.value = Recording()
     }
 

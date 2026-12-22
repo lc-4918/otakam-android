@@ -56,7 +56,7 @@ Queste impostazioni sono in {{settings_title}}, scheda {{settings_tab_map}}, sot
 2. La traccia è disegnata in rosso. La registrazione continua a schermo spento e una notifica lo ricorda.
 3. Per una sosta, tocca lo stesso pulsante e poi {{recording_action_pause_short}}. Tocca {{recording_action_resume_short}} per ripartire.
 4. All'arrivo, tocca {{recording_action_finish}}.
-5. Dai un nome. {{recording_finish_details}} permette di scegliere la disciplina e la cartella.
+5. Tieni il nome proposto o scrivi il tuo. {{recording_finish_details}} permette di scegliere la disciplina e la cartella.
 6. Tocca {{action_save}}. La traccia entra nella libreria.
 
 {{action_continue}} torna alla mappa senza fermare l'uscita. Il cestino elimina la traccia per sempre.

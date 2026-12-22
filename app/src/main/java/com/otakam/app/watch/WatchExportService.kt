@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.otakam.app.MainActivity
 import com.otakam.app.R
 import com.otakam.app.OtakamApp
+import com.otakam.app.data.LocalePrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,6 +31,11 @@ import kotlinx.coroutines.launch
  * ou bouton "Arreter".
  */
 class WatchExportService : Service() {
+
+    /** Les notifications dans la langue de l'application, et non dans celle du telephone. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocalePrefs.wrap(newBase))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var stateWatcher: Job? = null
@@ -131,7 +137,7 @@ class WatchExportService : Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (notificationManager.getNotificationChannel(CHANNEL_ID) != null) return
+        // Recree meme s'il existe : c'est ainsi que son nom suit un changement de langue.
         notificationManager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, getString(R.string.watch_send_channel_name),
                 NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },

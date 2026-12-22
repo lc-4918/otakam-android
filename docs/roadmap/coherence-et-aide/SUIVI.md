@@ -17,8 +17,8 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 2 | [Les cartes](session-2-cartes.md) | faite le 2026-12-22 |
 | 3 | [Les lieux](session-3-lieux.md) | faite le 2026-12-22 |
 | 4 | [Les traces](session-4-traces.md) | faite le 2026-12-22 |
-| 5 | [La sortie](session-5-sortie.md) | **a faire, la prochaine** |
-| 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | a faire |
+| 5 | [La sortie](session-5-sortie.md) | faite le 2026-12-22 |
+| 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | **a faire, la prochaine** |
 | 7 | [L'aide finale](session-7-aide-finale.md) | a faire |
 
 Point de depart : commits d09fb21, 619a3b6 et 52afd96 (application), 338045d (site), pousses le 2026-12-22, sans tag.
@@ -92,6 +92,13 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
 - 2026-12-22, session 4 : les chiffres de la mesure passent a deux par ligne, nom a gauche et valeur a droite.
 - 2026-12-22, session 4 : `MapController.style` rend null tant que le style charge ou apres la fermeture de la carte.
   Aucun appel n'a donc a s'en proteger lui-meme.
+- 2026-12-22, session 5 : le nom provisoire d'un enregistrement est "Trace_AAAAMMJJ", traduit (`recording_default_name`),
+  comme l'a fixe la session 1. Le nom des communes le remplace tant que le champ n'a pas ete touche. Un champ vide
+  reprend le nom propose, comme en session 2.
+- 2026-12-22, session 5 : une position a plus de 120 km/h de la derniere sure est ecartee du compteur et de la trace
+  (`PositionJump.kt`). La vitesse du capteur releve ce plafond en voiture ou en train. Un nouvel endroit confirme
+  pendant 10 s est repris sans compter le saut.
+- 2026-12-22, session 5 : les trois services parlent la langue de l'application, noms des canaux compris.
 
 ## Captures a refaire en session 7
 
@@ -118,6 +125,7 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | library-track-stats | Graphique ajuste a sa hauteur, altitudes entieres, police Outfit | 4 |
 | library-export | Texte du GPX | 4 |
 | waypoint-bubble, waypoint-editor | Altitude avec la virgule | 4 |
+| recording-finish | Nom propose des l'ouverture | 5 |
 | Toutes celles qui montrent un profil ou la legende des pentes | Police et marge des axes | 4 |
 
 ## Restes trouves en route
@@ -134,3 +142,5 @@ Un defaut decouvert pendant une session et hors de sa fiche se note ici, sans et
 - Session 4 : les durees de plus d'un jour s'ecrivent "2 j 3 h" dans toutes les langues (`Format.duration`).
 - Session 4 : l'altitude d'un waypoint reste en metres quand l'application est reglee en miles et pieds.
 - Session 4 : les `<link>` d'un GPX venu d'une autre application sont ignores a l'import, sauf vers une image.
+- Session 5 : le repere sur la carte et l'alerte d'eloignement suivent encore un saut de position impossible. Seuls le
+  compteur et la trace enregistree l'ecartent.

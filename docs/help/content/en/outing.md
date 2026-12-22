@@ -56,7 +56,7 @@ These settings are in {{settings_title}}, {{settings_tab_map}} tab, under {{sett
 2. The track is drawn in red. Recording goes on with the screen off and a notification reminds you of it.
 3. For a stop, tap the same button and then {{recording_action_pause_short}}. Tap {{recording_action_resume_short}} to go on.
 4. When you arrive, tap {{recording_action_finish}}.
-5. Give it a name. {{recording_finish_details}} lets you choose the activity and the folder.
+5. Keep the suggested name or type your own. {{recording_finish_details}} lets you choose the activity and the folder.
 6. Tap {{action_save}}. The track joins the library.
 
 {{action_continue}} goes back to the map without ending the outing. The bin deletes the track for good.

@@ -72,8 +72,8 @@ class TrackRecorderTest {
         TrackRecorder.add(fix(50.0, 4_000L))
         TrackRecorder.pause()
         TrackRecorder.resume(ResumeMode.NEW_SEGMENT)
-        TrackRecorder.add(fix(500.0, 8_000L))
-        TrackRecorder.add(fix(600.0, 10_000L))
+        TrackRecorder.add(fix(500.0, 48_000L))
+        TrackRecorder.add(fix(600.0, 58_000L))
         val before = TrackRecorder.recording.value
 
         TrackRecorder.resetForTest()
@@ -139,5 +139,37 @@ class TrackRecorderTest {
             listOf(RecordedPoint(45.2, 6.2, 990.0, 3L)),
         )
         assertEquals(segments, RecordingStore.decodeSegments(RecordingStore.encodeSegments(segments)))
+    }
+
+    @Test fun `un saut impossible ne laisse pas de pointe dans la trace`() {
+        attached()
+        TrackRecorder.start()
+        assertTrue(TrackRecorder.add(fix(0.0, 2_000L)))
+        assertFalse(TrackRecorder.add(fix(5_000.0, 4_000L)))
+        assertTrue(TrackRecorder.add(fix(20.0, 6_000L)))
+        assertEquals(2, TrackRecorder.recording.value.segments.single().size)
+    }
+
+    /** Premiere position fausse : la suite s'ouvre dans un nouveau segment, sur le disque aussi. */
+    @Test fun `un nouvel endroit confirme ouvre un segment`() {
+        val dir = attached()
+        TrackRecorder.start()
+        TrackRecorder.add(fix(0.0, 2_000L))
+        (0..7).forEach { TrackRecorder.add(fix(5_000.0 + it * 10, 4_000L + it * 2_000L)) }
+        val segments = TrackRecorder.recording.value.segments
+        assertEquals(listOf(1, 3), segments.map { it.size })
+        assertEquals(segments, RecordingStore.load(dir)?.segments)
+    }
+
+    /** Pause, deplacement, reprise dans le meme segment : le trait qui relie les deux reste. */
+    @Test fun `un deplacement pendant la pause ne coupe pas le segment`() {
+        attached()
+        TrackRecorder.start()
+        TrackRecorder.add(fix(0.0, 2_000L))
+        TrackRecorder.pause()
+        clockMs = 600_000L
+        TrackRecorder.resume(ResumeMode.SAME_SEGMENT)
+        assertTrue(TrackRecorder.add(fix(8_000.0, 601_000L)))
+        assertEquals(2, TrackRecorder.recording.value.segments.single().size)
     }
 }

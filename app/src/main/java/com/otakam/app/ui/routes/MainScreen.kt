@@ -2052,6 +2052,7 @@ fun MainScreen(
         folders = folders,
         defaultProfile = RoutingProfile.of(settings.routingProfile),
         smoothByDefault = settings.recordingSmoothElevation,
+        provisionalName = remember { recording.provisionalName() },
         suggestName = { recording.suggestedName() },
         onSave = { choice -> recording.onFinishConfirmed(choice) },
         onDismiss = { recording.onFinishDismissed() },

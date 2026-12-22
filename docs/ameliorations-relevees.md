@@ -24,9 +24,9 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 5. CORRIGE le 2026-12-22. **Telecharger le long d'une trace, fond Otakam : l'apercu ne montre pas ce qui est telecharge.** Vu et lu. L'image
    montre un couloir autour de la trace, alors que ce fond telecharge tout le rectangle
    (`OfflineDownloadConfigScreen.kt`).
-6. **Le compteur accepte un saut de position impossible.** Vu en simulation : un saut de plusieurs kilometres entre deux
+6. CORRIGE le 2026-12-22. **Le compteur accepte un saut de position impossible.** Vu en simulation : un saut de plusieurs kilometres entre deux
    positions s'ajoute a la distance parcourue (9,9 km affiches pour une minute de sortie). Un GPS qui se trompe un
-   instant peut donc fausser la distance. Un plafond de vitesse regle le cas.
+   instant peut donc fausser la distance. Un plafond de vitesse regle le cas. L'enregistrement avait le meme defaut.
 7. CORRIGE le 2026-12-22. **Points d'interet : rien ne s'affiche quand le serveur principal est en panne.** Vu le 2026-12-22 vers 16 h.
    `overpass.openstreetmap.fr` coupait la liaison, `overpass-api.de` rendait 502, `maps.mail.ru` 504, et ce dernier
    est de toute facon refuse par ce telephone sous Android 12 (certificat HARICA de 2021 inconnu). Seul
@@ -77,7 +77,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 14. CORRIGE le 2026-12-22. **Bulle d'un point d'interet sans nom.** Vu sur un point d'eau : le titre "Points d'eau" est ecrit en noir dans
     une pastille blanche, hors du theme, et l'etiquette du dessous repete les memes mots. Le titre d'un seul lieu est
     aussi au pluriel.
-15. **Notifications dans la langue du telephone.** Vu : application en anglais, telephone en francais, la notification
+15. CORRIGE le 2026-12-22. **Notifications dans la langue du telephone.** Vu : application en anglais, telephone en francais, la notification
     dit "Ecart a la trace" et "Taire". La langue choisie est posee sur l'application et l'activite
     (`LocalePrefs.wrap`), pas sur les services.
 16. CORRIGE le 2026-12-22. **Unites de taille dans la langue du telephone.** Vu : "1.4 Go" et "603.0 Mo" dans l'application en anglais.
@@ -92,7 +92,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
     recherche, l'adresse d'un appui long, les etapes du calcul et le nom propose a l'enregistrement ne marchaient
     plus. Langue retiree de la liste (`Photon.kt`), les adresses sont donc en anglais, comme en espagnol. Les
     versions deja publiees gardent ce defaut.
-22. **Fin d'enregistrement bloquee tant que le nom n'est pas trouve.** Vu. Le champ reste vide et "Enregistrer" grise
+22. CORRIGE le 2026-12-22. **Fin d'enregistrement bloquee tant que le nom n'est pas trouve.** Vu. Le champ reste vide et "Enregistrer" grise
     pendant que l'application cherche les communes de depart et d'arrivee. Ce jour-la le service mettait 13 a 19 s
     par adresse, deux fois de suite. Taper un nom debloque le bouton, mais rien ne le dit
     (`RecordingSession.suggestedName`). Proposer d'abord "Parcours_AAAAMMJJ" suffirait.

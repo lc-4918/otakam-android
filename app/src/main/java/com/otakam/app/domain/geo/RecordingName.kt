@@ -16,7 +16,7 @@ object RecordingName {
      * Le nom du parcours parti de [startTown] et arrive a [endTown], le jour de [startedAtMs].
      *
      * Une boucle - meme commune au depart et a l'arrivee - ne la nomme qu'une fois. Sans aucune commune
-     * (ni reseau ni index hors ligne), [fallback] en tient lieu : "Parcours_20261117".
+     * (ni reseau ni index hors ligne), [fallback] en tient lieu : "Trace_20261117".
      */
     fun of(
         startTown: String?, endTown: String?, startedAtMs: Long, fallback: String,

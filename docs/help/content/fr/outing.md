@@ -56,7 +56,7 @@ Ces réglages sont dans {{settings_title}}, onglet {{settings_tab_map}}, sous {{
 2. La trace se dessine en rouge. L'enregistrement continue écran éteint et une notification le rappelle.
 3. Pour un arrêt, touchez le même bouton puis {{recording_action_pause_short}}. Touchez {{recording_action_resume_short}} pour repartir.
 4. À l'arrivée, touchez {{recording_action_finish}}.
-5. Donnez un nom. {{recording_finish_details}} permet de choisir la discipline et le dossier.
+5. Gardez le nom proposé ou tapez le vôtre. {{recording_finish_details}} permet de choisir la discipline et le dossier.
 6. Touchez {{action_save}}. La trace rejoint la bibliothèque.
 
 {{action_continue}} revient à la carte sans arrêter la sortie. La corbeille supprime la trace pour de bon.

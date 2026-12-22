@@ -5,7 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import com.otakam.app.domain.model.RoutingProfile
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +28,10 @@ class RecordingFinishDialogTest {
 
     private var discarded = 0
     private var dismissed = 0
+    private var savedName: String? = null
+
+    /** La recherche des communes, qui repond quand le test le decide. */
+    private val townsName = CompletableDeferred<String>()
 
     private fun show() = compose.setContent {
         RecordingFinishDialog(
@@ -33,8 +39,9 @@ class RecordingFinishDialogTest {
             folders = emptyList(),
             defaultProfile = RoutingProfile.of(null),
             smoothByDefault = false,
-            suggestName = { "Sortie" },
-            onSave = {},
+            provisionalName = "Trace_20261222",
+            suggestName = { townsName.await() },
+            onSave = { savedName = it.name },
             onDismiss = { dismissed++ },
             onDiscard = { discarded++ },
         )
@@ -62,5 +69,36 @@ class RecordingFinishDialogTest {
         compose.onNodeWithText("Continuer").performClick()
         assertEquals(1, dismissed)
         assertEquals(0, discarded)
+    }
+
+    @Test fun `on peut enregistrer sans attendre les communes`() {
+        show()
+        compose.onNodeWithText("Trace_20261222").assertExists()
+        compose.onNodeWithText("Enregistrer").performClick()
+        assertEquals("Trace_20261222", savedName)
+    }
+
+    @Test fun `le nom des communes remplace le nom provisoire`() {
+        show()
+        townsName.complete("Annecy_20261222")
+        compose.waitForIdle()
+        compose.onNodeWithText("Enregistrer").performClick()
+        assertEquals("Annecy_20261222", savedName)
+    }
+
+    @Test fun `le nom des communes ne remplace pas ce qu'on a tape`() {
+        show()
+        compose.onNodeWithText("Trace_20261222").performTextReplacement("Col du matin")
+        townsName.complete("Annecy_20261222")
+        compose.waitForIdle()
+        compose.onNodeWithText("Enregistrer").performClick()
+        assertEquals("Col du matin", savedName)
+    }
+
+    @Test fun `un champ vide reprend le nom propose`() {
+        show()
+        compose.onNodeWithText("Trace_20261222").performTextReplacement("")
+        compose.onNodeWithText("Enregistrer").performClick()
+        assertEquals("Trace_20261222", savedName)
     }
 }

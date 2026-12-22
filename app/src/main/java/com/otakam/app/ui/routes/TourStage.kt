@@ -275,7 +275,7 @@ internal fun BoxScope.TourStageLayer(
             CompositionLocalProvider(LocalInlinePopups provides true) {
                 RecordingFinishDialog(
                     dark = dark, folders = emptyList(), defaultProfile = RoutingProfile.of(settings.routingProfile),
-                    smoothByDefault = settings.recordingSmoothElevation, suggestName = { track.layer.name },
+                    smoothByDefault = settings.recordingSmoothElevation, provisionalName = track.layer.name, suggestName = { track.layer.name },
                     onSave = {}, onDismiss = {}, onDiscard = {},
                 )
             }

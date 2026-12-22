@@ -580,15 +580,20 @@ rouge plein, fond allumé), ou il n'enregistre pas (même rond, fond éteint).
 - **Sans enregistrement**, un appui démarre.
 - **Nom proposé** : `Départ-Arrivée_AAAAMMJJ` (par exemple `Paris-Brest_20261117`), d'après la commune du
   premier et du dernier point et le jour du départ. Une boucle ne nomme sa commune qu'une fois ; sans
-  commune, le nom est `Parcours_AAAAMMJJ`. Un nom déjà pris dans le dossier reçoit `_2`, `_3`. La commune
+  commune, le nom est `Trace_AAAAMMJJ`, le mot suivant la langue de l'application. Un nom déjà pris dans le dossier reçoit `_2`, `_3`. La commune
   vient du géocodeur si la recherche de lieux est activée (il passe de lui-même à l'index hors ligne sans
-  réseau), sinon du seul index hors ligne. Le nom arrive un instant après l'ouverture de la boîte, et ne
-  remplace pas ce qu'on aurait commencé à taper.
+  réseau), sinon du seul index hors ligne. `Trace_AAAAMMJJ` est là dès l'ouverture de la boîte, et le nom des
+  communes le remplace quand il arrive, sauf si l'on a déjà touché au champ. Un champ vide reprend le nom proposé.
 - **Discipline** : celle choisie dans la boîte (la discipline par défaut au départ), gardée sur la couche.
 - **Points gardés** : précision de 30 m au plus, cinq mètres (ou la précision) depuis le point précédent du
   segment, temps croissant. Une position **mesurée** avant le démarrage ou la reprise est écartée - c'est la
   dernière position connue rendue à l'abonnement. Ce n'est pas l'âge à la réception qui compte : une salve
   livrée au réveil, quand l'économie d'énergie a coupé le GPS écran éteint, est du parcours.
+- **Sauts impossibles**, pour la trace comme pour le compteur de la sortie : une position qu'on n'aurait pu
+  atteindre qu'à plus de 120 km/h depuis la dernière position sûre (ou une fois et demie la vitesse mesurée par
+  le capteur, en voiture ou en train) est écartée. Le temps écoulé compte, une reprise après une perte du
+  signal est donc gardée. Des positions écartées qui s'accordent pendant 10 secondes sont reconnues : le
+  compteur repart de là sans compter le saut, et la trace ouvre un nouveau segment.
 - **Altitude** : celle du GPS. L'interrupteur *Lisser les altitudes sur le modèle numérique de terrain*, dans
   la boîte de fin, la remplace par celle de l'IGN en France, d'OpenTopography ailleurs ; là où le service ne
   répond pas, l'altitude du GPS reste. Le choix fait devient celui proposé la fois suivante.

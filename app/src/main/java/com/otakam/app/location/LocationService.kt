@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import com.otakam.app.MainActivity
 import com.otakam.app.R
+import com.otakam.app.data.LocalePrefs
 import com.otakam.app.domain.geo.RecordingPhase
 import com.otakam.app.OtakamApp
 import com.otakam.app.data.db.LayerEntity
@@ -78,6 +79,11 @@ import androidx.lifecycle.ProcessLifecycleOwner
  * n'alerterait personne.
  */
 class LocationService : Service() {
+
+    /** Les notifications dans la langue de l'application, et non dans celle du telephone. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocalePrefs.wrap(newBase))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private lateinit var locationManager: LocationManager
@@ -507,7 +513,7 @@ class LocationService : Service() {
     private fun ensureAlertChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (nm.getNotificationChannel(ALERT_CHANNEL_ID) != null) return
+        // Recree meme s'il existe : c'est ainsi que son nom suit un changement de langue.
         nm.createNotificationChannel(
             NotificationChannel(
                 ALERT_CHANNEL_ID, getString(R.string.location_alert_channel_name),
@@ -1137,7 +1143,7 @@ class LocationService : Service() {
     private fun ensureOffTrackChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (nm.getNotificationChannel(OFF_TRACK_CHANNEL_ID) != null) return
+        // Recree meme s'il existe : c'est ainsi que son nom suit un changement de langue.
         nm.createNotificationChannel(
             NotificationChannel(
                 OFF_TRACK_CHANNEL_ID, getString(R.string.location_off_track_channel_name),
@@ -1207,7 +1213,7 @@ class LocationService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         if (nm.getNotificationChannel(RETIRED_QUIET_CHANNEL_ID) != null) nm.deleteNotificationChannel(RETIRED_QUIET_CHANNEL_ID)
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        // Recree meme s'il existe : c'est ainsi que son nom suit un changement de langue.
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, getString(R.string.location_channel_name), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) },

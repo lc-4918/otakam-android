@@ -44,4 +44,23 @@ class TripWatchTest {
         TripWatch.restore(Trip(distanceM = 5_000.0))
         assertEquals(0.0, TripWatch.trip.value.distanceM, 0.0)
     }
+
+    /** Le cas vu en simulation : une position a des kilometres, puis le retour. Ni l'aller ni le retour ne comptent. */
+    @Test fun `un saut impossible n'ajoute pas de distance`() {
+        TripWatch.reset()
+        TripWatch.add(fix(0.0, 1_000L))
+        TripWatch.add(fix(20.0, 11_000L))
+        TripWatch.add(fix(5_000.0, 13_000L))
+        TripWatch.add(fix(40.0, 21_000L))
+        assertEquals(40.0, TripWatch.trip.value.distanceM, 0.5)
+    }
+
+    /** Une premiere position fausse : le compteur repart du vrai endroit, sans compter le trajet entre les deux. */
+    @Test fun `un nouvel endroit confirme repart sans compter le saut`() {
+        TripWatch.reset()
+        TripWatch.add(fix(0.0, 1_000L))
+        (0..6).forEach { TripWatch.add(fix(5_000.0, 3_000L + it * 2_000L)) }
+        TripWatch.add(fix(5_020.0, 25_000L))
+        assertEquals(20.0, TripWatch.trip.value.distanceM, 0.5)
+    }
 }
