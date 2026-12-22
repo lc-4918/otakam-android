@@ -423,7 +423,7 @@ private fun premiumMapButtonRows(
 }
 
 /**
- * L'interrupteur du tableau de bord, et en mode expert les champs affiches, en accordeon dessous.
+ * L'interrupteur du tableau de bord, et les champs affiches, en accordeon dessous.
  *
  * Ces reglages formaient un groupe a part, loin de l'interrupteur, et ne disaient rien tant qu'il etait
  * eteint, sinon ou l'allumer. Ils se deplient desormais sous lui, et seulement allume : des reglages qui ne
@@ -437,14 +437,9 @@ private fun premiumMapButtonRows(
     // ni a couper, le capteur du telephone en est la seule condition.
     val label = stringResource(R.string.settings_sw_track_follow)
     val onChange: (Boolean) -> Unit = { on -> vm.save(cur.copy(offTrackAlertEnabled = on)) }
-    // Ses champs sont un reglage fin : en mode expert, ils se deplient sous lui, une ligne a interrupteur
-    // et chevron. Sinon il n'a rien a deplier, et reste un simple interrupteur.
-    if (cur.expertMode) {
-        ToggleAccordionLine(label, cur.offTrackAlertEnabled, onEnabledChange = onChange) {
-            DashboardFieldRows(cur, vm)
-        }
-    } else {
-        SwitchLine(label, cur.offTrackAlertEnabled, onChange = onChange)
+    // Ses champs se deplient sous lui dans les deux modes (Luc, 2026-12-22).
+    ToggleAccordionLine(label, cur.offTrackAlertEnabled, onEnabledChange = onChange) {
+        DashboardFieldRows(cur, vm)
     }
 }
 
@@ -481,8 +476,7 @@ private fun premiumMapButtonRows(
 }
 
 /**
- * Les champs du tableau de bord, un interrupteur chacun, sous un intitule dans la carte. Mode expert
- * seulement : le tableau de bord montre sinon ses champs par defaut.
+ * Les champs du tableau de bord, un interrupteur chacun, sous un intitule dans la carte.
  */
 @Composable private fun ColumnScopeMarker.DashboardFieldRows(cur: SettingsEntity, vm: SettingsViewModel) {
     InCardHeading(stringResource(R.string.settings_section_dashboard_fields))
@@ -609,88 +603,103 @@ private fun ringtonePickerIntent(ctx: android.content.Context, current: String):
 
 /**
  * GPS : en mode expert, une rubrique de quatre lignes - recentrer a l'allumage, le bouton de centrage
- * automatique, le symbole du repere, puis l'alerte d'eloignement ; hors mode expert, sans titre ni la premiere.
+ * automatique, le symbole du repere, puis l'alerte d'eloignement ; hors mode expert, sans titre ni la premiere,
+ * et une carte par ligne, espacees comme celles des boutons (cf. [MapButtonCards]).
  *
  * Recentrer a l'allumage, ou rester ou l'on regarde : eteint par defaut, "ou suis-je" et "emmene-moi" sont
  * deux questions distinctes. Le ZOOM ne bouge jamais, recentrage demande ou non (cf. LocationControls.startGps).
- *
- * La couleur affichee est la couleur EFFECTIVE - celle reglee, ou celle propre au symbole tant qu'on n'a
- * rien choisi -, si bien que la pastille dit toujours ce qu'on verra sur la carte.
  */
 @Composable private fun GpsMarkerSettings(
     cur: SettingsEntity, vm: SettingsViewModel, expert: Boolean,
 ) {
+    // L'alerte d'eloignement suit le repere de position.
+    val rows: List<@Composable ColumnScopeMarker.() -> Unit> = listOf(
+        { AutoCenterButtonSwitch(cur, vm) },
+        { GpsMarkerSymbolLine(cur, vm) },
+        { OffTrackAlertSwitch(cur, vm) },
+    )
+    if (!expert) {
+        MapButtonCards(rows)
+        return
+    }
+    SectionTitle(stringResource(R.string.settings_group_gps))
+    SettingsCard {
+        SwitchLine(
+            stringResource(R.string.settings_sw_gps_recenter), cur.gpsRecenterOnStart,
+            info = stringResource(R.string.settings_sw_gps_recenter_sub),
+        ) { vm.save(cur.copy(gpsRecenterOnStart = it)) }
+        RowDivider()
+        MapButtonRowsInOneCard(rows)
+    }
+}
+
+/** Le bouton de centrage automatique : le masquer coupe aussi le centrage automatique (cf. autoCenters). */
+@Composable private fun ColumnScopeMarker.AutoCenterButtonSwitch(cur: SettingsEntity, vm: SettingsViewModel) {
+    SwitchLine(
+        stringResource(R.string.settings_sw_auto_center_button), cur.autoCenterButtonShown,
+        info = stringResource(R.string.settings_sw_auto_center_button_sub),
+    ) { vm.save(cur.copy(autoCenterButtonShown = it)) }
+}
+
+/**
+ * Le repere de position : son dessin, sa couleur et sa taille.
+ *
+ * La couleur affichee est la couleur EFFECTIVE - celle reglee, ou celle propre au symbole tant qu'on n'a
+ * rien choisi -, si bien que la pastille dit toujours ce qu'on verra sur la carte.
+ */
+@Composable private fun ColumnScopeMarker.GpsMarkerSymbolLine(cur: SettingsEntity, vm: SettingsViewModel) {
     val marker = GpsMarkerStyle.of(cur.gpsMarkerStyle)
     val color = cur.gpsMarkerColor.takeIf { it.isNotBlank() } ?: marker.defaultColor
     var pickColor by remember { mutableStateOf(false) }
     var pickStyle by remember { mutableStateOf(false) }
     var sizeBubble by remember { mutableStateOf(false) }
-    if (expert) SectionTitle(stringResource(R.string.settings_group_gps))
-    SettingsCard {
-        if (expert) {
-            SwitchLine(
-                stringResource(R.string.settings_sw_gps_recenter), cur.gpsRecenterOnStart,
-                info = stringResource(R.string.settings_sw_gps_recenter_sub),
-            ) { vm.save(cur.copy(gpsRecenterOnStart = it)) }
-            RowDivider()
-        }
-        // Dans les deux modes : masquer le bouton coupe aussi le centrage automatique (cf. autoCenters).
-        SwitchLine(
-            stringResource(R.string.settings_sw_auto_center_button), cur.autoCenterButtonShown,
-            info = stringResource(R.string.settings_sw_auto_center_button_sub),
-        ) { vm.save(cur.copy(autoCenterButtonShown = it)) }
-        RowDivider()
-        /*
-         * Une seule ligne, "Symbole" : son dessin, sa couleur et sa taille au bout, chacun se touchant a part.
-         * Trois lignes pour trois proprietes d'un meme repere en faisaient une rubrique ; la taille, qui se
-         * regle rarement, ouvre son curseur dans une bulle (cf. [SizeBubble]).
-         */
-        SetRow(stringResource(R.string.settings_label_gps_marker_style)) {
-            // Changer de symbole rend sa couleur ET sa taille au nouveau : chacun a les siennes (bleu et 20 dp
-            // pour la puce, rouge et 30 dp pour les fleches, qui doivent montrer une direction), et les heriter
-            // du precedent donnerait une fleche bleue et minuscule a qui vient de quitter la puce.
-            Box(Modifier.clip(MaterialTheme.shapes.small).clickable { pickStyle = true }) {
-                PickValue(gpsMarkerLabel(marker), pickStyle, { pickStyle = false }) {
-                    GpsMarkerStyle.entries.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(gpsMarkerLabel(option)) },
-                            onClick = {
-                                pickStyle = false
-                                vm.save(cur.copy(
-                                    gpsMarkerStyle = option.key, gpsMarkerColor = "", gpsMarkerSizeDp = option.defaultSizeDp,
-                                ))
-                            },
-                        )
-                    }
-                }
-            }
-            Box(
-                Modifier.size(32.dp).clip(CircleShape).clickable { pickColor = true },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(Modifier.size(22.dp).clip(CircleShape).background(Color(color.toColorInt()))
-                    .testTag("gps_marker_color"))
-            }
-            Box {
-                Box(Modifier.clip(MaterialTheme.shapes.small).clickable { sizeBubble = true }.padding(horizontal = 4.dp, vertical = 6.dp)) {
-                    ValueText("${cur.gpsMarkerSizeDp} dp")
-                }
-                if (sizeBubble) {
-                    ValueBubble(
-                        label = stringResource(R.string.settings_label_gps_marker_size),
-                        value = "${cur.gpsMarkerSizeDp} dp",
-                        fraction = fractionOf(cur.gpsMarkerSizeDp, MinGpsMarkerSizeDp, MaxGpsMarkerSizeDp),
-                        steps = MaxGpsMarkerSizeDp - MinGpsMarkerSizeDp - 1,
-                        onFraction = { vm.save(cur.copy(gpsMarkerSizeDp = valueOf(it, MinGpsMarkerSizeDp, MaxGpsMarkerSizeDp))) },
-                        onDismiss = { sizeBubble = false },
-                        tag = "gps_marker_size_bubble",
+    /*
+     * Une seule ligne, "Symbole" : son dessin, sa couleur et sa taille au bout, chacun se touchant a part.
+     * Trois lignes pour trois proprietes d'un meme repere en faisaient une rubrique ; la taille, qui se
+     * regle rarement, ouvre son curseur dans une bulle (cf. [SizeBubble]).
+     */
+    SetRow(stringResource(R.string.settings_label_gps_marker_style)) {
+        // Changer de symbole rend sa couleur ET sa taille au nouveau : chacun a les siennes (bleu et 20 dp
+        // pour la puce, rouge et 30 dp pour les fleches, qui doivent montrer une direction), et les heriter
+        // du precedent donnerait une fleche bleue et minuscule a qui vient de quitter la puce.
+        Box(Modifier.clip(MaterialTheme.shapes.small).clickable { pickStyle = true }) {
+            PickValue(gpsMarkerLabel(marker), pickStyle, { pickStyle = false }) {
+                GpsMarkerStyle.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(gpsMarkerLabel(option)) },
+                        onClick = {
+                            pickStyle = false
+                            vm.save(cur.copy(
+                                gpsMarkerStyle = option.key, gpsMarkerColor = "", gpsMarkerSizeDp = option.defaultSizeDp,
+                            ))
+                        },
                     )
                 }
             }
         }
-        // L'alerte d'eloignement suit le repere de position.
-        RowDivider()
-        OffTrackAlertSwitch(cur, vm)
+        Box(
+            Modifier.size(32.dp).clip(CircleShape).clickable { pickColor = true },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(22.dp).clip(CircleShape).background(Color(color.toColorInt()))
+                .testTag("gps_marker_color"))
+        }
+        Box {
+            Box(Modifier.clip(MaterialTheme.shapes.small).clickable { sizeBubble = true }.padding(horizontal = 4.dp, vertical = 6.dp)) {
+                ValueText("${cur.gpsMarkerSizeDp} dp")
+            }
+            if (sizeBubble) {
+                ValueBubble(
+                    label = stringResource(R.string.settings_label_gps_marker_size),
+                    value = "${cur.gpsMarkerSizeDp} dp",
+                    fraction = fractionOf(cur.gpsMarkerSizeDp, MinGpsMarkerSizeDp, MaxGpsMarkerSizeDp),
+                    steps = MaxGpsMarkerSizeDp - MinGpsMarkerSizeDp - 1,
+                    onFraction = { vm.save(cur.copy(gpsMarkerSizeDp = valueOf(it, MinGpsMarkerSizeDp, MaxGpsMarkerSizeDp))) },
+                    onDismiss = { sizeBubble = false },
+                    tag = "gps_marker_size_bubble",
+                )
+            }
+        }
     }
     if (pickColor) {
         ColorPickerDialog(

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.BuildConfig
 import com.otakam.app.R
@@ -126,7 +127,7 @@ class ExpertModeUiTest {
         compose.waitForIdle()
     }
 
-    /** Onglet Carte : champs du tableau de bord, points d'interet et profil altimetrique caches hors mode expert. */
+    /** Onglet Carte, hors mode expert : points d'interet et profil altimetrique caches, champs du tableau de bord replies. */
     @Test fun `la carte cache ses groupes experts hors mode expert`() {
         carteAvecTableauDeBord(expert = false)
         // Le repere de position est la derniere carte hors mode expert : en y defilant, on est en bout de liste.
@@ -138,9 +139,45 @@ class ExpertModeUiTest {
         assertFalse("profil altimetrique", present(R.string.settings_group_elevation_profile))
     }
 
+    /** Les champs du tableau de bord se reglent sans le mode expert (Luc, 2026-12-22). */
+    @Test fun `hors mode expert, le tableau de bord deplie ses champs`() {
+        carteAvecTableauDeBord(expert = false)
+        val dashboard = app.getString(R.string.settings_sw_track_follow)
+        val fieldsHeading = app.getString(R.string.settings_section_dashboard_fields).uppercase()
+        defileVers(dashboard)
+        assertFalse("replie a l'arrivee", presentLiteral(fieldsHeading))
+        compose.onNodeWithText(dashboard).performScrollTo().performClick()
+        compose.waitUntil(5_000) { presentLiteral(fieldsHeading) }
+        assertTrue("reste allume", runBlocking { app.repository.settings.get()!!.offTrackAlertEnabled })
+    }
+
+    /** La distance verticale entre les libelles de deux lignes. */
+    private fun distanceBetweenLabels(upperLabel: Int, lowerLabel: Int): Float {
+        fun labelCenter(label: Int) = compose.onNodeWithText(app.getString(label), substring = true, useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot.center.y
+        return labelCenter(lowerLabel) - labelCenter(upperLabel)
+    }
+
+    /**
+     * Hors mode expert, centrage, symbole et alerte ont chacun leur carte, comme les boutons au-dessus ; en
+     * mode expert, ils partagent celle du groupe GPS. Deux ecarts de carte separent donc les deux modes.
+     */
+    @Test fun `hors mode expert, centrage, symbole et alerte sont des cartes separees`() {
+        carteAvecTableauDeBord(expert = false)
+        defileVers(app.getString(R.string.settings_section_off_track))
+        val separateCards = distanceBetweenLabels(R.string.settings_sw_auto_center_button, R.string.settings_section_off_track)
+        runBlocking { app.repository.settings.upsert(app.repository.settings.get()!!.copy(expertMode = true)) }
+        defileVers(app.getString(R.string.settings_sw_gps_recenter))
+        defileVers(app.getString(R.string.settings_section_off_track))
+        val singleCard = distanceBetweenLabels(R.string.settings_sw_auto_center_button, R.string.settings_section_off_track)
+        // Deux ecarts de carte remplacent deux filets d'un dp.
+        val expectedDifference = with(compose.density) { ((MapCardGap - 1.dp) * 2).toPx() }
+        assertEquals(expectedDifference, separateCards - singleCard, 2f)
+    }
+
     @Test fun `la carte montre ses groupes experts en mode expert`() {
         carteAvecTableauDeBord(expert = true)
-        // Les champs se deplient sous le tableau de bord, ligne a chevron en mode expert.
+        // Les champs se deplient sous le tableau de bord, ligne a chevron.
         defileVers(app.getString(R.string.settings_sw_track_follow))
         compose.onNodeWithText(app.getString(R.string.settings_sw_track_follow)).performScrollTo().performClick()
         compose.waitForIdle()
