@@ -62,7 +62,7 @@
     <string name="action_export_folder_layers">Exporter les traces...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
-    <string name="export_format_gpx_hint">Lu partout : montres, applications de randonnée, sites de partage. Ne garde que les champs standard - les photos, les liens et les champs libres n\'y ont pas de place.</string>
+    <string name="export_format_gpx_hint">Lu partout : montres, applications de randonnée, sites de partage. Garde tous les champs et les liens des waypoints, mais pas les photos.</string>
     <string name="export_format_geojson_hint">Le format de stockage de l\'application : il garde toutes les propriétés, y compris les champs libres et l\'image de garde. Lu par les SIG (QGIS), moins répandu chez les applications de randonnée. Les photos y sont des chemins locaux : seule la sauvegarde les emporte.</string>
     <string name="offline_config_width_label">Largeur de chaque côté</string>
     <string name="offline_config_width_value">%1$s</string>

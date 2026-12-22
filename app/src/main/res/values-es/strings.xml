@@ -62,7 +62,7 @@
     <string name="action_export_folder_layers">Exportar trazas...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
-    <string name="export_format_gpx_hint">Se lee en todas partes: relojes, aplicaciones de senderismo, webs de rutas. Solo conserva los campos estándar: las fotos, los enlaces y los campos libres no caben.</string>
+    <string name="export_format_gpx_hint">Se lee en todas partes: relojes, aplicaciones de senderismo, webs de rutas. Conserva todos los campos y enlaces de los waypoints, pero no las fotos.</string>
     <string name="export_format_geojson_hint">El formato de almacenamiento de la aplicación: conserva todas las propiedades, incluidos los campos libres y la imagen destacada. Lo leen los SIG (QGIS), menos habitual en aplicaciones de senderismo. Las fotos son rutas locales: solo la copia de seguridad las lleva.</string>
     <string name="offline_config_width_label">Anchura a cada lado</string>
     <string name="offline_config_width_value">%1$s</string>

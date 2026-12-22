@@ -287,6 +287,9 @@ internal fun ElevationRubric(
         onClick = { onOpen(null) },
         modifier = modifier.testTag("details_elevation"),
     ) {
+        // Le graphique prend la hauteur que son echelle demande, comme dans le panneau du profil : dans un
+        // cadre fixe, une trace peu relevee laissait un grand vide sous le titre.
+        if (track.samples.size >= 2) BoxWithConstraints(Modifier.fillMaxWidth()) {
         ElevationProfile(
             samples = track.samples, stats = track.stats,
             grid = settings.profileGrid,
@@ -298,13 +301,20 @@ internal fun ElevationRubric(
             onScrub = {},
             onTap = { onOpen(it) },
             verticalScale = settings.profileVerticalScale,
-            modifier = Modifier.fillMaxWidth().height(ElevationRubricHeight).testTag("details_elevation_profile"),
+            modifier = Modifier.fillMaxWidth()
+                .height(profileChartHeight(
+                    settings.profileVerticalScale, track.stats.min, track.stats.max,
+                    track.samples.last().x - track.samples.first().x,
+                    constraints.maxWidth, ElevationRubricMaxHeight, settings.profAxisFont,
+                ))
+                .testTag("details_elevation_profile"),
         )
+        }
     }
 }
 
-/** Hauteur du profil dans la rubrique : de quoi lire le relief, sans prendre la place des voies. */
-private val ElevationRubricHeight = 90.dp
+/** Hauteur du profil dans la rubrique, au plus : de quoi lire le relief, sans prendre la place des voies. */
+private val ElevationRubricMaxHeight = 90.dp
 
 /** La categorie la plus longue du VIEWER [v], celle qu'il met en evidence d'emblee ; null pour le profil. */
 fun initialHighlight(v: PlannerViewer, segments: List<WaySegment>): Any? = when (v) {

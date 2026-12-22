@@ -181,7 +181,15 @@ internal fun photoGeoJson(photos: List<Poi>): String {
 
 class MapController {
     var map: MapLibreMap? = null
+    /**
+     * Le style de la carte, ou null tant qu'on ne peut rien lui demander.
+     *
+     * MapLibre leve une exception des qu'on interroge un style en cours de chargement, ou vide par la
+     * fermeture de la carte - et les effets de Compose qui se retirent nettoient leurs calques justement a ce
+     * moment-la. Tout passe par cette propriete : aucun appel n'a a s'en soucier.
+     */
     var style: Style? = null
+        get() = field?.takeIf { it.isFullyLoaded }
     /** (cle de couche, id du marqueur, lon, lat). Les coordonnees viennent de la geometrie interrogee :
      *  elles permettent de placer l'infobulle des le tap, sans attendre le chargement de la couche. */
     var onPickPoint: ((String, String, Double, Double) -> Unit)? = null

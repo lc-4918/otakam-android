@@ -4,6 +4,7 @@ import android.util.Xml
 import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PropValue
 import com.otakam.app.domain.model.TrackPoint
+import com.otakam.app.routing.GpxWriter
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -196,6 +197,9 @@ object LayerImporter {
         var curTrack: ArrayList<TrackPoint>? = null
         var trackName: String? = null
         var wptProps = LinkedHashMap<String, PropValue>()
+        // Les champs libres et les liens ecrits par l'application (cf. GpxWriter), avec leur nom.
+        val ownFields = LinkedHashMap<String, PropValue>()
+        var ownFieldName: String? = null; var ownFieldUrl: String? = null
         val photoUrls = ArrayList<String>()   // photos du waypoint courant, dans l'ordre du XML (1ère = image de garde)
         var lat = 0.0; var lon = 0.0; var ele: Double? = null; var timeMs: Long? = null
         var inWpt = false; var inTrkPt = false
@@ -211,7 +215,7 @@ object LayerImporter {
                     text = ""
                     when (parser.name) {
                         "wpt" -> {
-                            inWpt = true; wptProps = LinkedHashMap(); photoUrls.clear()
+                            inWpt = true; wptProps = LinkedHashMap(); photoUrls.clear(); ownFields.clear()
                             lat = parser.getAttributeValue(null, "lat")?.toDoubleOrNull() ?: 0.0
                             lon = parser.getAttributeValue(null, "lon")?.toDoubleOrNull() ?: 0.0
                         }
@@ -232,6 +236,10 @@ object LayerImporter {
                         // Xml.newPullParser() active FEATURE_PROCESS_NAMESPACES : parser.name est le nom LOCAL,
                         // sans prefixe -> "ext". Le type est un attribut lu ici (on ne retient que IMAGEN) ; la
                         // valeur (chemin) est lue au END_TAG.
+                        GpxWriter.FIELD_ELEMENT -> if (inWpt && parser.namespace == GpxWriter.FIELD_NAMESPACE) {
+                            ownFieldName = parser.getAttributeValue(null, "name")
+                            ownFieldUrl = parser.getAttributeValue(null, "href")
+                        }
                         "ext" -> if (inWpt) omExtIsImage = parser.getAttributeValue(null, "type") == "IMAGEN"
                     }
                 }
@@ -255,7 +263,18 @@ object LayerImporter {
                     "photo" -> if (inWpt && text.isNotBlank()) photoUrls.add(text.trim())
                     // OruxMaps : valeur du <om:ext type="IMAGEN"> (chemin absolu de la photo) ; nom local "ext".
                     "ext" -> { if (inWpt && omExtIsImage && text.isNotBlank()) photoUrls.add(text.trim()); omExtIsImage = false }
+                    GpxWriter.FIELD_ELEMENT -> {
+                        ownFieldName?.takeIf { it.isNotBlank() }?.let { fieldName ->
+                            ownFields[fieldName] = ownFieldUrl?.let { PropValue.Link(text.trim(), it) }
+                                ?: PropValue.Text(text.trim())
+                        }
+                        ownFieldName = null; ownFieldUrl = null
+                    }
                     "wpt" -> {
+                        // Un lien de l'application vers une image reste un lien : il est aussi ecrit en
+                        // <link>, ou il passerait pour une photo.
+                        photoUrls.removeAll(ownFields.values.filterIsInstance<PropValue.Link>().map { it.url }.toSet())
+                        wptProps.putAll(ownFields)
                         val urls = photoUrls.distinct()   // une meme photo peut etre listee 2x (ex. href + src du desc)
                         urls.forEachIndexed { i, url -> wptProps["image_${i + 1}"] = PropValue.Image(url) }
                         val pin = if (urls.isNotEmpty()) "image_1" else null

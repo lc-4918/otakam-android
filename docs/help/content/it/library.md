@@ -86,11 +86,11 @@ Tocca l'icona a sinistra del nome della traccia e scegli un colore. Per una cart
 
 ## Esportare e condividere {#export}
 
-{{action_export_layer}} salva un file GPX sul telefono. Gli orologi, i GPS e le altre app sanno leggerlo. L'esportazione di una cartella riunisce tutte le sue tracce in un archivio ZIP.
+{{action_export_layer}} salva un file GPX sul telefono. Gli orologi, i GPS e le altre app sanno leggerlo. Conserva i link e i campi aggiunti ai waypoint, ma non le foto. L'esportazione di una cartella riunisce tutte le sue tracce in un archivio ZIP.
 
 In {{settings_sw_expert_mode}}, Otakam ti chiede il formato:
 
-- **GPX**: il più diffuso. Non conserva le foto, i link e i campi aggiunti ai waypoint.
+- **GPX**: il più diffuso. Conserva i link e i campi aggiunti ai waypoint.
 - **GeoJSON**: conserva tutti i campi dei waypoint, ma non i file delle foto. Utile per i programmi di cartografia.
 
 {{action_share}} invia la traccia per messaggio, per e-mail o a un'altra app.

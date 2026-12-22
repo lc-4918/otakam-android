@@ -117,7 +117,9 @@ fun ElevationProfile(
     val minZ = stats.min; val maxZ = stats.max
     val spanX = (maxX - minX).coerceAtLeast(1.0)
     val vertical = remember(verticalScale) { ProfileScale.parse(verticalScale) }
-    val padLpx = padL(axisFontSp)
+    val axisFontPx = with(LocalDensity.current) { axisFontSp.sp.toPx() }
+    val padLpx = padL(axisFontPx)
+    val axisTypeface = profileAxisTypeface(axisBold)
 
     /** Fraction horizontale d'une abscisse ecran, dans la zone de trace (hors marges d'axes). */
     fun fractionAt(px: Float, w: Float): Float =
@@ -185,7 +187,7 @@ fun ElevationProfile(
         val plotW = w - padLpx - padR
         val baseY = h - (axisFontSp.sp.toPx() + 12f)
         val cmPx = (160f / 2.54f).dp.toPx()      // 1 cm physique en px (dp de base = 1/160 pouce)
-        val win = ProfileScale.window(vertical, minZ, maxZ, spanX, plotW, baseY - padT, cmPx)
+        val win = ProfileScale.window(vertical, minZ, maxZ, spanX, plotW, baseY - padT(axisFontPx), cmPx)
         val plotH = win.heightPx
         val xScale = plotW / spanX
         val plotTop = baseY - plotH
@@ -195,10 +197,10 @@ fun ElevationProfile(
 
         val stale = cache.samplesRef !== samples || cache.stats != stats || cache.grid != grid ||
             cache.slope != slope || cache.slopeClass != slopeClassTenths || cache.lineColor != lineColor || cache.axisFontSp != axisFontSp ||
-            cache.axisBold != axisBold || cache.axisColor != axisColor || cache.gridColor != gridColor ||
+            cache.axisBold != axisBold || labelPaint.typeface != axisTypeface || cache.axisColor != axisColor || cache.gridColor != gridColor ||
             cache.textColor != textColor || cache.vscale != verticalScale || cache.w != w || cache.h != h
         if (stale) {
-            labelPaint.textSize = axisFontSp.sp.toPx(); labelPaint.isFakeBoldText = axisBold; labelPaint.color = textColor.toArgb()
+            labelPaint.textSize = axisFontPx; labelPaint.typeface = axisTypeface; labelPaint.color = textColor.toArgb()
 
             val gridLines = ArrayList<Pair<Offset, Offset>>()
             val yLabels = ArrayList<Triple<String, Float, Float>>()
@@ -212,7 +214,7 @@ fun ElevationProfile(
                 val y = sy(z)
                 if (grid) gridLines.add(Offset(padLpx, y) to Offset(padLpx + plotW, y))
                 if (i in labelled) {
-                    yLabels.add(Triple("${z.roundToInt()}", padLpx - 5f, y + axisFontSp.sp.toPx() / 3f))
+                    yLabels.add(Triple("${z.roundToInt()}", padLpx - YLabelGap, y + axisFontSp.sp.toPx() / 3f))
                 }
             }
             val xTicks = 4
@@ -315,8 +317,19 @@ private fun buildAreaRuns(
 }
 
 private const val padR = 8f
-private const val padT = 6f
-private fun padL(axisFontSp: Int) = axisFontSp * 3.6f + 14f
+
+/** Au-dessus du trace, la moitie du libelle le plus haut : il depassait du cadre. */
+private fun padT(axisFontPx: Float) = maxOf(6f, axisFontPx * 0.4f + 2f)
+
+/** L'ecart entre une altitude et le trace. */
+private const val YLabelGap = 5f
+
+/**
+ * La marge des altitudes : quatre chiffres, et un peu d'air. Un chiffre d'Outfit, meme gras, tient dans 0,65
+ * fois le corps. En PIXELS du corps, et non en sp : la marge suivait la taille du texte sans suivre la densite
+ * de l'ecran, et le premier chiffre se coupait sur un telephone.
+ */
+internal fun padL(axisFontPx: Float) = axisFontPx * 0.65f * 4 + YLabelGap + 4f
 
 @SuppressLint("DefaultLocale")
 private fun fmtKm(km: Double): String = if (km < 10) String.format("%.1f", km) else "${km.roundToInt()}"
@@ -330,13 +343,13 @@ private fun fmtKm(km: Double): String = if (km < 10) String.format("%.1f", km) e
  */
 internal fun profileChartHeightPx(
     verticalScale: String, zMin: Double, zMax: Double, distanceM: Double,
-    widthPx: Float, maxHeightPx: Float, pxPerCm: Float, axisFontSp: Int, axisFontPx: Float,
+    widthPx: Float, maxHeightPx: Float, pxPerCm: Float, axisFontPx: Float,
 ): Float {
     val padB = axisFontPx + 12f
-    val plotW = (widthPx - padL(axisFontSp) - padR).coerceAtLeast(1f)
-    val plotH = (maxHeightPx - padT - padB).coerceAtLeast(1f)
+    val plotW = (widthPx - padL(axisFontPx) - padR).coerceAtLeast(1f)
+    val plotH = (maxHeightPx - padT(axisFontPx) - padB).coerceAtLeast(1f)
     val win = ProfileScale.window(ProfileScale.parse(verticalScale), zMin, zMax, distanceM, plotW, plotH, pxPerCm)
-    return padT + win.heightPx + padB
+    return padT(axisFontPx) + win.heightPx + padB
 }
 
 /**
@@ -354,10 +367,12 @@ internal fun profileChartHeight(
     return with(density) {
         profileChartHeightPx(
             verticalScale, zMin, zMax, distanceM, widthPx.toFloat(), maxHeight.toPx(),
-            (160f / 2.54f).dp.toPx(), axisFontSp, axisFontSp.sp.toPx(),
+            (160f / 2.54f).dp.toPx(), axisFontSp.sp.toPx(),
         ).toDp().coerceIn(0.dp, maxHeight)
     }
 }
 
 /** La largeur offerte a la pastille d'un graphe large de [widthPx] : sa zone de trace. */
-internal fun profileLabelMaxWidth(widthPx: Int, axisFontSp: Int): Float = widthPx - padL(axisFontSp) - padR
+@Composable
+internal fun profileLabelMaxWidth(widthPx: Int, axisFontSp: Int): Float =
+    widthPx - padL(with(LocalDensity.current) { axisFontSp.sp.toPx() }) - padR

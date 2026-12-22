@@ -588,9 +588,8 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     /**
      * La couche en GeoJSON, telle qu'elle est stockée.
      *
-     * Le fichier de géométrie EST déjà du GeoJSON : l'export est donc une copie, et il est le seul à ne
-     * rien perdre - liens, champs libres et image de garde n'ont pas de place dans le GPX (cf.
-     * [GpxWriter.writeLayer]). Les photos, elles, y figurent par leur chemin dans le stockage de
+     * Le fichier de géométrie EST déjà du GeoJSON : l'export est donc une copie, et il est le seul à garder
+     * les champs de photo et l'image de garde (cf. [GpxWriter.writeLayer]). Les photos, elles, y figurent par leur chemin dans le stockage de
      * l'application : le fichier seul ne les emporte pas, c'est la sauvegarde qui joue ce rôle.
      */
     suspend fun layerGeoJson(layer: LayerEntity): ByteArray = withContext(Dispatchers.IO) {

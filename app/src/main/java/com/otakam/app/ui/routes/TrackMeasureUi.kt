@@ -407,16 +407,13 @@ internal fun BoxWithConstraintsScope.MeasureSheet(
                 Icon(Icons.Filled.Close, stringResource(R.string.action_close))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp, end = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatCell(stringResource(R.string.chip_distance), Format.distance(meters, imperial), main = true, tag = "measure_distance")
-            stats?.seconds?.let { seconds ->
-                val duration = Format.duration(seconds)
-                StatCell(stringResource(R.string.chip_duration), if (stats.estimated) "~$duration" else duration,
-                    main = true, tag = "measure_duration")
-            }
-            stats?.ascentM?.let { StatCell(stringResource(R.string.chip_ascent), Format.elevation(it, imperial), tag = "measure_ascent") }
-            stats?.descentM?.let { StatCell(stringResource(R.string.chip_descent), Format.elevation(it, imperial), tag = "measure_descent") }
-        }
+        MeasureFigures(
+            distance = Format.distance(meters, imperial),
+            duration = stats?.seconds?.let { (if (stats.estimated) "~" else "") + Format.duration(it) },
+            ascent = stats?.ascentM?.let { Format.elevation(it, imperial) },
+            descent = stats?.descentM?.let { Format.elevation(it, imperial) },
+            modifier = Modifier.padding(top = 4.dp, end = 6.dp),
+        )
         Row(Modifier.fillMaxWidth().padding(top = 6.dp, start = 2.dp, end = 8.dp)) {
             Text(pointLabel("A", a.alongM, imperial), style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -444,18 +441,41 @@ private fun pointLabel(letter: String, alongM: Double, imperial: Boolean): Strin
     return stringResource(if (imperial) R.string.measure_point_mi else R.string.measure_point_km, letter, number)
 }
 
+/**
+ * Les chiffres de la mesure, deux par ligne : distance et duree, puis montee et descente. A quatre sur une
+ * ligne, "2,66 km" et "~1 h 48 min" n'avaient pas la place et perdaient leur unite.
+ */
 @Composable
-private fun RowScope.StatCell(label: String, value: String, main: Boolean = false, tag: String) {
-    Column(
+internal fun MeasureFigures(
+    distance: String, duration: String?, ascent: String?, descent: String?, modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            StatCell(stringResource(R.string.chip_distance), distance, "measure_distance")
+            duration?.let { StatCell(stringResource(R.string.chip_duration), it, "measure_duration") }
+        }
+        if (ascent != null || descent != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ascent?.let { StatCell(stringResource(R.string.chip_ascent), it, "measure_ascent") }
+            descent?.let { StatCell(stringResource(R.string.chip_descent), it, "measure_descent") }
+        }
+    }
+}
+
+/** Un chiffre : son nom a gauche, sa valeur a droite. La valeur ne se coupe jamais, c'est le nom qui cede. */
+@Composable
+private fun RowScope.StatCell(label: String, value: String, tag: String) {
+    Row(
         Modifier.weight(1f)
             .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
             .testTag(tag),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(value, style = if (main) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold, maxLines = 1)
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, softWrap = false)
     }
 }
 

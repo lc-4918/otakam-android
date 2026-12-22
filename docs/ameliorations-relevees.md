@@ -8,13 +8,13 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 
 ## Bugs
 
-1. **Plantage a la fermeture de l'ecran de carte.** Vu une fois. `IllegalStateException: Calling getLayer when a newer
+1. CORRIGE le 2026-12-22. **Plantage a la fermeture de l'ecran de carte.** Vu une fois. `IllegalStateException: Calling getLayer when a newer
    style is loading/has loaded` dans `MapController.setRouteHighlight` (`MapLibreView.kt`), appele par la fin de
    `MeasureMapEffect` (`TrackMeasureUi.kt`). Peut arriver quand Android ferme l'ecran pendant un changement de carte.
-2. **Mesure : les unites sont coupees.** Vu. Dans le panneau de resultat, Distance affiche "2,66" sans "km" et Duree
+2. CORRIGE le 2026-12-22. **Mesure : les unites sont coupees.** Vu. Dans le panneau de resultat, Distance affiche "2,66" sans "km" et Duree
    "~32" sans "min". Le texte complet existe (lecteur d'ecran), il n'a pas la place. Ces deux cases sont aussi plus
    hautes que D+ et D-.
-3. **Statistiques : les altitudes du graphique sont rognees a gauche.** Vu. Le premier chiffre de "600", "500" et
+3. CORRIGE le 2026-12-22. **Statistiques : les altitudes du graphique sont rognees a gauche.** Vu. Le premier chiffre de "600", "500" et
    "400" est coupe. Le graphique laisse aussi un grand vide entre le titre et la courbe, et ses chiffres ne sont pas
    dans la police de l'application.
 4. CORRIGE le 2026-12-22. **Recherche de lieu : le clavier cache le champ et tous les resultats.** Vu. Le champ s'ouvre sous la colonne de
@@ -60,7 +60,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 10. CORRIGE le 2026-12-22. **Message "zones telechargees" perime.** Lu (`dialog_no_route_data_text`). Il envoie vers "Parametres > Trajets",
     un onglet qui n'existe plus (c'est Carte, sous Calcul d'itineraire), et il tutoie alors que le francais de
     l'application vouvoie.
-11. **Altitude des waypoints avec un point decimal** en francais. Vu : "788.3 m", alors que les distances s'ecrivent
+11. CORRIGE le 2026-12-22. **Altitude des waypoints avec un point decimal** en francais. Vu : "788.3 m", alors que les distances s'ecrivent
     "2,66 km".
 12. CORRIGE le 2026-12-22. **Traductions qui ne disent pas la meme chose que le francais.** Lu.
     - Allemand : points d'interet = "Sehenswuerdigkeiten", c'est-a-dire des sites touristiques. Le mot ne convient pas
@@ -103,7 +103,8 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    chaque fonction comment allumer son bouton. Une invitation au premier lancement, hors visite guidee, aiderait.
 2. CORRIGE le 2026-12-22. **Recherche d'un lieu : resultats en double.** Vu : "Annecy, Haute-Savoie, France" propose deux fois de suite dans
    l'itineraire, sans rien qui distingue les deux lignes. Les fusionner, ou dire commune et centre-ville.
-3. **Choix du format a l'export** : reserve au mode expert. Hors de ce mode, rien n'annonce que les photos et les champs
-   des waypoints ne partent pas dans le GPX.
+3. CORRIGE le 2026-12-22. **Choix du format a l'export** : reserve au mode expert. Hors de ce mode, rien n'annonce que les photos et les champs
+   des waypoints ne partent pas dans le GPX. Le GPX emporte desormais les liens et les champs libres, pour tous. Les
+   photos n'y sont toujours pas, l'aide le dit.
 4. CORRIGE le 2026-12-22. **Carte Communaute** : transparente, elle ne sert a rien seule. Il faut creer soi-meme une carte hybride pour voir
    les traces publiees. Une carte hybride "Otakam et Communaute" toute prete dans l'onglet Hybride suffirait.

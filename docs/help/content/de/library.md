@@ -86,11 +86,11 @@ Tippe auf das Symbol links neben dem Namen des Tracks und wähle eine Farbe. Fü
 
 ## Exportieren und teilen {#export}
 
-{{action_export_layer}} speichert eine GPX-Datei auf dem Telefon. Uhren, GPS-Geräte und andere Apps können sie lesen. Beim Export eines Ordners kommen alle Tracks in ein ZIP-Archiv.
+{{action_export_layer}} speichert eine GPX-Datei auf dem Telefon. Uhren, GPS-Geräte und andere Apps können sie lesen. Links und hinzugefügte Felder der Wegpunkte bleiben erhalten, Fotos nicht. Beim Export eines Ordners kommen alle Tracks in ein ZIP-Archiv.
 
 Mit {{settings_sw_expert_mode}} fragt Otakam nach dem Format:
 
-- **GPX**: das verbreitetste Format. Fotos, Links und hinzugefügte Felder der Wegpunkte bleiben nicht erhalten.
+- **GPX**: das verbreitetste Format. Behält die Links und hinzugefügten Felder der Wegpunkte.
 - **GeoJSON**: behält alle Felder der Wegpunkte, aber nicht die Fotodateien. Nützlich für Kartenprogramme.
 
 {{action_share}} schickt den Track als Nachricht, als E-Mail oder an eine andere App.

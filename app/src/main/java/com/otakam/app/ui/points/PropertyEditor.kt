@@ -77,7 +77,7 @@ private class EditorState(feature: PointFeature, schema: List<SchemaItem>) {
         }.filter { it != KEY_NAME && !isHiddenKey(it) }
         ordered.forEach { key ->
             when (val v = feature.props[key]) {
-                is PropValue.Text -> texts[add(PropType.TEXT, key)] = v.value
+                is PropValue.Text -> texts[add(PropType.TEXT, key)] = fieldEditValue(key, v.value)
                 is PropValue.Link -> add(PropType.LINK, key).let { linkTexts[it] = v.text; linkUrls[it] = v.url }
                 is PropValue.Image -> add(PropType.IMAGE, key).let {
                     imageSources[it] = v.path
@@ -125,7 +125,7 @@ private class EditorState(feature: PointFeature, schema: List<SchemaItem>) {
             when (row.type) {
                 // Un titre vidé retire la propriété : l'infobulle retombe alors sur "Marqueur".
                 PropType.TEXT -> texts[row.id].orEmpty().let {
-                    if (key != KEY_NAME || it.isNotBlank()) props[key] = PropValue.Text(it)
+                    if (key != KEY_NAME || it.isNotBlank()) props[key] = PropValue.Text(fieldStoredValue(key, it))
                 }
                 PropType.LINK -> props[key] = PropValue.Link(linkTexts[row.id].orEmpty(), linkUrls[row.id].orEmpty())
                 PropType.IMAGE -> props[key] = PropValue.Image(imageSources[row.id].orEmpty())

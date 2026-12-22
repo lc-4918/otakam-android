@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -83,6 +84,16 @@ class LayerWaysUiTest {
                 onDismiss = {},
             )
         }
+    }
+
+    /** Dix pour cent de pente sur un kilometre : le graphique prend sa hauteur, pas un cadre a moitie vide. */
+    @Config(qualifiers = "fr-xxhdpi")
+    @Test fun `le profil des statistiques ne laisse pas de vide sous son titre`() {
+        fenetre(gardees = voies)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("details_elevation_profile", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val bounds = compose.onNodeWithTag("details_elevation_profile", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val height = (bounds.bottom - bounds.top).value
+        assertTrue("hauteur $height dp", height > 30f && height < 80f)
     }
 
     @Test fun `les voies gardees s'affichent sans nouveau recalage`() {

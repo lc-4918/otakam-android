@@ -62,7 +62,7 @@
     <string name="action_export_folder_layers">Esporta le tracce...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
-    <string name="export_format_gpx_hint">Letto ovunque: orologi, app di escursionismo, siti di condivisione. Conserva solo i campi standard: foto, link e campi liberi non ci stanno.</string>
+    <string name="export_format_gpx_hint">Letto ovunque: orologi, app di escursionismo, siti di condivisione. Conserva tutti i campi e i link dei waypoint, ma non le foto.</string>
     <string name="export_format_geojson_hint">Il formato di archiviazione dell\'app: conserva tutte le proprietà, compresi i campi liberi e l\'immagine in evidenza. Letto dai GIS (QGIS), meno diffuso nelle app di escursionismo. Le foto sono percorsi locali: solo il backup le porta con sé.</string>
     <string name="offline_config_width_label">Larghezza per lato</string>
     <string name="offline_config_width_value">%1$s</string>

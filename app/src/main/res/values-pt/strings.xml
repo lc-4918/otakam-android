@@ -62,7 +62,7 @@
     <string name="action_export_folder_layers">Exportar trilhos...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
-    <string name="export_format_gpx_hint">Lido em todo o lado: relógios, aplicações de caminhada, sites de partilha. Guarda apenas os campos padrão - as fotos, as ligações e os campos livres não cabem.</string>
+    <string name="export_format_gpx_hint">Lido em todo o lado: relógios, aplicações de caminhada, sites de partilha. Guarda todos os campos e ligações dos waypoints, mas não as fotos.</string>
     <string name="export_format_geojson_hint">O formato de armazenamento da aplicação: guarda todas as propriedades, incluindo campos livres e a imagem de capa. Lido por SIG (QGIS), menos comum nas aplicações de caminhada. As fotos são caminhos locais: só a cópia de segurança as leva.</string>
     <string name="offline_config_width_label">Largura de cada lado</string>
     <string name="offline_config_width_value">%1$s</string>

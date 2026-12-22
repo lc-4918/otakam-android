@@ -62,7 +62,7 @@
     <string name="action_export_folder_layers">Export tracks...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
-    <string name="export_format_gpx_hint">Read everywhere: watches, hiking apps, sharing sites. Keeps only the standard fields - photos, links and custom fields have no place in it.</string>
+    <string name="export_format_gpx_hint">Read everywhere: watches, hiking apps, sharing sites. Keeps every field and link of the waypoints, but not the photos.</string>
     <string name="export_format_geojson_hint">The app\'s own storage format: it keeps every property, including custom fields and the pinned image. Read by GIS software (QGIS), less common in hiking apps. Photos are local paths in it: only the backup carries them.</string>
     <string name="offline_config_width_label">Width on each side</string>
     <string name="offline_config_width_value">%1$s</string>

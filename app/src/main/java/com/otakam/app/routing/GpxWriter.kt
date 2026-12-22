@@ -22,6 +22,12 @@ import java.time.Instant
  */
 object GpxWriter {
 
+    /** L'espace de noms des champs propres a l'application, relus par `LayerImporter`. */
+    const val FIELD_NAMESPACE = "https://otakam.com/gpx/1"
+
+    /** L'element d'un champ libre, dans [FIELD_NAMESPACE] : attribut `name`, et `href` pour un lien. */
+    const val FIELD_ELEMENT = "field"
+
     /**
      * Document GPX d'un parcours, [name] en titre.
      *
@@ -52,14 +58,15 @@ object GpxWriter {
      * être lisible par elle (cf. `LayerImporter`), et deux écrivains finiraient par diverger sur un détail
      * - l'ordre des éléments, l'échappement - qu'aucun test ne rattraperait des deux côtés à la fois.
      *
-     * Une couche porte plus que ce que le GPX sait dire. Les champs standard d'un waypoint (nom,
-     * commentaire, description, symbole, type, altitude) sont écrits ; **les photos, les liens et les
-     * champs libres n'ont pas de place dans le format** et ne sortent pas. C'est la limite du GPX, pas un
-     * oubli : le fichier de couche de l'application, lui, les garde tous.
+     * Les champs standard d'un waypoint (nom, commentaire, description, symbole, type, altitude) ont leur
+     * balise. Les liens et les champs libres partent aussi (Luc, 2026-12-22), sans perdre leur nom : tout ce
+     * qui n'a pas de balise va dans `<extensions>`, l'endroit que le format prevoit pour cela, et un lien
+     * s'ecrit EN PLUS en `<link>`, que les autres applications savent lire. **Seules les photos ne sortent
+     * pas** : ce sont des fichiers, et le GPX n'est que du texte.
      *
      * L'ordre des éléments n'est pas libre : le schéma GPX 1.1 impose `ele` puis `time`, puis le nom, le
-     * commentaire, la description, le symbole et le type. Un lecteur strict refuse le fichier entier pour
-     * une inversion.
+     * commentaire, la description, les liens, le symbole, le type, et les extensions en dernier. Un lecteur
+     * strict refuse le fichier entier pour une inversion.
      */
     fun writeLayer(
         name: String,
@@ -67,19 +74,10 @@ object GpxWriter {
         lines: List<List<TrackPoint>>,
     ): ByteArray = buildString {
         append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
-        append("""<gpx version="1.1" creator="Otakam" xmlns="http://www.topografix.com/GPX/1/1">""").append('\n')
+        val declaration = if (points.any { hasExtraFields(it) }) " xmlns:otakam=\"$FIELD_NAMESPACE\"" else ""
+        append("""<gpx version="1.1" creator="Otakam" xmlns="http://www.topografix.com/GPX/1/1"$declaration>""").append('\n')
         append("  <metadata><name>").append(escape(name)).append("</name></metadata>\n")
-        points.forEach { p ->
-            append("""  <wpt lat="${p.lat}" lon="${p.lon}">""").append('\n')
-            text(p, "ele")?.toDoubleOrNull()?.let { append("    <ele>").append(it).append("</ele>\n") }
-            WPT_TAGS.forEach { (tag, keys) ->
-                // Une balise, et les noms sous lesquels la propriété peut arriver : "description" est le
-                // nom que donne le KML à ce que le GPX appelle "desc". Le premier trouvé l'emporte.
-                val v = keys.firstNotNullOfOrNull { text(p, it) } ?: return@forEach
-                append("    <").append(tag).append('>').append(escape(v)).append("</").append(tag).append(">\n")
-            }
-            append("  </wpt>\n")
-        }
+        points.forEach { appendWaypoint(it) }
         if (lines.isNotEmpty()) {
             append("  <trk>\n    <name>").append(escape(name)).append("</name>\n")
             lines.forEach { seg ->
@@ -97,15 +95,65 @@ object GpxWriter {
         append("</gpx>\n")
     }.toByteArray(Charsets.UTF_8)
 
-    /** Les champs standard d'un waypoint, **dans l'ordre qu'impose le schéma**, et les propriétés d'où ils
-     *  sortent. `ele` est écrit avant eux, séparément : c'est le seul qui soit un nombre. */
-    private val WPT_TAGS = listOf(
+    /** Un waypoint : ses balises standard, ses liens, puis le reste en extensions. */
+    private fun StringBuilder.appendWaypoint(point: PointFeature) {
+        append("""  <wpt lat="${point.lat}" lon="${point.lon}">""").append('\n')
+        elevation(point)?.let { append("    <ele>").append(it).append("</ele>\n") }
+        appendStandardTags(point, TAGS_BEFORE_LINKS)
+        val extraFields = extraFields(point)
+        extraFields.values.filterIsInstance<PropValue.Link>().filter { it.url.isNotBlank() }.forEach { link ->
+            append("    <link href=\"").append(escape(link.url.trim())).append("\">")
+            if (link.text.isNotBlank()) append("<text>").append(escape(link.text.trim())).append("</text>")
+            append("</link>\n")
+        }
+        appendStandardTags(point, TAGS_AFTER_LINKS)
+        if (extraFields.isNotEmpty()) {
+            append("    <extensions>\n")
+            extraFields.forEach { (key, value) ->
+                append("      <otakam:").append(FIELD_ELEMENT).append(" name=\"").append(escape(key)).append('"')
+                if (value is PropValue.Link) append(" href=\"").append(escape(value.url.trim())).append('"')
+                val content = if (value is PropValue.Link) value.text else (value as PropValue.Text).value
+                append('>').append(escape(content.trim())).append("</otakam:").append(FIELD_ELEMENT).append(">\n")
+            }
+            append("    </extensions>\n")
+        }
+        append("  </wpt>\n")
+    }
+
+    private fun StringBuilder.appendStandardTags(point: PointFeature, tags: List<Pair<String, List<String>>>) =
+        tags.forEach { (tag, keys) ->
+            val key = keys.firstOrNull { text(point, it) != null } ?: return@forEach
+            append("    <").append(tag).append('>').append(escape(text(point, key).orEmpty()))
+                .append("</").append(tag).append(">\n")
+        }
+
+    /** Les balises standard d'un waypoint, **dans l'ordre qu'impose le schéma**, et les propriétés d'où elles
+     *  sortent : "description" est le nom que donne le KML à ce que le GPX appelle "desc", et le premier
+     *  trouvé l'emporte. `ele` est écrit avant elles, séparément : c'est le seul qui soit un nombre. */
+    private val TAGS_BEFORE_LINKS = listOf(
         "name" to listOf("name"),
         "cmt" to listOf("cmt"),
         "desc" to listOf("desc", "description"),
-        "sym" to listOf("sym"),
-        "type" to listOf("type"),
     )
+    private val TAGS_AFTER_LINKS = listOf("sym" to listOf("sym"), "type" to listOf("type"))
+
+    private fun elevation(point: PointFeature): Double? = text(point, "ele")?.toDoubleOrNull()?.takeIf { it.isFinite() }
+
+    /** Ce qu'aucune balise standard ne porte, sous le nom du champ : liens et textes. Ni photo, ni champ vide. */
+    private fun extraFields(point: PointFeature): Map<String, PropValue> {
+        val written = (TAGS_BEFORE_LINKS + TAGS_AFTER_LINKS)
+            .mapNotNullTo(HashSet()) { (_, keys) -> keys.firstOrNull { text(point, it) != null } }
+        if (elevation(point) != null) written += "ele"
+        return point.props.filter { (key, value) ->
+            key !in written && when (value) {
+                is PropValue.Text -> value.value.isNotBlank()
+                is PropValue.Link -> value.url.isNotBlank() || value.text.isNotBlank()
+                is PropValue.Image -> false
+            }
+        }
+    }
+
+    private fun hasExtraFields(point: PointFeature): Boolean = extraFields(point).isNotEmpty()
 
     /** La valeur texte d'une propriété de waypoint, ou null : une image ou un lien n'a pas de place dans
      *  les champs standard du GPX. */
@@ -127,8 +175,10 @@ object GpxWriter {
         return base.ifBlank { fallback }
     }
 
-    /** Les cinq entités XML. Le titre vient d'une saisie libre, une esperluette y suffit à casser le fichier. */
+    /** Les cinq entités XML. Le titre vient d'une saisie libre, une esperluette y suffit à casser le fichier.
+     *  Un caractere de controle, colle depuis ailleurs, n'est permis sous aucune forme : il est retire. */
     private fun escape(s: String): String = s
+        .filter { it >= ' ' || it == '\n' || it == '\r' || it == '\t' }
         .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         .replace("\"", "&quot;").replace("'", "&apos;")
 }

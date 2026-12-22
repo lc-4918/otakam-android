@@ -16,8 +16,8 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 1 | [Les mots](session-1-mots.md) | faite le 2026-12-22 |
 | 2 | [Les cartes](session-2-cartes.md) | faite le 2026-12-22 |
 | 3 | [Les lieux](session-3-lieux.md) | faite le 2026-12-22 |
-| 4 | [Les traces](session-4-traces.md) | **a faire, la prochaine** |
-| 5 | [La sortie](session-5-sortie.md) | a faire |
+| 4 | [Les traces](session-4-traces.md) | faite le 2026-12-22 |
+| 5 | [La sortie](session-5-sortie.md) | **a faire, la prochaine** |
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | a faire |
 | 7 | [L'aide finale](session-7-aide-finale.md) | a faire |
 
@@ -85,6 +85,13 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
   sature, mail.ru repond une fois sur deux en 10 s. L'ordre n'y change donc rien ce soir-la, le message le dit.
 - 2026-12-22, session 3 : un lieu porte le nom de sa categorie au singulier (`poi_one_*`), les filtres gardent le
   pluriel (`poi_cat_*`). Deux adresses de meme libelle a moins de 20 km ne font qu'une ligne.
+- 2026-12-22, session 4 : le GPX exporte emporte les liens et les champs libres des waypoints, mode expert ou pas (choix
+  de Luc). Un lien s'ecrit en `<link>`, lisible partout, et tout champ sans balise standard en `<extensions>`, dans
+  l'espace de noms `https://otakam.com/gpx/1`, que l'import de l'application relit. Les photos ne partent pas, l'aide et
+  la fenetre du format le disent. Le choix du format reste au mode expert.
+- 2026-12-22, session 4 : les chiffres de la mesure passent a deux par ligne, nom a gauche et valeur a droite.
+- 2026-12-22, session 4 : `MapController.style` rend null tant que le style charge ou apres la fermeture de la carte.
+  Aucun appel n'a donc a s'en proteger lui-meme.
 
 ## Captures a refaire en session 7
 
@@ -107,6 +114,11 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | places-search | Champ en haut de l'ecran, opaque | 3 |
 | poi-bubble, poi-map | Titre au singulier, couleurs du theme, plus de repetition | 3 |
 | planner-suggestions | Adresses en double fusionnees | 3 |
+| measure-result | Chiffres a deux par ligne, unites visibles | 4 |
+| library-track-stats | Graphique ajuste a sa hauteur, altitudes entieres, police Outfit | 4 |
+| library-export | Texte du GPX | 4 |
+| waypoint-bubble, waypoint-editor | Altitude avec la virgule | 4 |
+| Toutes celles qui montrent un profil ou la legende des pentes | Police et marge des axes | 4 |
 
 ## Restes trouves en route
 
@@ -119,3 +131,6 @@ Un defaut decouvert pendant une session et hors de sa fiche se note ici, sans et
   au moins. Une nouvelle tentative d'elle-meme serait plus commode.
 - Session 3 : la scene `poi-map` des captures vise overpass.private.coffee, en panne le 2026-12-22. Verifier son etat
   avant la session 7.
+- Session 4 : les durees de plus d'un jour s'ecrivent "2 j 3 h" dans toutes les langues (`Format.duration`).
+- Session 4 : l'altitude d'un waypoint reste en metres quand l'application est reglee en miles et pieds.
+- Session 4 : les `<link>` d'un GPX venu d'une autre application sont ignores a l'import, sauf vers une image.

@@ -62,7 +62,7 @@
     <string name="action_export_folder_layers">Exporta les traces...</string>
     <string name="export_format_gpx">GPX</string>
     <string name="export_format_geojson">GeoJSON</string>
-    <string name="export_format_gpx_hint">Es llegeix a tot arreu: rellotges, aplicacions d\'excursionisme, webs de rutes. Només conserva els camps estàndard: les fotos, els enllaços i els camps lliures no hi caben.</string>
+    <string name="export_format_gpx_hint">Es llegeix a tot arreu: rellotges, aplicacions d\'excursionisme, webs de rutes. Conserva tots els camps i els enllaços dels waypoints, però no les fotos.</string>
     <string name="export_format_geojson_hint">El format d\'emmagatzematge de l\'aplicació: conserva totes les propietats, inclosos els camps lliures i la imatge destacada. El llegeixen els SIG (QGIS), menys estès en aplicacions d\'excursionisme. Les fotos hi són camins locals: només la còpia de seguretat les emporta.</string>
     <string name="offline_config_width_label">Amplada a cada costat</string>
     <string name="offline_config_width_value">%1$s</string>

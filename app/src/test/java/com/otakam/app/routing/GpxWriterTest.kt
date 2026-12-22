@@ -104,7 +104,7 @@ class GpxWriterTest {
         assertTrue(out, "<desc>celle du GPX</desc>" in out)
     }
 
-    /** Une photo ou un lien n'a pas de place dans les champs standard : il ne doit pas s'y glisser sous
+    /** Une photo ou un lien n'a pas de place dans les champs texte standard : il ne doit pas s'y glisser sous
      *  forme de son objet Kotlin, ce qui ecrirait "Image(path=...)" dans le fichier. */
     @Test fun `une image ou un lien ne sort pas dans un champ texte`() {
         val p = PointFeature("p0", 6.0, 45.0, linkedMapOf(
@@ -114,6 +114,36 @@ class GpxWriterTest {
         val bloc = wpt(gpx(points = listOf(p)))
         assertTrue(bloc, "Image(" !in bloc && "Link(" !in bloc)
         assertTrue(bloc, "<name>" !in bloc && "<desc>" !in bloc)
+    }
+
+    /** Les liens et les champs libres partent dans le GPX, a leur place dans le schema (Luc, 2026-12-22). */
+    @Test fun `les liens et les champs libres sortent, dans l'ordre du schema`() {
+        val p = PointFeature("p0", 6.0, 45.0, linkedMapOf(
+            "Eau" to PropValue.Text("Oui & fraiche"),
+            "Site" to PropValue.Link("Le refuge", "https://exemple.fr/?a=1&b=2"),
+            "photo" to PropValue.Image("/photos/1.jpg"),
+            "vide" to PropValue.Text(" "),
+            "sym" to PropValue.Text("Lodging"),
+            "desc" to PropValue.Text("Belle vue"),
+        ))
+        val out = gpx(points = listOf(p))
+        val block = wpt(out)
+        assertTrue(out, "xmlns:otakam=\"${GpxWriter.FIELD_NAMESPACE}\"" in out)
+        assertTrue(block, """<link href="https://exemple.fr/?a=1&amp;b=2"><text>Le refuge</text></link>""" in block)
+        assertTrue(block, """<otakam:field name="Eau">Oui &amp; fraiche</otakam:field>""" in block)
+        val order = listOf("<desc>", "<link ", "<sym>", "<extensions>").map { block.indexOf(it) }
+        assertTrue("$order", order.none { it < 0 } && order == order.sorted())
+        assertTrue("ni photo, ni champ vide, ni doublon", "1.jpg" !in block && "vide" !in block && "name=\"desc\"" !in block)
+    }
+
+    @Test fun `sans champ libre, le document reste un GPX nu`() {
+        val out = gpx(points = listOf(PointFeature("p0", 6.0, 45.0, linkedMapOf("name" to PropValue.Text("Col")))))
+        assertTrue(out, "otakam:" !in out && "<extensions>" !in out)
+    }
+
+    @Test fun `un caractere de controle ne casse pas le fichier`() {
+        val p = PointFeature("p0", 6.0, 45.0, linkedMapOf("Note" to PropValue.Text("a\u000Bb")))
+        assertTrue(">ab</otakam:field>" in gpx(points = listOf(p)))
     }
 
     // ---------- Forme du document ----------

@@ -1,6 +1,8 @@
 package com.otakam.app.data.imp
 
+import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PropValue
+import com.otakam.app.routing.GpxWriter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -32,6 +34,30 @@ class LayerImporterTest {
         assertTrue("altitude presente", l.lines[0].all { it.ele != null })
         assertTrue("horodatage present", l.lines[0].all { it.timeMs != null })
         assertEquals("waypoints", 25, l.points.size)
+    }
+
+    /** Ce que l'application ecrit en GPX, elle le relit : champs libres et liens gardent leur nom. */
+    @Test fun `gpx de l'application, liens et champs libres relus`() {
+        val written = linkedMapOf(
+            "name" to PropValue.Text("Refuge"),
+            "ele" to PropValue.Text("2100.5"),
+            "desc" to PropValue.Link("Fiche", "https://exemple.fr/fiche"),
+            "Eau" to PropValue.Text("Oui & <fraiche>\ntoute l'annee"),
+            "Site" to PropValue.Link("", "https://exemple.fr/?a=1&b=2"),
+            "Plan" to PropValue.Link("Plan", "https://exemple.fr/plan.jpg"),
+        )
+        val bytes = GpxWriter.writeLayer("Sortie", listOf(PointFeature("p0", 6.0, 45.0, written)), emptyList())
+        val point = LayerImporter.parse(bytes, "sortie.gpx").points.single()
+        assertEquals(written.toMap(), point.props.toMap())
+        assertEquals("un lien vers une image n'est pas une photo", null, point.pinnedImageKey)
+    }
+
+    /** Le "field" d'une autre application n'est pas un champ de celle-ci. */
+    @Test fun `gpx, un field d'un autre espace de noms est ignore`() {
+        val gpx = """<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:x="urn:autre"><wpt lat="45" lon="6">""" +
+            """<name>Col</name><extensions><x:field name="a">b</x:field></extensions></wpt></gpx>"""
+        val point = LayerImporter.parse(gpx.toByteArray(), "autre.gpx").points.single()
+        assertEquals(setOf("name"), point.props.keys)
     }
 
     @Test fun `gpx wikiloc, coordonnees plausibles`() {

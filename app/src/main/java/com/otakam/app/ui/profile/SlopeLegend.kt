@@ -44,12 +44,13 @@ fun SlopeLegend(
 ) {
     val bands = remember(classTenths) { SlopeRamp.bands(classTenths) }
     val textColor = LocalContentColor.current.takeIf { it != Color.Unspecified } ?: Color.Black
+    val typeface = profileAxisTypeface(bold)
     val paint = remember { Paint().apply { isAntiAlias = true } }
     val barDp = (fontSp + 3).dp
     val dims = if (vertical) Modifier.size(width = barDp + (fontSp * 4).dp, height = length)
     else Modifier.fillMaxWidth().height(barDp + (fontSp + 4).dp)
     Canvas(modifier.then(dims).testTag("slope_legend")) {
-        paint.textSize = fontSp.sp.toPx(); paint.isFakeBoldText = bold; paint.color = textColor.toArgb()
+        paint.textSize = fontSp.sp.toPx(); paint.typeface = typeface; paint.color = textColor.toArgb()
         val bar = barDp.toPx()
         val gap = 4.dp.toPx()
         // Montee en haut en vertical ; descente a gauche en horizontal.

@@ -1,8 +1,10 @@
 package com.otakam.app.ui.profile
 
+import android.graphics.Typeface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -13,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -22,6 +25,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.otakam.app.ui.theme.AppFontFamily
 
 /**
  * Le style commun des profils altimetriques : ceux du tableau de bord, du drawer d'une trace et du calcul
@@ -119,6 +123,14 @@ object ProfileStyleMath {
 /** Le libelle d'un tick de distance : une decimale sous 10, aucune au-dela. */
 fun profileDistanceLabel(km: Double): String =
     if (km < 10) "%.1f".format(km) else "${Math.round(km)}"
+
+/** La police de l'application pour les chiffres dessines hors de Compose : axes du profil, legende des pentes. */
+@Composable
+fun profileAxisTypeface(bold: Boolean): Typeface {
+    val weight = if (bold) FontWeight.Bold else FontWeight.Normal
+    val resolver = LocalFontFamilyResolver.current
+    return remember(resolver, weight) { resolver.resolve(AppFontFamily, weight) }.value as? Typeface ?: Typeface.DEFAULT
+}
 
 /** Le fond d'un profil : gris, arrondi. */
 fun DrawScope.drawProfileBackground(colors: ProfileColors) {
