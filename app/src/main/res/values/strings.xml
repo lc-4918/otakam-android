@@ -1023,8 +1023,8 @@
     <string name="premium_offer_trial_lead">Essayez %1$s gratuitement pendant 7 jours.</string>
     <string name="premium_showcase_in_trial">Dans l\'essai</string>
     <string name="premium_showcase_soon">Bientôt</string>
-    <string name="premium_showcase_poi_short">Eau, baignade, cafés et restaurants sur la carte</string>
-    <string name="premium_showcase_poi_body"><![CDATA[Les <b>points d\'eau</b>, les <b>zones de baignade</b>, les <b>bars et restaurants</b> d\'OpenStreetMap s\'affichent sur la carte et le long de la trace suivie. En France, s\'y ajoutent les lieux de <b>DATAtourisme</b> : patrimoine, sites naturels, hébergements, activités.]]></string>
+    <string name="premium_showcase_poi_short">Eau, baignade, hébergements, cafés, restaurants... sur la carte</string>
+    <string name="premium_showcase_poi_body"><![CDATA[Les <b>points d\'eau</b>, les <b>zones de baignade</b>, les <b>hébergements</b>, les <b>bars et restaurants</b>... d\'OpenStreetMap s\'affichent sur la carte et le long de la trace suivie. En France, s\'y ajoutent les lieux de <b>DATAtourisme</b> : patrimoine, sites naturels, activités...]]></string>
     <string name="premium_showcase_edit_short">Couper, joindre, inverser, redessiner un passage</string>
     <string name="premium_showcase_edit_body"><![CDATA[Une retouche pensée pour le doigt, directement sur la carte : couper, joindre, inverser, déplacer un point ou redessiner un passage. La plus grande liberté pour <b>corriger</b> un itinéraire ou l\'<b>améliorer</b>.]]></string>
     <string name="premium_showcase_sync_short">Vos parcours sur le téléphone et sur otakam.com</string>

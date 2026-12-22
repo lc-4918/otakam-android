@@ -1020,8 +1020,8 @@
     <string name="premium_offer_trial_lead">Try %1$s free for 7 days.</string>
     <string name="premium_showcase_in_trial">In the trial</string>
     <string name="premium_showcase_soon">Coming soon</string>
-    <string name="premium_showcase_poi_short">Water, swimming spots, cafés and restaurants on the map</string>
-    <string name="premium_showcase_poi_body"><![CDATA[<b>Drinking water</b>, <b>swimming spots</b>, <b>bars and restaurants</b> from OpenStreetMap appear on the map and along the track you follow. In France, places from <b>DATAtourisme</b> are added: heritage, natural sites, accommodation, activities.]]></string>
+    <string name="premium_showcase_poi_short">Water, swimming spots, accommodation, cafés, restaurants... on the map</string>
+    <string name="premium_showcase_poi_body"><![CDATA[<b>Drinking water</b>, <b>swimming spots</b>, <b>accommodation</b>, <b>bars and restaurants</b>... from OpenStreetMap appear on the map and along the track you follow. In France, places from <b>DATAtourisme</b> are added: heritage, natural sites, activities...]]></string>
     <string name="premium_showcase_edit_short">Cut, join, reverse, redraw a section</string>
     <string name="premium_showcase_edit_body"><![CDATA[Editing designed for your finger, right on the map: cut, join, reverse, move a point or redraw a section. The greatest freedom to <b>fix</b> a route or <b>improve</b> it.]]></string>
     <string name="premium_showcase_sync_short">Your routes on your phone and on otakam.com</string>

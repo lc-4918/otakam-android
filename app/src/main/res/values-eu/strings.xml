@@ -1020,8 +1020,8 @@
     <string name="premium_offer_trial_lead">Probatu %1$s doan 7 egunez.</string>
     <string name="premium_showcase_in_trial">Proban sartuta</string>
     <string name="premium_showcase_soon">Laster</string>
-    <string name="premium_showcase_poi_short">Ura, bainulekuak, kafetegiak eta jatetxeak mapan</string>
-    <string name="premium_showcase_poi_body"><![CDATA[OpenStreetMap-eko <b>ur-iturriak</b>, <b>bainulekuak</b>, <b>tabernak eta jatetxeak</b> mapan eta jarraitutako ibilbidean zehar agertzen dira. Frantzian, <b>DATAtourisme</b>-ko lekuak gehitzen dira: ondarea, natur guneak, ostatuak, jarduerak.]]></string>
+    <string name="premium_showcase_poi_short">Ura, bainulekuak, ostatuak, kafetegiak, jatetxeak... mapan</string>
+    <string name="premium_showcase_poi_body"><![CDATA[OpenStreetMap-eko <b>ur-iturriak</b>, <b>bainulekuak</b>, <b>ostatuak</b>, <b>tabernak eta jatetxeak</b>... mapan eta jarraitutako ibilbidean zehar agertzen dira. Frantzian, <b>DATAtourisme</b>-ko lekuak gehitzen dira: ondarea, natur guneak, jarduerak...]]></string>
     <string name="premium_showcase_edit_short">Moztu, lotu, alderantzikatu, zati bat berriro marraztu</string>
     <string name="premium_showcase_edit_body"><![CDATA[Hatzarentzat pentsatutako edizioa, zuzenean mapan: moztu, lotu, alderantzikatu, puntu bat mugitu edo zati bat berriro marraztu. Askatasun handiena ibilbide bat <b>zuzentzeko</b> edo <b>hobetzeko</b>.]]></string>
     <string name="premium_showcase_sync_short">Zure ibilbideak telefonoan eta otakam.com-en</string>

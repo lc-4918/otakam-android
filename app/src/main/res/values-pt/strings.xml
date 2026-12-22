@@ -1020,8 +1020,8 @@
     <string name="premium_offer_trial_lead">Experimente %1$s gratuitamente durante 7 dias.</string>
     <string name="premium_showcase_in_trial">No teste</string>
     <string name="premium_showcase_soon">Em breve</string>
-    <string name="premium_showcase_poi_short">Água, banhos, cafés e restaurantes no mapa</string>
-    <string name="premium_showcase_poi_body"><![CDATA[Os <b>pontos de água</b>, as <b>zonas de banho</b>, os <b>bares e restaurantes</b> do OpenStreetMap aparecem no mapa e ao longo do trilho seguido. Em França, juntam-se os locais do <b>DATAtourisme</b>: património, sítios naturais, alojamentos, atividades.]]></string>
+    <string name="premium_showcase_poi_short">Água, banhos, alojamentos, cafés, restaurantes... no mapa</string>
+    <string name="premium_showcase_poi_body"><![CDATA[Os <b>pontos de água</b>, as <b>zonas de banho</b>, os <b>alojamentos</b>, os <b>bares e restaurantes</b>... do OpenStreetMap aparecem no mapa e ao longo do trilho seguido. Em França, juntam-se os locais do <b>DATAtourisme</b>: património, sítios naturais, atividades...]]></string>
     <string name="premium_showcase_edit_short">Cortar, juntar, inverter, redesenhar um troço</string>
     <string name="premium_showcase_edit_body"><![CDATA[Uma edição pensada para o dedo, diretamente no mapa: cortar, juntar, inverter, mover um ponto ou redesenhar um troço. A maior liberdade para <b>corrigir</b> um itinerário ou <b>melhorá-lo</b>.]]></string>
     <string name="premium_showcase_sync_short">Os seus percursos no telemóvel e em otakam.com</string>

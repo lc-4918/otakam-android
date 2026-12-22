@@ -1020,8 +1020,8 @@
     <string name="premium_offer_trial_lead">Prova %1$s gratis durant 7 dies.</string>
     <string name="premium_showcase_in_trial">A la prova</string>
     <string name="premium_showcase_soon">Aviat</string>
-    <string name="premium_showcase_poi_short">Aigua, bany, cafès i restaurants al mapa</string>
-    <string name="premium_showcase_poi_body"><![CDATA[Els <b>punts d\'aigua</b>, les <b>zones de bany</b>, els <b>bars i restaurants</b> d\'OpenStreetMap apareixen al mapa i al llarg de la traça seguida. A França s\'hi afegeixen els llocs de <b>DATAtourisme</b>: patrimoni, espais naturals, allotjaments, activitats.]]></string>
+    <string name="premium_showcase_poi_short">Aigua, bany, allotjaments, cafès, restaurants... al mapa</string>
+    <string name="premium_showcase_poi_body"><![CDATA[Els <b>punts d\'aigua</b>, les <b>zones de bany</b>, els <b>allotjaments</b>, els <b>bars i restaurants</b>... d\'OpenStreetMap apareixen al mapa i al llarg de la traça seguida. A França s\'hi afegeixen els llocs de <b>DATAtourisme</b>: patrimoni, espais naturals, activitats...]]></string>
     <string name="premium_showcase_edit_short">Tallar, unir, invertir, redibuixar un tram</string>
     <string name="premium_showcase_edit_body"><![CDATA[Una edició pensada per al dit, directament al mapa: tallar, unir, invertir, moure un punt o redibuixar un tram. La màxima llibertat per <b>corregir</b> un itinerari o <b>millorar-lo</b>.]]></string>
     <string name="premium_showcase_sync_short">Els teus recorreguts al telèfon i a otakam.com</string>

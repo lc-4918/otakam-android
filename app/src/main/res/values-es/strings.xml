@@ -1020,8 +1020,8 @@
     <string name="premium_offer_trial_lead">Prueba %1$s gratis durante 7 días.</string>
     <string name="premium_showcase_in_trial">En la prueba</string>
     <string name="premium_showcase_soon">Próximamente</string>
-    <string name="premium_showcase_poi_short">Agua, baño, cafés y restaurantes en el mapa</string>
-    <string name="premium_showcase_poi_body"><![CDATA[Los <b>puntos de agua</b>, las <b>zonas de baño</b>, los <b>bares y restaurantes</b> de OpenStreetMap aparecen en el mapa y a lo largo de la traza que sigues. En Francia se añaden los lugares de <b>DATAtourisme</b>: patrimonio, espacios naturales, alojamientos, actividades.]]></string>
+    <string name="premium_showcase_poi_short">Agua, baño, alojamientos, cafés, restaurantes... en el mapa</string>
+    <string name="premium_showcase_poi_body"><![CDATA[Los <b>puntos de agua</b>, las <b>zonas de baño</b>, los <b>alojamientos</b>, los <b>bares y restaurantes</b>... de OpenStreetMap aparecen en el mapa y a lo largo de la traza que sigues. En Francia se añaden los lugares de <b>DATAtourisme</b>: patrimonio, espacios naturales, actividades...]]></string>
     <string name="premium_showcase_edit_short">Cortar, unir, invertir, redibujar un tramo</string>
     <string name="premium_showcase_edit_body"><![CDATA[Una edición pensada para el dedo, directamente en el mapa: cortar, unir, invertir, mover un punto o redibujar un tramo. La mayor libertad para <b>corregir</b> una ruta o <b>mejorarla</b>.]]></string>
     <string name="premium_showcase_sync_short">Tus recorridos en el teléfono y en otakam.com</string>

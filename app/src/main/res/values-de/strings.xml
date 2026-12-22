@@ -1020,8 +1020,8 @@
     <string name="premium_offer_trial_lead">Teste %1$s 7 Tage kostenlos.</string>
     <string name="premium_showcase_in_trial">Im Test enthalten</string>
     <string name="premium_showcase_soon">Demnächst</string>
-    <string name="premium_showcase_poi_short">Wasser, Badestellen, Cafés und Restaurants auf der Karte</string>
-    <string name="premium_showcase_poi_body"><![CDATA[<b>Trinkwasser</b>, <b>Badestellen</b>, <b>Bars und Restaurants</b> aus OpenStreetMap erscheinen auf der Karte und entlang der verfolgten Spur. In Frankreich kommen die Orte von <b>DATAtourisme</b> hinzu: Kulturerbe, Naturstätten, Unterkünfte, Aktivitäten.]]></string>
+    <string name="premium_showcase_poi_short">Wasser, Badestellen, Unterkünfte, Cafés, Restaurants... auf der Karte</string>
+    <string name="premium_showcase_poi_body"><![CDATA[<b>Trinkwasser</b>, <b>Badestellen</b>, <b>Unterkünfte</b>, <b>Bars und Restaurants</b>... aus OpenStreetMap erscheinen auf der Karte und entlang der verfolgten Spur. In Frankreich kommen die Orte von <b>DATAtourisme</b> hinzu: Kulturerbe, Naturstätten, Aktivitäten...]]></string>
     <string name="premium_showcase_edit_short">Schneiden, verbinden, umkehren, einen Abschnitt neu zeichnen</string>
     <string name="premium_showcase_edit_body"><![CDATA[Eine Bearbeitung für den Finger, direkt auf der Karte: schneiden, verbinden, umkehren, einen Punkt verschieben oder einen Abschnitt neu zeichnen. Größte Freiheit, um eine Route zu <b>korrigieren</b> oder zu <b>verbessern</b>.]]></string>
     <string name="premium_showcase_sync_short">Deine Touren auf dem Handy und auf otakam.com</string>
