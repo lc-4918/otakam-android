@@ -1,6 +1,7 @@
 package com.otakam.app.ui.settings
 
 import com.otakam.app.ui.components.basemapDisplayName
+import com.otakam.app.ui.components.compositeDisplayName
 import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.components.DeleteIconButton
@@ -107,7 +108,8 @@ internal fun ProvidersImportDialog(vm: SettingsViewModel) {
     // Le relief peut être utilisé en overlay (premier plan, ex. superposé à une carte pays) mais jamais
     // comme arrière-plan (tuiles DEM brutes illisibles seules, cf. StyleBuilder).
     val bgSelectable = providers.filter { it.type != "DEM" }
-    var name by remember { mutableStateOf(initial?.name ?: "") }
+    val initialName = compositeDisplayName(initial?.name.orEmpty())
+    var name by remember { mutableStateOf(initialName) }
     var opacityPct by remember { mutableIntStateOf(((initial?.foregroundOpacity ?: 0.5f) * 100).toInt()) }
     var fgId by remember { mutableStateOf(initial?.foregroundProviderId ?: providers.firstOrNull()?.id ?: "") }
     var bgId by remember { mutableStateOf(initial?.backgroundProviderId ?: bgSelectable.firstOrNull()?.id ?: "") }

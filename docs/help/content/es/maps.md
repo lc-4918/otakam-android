@@ -23,7 +23,7 @@ Mantén pulsado un mapa para moverlo en la lista.
 2. La pestaña {{layer_tab_online}} (el globo) propone mapas por {{layer_scope_world}} y por {{layer_scope_country}}.
 3. Toca la imagen de un mapa para ponerlo en tu lista o quitarlo.
 
-Toca el nombre de un mapa para ver sus detalles. En la vista de lista, toca su imagen.
+Toca el nombre de un mapa, marcado con una pequeña i, para ver sus detalles.
 
 ![Los mapas del mundo](layers-online)
 ![Los mapas por país](layers-country)
@@ -41,6 +41,10 @@ Toca el nombre de un mapa para ver sus detalles. En la vista de lista, toca su i
 ## Superponer dos mapas {#hybrid}
 
 Un mapa híbrido coloca un mapa encima de otro. Por ejemplo, rutas señalizadas sobre una foto aérea.
+
+La pestaña {{layer_tab_composite}} ofrece dos ya preparados: el mapa Otakam con las vías ciclistas de Af3v y el mapa Otakam con las trazas de la {{community_map_name}}. El primero ya está en tu lista. Toca la imagen del segundo para añadirlo.
+
+Para crear el tuyo:
 
 1. Abre la pestaña {{layer_tab_composite}} (las capas) y toca el signo más.
 2. Elige {{label_foreground_layer}} y su opacidad.
@@ -62,9 +66,9 @@ El mapa descargado se ve sin red.
 
 1. Muestra el mapa que quieres llevar.
 2. Toca el botón de los mapas, el signo más y después la pestaña {{layer_tab_offline}} (la flecha en un círculo).
-3. Toca el signo más.
+3. Toca la flecha hacia abajo.
 4. Coloca el marco sobre la zona y toca {{action_next}}.
-5. Ponle un nombre al mapa, comprueba el tamaño y toca {{offline_action_download}}.
+5. El mapa lleva el nombre del municipio, que puedes cambiar. Comprueba el tamaño y toca {{offline_action_download}}.
 
 {{offline_action_minimize}} deja que la descarga continúe mientras usas el mapa.
 

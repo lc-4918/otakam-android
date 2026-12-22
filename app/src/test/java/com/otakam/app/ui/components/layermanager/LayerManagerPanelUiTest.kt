@@ -372,17 +372,62 @@ class LayerManagerPanelUiTest {
         assertFalse(providers.first { it.id == "off" }.enabled)
     }
 
-    @Test fun `en liste, la miniature ouvre l'info-bulle et la ligne bascule l'interrupteur`() {
+    @Test fun `en liste, l'image active ou desactive comme en mosaique, et le nom ouvre l'info-bulle`() {
         settings = settings.copy(catalogGrid = false)
         panel()
         openCatalog()
-        compose.onNodeWithTag("layer_row_provider:osm").performClick()
+        compose.onNodeWithTag("layer_thumbnail_provider:osm", useUnmergedTree = true).performTouchInput { click() }
         compose.waitForIdle()
+        assertFalse("pas d'info-bulle", exists("layer_details"))
         assertFalse(providers.first { it.id == "osm" }.enabled)
-        compose.onNodeWithTag("layer_thumbnail_button_provider:osm").performClick()
+        compose.onNodeWithTag("layer_switch_provider:osm").performClick()
+        compose.waitForIdle()
+        assertTrue(providers.first { it.id == "osm" }.enabled)
+        compose.onNodeWithTag("layer_title_provider:osm", useUnmergedTree = true).performClick()
         compose.waitForIdle()
         assertTrue(exists("layer_details"))
+        assertTrue("le nom ne change pas l'etat", providers.first { it.id == "osm" }.enabled)
     }
+
+    /** Dans les deux vues, un "i" annonce que le nom se touche, meme quand le nom est coupe. */
+    @Test fun `every map name carries its details mark in both views`() {
+        settings = settings.copy(catalogWidthPct = 74)
+        panel()
+        openCatalog()
+        listOf(true, false).forEach { grid ->
+            settings = settings.copy(catalogGrid = grid)
+            compose.waitForIdle()
+            listOf("osm", "long").forEach {
+                compose.onNodeWithTag("layer_info_provider:$it", useUnmergedTree = true).assertIsDisplayed()
+            }
+        }
+    }
+
+    private fun assertTabLabelsShown() {
+        settings = settings.copy(catalogWidthPct = 74)
+        panel()
+        openCatalog()
+        val row = compose.onNodeWithTag(LayerManagerTags.TabRow).fetchSemanticsNode().boundsInRoot
+        val labels = CatalogTab.entries.map { tab ->
+            val label = compose.onNodeWithTag(LayerManagerTags.tabLabel(tab), useUnmergedTree = true)
+            label.assertIsDisplayed()
+            label.fetchSemanticsNode().boundsInRoot
+        }
+        labels.zipWithNext { left, right -> assertTrue("les libelles se touchent", left.right < right.left) }
+        assertTrue("le dernier deborde", labels.last().right <= row.right)
+    }
+
+    @Config(qualifiers = "es-w360dp-h640dp")
+    @Test fun `spanish tab labels stay readable at the default width`() = assertTabLabelsShown()
+
+    @Config(qualifiers = "de-w360dp-h640dp")
+    @Test fun `german tab labels stay readable at the default width`() = assertTabLabelsShown()
+
+    @Config(qualifiers = "ca-w360dp-h640dp")
+    @Test fun `catalan tab labels stay readable at the default width`() = assertTabLabelsShown()
+
+    @Config(qualifiers = "eu-w360dp-h640dp")
+    @Test fun `basque tab labels stay readable at the default width`() = assertTabLabelsShown()
 
     @Test fun `a 40 %, l'interrupteur reste visible et dans le panneau malgre un nom tres long`() {
         settings = settings.copy(catalogGrid = false, catalogWidthPct = 40)
@@ -560,11 +605,16 @@ class LayerManagerPanelUiTest {
         settings = settings.copy(catalogWidthPct = 70)
         panel()
         openCatalog()
-        val title = compose.onNodeWithTag("layer_title_provider:osm", useUnmergedTree = true).fetchSemanticsNode()
+        // Le nom seul, sans le "i" pose au-dessus.
+        val title = compose.onNode(
+            androidx.compose.ui.test.hasText("OpenStreetMap") and
+                androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("layer_title_provider:osm")),
+            useUnmergedTree = true,
+        ).fetchSemanticsNode()
         val tile = compose.onNodeWithTag("layer_tile_provider:osm").fetchSemanticsNode().boundsInRoot
         val heightDp = with(compose.density) { title.boundsInRoot.height.toDp() }
-        // Une ligne plus 12 dp de marges : sur deux lignes, le titre passerait 40 dp (15 et 14 sp y passent).
-        assertTrue("titre sur deux lignes ($heightDp)", heightDp < 32.dp)
+        // Une ligne fait 15 dp, deux en font 30.
+        assertTrue("titre sur deux lignes ($heightDp)", heightDp < 22.dp)
         assertTrue("deux colonnes", with(compose.density) { tile.width.toDp() } > 100.dp)
     }
 

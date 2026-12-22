@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
 import com.otakam.app.map.offline.Bbox
@@ -47,7 +48,7 @@ class OfflineDownloadConfigScreenTest {
         OfflineDownloadConfigScreen(
             bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
             styleJson = null, onDismiss = {}, onDownload = {}, poiAvailable = pois,
-            corridorPoints = corridor, corridorName = "GR 9", overview = { _, _, _, _ -> },
+            corridorPoints = corridor, corridorName = "GR 9", overview = {},
         )
     }
 
@@ -80,7 +81,7 @@ class OfflineDownloadConfigScreenTest {
                 bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {},
                 corridorPoints = trace, corridorName = "GR 9",
-                overview = { _, _, _, _ ->
+                overview = {
                     androidx.compose.foundation.layout.Box(
                         androidx.compose.ui.Modifier.testTag("apercu"),
                     )
@@ -123,7 +124,7 @@ class OfflineDownloadConfigScreenTest {
                 bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {}, poiAvailable = true,
                 corridorPoints = trace, corridorName = "GR 9",
-                overview = { _, _, _, _ ->
+                overview = {
                     androidx.compose.foundation.layout.Box(
                         androidx.compose.ui.Modifier.fillMaxSize().testTag("apercu"),
                     )
@@ -174,7 +175,7 @@ class OfflineDownloadConfigScreenTest {
                 bbox = emprise, providerMinZoom = 8, providerMaxZoom = 16, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {},
                 corridorPoints = trace, corridorName = "GR 9",
-                overview = { b, t, c, _ -> cadre = b; dessinee = t; tampon = c },
+                overview = { cadre = it.bbox; dessinee = it.track; tampon = it.corridor },
             )
         }
         compose.waitForIdle()
@@ -212,7 +213,7 @@ class OfflineDownloadConfigScreenTest {
             OfflineDownloadConfigScreen(
                 bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = onDownload,
-                corridorPoints = trace, corridorName = "GR 9", overview = { _, _, _, _ -> },
+                corridorPoints = trace, corridorName = "GR 9", overview = {},
                 otakamEstimate = { result },
             )
         }
@@ -248,7 +249,7 @@ class OfflineDownloadConfigScreenTest {
         OfflineDownloadConfigScreen(
             bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
             styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = null, corridorName = "Vallee",
-            overview = { _, _, _, _ -> }, remainingBytes = { remaining },
+            overview = {}, remainingBytes = { remaining },
         )
     }
 
@@ -285,7 +286,7 @@ class OfflineDownloadConfigScreenTest {
             OfflineDownloadConfigScreen(
                 bbox = Bbox.of(0.0, 40.0, 10.0, 50.0), providerMinZoom = 8, providerMaxZoom = 18, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = null, corridorName = "Alpes",
-                overview = { _, _, _, _ -> }, remainingBytes = { OfflineQuota.FREE_LIMIT_BYTES },
+                overview = {}, remainingBytes = { OfflineQuota.FREE_LIMIT_BYTES },
             )
         }
         waitForHint()
@@ -310,4 +311,103 @@ class OfflineDownloadConfigScreenTest {
         hint().assertDoesNotExist()
     }
 
+    // ---------------- L'apercu du fond Otakam ----------------
+
+    /** Ce fond emporte tout le rectangle autour de la portion : l'apercu le montre, sans zone tampon. */
+    @Test fun `the Otakam preview shows the downloaded rectangle around the track`() {
+        val estimatedAreas = mutableListOf<Bbox>()
+        var preview: DownloadPreview? = null
+        compose.setContent {
+            OfflineDownloadConfigScreen(
+                bbox = Bbox.of(5.9, 44.9, 6.1, 45.2), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
+                styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = trace, corridorName = "GR 9",
+                overview = { preview = it },
+                otakamEstimate = { area -> estimatedAreas += area; com.otakam.app.basemap.offline.ZoneResult.Failed(
+                    com.otakam.app.basemap.offline.ZoneFailure.OFFLINE) },
+            )
+        }
+        compose.waitUntil(5_000) { estimatedAreas.isNotEmpty() }
+        val shown = preview!!
+        assertEquals("le rectangle pese est celui qu'on voit", estimatedAreas.last(), shown.area)
+        assertEquals(null, shown.corridor)
+        assertSame(trace, shown.track)
+    }
+
+    @Test fun `another map keeps the corridor preview`() {
+        var preview: DownloadPreview? = null
+        compose.setContent {
+            OfflineDownloadConfigScreen(
+                bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
+                styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = trace, corridorName = "GR 9",
+                overview = { preview = it },
+            )
+        }
+        compose.waitForIdle()
+        assertEquals(null, preview!!.area)
+        assertEquals(1_000.0, preview!!.radiusM, 0.0)
+    }
+
+    // ---------------- Le nom propose ----------------
+
+    private val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
+    private val datedName = ctx.getString(R.string.offline_config_default_name, java.time.LocalDate.now().toString())
+
+    private fun areaScreen(townAt: suspend (Double, Double) -> String?) = compose.setContent {
+        OfflineDownloadConfigScreen(
+            bbox = Bbox.of(6.0, 45.0, 6.2, 45.4), providerMinZoom = 8, providerMaxZoom = 10, dark = false,
+            styleJson = null, onDismiss = {}, onDownload = { requests += it }, overview = {}, townAt = townAt,
+        )
+    }
+
+    private fun nameField() = compose.onNode(androidx.compose.ui.test.hasSetTextAction())
+
+    private fun download(): String {
+        compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
+        downloadButton().performClick()
+        return requests.last().name
+    }
+
+    @Test fun `an area takes the name of the town at its center`() {
+        val askedPoints = mutableListOf<Pair<Double, Double>>()
+        areaScreen { lon, lat -> askedPoints += lon to lat; "Duingt" }
+        compose.waitForIdle()
+        assertEquals(6.1, askedPoints.single().first, 1e-9)
+        assertEquals(45.2, askedPoints.single().second, 1e-9)
+        assertEquals("Duingt", download())
+    }
+
+    /** Sans reseau, ou tant que la commune se fait attendre, la date nomme la carte et le bouton reste ouvert. */
+    @Test fun `without a town, the date names the map`() {
+        areaScreen { _, _ -> kotlinx.coroutines.awaitCancellation() }
+        assertEquals(datedName, download())
+    }
+
+    @Test fun `a typed name is not replaced by the town`() {
+        val town = kotlinx.coroutines.CompletableDeferred<String?>()
+        areaScreen { _, _ -> town.await() }
+        nameField().performTextReplacement("Vacances")
+        town.complete("Duingt")
+        compose.waitForIdle()
+        assertEquals("Vacances", download())
+    }
+
+    /** Un champ vide n'eteint pas le bouton : la proposition vaut de nouveau. */
+    @Test fun `an emptied field falls back to the suggested name`() {
+        areaScreen { _, _ -> "Duingt" }
+        nameField().performTextReplacement("")
+        assertEquals("Duingt", download())
+    }
+
+    @Test fun `along a track, the track names the map`() {
+        var asked = false
+        compose.setContent {
+            OfflineDownloadConfigScreen(
+                bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 8, providerMaxZoom = 10, dark = false,
+                styleJson = null, onDismiss = {}, onDownload = { requests += it }, overview = {},
+                corridorPoints = trace, corridorName = "GR 9", townAt = { _, _ -> asked = true; "Duingt" },
+            )
+        }
+        assertEquals("GR 9", download())
+        assertEquals(false, asked)
+    }
 }

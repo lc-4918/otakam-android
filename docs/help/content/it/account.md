@@ -72,7 +72,7 @@ Tutti possono allora vedere e scaricare la traccia. Gli orari di passaggio, i wa
 
 La mappa {{community_map_name}} mostra le tracce pubblicate dagli altri. È gratuita.
 
-1. Nelle [mappe online](maps#choose), tocca l'immagine di {{community_map_name}} per aggiungerla al tuo elenco. È trasparente: crea una [mappa ibrida](maps#hybrid) per vederla sopra un'altra mappa.
+1. Nelle [mappe online](maps#choose), tocca l'immagine di {{community_map_name}} per aggiungerla al tuo elenco. È trasparente: per vederla sopra un'altra mappa, prendi la [mappa ibrida](maps#hybrid) già pronta con Otakam o crea la tua.
 2. Tocca una traccia per leggerne la scheda.
 3. {{community_add}} ne conserva una copia. {{community_open_page}} apre la sua pagina.
 

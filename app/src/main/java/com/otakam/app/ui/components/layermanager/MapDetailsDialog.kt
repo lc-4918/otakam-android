@@ -1,6 +1,5 @@
 package com.otakam.app.ui.components.layermanager
 
-import android.text.format.Formatter
 import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.points.OverlayInset
 import com.otakam.app.ui.points.OverlayIconButton
@@ -41,6 +40,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.otakam.app.R
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.offline.TileMath
 import com.otakam.app.ui.settings.BasemapEditor
 import com.otakam.app.ui.settings.CompositeEditorDialog
 import com.otakam.app.ui.settings.ProvideSettingsPalette
@@ -58,7 +58,7 @@ internal fun descriptionText(description: MapDescription): String = when (descri
     MapDescription.OnlineCountry -> stringResource(R.string.map_desc_online_country)
     MapDescription.OnlineTransparent -> stringResource(R.string.map_desc_online_transparent)
     is MapDescription.Offline -> description.sizeBytes
-        ?.let { stringResource(R.string.map_desc_offline, Formatter.formatShortFileSize(LocalContext.current, it)) }
+        ?.let { stringResource(R.string.map_desc_offline, TileMath.formatSize(it)) }
         ?: stringResource(R.string.map_desc_offline_no_size)
     is MapDescription.Composite ->
         pluralStringResource(R.plurals.map_desc_composite, description.layerCount, description.layerCount)

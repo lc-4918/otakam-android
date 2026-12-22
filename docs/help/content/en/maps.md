@@ -23,7 +23,7 @@ Press and hold a map to move it in the list.
 2. The {{layer_tab_online}} tab offers maps by {{layer_scope_world}} and by {{layer_scope_country}}.
 3. Tap the picture of a map to add it to your list or remove it.
 
-Tap the name of a map to see its details. In the list view, tap its picture.
+Tap the name of a map, marked with a small i, to see its details.
 
 ![Maps of the world](layers-online)
 ![Maps by country](layers-country)
@@ -41,6 +41,10 @@ Tap the name of a map to see its details. In the list view, tap its picture.
 ## Putting one map over another {#hybrid}
 
 A hybrid map places one map over another. For example, marked trails over an aerial photo.
+
+The {{layer_tab_composite}} tab has two ready-made ones: the Otakam map with the Af3v cycle routes, and the Otakam map with the {{community_map_name}} tracks. The first one is already in your list. Tap the picture of the second one to add it.
+
+To create your own:
 
 1. Open the {{layer_tab_composite}} tab and tap the plus.
 2. Choose the {{label_foreground_layer}} and its opacity.
@@ -62,9 +66,9 @@ A downloaded map works without a network.
 
 1. Show the map you want to take with you.
 2. Tap the maps button, the plus, then the {{layer_tab_offline}} tab.
-3. Tap the plus.
+3. Tap the downward arrow.
 4. Place the frame over the area you want and tap {{action_next}}.
-5. Give the map a name, check the size, then tap {{offline_action_download}}.
+5. The map takes the name of the town, which you can change. Check the size, then tap {{offline_action_download}}.
 
 {{offline_action_minimize}} lets the download go on while you use the map.
 

@@ -23,7 +23,7 @@ class VocabularyTest {
     /** Le mot y a un autre sens : chemin d'un fichier, voie pietonne, participe, niveau de zoom, fond des boutons. */
     private val otherMeaningKeys = mapOf(
         "it" to setOf("export_format_geojson_hint", "way_footway", "tour_track_details_text"),
-        "ca" to setOf("export_format_gpx_hint", "offline_config_name_placeholder"),
+        "ca" to setOf("export_format_gpx_hint"),
     )
 
     private val discardedWords = mapOf(

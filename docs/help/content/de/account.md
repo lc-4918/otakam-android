@@ -72,7 +72,7 @@ Danach können alle den Track sehen und herunterladen. Uhrzeiten, Wegpunkte und 
 
 Die Karte {{community_map_name}} zeigt die Tracks, die andere veröffentlicht haben. Sie ist kostenlos.
 
-1. Tippe bei den [Online-Karten](maps#choose) auf das Bild von {{community_map_name}}, um sie in deine Liste aufzunehmen. Sie ist durchsichtig: Lege eine [Hybridkarte](maps#hybrid) an, um sie über einer anderen Karte zu sehen.
+1. Tippe bei den [Online-Karten](maps#choose) auf das Bild von {{community_map_name}}, um sie in deine Liste aufzunehmen. Sie ist durchsichtig: Um sie über einer anderen Karte zu sehen, nimm die fertige [Hybridkarte](maps#hybrid) mit Otakam oder erstelle deine eigene.
 2. Tippe auf einen Track, um seine Angaben zu lesen.
 3. {{community_add}} speichert eine Kopie. {{community_open_page}} öffnet seine Seite.
 

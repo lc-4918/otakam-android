@@ -7,8 +7,6 @@ import com.otakam.app.domain.geo.RecordingName
 import com.otakam.app.domain.geo.ResumeMode
 import com.otakam.app.domain.geo.TrackRecording
 import com.otakam.app.geocode.PlaceSearch
-import com.otakam.app.geocode.Photon
-import com.otakam.app.geocode.offline.OfflinePlaces
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -39,7 +37,9 @@ class RecordingSession(
     private val ctx: Context,
     private val repository: OtakamRepository,
     private val scope: CoroutineScope,
-    private val townAt: suspend (Double, Double) -> String? = { lon, lat -> defaultTownAt(ctx, repository, lon, lat) },
+    private val townAt: suspend (Double, Double) -> String? = { lon, lat ->
+        PlaceSearch.townAt(ctx, repository.settings.get(), lon, lat)
+    },
 ) {
 
     /** Ce qu'a donne le rangement d'un parcours. */
@@ -153,25 +153,5 @@ class RecordingSession(
             lines, recording.layerId, choice.name, choice.folder, choice.routingProfile, choice.smoothElevation,
         ) ?: return SaveOutcome.Empty
         return SaveOutcome.Saved(saved.name)
-    }
-
-    companion object {
-        /**
-         * La commune d'un point : par le geocodeur s'il est permis (il passe de lui-meme a l'index hors
-         * ligne sans reseau), sinon par le seul index hors ligne - eteindre le geocodage, c'est refuser
-         * que la position parte vers un tiers.
-         */
-        private suspend fun defaultTownAt(ctx: Context, repository: OtakamRepository, lon: Double, lat: Double): String? {
-            val settings = repository.settings.get()
-            val places = if (settings?.geocodingEnabled == true) {
-                val base = settings.geocodingUrl.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
-                val lang = ctx.resources.configuration.locales[0].language
-                PlaceSearch.reverse(ctx, base, lon, lat, lang)
-            } else {
-                val offline = OfflinePlaces.of(ctx)
-                if (offline.available()) offline.reverse(lon, lat) else null
-            }
-            return places?.firstOrNull()?.town
-        }
     }
 }

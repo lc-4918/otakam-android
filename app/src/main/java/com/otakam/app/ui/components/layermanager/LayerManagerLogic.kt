@@ -173,16 +173,21 @@ internal fun describe(item: LayerItem, offlineSizeBytes: Long? = null): MapDescr
 }
 
 /**
- * Des libelles tiennent-ils cote a cote, chacun dans sa part egale de [availablePx] ? C'est la regle de la
- * rangee d'onglets : ses trois libelles s'affichent des qu'ils tiennent sur une ligne, sinon les icones
- * restent seules. Decide sur la largeur reelle du panneau, mesuree, et sur les libelles de la langue.
+ * Les largeurs des onglets dans [availablePx], ou null si leurs libelles ne tiennent pas sur une ligne. En
+ * parts egales tant que le plus long y entre ; sinon chacun prend la place de son libelle, et le reste se
+ * partage. Decide sur la largeur reelle du panneau et sur les libelles de la langue : en espagnol, "Sin
+ * conexion" debordait d'un tiers de la rangee, et les trois noms disparaissaient.
  *
  * @param itemPaddingPx la marge que chaque part garde autour de son libelle.
  */
-internal fun labelsFitInEqualSlots(availablePx: Int, labelWidthsPx: List<Int>, itemPaddingPx: Int): Boolean {
-    if (labelWidthsPx.isEmpty()) return true
-    val slot = availablePx / labelWidthsPx.size
-    return labelWidthsPx.all { it + itemPaddingPx <= slot }
+internal fun tabSlotWidths(availablePx: Int, labelWidthsPx: List<Int>, itemPaddingPx: Int): List<Int>? {
+    if (labelWidthsPx.isEmpty()) return emptyList()
+    val neededWidths = labelWidthsPx.map { it + itemPaddingPx }
+    val equalWidth = availablePx / neededWidths.size
+    if (neededWidths.all { it <= equalWidth }) return neededWidths.map { equalWidth }
+    val spare = availablePx - neededWidths.sum()
+    if (spare < 0) return null
+    return neededWidths.map { it + spare / neededWidths.size }
 }
 
 /** La liste apres avoir deplace l'element d'index [from] a l'index [to]. */

@@ -35,4 +35,14 @@ class BasemapDisplayNameUiTest {
         show("custom", CommunityBasemap.NAME)
         compose.onNodeWithText(CommunityBasemap.NAME).assertIsDisplayed()
     }
+
+    @Test @Config(qualifiers = "es") fun `the shipped community composite follows the language`() {
+        show(com.otakam.app.map.compositeBasemapId(4), com.otakam.app.data.seed.Composites.COMMUNITY_NAME)
+        compose.onNodeWithText("Otakam + Comunidad").assertIsDisplayed()
+    }
+
+    @Test @Config(qualifiers = "es") fun `a composite named by the user is kept`() {
+        show(com.otakam.app.map.compositeBasemapId(4), "Mi mapa")
+        compose.onNodeWithText("Mi mapa").assertIsDisplayed()
+    }
 }

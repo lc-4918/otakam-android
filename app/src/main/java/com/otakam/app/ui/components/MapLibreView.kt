@@ -1237,7 +1237,9 @@ class MapController {
         val polys = bands.joinToString(",") { b ->
             "[[[${b.west},${b.south}],[${b.east},${b.south}],[${b.east},${b.north}],[${b.west},${b.north}],[${b.west},${b.south}]]]"
         }
-        val zone = """{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[$polys]},"properties":{}}"""
+        // Sans bande, une collection vide : la trace seule.
+        val zone = if (bands.isEmpty()) """{"type":"FeatureCollection","features":[]}"""
+            else """{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[$polys]},"properties":{}}"""
         val ligne = """{"type":"Feature","geometry":{"type":"LineString","coordinates":[$coords]},"properties":{}}"""
         val zoneSrc = s.getSourceAs<GeoJsonSource>("corridor-zone-src")
         if (zoneSrc == null) {

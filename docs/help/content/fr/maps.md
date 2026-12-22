@@ -23,7 +23,7 @@ La carte **Otakam** est celle du départ. Elle est faite pour la randonnée et l
 2. L'onglet {{layer_tab_online}} propose des cartes du {{layer_scope_world}} et par {{layer_scope_country}}.
 3. Touchez l'image d'une carte pour l'ajouter à votre liste ou l'en retirer.
 
-Touchez le nom d'une carte pour voir ses détails. Dans la présentation en liste, touchez son image.
+Touchez le nom d'une carte, marqué d'un petit i, pour voir ses détails.
 
 ![Les cartes du monde](layers-online)
 ![Les cartes par pays](layers-country)
@@ -41,6 +41,10 @@ Touchez le nom d'une carte pour voir ses détails. Dans la présentation en list
 ## Superposer deux cartes {#hybrid}
 
 Une carte hybride pose une carte sur une autre. Par exemple, des itinéraires balisés sur une photo aérienne.
+
+L'onglet {{layer_tab_composite}} en propose deux toutes prêtes : la carte Otakam avec les voies cyclables de l'Af3v, et la carte Otakam avec les traces de la {{community_map_name}}. La première est déjà dans votre liste. Touchez l'image de la seconde pour l'ajouter.
+
+Pour créer la vôtre :
 
 1. Ouvrez l'onglet {{layer_tab_composite}} et touchez le plus.
 2. Choisissez la {{label_foreground_layer}} et son opacité.
@@ -62,9 +66,9 @@ La carte téléchargée s'affiche sans réseau.
 
 1. Affichez la carte que vous voulez emporter.
 2. Touchez le bouton des cartes, le plus, puis l'onglet {{layer_tab_offline}}.
-3. Touchez le plus.
+3. Touchez la flèche vers le bas.
 4. Placez le cadre sur la zone voulue et touchez {{action_next}}.
-5. Donnez un nom à la carte, vérifiez la taille, puis touchez {{offline_action_download}}.
+5. La carte porte le nom de la commune, que vous pouvez changer. Vérifiez la taille, puis touchez {{offline_action_download}}.
 
 {{offline_action_minimize}} laisse le téléchargement continuer pendant que vous utilisez la carte.
 

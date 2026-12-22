@@ -100,7 +100,7 @@
     <string name="offline_config_zoom_label">Zoomstufen</string>
     <string name="offline_config_label_size">Geschätzte Größe</string>
     <string name="offline_config_name_label">Name der Karte</string>
-    <string name="offline_config_name_placeholder">z. B. Meine Wanderung Juli 2026</string>
+    <string name="offline_config_default_name">Karte %1$s</string>
     <string name="offline_config_pois_label">Nützliche Orte mitnehmen</string>
     <string name="offline_config_pois_desc">Die touristischen Orte des Gebiets sind ohne Netz verfügbar</string>
     <string name="offline_progress_pois">%1$d nützliche(r) Ort(e) mitgenommen</string>

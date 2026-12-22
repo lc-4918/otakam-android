@@ -23,7 +23,7 @@ Halte eine Karte gedrückt, um sie in der Liste zu verschieben.
 2. Der Tab {{layer_tab_online}} bietet Karten nach {{layer_scope_world}} und {{layer_scope_country}}.
 3. Tippe auf das Bild einer Karte, um sie in deine Liste aufzunehmen oder zu entfernen.
 
-Tippe auf den Namen einer Karte, um ihre Details zu sehen. In der Listenansicht tippe auf ihr Bild.
+Tippe auf den Namen einer Karte, neben einem kleinen i, um ihre Details zu sehen.
 
 ![Karten der Welt](layers-online)
 ![Karten nach Land](layers-country)
@@ -41,6 +41,10 @@ Tippe auf den Namen einer Karte, um ihre Details zu sehen. In der Listenansicht 
 ## Zwei Karten übereinanderlegen {#hybrid}
 
 Eine Hybridkarte legt eine Karte über eine andere. Zum Beispiel markierte Wege über ein Luftbild.
+
+Der Tab {{layer_tab_composite}} enthält zwei fertige: die Otakam-Karte mit den Radwegen der Af3v und die Otakam-Karte mit den Tracks der {{community_map_name}}. Die erste ist schon in deiner Liste. Tippe auf das Bild der zweiten, um sie hinzuzufügen.
+
+So erstellst du deine eigene:
 
 1. Öffne den Tab {{layer_tab_composite}} und tippe auf das Plus.
 2. Wähle {{label_foreground_layer}} und ihre Deckkraft.
@@ -62,9 +66,9 @@ Eine heruntergeladene Karte funktioniert ohne Netz.
 
 1. Zeige die Karte an, die du mitnehmen möchtest.
 2. Tippe auf die Schaltfläche für die Karten, auf das Plus und dann auf den Tab {{layer_tab_offline}}.
-3. Tippe auf das Plus.
+3. Tippe auf den Pfeil nach unten.
 4. Lege den Rahmen über das Gebiet und tippe auf {{action_next}}.
-5. Gib der Karte einen Namen, prüfe die Größe und tippe auf {{offline_action_download}}.
+5. Die Karte trägt den Namen der Gemeinde, den du ändern kannst. Prüfe die Größe und tippe auf {{offline_action_download}}.
 
 {{offline_action_minimize}} lässt den Download weiterlaufen, während du die Karte benutzt.
 

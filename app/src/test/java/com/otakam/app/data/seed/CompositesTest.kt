@@ -39,9 +39,18 @@ class CompositesTest {
         assertEquals((CompositeSortOrder until CompositeSortOrder + all.size).toList(), orders)
     }
 
-    /** Composite semé par défaut : l'AF3V par-dessus Mapbox Outdoors, a pleine opacite. */
+    /** La Communaute sur le fond Otakam, prete mais decochee (Luc, 2026-12-22). */
+    @Test fun `the community composite is seeded unchecked`() {
+        val community = all.single { it.name == Composites.COMMUNITY_NAME }
+        assertEquals("Otakam + Communauté", community.name)
+        assertEquals("otakam" to "community", community.backgroundProviderId to community.foregroundProviderId)
+        assertEquals(1f, community.foregroundOpacity, 0f)
+        assertEquals(false, community.enabled)
+    }
+
+    /** Composite semé par défaut : l'AF3V par-dessus le fond Otakam, a pleine opacite. */
     @Test fun `le composite af3v est seme tel quel`() {
-        val c = all.single()
+        val c = all.single { it.name == Composites.DEFAULT_NAME }
         assertEquals("otakam", c.backgroundProviderId)
         assertEquals("Otakam + Af3v", c.name)
         assertEquals("af3v", c.foregroundProviderId)

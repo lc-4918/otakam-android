@@ -7,6 +7,8 @@ import com.otakam.app.ui.tour.LocalGuidedTour
 import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.layout.layout
@@ -544,7 +546,7 @@ private fun EmptyCatalogPage(tab: CatalogTab, onImport: () -> Unit, onDownload: 
             modifier = Modifier.padding(horizontal = 4.dp).padding(bottom = 2.dp).testTag(LayerManagerTags.EmptyMessage))
         if (tab == CatalogTab.OFFLINE) {
             EmptyActionCard(Icons.Outlined.FileUpload, stringResource(R.string.layer_empty_import), LayerManagerTags.EmptyImport, onImport)
-            EmptyActionCard(Icons.Filled.Add, stringResource(R.string.layer_empty_download), LayerManagerTags.EmptyDownload, onDownload)
+            EmptyActionCard(Icons.Outlined.FileDownload, stringResource(R.string.layer_empty_download), LayerManagerTags.EmptyDownload, onDownload)
         } else {
             EmptyActionCard(Icons.Filled.Add, stringResource(R.string.layer_action_create_composite), LayerManagerTags.EmptyCreate, onCreate)
         }
@@ -668,8 +670,8 @@ private fun ReliefToggle(on: Boolean, onToggle: () -> Unit) {
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * Les actions d'une page de cartes, dans sa ligne d'outils sous les onglets : sur chaque page un « + » (nouvelle carte en ligne,
- * telechargement d'une zone, nouveau composite), precede d'Importer sur la page des cartes hors ligne.
+ * Les actions d'une page de cartes, dans sa ligne d'outils sous les onglets : un « + » pour une nouvelle carte en
+ * ligne ou un nouveau composite ; sur la page des cartes hors ligne, Importer puis Telecharger une zone.
  */
 @Composable
 private fun CatalogActions(
@@ -679,10 +681,11 @@ private fun CatalogActions(
         CatalogTab.ONLINE -> HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_add_online_map),
             LayerManagerTags.ActionAddOnline, onClick = onAddOnlineMap)
         CatalogTab.OFFLINE -> {
-            // "Importer" : une icone seule, comme le « + » qui la suit ; son nom reste lu par la lecture d'ecran.
+            // "Importer" : une icone seule, comme celle qui la suit ; son nom reste lu par la lecture d'ecran.
             HeaderIcon(Icons.Outlined.FileUpload, stringResource(R.string.action_import), LayerManagerTags.ActionImport,
                 onClick = onImport)
-            HeaderIcon(Icons.Filled.Add, stringResource(R.string.offline_action_download), LayerManagerTags.ActionDownload,
+            // Une fleche vers le bas, le pendant de l'import : le « + » dit ailleurs ajouter une carte.
+            HeaderIcon(Icons.Outlined.FileDownload, stringResource(R.string.offline_action_download), LayerManagerTags.ActionDownload,
                 Modifier.tourTarget(TourTarget.OFFLINE_DOWNLOAD), onClick = onDownload)
         }
         CatalogTab.COMPOSITES -> HeaderIcon(Icons.Filled.Add, stringResource(R.string.layer_action_create_composite),
@@ -745,14 +748,18 @@ private val TabRowHeight = 52.dp
 /** L'icone d'un onglet, au-dessus de son libelle. */
 private val TabIconSize = 22.dp
 
+/** Les tailles essayees pour les libelles des onglets, de la plus grande a la plus petite encore lisible. */
+private val TabLabelFontSizes = listOf(12.sp, 11.sp, 10.sp)
+
 /** Le trait sous l'onglet choisi. */
 private val TabIndicatorHeight = 3.dp
 
 /**
  * Les onglets des pages de cartes, dans l'en-tete a droite du retour (cf. [CatalogHeader]) : En ligne, Hors ligne,
- * Hybride, en parts egales. Dans chaque onglet, l'icone au-dessus de son libelle (cote a cote, les libelles
- * tombaient des 75 % de largeur) ; les libelles, sur une seule ligne, s'affichent des que les trois tiennent dans
- * la largeur reelle de la rangee, sinon les icones restent seules. L'onglet choisi est souligne d'un trait, au lieu du fond plein de
+ * Hybride, en parts egales, ou a la mesure de leurs libelles quand l'un d'eux est trop long (cf. [tabSlotWidths]).
+ * Dans chaque onglet, l'icone au-dessus de son libelle (cote a cote, les libelles tombaient des 75 % de largeur) ;
+ * les libelles, sur une seule ligne, rapetissent un peu s'il le faut, et les icones ne restent seules que si meme
+ * ainsi les trois ne tiennent pas. L'onglet choisi est souligne d'un trait, au lieu du fond plein de
  * l'ancienne barre, qui pesait trop en haut du panneau ; un filet fin separe les onglets de ce qu'ils montrent.
  */
 @Composable
@@ -773,17 +780,18 @@ private fun CatalogTabRow(selected: CatalogTab, onSelect: (CatalogTab) -> Unit, 
     // Ni fond propre : la rangee fait partie du panneau, a sa couleur et a son opacite.
     BoxWithConstraints(modifier.height(TabRowHeight).testTag(LayerManagerTags.TabRow)) {
         val measurer = rememberTextMeasurer()
-        val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
-        val showLabels = with(LocalDensity.current) {
-            labelsFitInEqualSlots(constraints.maxWidth, labels.values.map { measurer.measure(it, style).size.width },
-                (TabItemPaddingH * 2).roundToPx())
+        val widestStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold)
+        val paddingPx = with(LocalDensity.current) { (TabItemPaddingH * 2).roundToPx() }
+        val fitted = TabLabelFontSizes.firstNotNullOfOrNull { fontSize ->
+            val labelWidths = labels.values.map { measurer.measure(it, widestStyle.copy(fontSize = fontSize)).size.width }
+            tabSlotWidths(constraints.maxWidth, labelWidths, paddingPx)?.let { fontSize to it }
         }
         Row(Modifier.fillMaxSize()) {
-            CatalogTab.entries.forEach { tab ->
+            CatalogTab.entries.forEachIndexed { index, tab ->
                 CatalogTabItem(
-                    icon = icons.getValue(tab), label = labels.getValue(tab), showLabel = showLabels,
+                    icon = icons.getValue(tab), label = labels.getValue(tab), labelFontSize = fitted?.first,
                     selected = tab == selected, onClick = { onSelect(tab) },
-                    modifier = Modifier.weight(1f).testTag(LayerManagerTags.tab(tab)),
+                    modifier = Modifier.weight(fitted?.second?.get(index)?.toFloat() ?: 1f).testTag(LayerManagerTags.tab(tab)),
                     labelTag = LayerManagerTags.tabLabel(tab),
                     indicatorTag = LayerManagerTags.tabIndicator(tab),
                 )
@@ -806,8 +814,10 @@ private val TabItemPaddingH = 4.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CatalogTabItem(
-    icon: Painter, label: String, showLabel: Boolean, selected: Boolean, onClick: () -> Unit,
-    modifier: Modifier, labelTag: String, indicatorTag: String,
+    icon: Painter, label: String,
+    /** La taille du libelle, ou null pour l'icone seule. */
+    labelFontSize: TextUnit?,
+    selected: Boolean, onClick: () -> Unit, modifier: Modifier, labelTag: String, indicatorTag: String,
 ) {
     val palette = LocalLayerPanelPalette.current
     val content = if (selected) palette.content else palette.inactiveContent
@@ -822,11 +832,11 @@ private fun CatalogTabItem(
                     .testTag(indicatorTag),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                HaloIcon(icon, if (showLabel) null else label, Modifier.size(TabIconSize), tint = content, haloRadius = look.iconHalo)
-                if (showLabel) {
+                HaloIcon(icon, if (labelFontSize != null) null else label, Modifier.size(TabIconSize), tint = content, haloRadius = look.iconHalo)
+                if (labelFontSize != null) {
                     HaloText(
                         label, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = labelFontSize),
                         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
                         color = content, haloRadius = look.textHalo,
                         modifier = Modifier.padding(top = 1.dp).testTag(labelTag),

@@ -1,5 +1,6 @@
 package com.otakam.app.geocode
 
+import com.otakam.app.data.db.SettingsEntity
 import android.content.Context
 import com.otakam.app.geocode.offline.OfflinePlaces
 import com.otakam.app.net.ServiceUrl
@@ -41,5 +42,21 @@ object PlaceSearch {
         if (offlineFirst(reachable(ctx, base), available)) return offline.reverse(lon, lat)
         return Photon.reverse(base, lon, lat, lang)
             ?: if (available) offline.reverse(lon, lat) else null
+    }
+
+    /**
+     * La commune d'un point, ou null : par le geocodeur s'il est permis (il passe de lui-meme a l'index hors
+     * ligne sans reseau), sinon par le seul index hors ligne - eteindre le geocodage, c'est refuser que la
+     * position parte vers un tiers.
+     */
+    suspend fun townAt(ctx: Context, settings: SettingsEntity?, lon: Double, lat: Double): String? {
+        val places = if (settings?.geocodingEnabled == true) {
+            val base = settings.geocodingUrl.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
+            reverse(ctx, base, lon, lat, ctx.resources.configuration.locales[0].language)
+        } else {
+            val offline = OfflinePlaces.of(ctx)
+            if (offline.available()) offline.reverse(lon, lat) else null
+        }
+        return places?.firstOrNull()?.town
     }
 }

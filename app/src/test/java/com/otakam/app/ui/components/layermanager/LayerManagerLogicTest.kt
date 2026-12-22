@@ -91,11 +91,21 @@ class LayerManagerLogicTest {
         assertEquals(MapDescription.Composite(2), describe(LayerItem.Composite(composite)))
     }
 
-    @Test fun `les libelles de la barre du bas s'affichent des que les trois tiennent`() {
+    @Test fun `tabs share the row equally while the longest label fits`() {
         val labels = listOf(60, 80, 90)
-        assertTrue(labelsFitInEqualSlots(availablePx = 3 * 100, labelWidthsPx = labels, itemPaddingPx = 10))
-        assertFalse("le plus long deborde de sa part", labelsFitInEqualSlots(3 * 99, labels, 10))
-        assertTrue(labelsFitInEqualSlots(0, emptyList(), 10))
+        assertEquals(listOf(100, 100, 100), tabSlotWidths(availablePx = 300, labelWidthsPx = labels, itemPaddingPx = 10))
+        assertEquals(emptyList<Int>(), tabSlotWidths(0, emptyList(), 10))
+    }
+
+    /** L'espagnol : "Sin conexion" depasse le tiers de la rangee, les deux autres lui laissent la place. */
+    @Test fun `a long label takes room from the shorter ones`() {
+        val slots = tabSlotWidths(availablePx = 240, labelWidthsPx = listOf(50, 90, 50), itemPaddingPx = 10)!!
+        assertEquals(listOf(66, 106, 66), slots)
+        assertTrue(slots.sum() <= 240)
+    }
+
+    @Test fun `labels wider than the row do not fit`() {
+        assertEquals(null, tabSlotWidths(availablePx = 219, labelWidthsPx = listOf(50, 90, 50), itemPaddingPx = 10))
     }
 
     @Test fun `deplacer un element dans une liste`() {

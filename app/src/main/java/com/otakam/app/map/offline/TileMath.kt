@@ -1,5 +1,6 @@
 package com.otakam.app.map.offline
 
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -301,15 +302,21 @@ object TileMath {
     fun estimateSizeBytes(tileCount: Long): Long = tileCount * AVG_TILE_BYTES
 
     /** Formate un nombre d'octets en Ko/Mo/Go lisible (ex. "12,3 Mo"). */
-    fun formatSize(bytes: Long): String {
-        val mb = bytes / 1_000_000.0
+    fun formatSize(bytes: Long, locale: Locale = Locale.getDefault()): String {
+        val units = if (locale.language == "fr") FRENCH_SIZE_UNITS else INTERNATIONAL_SIZE_UNITS
+        val megabytes = bytes / 1_000_000.0
         return when {
-            mb < 1.0 -> "${(bytes / 1000).coerceAtLeast(1)} Ko"
-            mb < 1000.0 -> "%.1f Mo".format(mb)
-            else -> "%.1f Go".format(mb / 1000.0)
+            megabytes < 1.0 -> "${(bytes / 1000).coerceAtLeast(1)} ${units[0]}"
+            megabytes < 1000.0 -> "%.1f %s".format(locale, megabytes, units[1])
+            else -> "%.1f %s".format(locale, megabytes / 1000.0, units[2])
         }
     }
 
+    /** L'octet n'existe qu'en francais : les sept autres langues de l'application ecrivent kB, MB et GB. */
+    private val FRENCH_SIZE_UNITS = listOf("Ko", "Mo", "Go")
+    private val INTERNATIONAL_SIZE_UNITS = listOf("kB", "MB", "GB")
+
     /** Comme [formatSize], sans decimale nulle : "4 Go" plutot que "4,0 Go", pour une limite ronde. */
-    fun formatSizeRound(bytes: Long): String = formatSize(bytes).replace(Regex("""[.,]0 """), " ")
+    fun formatSizeRound(bytes: Long, locale: Locale = Locale.getDefault()): String =
+        formatSize(bytes, locale).replace(Regex("""[.,]0 """), " ")
 }

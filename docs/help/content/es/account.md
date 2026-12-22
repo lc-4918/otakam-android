@@ -72,7 +72,7 @@ Todo el mundo puede entonces ver y descargar la traza. Las horas de paso, los wa
 
 El mapa {{community_map_name}} muestra las trazas publicadas por los demás. Es gratuito.
 
-1. En los [mapas en línea](maps#choose), toca la imagen de {{community_map_name}} para añadirlo a tu lista. Es transparente: crea un [mapa híbrido](maps#hybrid) para verlo sobre otro mapa.
+1. En los [mapas en línea](maps#choose), toca la imagen de {{community_map_name}} para añadirlo a tu lista. Es transparente: para verlo sobre otro mapa, usa el [mapa híbrido](maps#hybrid) ya preparado con Otakam o crea el tuyo.
 2. Toca una traza para leer su ficha.
 3. {{community_add}} guarda una copia. {{community_open_page}} abre su página.
 

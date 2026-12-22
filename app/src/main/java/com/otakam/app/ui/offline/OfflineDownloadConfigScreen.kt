@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
+import java.time.LocalDate
 import com.otakam.app.ui.settings.TextWithInfo
 import androidx.compose.foundation.layout.width
 import com.otakam.app.ui.settings.InfoTip
@@ -105,6 +106,21 @@ private fun formatKm(km: Double): String = when {
     else -> "%.1f km".format(km)
 }
 
+/**
+ * Ce que montre l'apercu du telechargement : la zone, et la trace quand on en suit une.
+ *
+ * [bbox] cadre la carte. [track] est la trace entiere, dessinee toute. Autour d'elle, ce qu'on emporte vraiment :
+ * une zone tampon de [radiusM] metres le long de [corridor], ou bien le rectangle [area] quand le fond ne sait
+ * telecharger que des rectangles (le fond Otakam).
+ */
+data class DownloadPreview(
+    val bbox: Bbox,
+    val track: List<Pair<Double, Double>>? = null,
+    val corridor: List<Pair<Double, Double>>? = null,
+    val radiusM: Double = 0.0,
+    val area: Bbox? = null,
+)
+
 @Composable
 fun OfflineDownloadConfigScreen(
     bbox: Bbox,
@@ -124,8 +140,7 @@ fun OfflineDownloadConfigScreen(
      * L'apercu de ce qu'on emporte : une vraie carte MapLibre, dont les bibliotheques natives n'existent
      * pas sur la JVM des tests - ceux-ci la remplacent (cf. MainScreenUiTest, meme frontiere).
      */
-    overview: @Composable (Bbox, List<Pair<Double, Double>>?, List<Pair<Double, Double>>?, Double) -> Unit =
-        { b, t, c, r -> BboxOverview(b, styleJson, t, c, r) },
+    overview: @Composable (DownloadPreview) -> Unit = { BboxOverview(it, styleJson) },
     /**
      * Le fond Otakam (TL-16) : le poids exact d'une zone, dit par le serveur. Ses zones emportent tout le detail
      * (jusqu'au niveau 14, agrandi au-dela) et couvrent un rectangle : ni curseur de zoom, ni largeur de couloir.
@@ -137,13 +152,26 @@ fun OfflineDownloadConfigScreen(
      * La fonction elle-meme nulle : pas de limite (tests d'ecran).
      */
     remainingBytes: (suspend () -> Long?)? = null,
+    /** La commune d'un point (lon, lat), pour nommer une zone ; null quand elle ne se trouve pas. */
+    townAt: (suspend (Double, Double) -> String?)? = null,
 ) {
     val zoomBounds = providerMinZoom.toFloat()..providerMaxZoom.toFloat().coerceAtLeast(providerMinZoom.toFloat())
     // plage par défaut raisonnable : [min, min+6] bornée à la plage du provider (cf. SPEC section 3, "Détermination des niveaux").
     var zoomRange by remember {
         mutableStateOf(providerMinZoom.toFloat()..(providerMinZoom + 6).coerceAtMost(providerMaxZoom).toFloat())
     }
-    var name by remember { mutableStateOf(corridorName) }
+    // Le nom est propose d'office : celui de la trace, sinon la commune au centre de la zone. La commune peut
+    // se faire attendre ou ne pas venir : la date tient lieu de nom jusque-la, et rien ne bloque le bouton. Ce
+    // qu'on tape l'emporte, et un champ vide reprend la proposition.
+    val datedName = stringResource(R.string.offline_config_default_name, remember { LocalDate.now().toString() })
+    var townName by remember { mutableStateOf<String?>(null) }
+    var typedName by remember { mutableStateOf<String?>(null) }
+    val suggestedName = corridorName.ifBlank { townName ?: datedName }
+    if (townAt != null && corridorName.isBlank()) {
+        LaunchedEffect(bbox) {
+            townName = townAt((bbox.west + bbox.east) / 2, (bbox.south + bbox.north) / 2)?.takeIf { it.isNotBlank() }
+        }
+    }
     // Decochee d'office : c'est une requete de plus a des services tiers, et la carte se telecharge tres
     // souvent sans qu'on ait besoin de ses lieux. Qui les veut coche la case.
     var withPois by remember { mutableStateOf(false) }
@@ -283,9 +311,7 @@ fun OfflineDownloadConfigScreen(
                             Text(stringResource(R.string.offline_config_name_label),
                                 style = MaterialTheme.typography.bodyMedium, color = p.label,
                                 modifier = Modifier.padding(bottom = 8.dp))
-                            SettingsTextField(name, stringResource(R.string.offline_config_name_placeholder)) {
-                                name = it
-                            }
+                            SettingsTextField(typedName ?: suggestedName, suggestedName) { typedName = it }
                         }
                         // Les tuiles seules laissent la couche vide precisement la ou l'on va : le cache
                         // ne retient que ce qu'on a survole CONNECTE (cf. PoiRepository.pinArea).
@@ -373,12 +399,18 @@ fun OfflineDownloadConfigScreen(
                     // Cadree sur la trace ENTIERE, qui s'y dessine toute : seule la zone tampon suit la
                     // portion, et la carte ne saute pas a chaque cran du curseur.
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        overview(bbox, corridorPoints, portion, halfWidthKm * 1000.0)
+                        // Le fond Otakam emporte tout le rectangle de la portion : c'est lui qu'on montre, et
+                        // non une zone tampon qui laisserait croire a moins.
+                        val followsTrack = corridorPoints != null
+                        overview(
+                            if (otakamEstimate != null && followsTrack) DownloadPreview(bbox, corridorPoints, area = emprise)
+                            else DownloadPreview(bbox, corridorPoints, portion, halfWidthKm * 1000.0),
+                        )
                     }
                 }
                 // Action principale, hors du défilement : un bouton plein, arrondi de part en part, comme les
                 // boutons pleins de l'application - c'est la seule action de l'écran.
-                val enabled = name.isNotBlank() && quotaRead && !overQuota && if (otakamEstimate != null) {
+                val enabled = quotaRead && !overQuota && if (otakamEstimate != null) {
                     !otakamWeighing && !otakamTooLarge && ((otakamResult as? ZoneResult.Done)?.value?.tiles ?: 0L) > 0
                 } else {
                     (tileCount ?: 0L) > 0
@@ -388,7 +420,7 @@ fun OfflineDownloadConfigScreen(
                         onDownload(OfflineDownloadRequest(
                             // Toujours : une tuile manquante laisse un trou dans la carte, quand
                             // l'arret jetait tout ce qui avait ete telecharge. Ce n'est plus un choix.
-                            emprise, minZ, maxZ, name, continueOnError = true,
+                            emprise, minZ, maxZ, typedName.orEmpty().ifBlank { suggestedName }, continueOnError = true,
                             corridor = portion?.let { OfflineCorridor(it, halfWidthKm * 1000.0) },
                             withPois = poiAvailable && withPois,
                         ))
@@ -437,21 +469,17 @@ internal const val OfflineQuotaHintTag = "offline_quota_hint"
  * carte a explorer.
  *
  * **Le long d'une trace, on voit ce qu'on emporte** : la trace, et autour d'elle la zone tampon de la
- * largeur reglee, qui suit le curseur. Pour l'un comme pour l'autre, un bouton au coin haut de la miniature ouvre
+ * largeur reglee, qui suit le curseur, ou le rectangle du fond Otakam. Pour l'un comme pour l'autre, un bouton au coin haut de la miniature ouvre
  * la meme carte en grand, ou l'on peut zoomer pour verifier qu'un col ou un village a l'ecart est bien dedans.
  */
 @Composable
-private fun BboxOverview(
-    bbox: Bbox, styleJson: String?,
-    track: List<Pair<Double, Double>>? = null,
-    corridor: List<Pair<Double, Double>>? = null, radiusM: Double = 0.0,
-) {
+private fun BboxOverview(preview: DownloadPreview, styleJson: String?) {
     var enGrand by remember { mutableStateOf(false) }
     Box(
         Modifier.fillMaxSize().clip(MaterialTheme.shapes.large)
             .background(settingsPalette.card),
     ) {
-        EmpriseMap(bbox, styleJson, track, corridor, radiusM, interactive = false)
+        EmpriseMap(preview, styleJson, interactive = false)
         // Le bouton pose sur une image, comme ceux des photos des bulles : un rond sombre, l'icone en blanc.
         OverlayIconButton(Icons.Filled.Fullscreen, R.string.offline_thumb_expand, onClick = { enGrand = true },
             modifier = Modifier.align(Alignment.TopEnd).padding(OverlayInset))
@@ -462,7 +490,7 @@ private fun BboxOverview(
                 Modifier.fillMaxWidth(0.95f).fillMaxHeight(0.88f).clip(MaterialTheme.shapes.large)
                     .background(settingsPalette.card),
             ) {
-                EmpriseMap(bbox, styleJson, track, corridor, radiusM, interactive = true)
+                EmpriseMap(preview, styleJson, interactive = true)
                 OverlayIconButton(Icons.Filled.Close, R.string.action_close, onClick = { enGrand = false },
                     modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.s))
             }
@@ -475,16 +503,10 @@ private fun BboxOverview(
  *
  * La trace est allegee a deux mille points au plus : elle ne sert qu'a se voir, et une EuroVelo en porte des
  * dizaines de milliers.
- *
- * [track] est la trace entiere, dessinee toute ; [corridor] la portion qu'on emporte, autour de laquelle
- * seule la zone tampon se dessine.
  */
 @Composable
-private fun EmpriseMap(
-    bbox: Bbox, styleJson: String?,
-    track: List<Pair<Double, Double>>?,
-    corridor: List<Pair<Double, Double>>?, radiusM: Double, interactive: Boolean,
-) {
+private fun EmpriseMap(preview: DownloadPreview, styleJson: String?, interactive: Boolean) {
+    val (bbox, track, corridor, radiusM, area) = preview
     val mini = remember { MapController() }
     var ready by remember { mutableIntStateOf(0) }
     val allegee = remember(corridor) { corridor?.let { allege(it) } }
@@ -494,7 +516,7 @@ private fun EmpriseMap(
     LaunchedEffect(ready, bbox) {
         if (mini.style == null) return@LaunchedEffect
         if (allegee == null) {
-            mini.setBboxDraw(listOf(bbox.west to bbox.south, bbox.east to bbox.north), showPoints = false)
+            if (area == null) mini.showArea(bbox)
             mini.fitTo(bbox.west, bbox.south, bbox.east, bbox.north)
         } else {
             // L'emprise elargie de la zone tampon : sans cela, ses bords sortiraient du cadre.
@@ -506,9 +528,18 @@ private fun EmpriseMap(
     // La zone tampon se calcule hors du fil de l'interface, comme le poids : sur une longue trace, elle se
     // chiffre en milliers de bandes.
     LaunchedEffect(ready, allegee, trace, radiusM) {
-        if (mini.style == null || allegee == null) return@LaunchedEffect
+        if (mini.style == null) return@LaunchedEffect
+        if (allegee == null) {
+            // Un rectangle autour d'une trace : la trace seule, sans zone tampon.
+            if (trace != null) mini.setCorridorPreview(trace, emptyList())
+            return@LaunchedEffect
+        }
         val bandes = withContext(Dispatchers.Default) { CorridorShape.bands(allegee, radiusM) }
         mini.setCorridorPreview(trace ?: allegee, bandes)
+    }
+    // Le rectangle suit la portion choisie, sans deplacer la carte.
+    LaunchedEffect(ready, area) {
+        if (mini.style != null && area != null) mini.showArea(area)
     }
     MapLibreView(
         modifier = Modifier.fillMaxSize(), controller = mini,
@@ -517,6 +548,10 @@ private fun EmpriseMap(
         onReady = { ready++ },
     )
 }
+
+/** Le cadre rouge d'une zone rectangulaire. */
+private fun MapController.showArea(area: Bbox) =
+    setBboxDraw(listOf(area.west to area.south, area.east to area.north), showPoints = false)
 
 /** Deux mille points au plus, le dernier toujours garde : l'apercu ne sert qu'a se voir. */
 private fun allege(c: List<Pair<Double, Double>>): List<Pair<Double, Double>> {

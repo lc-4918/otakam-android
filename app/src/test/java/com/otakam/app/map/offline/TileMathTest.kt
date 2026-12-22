@@ -1,5 +1,6 @@
 package com.otakam.app.map.offline
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,10 +64,10 @@ class TileMathTest {
     }
 
     @Test fun `formatSize choisit l'unite lisible`() {
-        assertEquals("1 Ko", TileMath.formatSize(0))              // borne basse : jamais "0 Ko"
-        assertEquals("500 Ko", TileMath.formatSize(500_000))
-        assertTrue(TileMath.formatSize(12_300_000).endsWith(" Mo"))
-        assertTrue(TileMath.formatSize(2_500_000_000).endsWith(" Go"))
+        assertEquals("1 Ko", TileMath.formatSize(0, Locale.FRENCH))              // borne basse : jamais "0 Ko"
+        assertEquals("500 Ko", TileMath.formatSize(500_000, Locale.FRENCH))
+        assertTrue(TileMath.formatSize(12_300_000, Locale.FRENCH).endsWith(" Mo"))
+        assertTrue(TileMath.formatSize(2_500_000_000, Locale.FRENCH).endsWith(" Go"))
     }
 
     /** Trace de Lodeve vers le sud, comme sur la capture du bug : son emprise ne compte pas la largeur. */
@@ -85,5 +86,14 @@ class TileMathTest {
     @Test fun `le total d'un rectangle egale les tuiles demandees`() {
         val request = OfflineDownloadRequest(trackBbox, 10, 14, "rectangle", continueOnError = true)
         assertEquals(TileMath.tileSequenceFor(request).count().toLong(), TileMath.totalTileCount(request))
+    }
+
+    /** Les unites et la virgule suivent la langue de l'application, posee par LocalePrefs. */
+    @Test fun `sizes are written in the language of the application`() {
+        assertEquals("1,4 Go", TileMath.formatSize(1_400_000_000, Locale.FRENCH))
+        assertEquals("1.4 GB", TileMath.formatSize(1_400_000_000, Locale.ENGLISH))
+        assertEquals("603,0 MB", TileMath.formatSize(603_000_000, Locale("es")))
+        assertEquals("12 kB", TileMath.formatSize(12_000, Locale.GERMAN))
+        assertEquals("4 GB", TileMath.formatSizeRound(4_000_000_000, Locale.ITALIAN))
     }
 }

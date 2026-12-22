@@ -1754,7 +1754,7 @@ class MigrationsTest {
         assertTrue(seeded.none { it.id in MigrationSql.FREE_BASEMAP_RETIRED_IDS })
         assertTrue(seeded.none { !it.apiKey.isNullOrBlank() })
         assertEquals("otakam", SettingsEntity().defaultBasemapId)
-        val composite = com.otakam.app.data.seed.Composites.defaults().single()
+        val composite = com.otakam.app.data.seed.Composites.defaults().first()
         assertEquals("otakam" to "af3v", composite.backgroundProviderId to composite.foregroundProviderId)
     }
 
@@ -1907,7 +1907,61 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
         assertEquals("1:42|1:36", scalar(db,
             "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
-        assertEquals(listOf(108 to 109), AppDatabase.ALL_MIGRATIONS.takeLast(1).map { it.startVersion to it.endVersion })
+        assertEquals(listOf(108 to 109, 109 to 110), AppDatabase.ALL_MIGRATIONS.takeLast(2).map { it.startVersion to it.endVersion })
+        db.close()
+    }
+
+    /** Une base 109 : les [providerIds] presents, et les composites (fond, premier plan) deja la. */
+    private fun compositesV109(name: String, providerIds: List<String>, vararg pairs: Pair<String, String>): SQLiteDatabase =
+        freshDb(name).also { db ->
+            db.execSQL("CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL)")
+            providerIds.forEach { db.execSQL("INSERT INTO providers VALUES ('$it')") }
+            db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, " +
+                "backgroundProviderId TEXT NOT NULL, foregroundProviderId TEXT NOT NULL, foregroundOpacity REAL NOT NULL, " +
+                "enabled INTEGER NOT NULL, sortOrder INTEGER NOT NULL, folderId INTEGER, checkedOrder INTEGER NOT NULL)")
+            pairs.forEachIndexed { index, (background, foreground) ->
+                db.execSQL("INSERT INTO composites VALUES (NULL, 'c$index', '$background', '$foreground', 0.5, 1, ${2000 + index}, NULL, 3)")
+            }
+        }
+
+    private fun compositeRows(db: SQLiteDatabase): List<String> =
+        db.rawQuery("SELECT name || '|' || backgroundProviderId || '|' || foregroundProviderId || '|' || foregroundOpacity || '|' || " +
+            "enabled || '|' || sortOrder || '|' || checkedOrder FROM composites ORDER BY sortOrder", null).use { cursor ->
+            generateSequence { if (cursor.moveToNext()) cursor.getString(0) else null }.toList()
+        }
+
+    /** La carte migree est celle du semis, decochee et en dernier ; la rejouer n'en ajoute pas une seconde. */
+    @Test fun `109 vers 110 adds the community composite unchecked and only once`() {
+        val db = compositesV109("m109110", listOf("otakam", "community", "af3v"), "otakam" to "af3v")
+        repeat(2) { db.execSQL(MigrationSql.INSERT_COMMUNITY_COMPOSITE) }
+        val seeded = com.otakam.app.data.seed.Composites.defaults().last()
+        assertEquals(
+            listOf("c0|otakam|af3v|0.5|1|2000|3",
+                "${seeded.name}|${seeded.backgroundProviderId}|${seeded.foregroundProviderId}|${seeded.foregroundOpacity}|0|2001|0"),
+            compositeRows(db),
+        )
+        db.close()
+    }
+
+    @Test fun `109 vers 110 keeps a user composite made of the same maps`() {
+        val db = compositesV109("m109110same", listOf("otakam", "community"), "otakam" to "community")
+        db.execSQL(MigrationSql.INSERT_COMMUNITY_COMPOSITE)
+        assertEquals(listOf("c0|otakam|community|0.5|1|2000|3"), compositeRows(db))
+        db.close()
+    }
+
+    @Test fun `109 vers 110 adds nothing when one of the maps was deleted`() {
+        val db = compositesV109("m109110deleted", listOf("otakam"))
+        db.execSQL(MigrationSql.INSERT_COMMUNITY_COMPOSITE)
+        assertEquals(emptyList<String>(), compositeRows(db))
+        db.close()
+    }
+
+    /** Sans aucun composite, le rang de depart de la famille. */
+    @Test fun `109 vers 110 starts the composites after every other map`() {
+        val db = compositesV109("m109110empty", listOf("otakam", "community"))
+        db.execSQL(MigrationSql.INSERT_COMMUNITY_COMPOSITE)
+        assertEquals(CompositeSortOrder, scalar(db, "SELECT sortOrder FROM composites") { it.getInt(0) })
         db.close()
     }
 }

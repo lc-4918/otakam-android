@@ -45,7 +45,7 @@ class OfflineQuotaTest {
         assertTrue(OfflineQuota.fits(600_000_000L, 600_000_000L))
         assertFalse(OfflineQuota.fits(600_000_001L, 600_000_000L))
         assertTrue(OfflineQuota.fits(5_000_000_000L, null))
-        assertEquals("4.0 Go", TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES).replace(',', '.'))
+        assertEquals("4.0 Go", TileMath.formatSize(OfflineQuota.FREE_LIMIT_BYTES, java.util.Locale.FRENCH).replace(',', '.'))
     }
 
     @Test fun `the maximum mentions what is left only once maps are downloaded`() {
@@ -58,10 +58,10 @@ class OfflineQuotaTest {
     }
 
     @Test fun `a round size is written without a zero decimal`() {
-        assertEquals("4 Go", TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES))
-        assertEquals("1 Go", TileMath.formatSizeRound(1_000_000_000L))
-        assertEquals("400 Mo", TileMath.formatSizeRound(400_000_000L))
-        assertEquals("1.5 Go", TileMath.formatSizeRound(1_500_000_000L).replace(',', '.'))
-        assertEquals("12 Ko", TileMath.formatSizeRound(12_000L))
+        assertEquals("4 Go", TileMath.formatSizeRound(OfflineQuota.FREE_LIMIT_BYTES, java.util.Locale.FRENCH))
+        assertEquals("1 Go", TileMath.formatSizeRound(1_000_000_000L, java.util.Locale.FRENCH))
+        assertEquals("400 Mo", TileMath.formatSizeRound(400_000_000L, java.util.Locale.FRENCH))
+        assertEquals("1.5 Go", TileMath.formatSizeRound(1_500_000_000L, java.util.Locale.FRENCH).replace(',', '.'))
+        assertEquals("12 Ko", TileMath.formatSizeRound(12_000L, java.util.Locale.FRENCH))
     }
 }

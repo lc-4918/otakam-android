@@ -72,7 +72,7 @@ Anyone can then see and download the track. Times, waypoints and photos are not 
 
 The {{community_map_name}} map shows the tracks published by others. It is free.
 
-1. In the [online maps](maps#choose), tap the picture of {{community_map_name}} to add it to your list. It is transparent: create a [hybrid map](maps#hybrid) to see it over another map.
+1. In the [online maps](maps#choose), tap the picture of {{community_map_name}} to add it to your list. It is transparent: to see it over another map, pick the ready-made [hybrid map](maps#hybrid) with Otakam, or create your own.
 2. Tap a track to read its details.
 3. {{community_add}} keeps a copy. {{community_open_page}} opens its page.
 

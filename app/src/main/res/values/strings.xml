@@ -100,7 +100,7 @@
     <string name="offline_config_zoom_label">Niveaux de zoom</string>
     <string name="offline_config_label_size">Taille estimée</string>
     <string name="offline_config_name_label">Nom de la carte</string>
-    <string name="offline_config_name_placeholder">ex. Ma randonnée Juillet 2026</string>
+    <string name="offline_config_default_name">Carte %1$s</string>
     <string name="offline_config_pois_label">Emporter les points d\'intérêt</string>
     <string name="offline_config_pois_desc">Les lieux touristiques de la zone seront consultables sans réseau</string>
     <string name="offline_progress_pois">%1$d point(s) d\'intérêt emporté(s)</string>

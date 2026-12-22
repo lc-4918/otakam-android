@@ -14,8 +14,8 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 |---|---|---|
 | 0 | Creer le sous-projet | faite le 2026-12-22 |
 | 1 | [Les mots](session-1-mots.md) | faite le 2026-12-22 |
-| 2 | [Les cartes](session-2-cartes.md) | **a faire, la prochaine** |
-| 3 | [Les lieux](session-3-lieux.md) | a faire |
+| 2 | [Les cartes](session-2-cartes.md) | faite le 2026-12-22 |
+| 3 | [Les lieux](session-3-lieux.md) | **a faire, la prochaine** |
 | 4 | [Les traces](session-4-traces.md) | a faire |
 | 5 | [La sortie](session-5-sortie.md) | a faire |
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | a faire |
@@ -70,6 +70,13 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
 - 2026-12-22 : "parcours" a disparu de l'application. "Couche" ne designe plus que les deux etages d'une carte hybride,
   "fond" la carte du dessous. Anglais americain partout, aide comprise.
 - 2026-12-22 : la carte Communaute se traduit a l'affichage (`BasemapDisplayName.kt`), son nom en base ne change pas.
+- 2026-12-22, session 2 : dans le catalogue des cartes, en mosaique comme en liste, l'image ajoute ou retire la carte et
+  le nom, marque d'un petit "i", ouvre les details (choix de Luc).
+- 2026-12-22, session 2 : carte hybride "Otakam + Communaute" livree a tous, decochee (choix de Luc). Migration 109 vers
+  110, rien pour qui a deja la meme. Otakam seul reste la carte par defaut.
+- 2026-12-22, session 2 : une zone a telecharger prend le nom de sa commune, ou "Carte AAAA-MM-JJ" en attendant ou sans
+  reseau. Un champ vide reprend ce nom, le bouton ne depend plus du nom.
+- 2026-12-22, session 2 : toute taille passe par `TileMath.formatSize` : Ko, Mo, Go en francais, kB, MB, GB ailleurs.
 
 ## Captures a refaire en session 7
 
@@ -82,6 +89,8 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | recording-bubble, recording-finish | "Enregistrer une trace", "Nom de la trace" | 1 |
 | edit-tools, edit-cut, edit-join | "Defaire" dans la barre | 1 |
 | layers, layers-online, layers-details, layers-new-hybrid | Titre "Cartes", nom traduit de Communaute | 1 |
+| layers-online, layers-country, layers-offline, layers-hybrid | Petit "i" des noms, onglets lisibles, fleche de telechargement, hybride Otakam + Communaute | 2 |
+| offline-config, offline-track | Nom propose, rectangle du fond Otakam, unites de taille | 2 |
 | offline-area, offline-config, offline-track, planner-offline | Carte au lieu de fond, le long de la trace | 1 |
 | poi-filter, poi-map, poi-bubble, places-longpress | Points d'interet en allemand, etape en anglais | 1 |
 | settings-map, settings-expert-map, settings-system, settings-expert-system, backup-content | Gestionnaire de cartes, traces | 1 |
@@ -94,3 +103,4 @@ Un defaut decouvert pendant une session et hors de sa fiche se note ici, sans et
 
 - Session 1 : le site garde sa page "Mes parcours" alors que l'application dit "traces".
 - Session 1 : les traductions basques, catalanes et portugaises n'ont pas ete relues par un locuteur.
+- Apres la session 1 : points 7 et 21 du releve remis en forme, avec cette ligne.

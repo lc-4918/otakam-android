@@ -72,7 +72,7 @@ Tout le monde peut alors voir et télécharger la trace. Les heures de passage, 
 
 La carte {{community_map_name}} montre les traces publiées par les autres. Elle est gratuite.
 
-1. Dans les [cartes en ligne](maps#choose), touchez l'image de {{community_map_name}} pour l'ajouter à votre liste. Elle est transparente : créez une [carte hybride](maps#hybrid) pour la voir sur une autre carte.
+1. Dans les [cartes en ligne](maps#choose), touchez l'image de {{community_map_name}} pour l'ajouter à votre liste. Elle est transparente : pour la voir sur une autre carte, prenez la [carte hybride](maps#hybrid) toute prête avec Otakam, ou créez la vôtre.
 2. Touchez une trace pour lire sa fiche.
 3. {{community_add}} en garde une copie. {{community_open_page}} ouvre sa page.
 

@@ -7,7 +7,6 @@ import com.otakam.app.ui.tour.tourTarget
 import com.otakam.app.ui.tour.TourTarget
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import android.text.format.Formatter
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +39,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -54,10 +55,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -85,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.otakam.app.R
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.offline.TileMath
 import java.io.File
 
 /** Taille minimale d'une tuile de mosaique : le nombre de colonnes suit la largeur du panneau. */
@@ -310,12 +312,14 @@ internal fun reorderPlacementSpec(dragging: Boolean): FiniteAnimationSpec<IntOff
  * Une ombre diffuse, portee par le contour, calme l'image autour.
  */
 @Composable
-internal fun OverlayTitle(name: String, modifier: Modifier = Modifier, fontSize: TextUnit = OverlayTitleFontSize) {
+internal fun OverlayTitle(
+    name: String, modifier: Modifier = Modifier, fontSize: TextUnit = OverlayTitleFontSize, topPadding: Dp = 6.dp,
+) {
     val outlineWidthPx = with(LocalDensity.current) { (LayerPanelLegibility.OverlayTitleOutline * 2).toPx() }
     val style = MaterialTheme.typography.labelMedium.merge(
         TextStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = fontSize, lineHeight = fontSize * OverlayTitleLineHeightRatio),
     )
-    Box(modifier.fillMaxWidth().padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)) {
+    Box(modifier.fillMaxWidth().padding(start = 8.dp, end = 6.dp, top = topPadding, bottom = 6.dp)) {
         Text(
             name, maxLines = 2, overflow = TextOverflow.Ellipsis,
             style = style.copy(
@@ -417,8 +421,8 @@ private fun TileCaption(text: String, modifier: Modifier) {
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * Les cartes d'une page de cartes, activees ou non. Un tap sur la carte l'active ou la desactive ; un tap
- * sur son titre (mosaique) ou sur sa miniature (liste) ouvre son info-bulle.
+ * Les cartes d'une page de cartes, activees ou non. Le meme geste dans les deux vues (Luc, 2026-12-22) :
+ * un tap sur l'image l'active ou la desactive, un tap sur son nom, marque d'un petit "i", ouvre son info-bulle.
  */
 @Composable
 internal fun CatalogCollection(
@@ -453,6 +457,9 @@ internal fun CatalogCollection(
     }
 }
 
+/** Le petit "i" d'un nom qui se touche. */
+private val DetailsMarkSize = 14.dp
+
 /** La pastille de l'etat : coche pleine pour une carte activee, rond blanc translucide sinon - jamais de grise. */
 @Composable
 private fun EnabledMark(enabled: Boolean, modifier: Modifier = Modifier) {
@@ -480,18 +487,23 @@ private fun CatalogTile(item: LayerItem, drawing: LayerDrawingContext, onToggle:
     ) {
         LayerThumbnail(item, drawing.providers, drawing.mbtilesDir, Modifier.fillMaxSize(), cornerRadius = 0.dp)
         EnabledMark(item.enabled, Modifier.align(Alignment.TopEnd))
-        OverlayTitle(
-            basemapDisplayName(item.basemapId, item.name),
-            Modifier.align(Alignment.BottomStart)
+        // Le "i" au-dessus du nom, et non au bout : a cote, « OpenStreetMap » passerait sur deux lignes.
+        Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth()
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.layer_show_details), onClick = onDetails)
                 .testTag("layer_title_${item.key}"),
-        )
+        ) {
+            // Un disque blanc, le "i" en creux sur le vert du contour : au trait, son halo le bouchait.
+            Icon(Icons.Filled.Info, null, tint = Color.White,
+                modifier = Modifier.padding(start = 8.dp).size(DetailsMarkSize)
+                    .background(LayerPanelLegibility.OverlayTitleOutlineColor, CircleShape).testTag("layer_info_${item.key}"))
+            OverlayTitle(basemapDisplayName(item.basemapId, item.name), topPadding = 1.dp)
+        }
     }
 }
 
 @Composable
 private fun CatalogRow(item: LayerItem, drawing: LayerDrawingContext, onToggle: () -> Unit, onDetails: () -> Unit) {
-    val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = CatalogRowMinHeight).clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.Switch, onClick = onToggle)
@@ -503,14 +515,23 @@ private fun CatalogRow(item: LayerItem, drawing: LayerDrawingContext, onToggle: 
         LayerThumbnail(
             item, drawing.providers, drawing.mbtilesDir, size = ListThumbnailSize,
             modifier = Modifier.thumbnailShadow(LocalLayerPanelLook.current.thumbnailShadow, ListThumbnailCornerRadius)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.layer_show_details),
-                    onClick = onDetails).testTag("layer_thumbnail_button_${item.key}"),
+                .testTag("layer_thumbnail_${item.key}"),
         )
-        Column(Modifier.weight(1f)) {
-            RowName(basemapDisplayName(item.basemapId, item.name))
+        Column(
+            Modifier.weight(1f).heightIn(min = CatalogRowMinHeight).clip(RoundedCornerShape(10.dp))
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.layer_show_details), onClick = onDetails)
+                .testTag("layer_title_${item.key}"),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                RowName(basemapDisplayName(item.basemapId, item.name), Modifier.weight(1f, fill = false))
+                HaloIcon(rememberVectorPainter(Icons.Outlined.Info), null,
+                    Modifier.size(DetailsMarkSize).testTag("layer_info_${item.key}"),
+                    tint = LocalLayerPanelPalette.current.inactiveContent)
+            }
             // Une seule meta, et pour les seules cartes hors ligne : la place que prend le fichier.
             offlineSizeBytes(item, drawing.mbtilesDir)?.let { bytes ->
-                HaloText(Formatter.formatShortFileSize(context, bytes), style = MaterialTheme.typography.bodySmall,
+                HaloText(TileMath.formatSize(bytes), style = MaterialTheme.typography.bodySmall,
                     color = LocalLayerPanelPalette.current.inactiveContent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

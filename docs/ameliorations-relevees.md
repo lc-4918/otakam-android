@@ -21,7 +21,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    boutons de gauche. Quand recherche, points d'interet, mesure et retouche sont tous affiches, il tombe a
    mi-hauteur de l'ecran, juste derriere le clavier : on tape sans rien voir. `GeocodeSearchBar`, pose dans la colonne
    par `MapControls.kt`. Le poser en haut de l'ecran, a cote du menu, regle le cas.
-5. **Telecharger le long d'une trace, fond Otakam : l'apercu ne montre pas ce qui est telecharge.** Vu et lu. L'image
+5. CORRIGE le 2026-12-22. **Telecharger le long d'une trace, fond Otakam : l'apercu ne montre pas ce qui est telecharge.** Vu et lu. L'image
    montre un couloir autour de la trace, alors que ce fond telecharge tout le rectangle
    (`OfflineDownloadConfigScreen.kt`).
 6. **Le compteur accepte un saut de position impossible.** Vu en simulation : un saut de plusieurs kilometres entre deux
@@ -46,15 +46,15 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    le meme menu et ne demande pas de compte GitHub.
 4. **docs/SPEC.md est en retard sur l'application** : comptes, synchronisation, publication, alerte (son en boucle,
    vibration, reglage de la cloche), ouverture du suivi, valeurs par defaut.
-5. **Hors ligne : le bouton pour telecharger est un plus**, le meme signe qu'ajouter une carte en ligne ou hybride.
+5. CORRIGE le 2026-12-22. **Hors ligne : le bouton pour telecharger est un plus**, le meme signe qu'ajouter une carte en ligne ou hybride.
    Une fleche vers le bas serait plus lisible a cote de la fleche vers le haut de l'import.
 
 6. CORRIGE le 2026-12-22. **Les disciplines different d'un ecran a l'autre.** Vu. Publier propose Randonnee, VTT, VTC. L'itineraire propose
    Route, VTC, Gravel, VTT, A pied. "A pied" et "Randonnee" designent la meme chose.
-7. **La presentation Premium de la retouche promet plus que l'outil.** Vu et lu. Elle annonce "deplacer un point ou
-   redessiner un passage", alors que la barre n'offre que Inverser, Couper et Joindre. Regle le 2026-12-22 : la
+7. CORRIGE le 2026-12-22. **La presentation Premium de la retouche promet plus que l'outil.** Vu et lu. Elle annonce "deplacer un point ou
+   redessiner un passage", alors que la barre n'offre que Inverser, Couper et Joindre. La
    retouche est gratuite et sa presentation Premium est retiree.
-8. **Telecharger une carte : le bouton reste gris sans explication** tant que le nom est vide. Vu. Un nom propose
+8. CORRIGE le 2026-12-22. **Telecharger une carte : le bouton reste gris sans explication** tant que le nom est vide. Vu. Un nom propose
    d'office (la commune au centre de la zone) eviterait la question.
 9. **Encadre du depart visible, fenetre Publier** : turquoise, seule couleur hors du theme Mousse de tout le parcours.
 10. CORRIGE le 2026-12-22. **Message "zones telechargees" perime.** Lu (`dialog_no_route_data_text`). Il envoie vers "Parametres > Trajets",
@@ -71,7 +71,7 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
     - Anglais : "Color" (americain) et "Recentre" (britannique) dans la meme application.
     - Le tutoiement est utilise dans certaines phrases et le vouvoiement dans d'autres, en espagnol, en allemand et en
       italien ("Toque un track", "Tippen Sie", face a "Toca la lupa", "Tippe"). L'aide tutoie dans ces trois langues.
-13. **Catalogue des cartes : le meme geste ne fait pas la meme chose selon la vue.** Lu et vu. En mosaique, toucher
+13. CORRIGE le 2026-12-22. **Catalogue des cartes : le meme geste ne fait pas la meme chose selon la vue.** Lu et vu. En mosaique, toucher
     l'image ajoute ou retire la carte et toucher le nom ouvre les details. En liste, c'est l'image qui ouvre les
     details. Rien n'annonce que le nom se touche.
 14. **Bulle d'un point d'interet sans nom.** Vu sur un point d'eau : le titre "Points d'eau" est ecrit en noir dans
@@ -80,15 +80,15 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
 15. **Notifications dans la langue du telephone.** Vu : application en anglais, telephone en francais, la notification
     dit "Ecart a la trace" et "Taire". La langue choisie est posee sur l'application et l'activite
     (`LocalePrefs.wrap`), pas sur les services.
-16. **Unites de taille dans la langue du telephone.** Vu : "1.4 Go" et "603.0 Mo" dans l'application en anglais.
+16. CORRIGE le 2026-12-22. **Unites de taille dans la langue du telephone.** Vu : "1.4 Go" et "603.0 Mo" dans l'application en anglais.
 17. CORRIGE le 2026-12-22. **La carte "Communauté" garde son nom francais** dans toutes les langues (`CommunityBasemap.NAME`), alors que les
     autres textes parlent de "Comunidad" ou de "Community".
 18. CORRIGE le 2026-12-22. **VTC en anglais : deux noms.** "Hybrid bike" a l'import et au calcul d'itineraire, "Trekking bike" a la publication.
 19. **Import en espagnol : disciplines coupees au milieu des mots.** Vu : "Biciclet a de", trois fois, sans voir s'il
     s'agit de route, de VTC ou de VTT.
-20. **Onglets des cartes sans texte.** Vu en espagnol : trop longs, les noms des trois onglets disparaissent et il ne
+20. CORRIGE le 2026-12-22. **Onglets des cartes sans texte.** Vu en espagnol : trop longs, les noms des trois onglets disparaissent et il ne
     reste que les icones.
-21. **CORRIGE. Recherche d'adresses en panne en italien.** Vu. Photon refuse desormais `lang=it` (erreur 400) : la
+21. CORRIGE le 2026-12-22. **Recherche d'adresses en panne en italien.** Vu. Photon refuse desormais `lang=it` (erreur 400) : la
     recherche, l'adresse d'un appui long, les etapes du calcul et le nom propose a l'enregistrement ne marchaient
     plus. Langue retiree de la liste (`Photon.kt`), les adresses sont donc en anglais, comme en espagnol. Les
     versions deja publiees gardent ce defaut.
@@ -105,5 +105,5 @@ Chaque point dit comment il a ete vu. "Vu" : constate a l'ecran ou dans un journ
    l'itineraire, sans rien qui distingue les deux lignes. Les fusionner, ou dire commune et centre-ville.
 3. **Choix du format a l'export** : reserve au mode expert. Hors de ce mode, rien n'annonce que les photos et les champs
    des waypoints ne partent pas dans le GPX.
-4. **Carte Communaute** : transparente, elle ne sert a rien seule. Il faut creer soi-meme une carte hybride pour voir
+4. CORRIGE le 2026-12-22. **Carte Communaute** : transparente, elle ne sert a rien seule. Il faut creer soi-meme une carte hybride pour voir
    les traces publiees. Une carte hybride "Otakam et Communaute" toute prete dans l'onglet Hybride suffirait.

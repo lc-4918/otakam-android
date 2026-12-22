@@ -302,7 +302,7 @@ private fun TourDownloadScreen(track: DemoTrack?, dark: Boolean, styleJson: Stri
         onDismiss = {}, onDownload = {}, corridorPoints = points, corridorName = name,
     ) else OfflineDownloadConfigScreen(
         bbox = bbox, providerMinZoom = DemoMinZoom, providerMaxZoom = DemoMaxZoom, dark = dark, styleJson = styleJson,
-        onDismiss = {}, onDownload = {}, corridorPoints = points, corridorName = name, overview = { _, _, _, _ -> },
+        onDismiss = {}, onDownload = {}, corridorPoints = points, corridorName = name, overview = {},
     )
 }
 

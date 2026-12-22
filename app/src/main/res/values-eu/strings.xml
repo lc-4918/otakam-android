@@ -100,7 +100,7 @@
     <string name="offline_config_zoom_label">Zoom mailak</string>
     <string name="offline_config_label_size">Kalkulatutako tamaina</string>
     <string name="offline_config_name_label">Maparen izena</string>
-    <string name="offline_config_name_placeholder">adib. Nire ibilaldia 2026ko uztaila</string>
+    <string name="offline_config_default_name">Mapa %1$s</string>
     <string name="offline_config_pois_label">Eraman interesguneak</string>
     <string name="offline_config_pois_desc">Eremuko toki turistikoak sarerik gabe kontsultagarri egongo dira</string>
     <string name="offline_progress_pois">%1$d interesgune eramanda</string>

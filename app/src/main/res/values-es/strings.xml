@@ -100,7 +100,7 @@
     <string name="offline_config_zoom_label">Niveles de zoom</string>
     <string name="offline_config_label_size">Tamaño estimado</string>
     <string name="offline_config_name_label">Nombre del mapa</string>
-    <string name="offline_config_name_placeholder">ej. Mi ruta de julio de 2026</string>
+    <string name="offline_config_default_name">Mapa %1$s</string>
     <string name="offline_config_pois_label">Llevar los puntos de interés</string>
     <string name="offline_config_pois_desc">Los lugares turísticos de la zona podrán consultarse sin red</string>
     <string name="offline_progress_pois">%1$d punto(s) de interés guardado(s)</string>

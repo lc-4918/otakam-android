@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.otakam.app.OtakamApp
+import com.otakam.app.geocode.PlaceSearch
 import com.otakam.app.basemap.BasemapAccessState
 import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.map.offline.OfflineQuota
@@ -156,6 +157,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val plan = otakamOfflinePlan() ?: return ZoneResult.Failed(ZoneFailure.OFFLINE)
         return offlineZoneDownloader.estimate(plan.archives, ZoneBbox(bbox.west, bbox.south, bbox.east, bbox.north))
     }
+
+    /** La commune d'un point, qui nomme d'office une zone a telecharger ; null quand elle ne se trouve pas. */
+    suspend fun townAt(lon: Double, lat: Double): String? =
+        PlaceSearch.townAt(getApplication<OtakamApp>(), repo.settings.get(), lon, lat)
+
     /**
      * Points d'interet : la garniture d'une zone hors ligne, et le chargement de la carte.
      *

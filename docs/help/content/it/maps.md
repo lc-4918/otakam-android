@@ -23,7 +23,7 @@ Tieni premuta una mappa per spostarla nell'elenco.
 2. La scheda {{layer_tab_online}} propone le mappe per {{layer_scope_world}} e per {{layer_scope_country}}.
 3. Tocca l'immagine di una mappa per metterla nel tuo elenco o toglierla.
 
-Tocca il nome di una mappa per vederne i dettagli. Nella vista a elenco, tocca la sua immagine.
+Tocca il nome di una mappa, segnato da una piccola i, per vederne i dettagli.
 
 ![Le mappe del mondo](layers-online)
 ![Le mappe per paese](layers-country)
@@ -41,6 +41,10 @@ Tocca il nome di una mappa per vederne i dettagli. Nella vista a elenco, tocca l
 ## Sovrapporre due mappe {#hybrid}
 
 Una mappa ibrida mette una mappa sopra un'altra. Per esempio, dei sentieri segnalati sopra una foto aerea.
+
+La scheda {{layer_tab_composite}} ne propone due già pronte: la mappa Otakam con le piste ciclabili di Af3v e la mappa Otakam con le tracce della {{community_map_name}}. La prima è già nel tuo elenco. Tocca l'immagine della seconda per aggiungerla.
+
+Per creare la tua:
 
 1. Apri la scheda {{layer_tab_composite}} e tocca il più.
 2. Scegli {{label_foreground_layer}} e la sua opacità.
@@ -62,9 +66,9 @@ La mappa scaricata si vede senza rete.
 
 1. Mostra la mappa che vuoi portare con te.
 2. Tocca il pulsante delle mappe, il più e poi la scheda {{layer_tab_offline}}.
-3. Tocca il più.
+3. Tocca la freccia verso il basso.
 4. Metti la cornice sulla zona e tocca {{action_next}}.
-5. Dai un nome alla mappa, controlla la dimensione e tocca {{offline_action_download}}.
+5. La mappa prende il nome del comune, che puoi cambiare. Controlla la dimensione e tocca {{offline_action_download}}.
 
 {{offline_action_minimize}} lascia continuare il download mentre usi la mappa.
 
