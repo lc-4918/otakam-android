@@ -3,7 +3,7 @@ package com.otakam.app.data.sync
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import com.otakam.app.data.repo.LocalImagePath
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

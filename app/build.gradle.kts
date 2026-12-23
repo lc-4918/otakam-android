@@ -84,6 +84,17 @@ android {
         }
     }
 
+    /*
+     * Toutes les langues dans chaque installation, meme depuis un App Bundle.
+     *
+     * L'application a son propre choix de langue (cf. LocalePrefs). Decoupe par langue, un bundle ne
+     * livrerait que celles du telephone, et choisir une autre langue dans les reglages n'aurait aucun effet.
+     * Sans objet pour les APK publies sur GitHub, qui les portent deja toutes.
+     */
+    bundle {
+        language { enableSplit = false }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -199,6 +210,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.svg)
     implementation(libs.coil.gif)
+    // L'orientation des photos a reduire (cf. data/sync/SyncPhotos), lue de la meme facon sur toutes les versions.
+    implementation(libs.exifinterface)
 
     // Carte. Backend Vulkan par défaut. En cas de souci d'émulateur, remplacer par :
     // implementation("org.maplibre.gl:android-sdk-opengl:11.11.0")

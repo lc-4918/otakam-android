@@ -1,6 +1,7 @@
 package com.otakam.app.ui.routes
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -48,6 +49,20 @@ internal fun isImportableFileName(name: String): Boolean =
     name.substringAfterLast('.', "").lowercase() in importableExtensions
 
 /**
+ * Les permissions a demander pour lire les photos locales que cite un fichier importe.
+ *
+ * Depuis Android 14, l'utilisateur peut n'autoriser que certaines photos : la permission partielle se
+ * demande dans la meme requete que l'acces complet, sans quoi le systeme passe en mode de compatibilite.
+ */
+@SuppressLint("InlinedApi") // La version est bien verifiee, mais par un parametre que lint ne suit pas.
+internal fun photoReadPermissions(sdkInt: Int): List<String> = when {
+    sdkInt >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ->
+        listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+    sdkInt >= Build.VERSION_CODES.TIRAMISU -> listOf(Manifest.permission.READ_MEDIA_IMAGES)
+    else -> listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+}
+
+/**
  * Le chemin qu'un fichier emprunte pour devenir une couche, d'ou qu'il vienne.
  *
  * Le bouton "Importer" du menu ouvre la fenetre "Importer des itineraires" : on y choisit le dossier
@@ -89,7 +104,7 @@ class ImportFlow internal constructor(
     // Les deux selecteurs, poses par [rememberImportFlow] : ils ne peuvent naitre que dans une composition,
     // et leurs suites appellent des methodes d'ici.
     internal lateinit var filePicker: ActivityResultLauncher<Uri?>
-    internal lateinit var mediaPermissionLauncher: ActivityResultLauncher<String>
+    internal lateinit var mediaPermissionLauncher: ActivityResultLauncher<Array<String>>
 
     /** Le bouton "Importer" du menu : la fenetre s'ouvre, rien n'est encore charge. */
     fun askDestination() { destinationDialog = true }
@@ -109,10 +124,14 @@ class ImportFlow internal constructor(
      * Le selecteur s'ouvre sur le dossier du dernier fichier charge s'il y en a, sinon sur celui des
      * reglages. Le selecteur du systeme ne sait pas recocher des fichiers deja choisis : une nouvelle
      * selection remplace donc celle d'avant, et y renoncer la laisse en place.
+     *
+     * Seul l'acces complet aux photos dispense de la demande. Avec un acces partiel, elle revient a chaque
+     * fois : le systeme rouvre alors le choix des photos, et celles que cite le nouveau fichier n'ont
+     * aucune raison d'etre parmi celles autorisees pour le precedent.
      */
     fun pickFiles() {
-        if (ContextCompat.checkSelfPermission(ctx, mediaPermission) == PackageManager.PERMISSION_GRANTED) openPicker()
-        else mediaPermissionLauncher.launch(mediaPermission)
+        if (ContextCompat.checkSelfPermission(ctx, mediaPermissions.first()) == PackageManager.PERMISSION_GRANTED) openPicker()
+        else mediaPermissionLauncher.launch(mediaPermissions.toTypedArray())
     }
 
     /** Le bouton "Importer" du bas : les fichiers charges partent au dossier et a la discipline retenus. */
@@ -170,8 +189,8 @@ class ImportFlow internal constructor(
     // le stockage partage a l'import (resolveLocalImages) -> permission de lecture des images. Demandee
     // juste avant le selecteur de fichier ; un refus n'empeche pas l'import (les photos afficheront
     // "introuvable").
-    private val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-        Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
+    // La premiere est l'acces complet (cf. photoReadPermissions).
+    private val mediaPermissions = photoReadPermissions(Build.VERSION.SDK_INT)
 
     internal fun openPicker() {
         val lastPicked = selection?.uris?.lastOrNull()
@@ -197,7 +216,7 @@ fun rememberImportFlow(
     flow.importDir = importDir
     flow.filePicker = rememberLauncherForActivityResult(remember { PickFile() }) { uris -> flow.onFilesPicked(uris) }
     flow.mediaPermissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { flow.openPicker() }
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { flow.openPicker() }
 
     // Un fichier confie par une autre application : la fenetre d'import s'ouvre d'elle-meme, chargee.
     val inbox by ImportInbox.pending.collectAsState()

@@ -11,6 +11,9 @@
          copier dans le stockage de l'app a l'import. Images uniquement ; READ_EXTERNAL_STORAGE borne a Android 12. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Android 14 : l'utilisateur peut n'autoriser que certaines photos. Declaree, cette permission garde
+         son choix ; sans elle, le systeme le retire des que l'application passe en arriere-plan. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

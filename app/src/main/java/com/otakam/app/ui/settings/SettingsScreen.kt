@@ -99,6 +99,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -114,15 +115,31 @@ import androidx.compose.runtime.setValue
  * l'element qui porte le titre n'a pas defile de la hauteur de la barre, le titre reste visible, et
  * l'afficher en double ne ferait que le repeter.
  */
+internal fun groupTitleAt(
+    firstVisibleIndex: Int,
+    firstVisibleOffset: Int,
+    starts: List<Pair<Int, String>>,
+    barHeightPx: Float,
+): String? {
+    val (startIndex, title) = starts.lastOrNull { it.first <= firstVisibleIndex } ?: return null
+    if (startIndex == firstVisibleIndex && firstVisibleOffset < barHeightPx) return null
+    return title
+}
+
+/**
+ * [groupTitleAt] suivi au fil du defilement.
+ *
+ * La position change a chaque image : lue telle quelle, elle recomposerait l'ecran des reglages entier tout
+ * au long du geste. Derivee, elle ne le recompose que lorsque le titre change.
+ */
 @Composable
 internal fun groupeEnTete(etat: LazyListState, starts: List<Pair<Int, String>>, barHeightPx: Float): String? {
-    val enTete = etat.firstVisibleItemIndex
-    val decale = etat.firstVisibleItemScrollOffset
-    val i = starts.indexOfLast { it.first <= enTete }
-    if (i < 0) return null
-    val (debut, nom) = starts[i]
-    if (debut == enTete && decale < barHeightPx) return null
-    return nom
+    val currentTitle by remember(etat, starts, barHeightPx) {
+        derivedStateOf {
+            groupTitleAt(etat.firstVisibleItemIndex, etat.firstVisibleItemScrollOffset, starts, barHeightPx)
+        }
+    }
+    return currentTitle
 }
 
 /**
