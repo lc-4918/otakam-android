@@ -210,6 +210,13 @@
         <item quantity="one">%1$d file loaded</item>
         <item quantity="other">%1$d files loaded</item>
     </plurals>
+    <plurals name="import_photos_cited">
+        <item quantity="one">%1$d photo mentioned</item>
+        <item quantity="other">%1$d photos mentioned</item>
+    </plurals>
+    <string name="import_photos_hint">The track is imported even without photos.</string>
+    <string name="import_photos_found">Photos found: %1$d of %2$d</string>
+    <string name="action_photo_folder">Photo folder</string>
     <string name="dialog_gps_disabled_title">GPS sensor inactive</string>
     <string name="dialog_gps_disabled_text">Location sensing is disabled. Do you want to enable it?</string>
     <string name="dialog_location_off_title">Location not active</string>

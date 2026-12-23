@@ -210,6 +210,13 @@
         <item quantity="one">Fitxategi %1$d kargatuta</item>
         <item quantity="other">%1$d fitxategi kargatuta</item>
     </plurals>
+    <plurals name="import_photos_cited">
+        <item quantity="one">Argazki %1$d aipatuta</item>
+        <item quantity="other">%1$d argazki aipatuta</item>
+    </plurals>
+    <string name="import_photos_hint">Arrastoa argazkirik gabe ere inportatzen da.</string>
+    <string name="import_photos_found">Aurkitutako argazkiak: %1$d / %2$d</string>
+    <string name="action_photo_folder">Argazkien karpeta</string>
     <string name="dialog_gps_disabled_title">GPS sentsorea inaktibo</string>
     <string name="dialog_gps_disabled_text">Kokapen-detekzioa desgaituta dago. Gaitu nahi duzu?</string>
     <string name="dialog_location_off_title">Kokapena ez dago aktibo</string>

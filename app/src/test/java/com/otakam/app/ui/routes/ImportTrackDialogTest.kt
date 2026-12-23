@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
 import com.otakam.app.data.db.FolderEntity
@@ -49,6 +50,9 @@ class ImportTrackDialogTest {
     /** Les fichiers charges, que le test fait varier comme le ferait le selecteur. */
     private var selection by mutableStateOf<ImportSelection?>(null)
 
+    private var photos by mutableStateOf(ImportPhotos())
+    private var photoFolderRequests = 0
+
     private fun selectionOf(vararg names: String) =
         ImportSelection(names.map { Uri.parse("content://test/$it") }, names.toList())
 
@@ -57,7 +61,9 @@ class ImportTrackDialogTest {
             ImportTrackDialog(
                 dark = false, folders = folders, defaultProfile = defaultProfile,
                 selection = selection,
+                photos = photos,
                 onPickFiles = { pickRequests++ },
+                onPickPhotoFolder = { photoFolderRequests++ },
                 onCreateFolder = { name, onCreated -> createdFolderName = name; onCreated(7) },
                 onImport = { folderId, profile -> imported = folderId to profile },
                 onDismiss = {},
@@ -141,5 +147,37 @@ class ImportTrackDialogTest {
         }
         listOf("photo.jpg", "doc.pdf", "sans_extension").forEach { assertFalse(it, isImportableFileName(it)) }
         assertFalse(ImportSelection(emptyList(), emptyList()).valid)
+    }
+
+    @Test fun `sans photo citee, rien n'en parle`() {
+        selection = selectionOf("a.gpx")
+        show()
+        compose.onNodeWithTag("import_track_photos").assertDoesNotExist()
+    }
+
+    @Test fun `des photos citees proposent leur dossier sans bloquer l'import`() {
+        selection = selectionOf("a.gpx")
+        photos = ImportPhotos(listOf("/a.jpg", "/b.jpg"))
+        show()
+        compose.onNodeWithText("2 photos citées").assertExists()
+        compose.onNodeWithTag("import_track_confirm").assertIsEnabled()
+        compose.onNodeWithTag("import_track_photo_folder").performScrollTo().performClick()
+        assertEquals(1, photoFolderRequests)
+    }
+
+    @Test fun `le nombre de photos retrouvees s'annonce`() {
+        selection = selectionOf("a.gpx")
+        photos = ImportPhotos(listOf("/a.jpg", "/b.jpg"), found = mapOf("/a.jpg" to Uri.EMPTY))
+        show()
+        compose.onNodeWithText("Photos retrouvées : 1 sur 2").assertExists()
+    }
+
+    /** Importer pendant la recherche perdrait les photos. */
+    @Test fun `la recherche en cours retient l'import`() {
+        selection = selectionOf("a.gpx")
+        photos = ImportPhotos(listOf("/a.jpg"), busy = true)
+        show()
+        compose.onNodeWithTag("import_track_confirm").assertIsNotEnabled()
+        compose.onNodeWithTag("import_track_photo_folder").assertIsNotEnabled()
     }
 }

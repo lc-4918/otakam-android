@@ -210,6 +210,13 @@
         <item quantity="one">%1$d fichier chargé</item>
         <item quantity="other">%1$d fichiers chargés</item>
     </plurals>
+    <plurals name="import_photos_cited">
+        <item quantity="one">%1$d photo citée</item>
+        <item quantity="other">%1$d photos citées</item>
+    </plurals>
+    <string name="import_photos_hint">La trace s\'importe même sans les photos.</string>
+    <string name="import_photos_found">Photos retrouvées : %1$d sur %2$d</string>
+    <string name="action_photo_folder">Dossier des photos</string>
     <string name="dialog_gps_disabled_title">Capteur GPS inactif</string>
     <string name="dialog_gps_disabled_text">Le capteur de localisation est désactivé. Voulez-vous l\'activer ?</string>
     <string name="dialog_location_off_title">Localisation non active</string>

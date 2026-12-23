@@ -1,11 +1,7 @@
 package com.otakam.app.ui.routes
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
@@ -17,12 +13,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.otakam.app.data.imp.CitedPhotos
 import com.otakam.app.data.imp.ImportInbox
+import com.otakam.app.data.imp.LayerImporter
 import com.otakam.app.domain.model.RoutingProfile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Les fichiers retenus dans la fenetre "Importer des itineraires", pas encore importes.
@@ -34,6 +38,19 @@ data class ImportSelection(val uris: List<Uri>, val names: List<String>) {
     /** Tous les fichiers portent une extension que l'import sait lire : sinon, rien ne part. */
     val valid: Boolean get() = names.isNotEmpty() && names.all(::isImportableFileName)
 }
+
+/**
+ * Les photos du telephone citees par les fichiers charges.
+ *
+ * [citedPaths] : les chemins que l'application ne sait pas lire elle-meme. [found] : ceux que le dossier
+ * choisi a rendus, avec de quoi les lire, ou null tant qu'aucun dossier n'a ete choisi. [busy] : la lecture
+ * des fichiers ou la recherche dans le dossier est en cours, et importer maintenant perdrait les photos.
+ */
+data class ImportPhotos(
+    val citedPaths: List<String> = emptyList(),
+    val found: Map<String, Uri>? = null,
+    val busy: Boolean = false,
+)
 
 /** Les extensions que [com.otakam.app.data.imp.LayerImporter] sait lire. */
 private val importableExtensions = setOf("gpx", "kml", "kmz", "geojson", "json", "xml")
@@ -49,20 +66,6 @@ internal fun isImportableFileName(name: String): Boolean =
     name.substringAfterLast('.', "").lowercase() in importableExtensions
 
 /**
- * Les permissions a demander pour lire les photos locales que cite un fichier importe.
- *
- * Depuis Android 14, l'utilisateur peut n'autoriser que certaines photos : la permission partielle se
- * demande dans la meme requete que l'acces complet, sans quoi le systeme passe en mode de compatibilite.
- */
-@SuppressLint("InlinedApi") // La version est bien verifiee, mais par un parametre que lint ne suit pas.
-internal fun photoReadPermissions(sdkInt: Int): List<String> = when {
-    sdkInt >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ->
-        listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
-    sdkInt >= Build.VERSION_CODES.TIRAMISU -> listOf(Manifest.permission.READ_MEDIA_IMAGES)
-    else -> listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-}
-
-/**
  * Le chemin qu'un fichier emprunte pour devenir une couche, d'ou qu'il vienne.
  *
  * Le bouton "Importer" du menu ouvre la fenetre "Importer des itineraires" : on y choisit le dossier
@@ -76,7 +79,10 @@ internal fun photoReadPermissions(sdkInt: Int): List<String> = when {
 @Stable
 class ImportFlow internal constructor(
     private val ctx: Context,
-    private val onImportLayer: (bytes: ByteArray, name: String, folderId: Long?, profile: RoutingProfile) -> Unit,
+    private val scope: CoroutineScope,
+    private val onImportLayer: (
+        bytes: ByteArray, name: String, folderId: Long?, profile: RoutingProfile, photos: Map<String, Uri>,
+    ) -> Unit,
     private val onFilesEntrusted: () -> Unit,
 ) {
     /** La fenetre "Importer des itineraires" (dossier, discipline, fichiers). */
@@ -85,6 +91,16 @@ class ImportFlow internal constructor(
     /** Les fichiers charges dans la fenetre, ou null tant qu'aucun ne l'est. */
     var selection by mutableStateOf<ImportSelection?>(null)
         private set
+
+    /** Les photos citees par les fichiers charges, et ce qu'on en a retrouve. */
+    var photos by mutableStateOf(ImportPhotos())
+        private set
+
+    /** La lecture ou la recherche en cours : de nouveaux fichiers ou un autre dossier l'interrompent. */
+    private var photoJob: Job? = null
+
+    /** Le dernier dossier de photos choisi, ou le selecteur se rouvre. */
+    private var photoFolder: Uri? = null
 
     /**
      * Les fichiers refuses, presentes en une seule fois.
@@ -104,7 +120,7 @@ class ImportFlow internal constructor(
     // Les deux selecteurs, poses par [rememberImportFlow] : ils ne peuvent naitre que dans une composition,
     // et leurs suites appellent des methodes d'ici.
     internal lateinit var filePicker: ActivityResultLauncher<Uri?>
-    internal lateinit var mediaPermissionLauncher: ActivityResultLauncher<Array<String>>
+    internal lateinit var photoFolderPicker: ActivityResultLauncher<Uri?>
 
     /** Le bouton "Importer" du menu : la fenetre s'ouvre, rien n'est encore charge. */
     fun askDestination() { destinationDialog = true }
@@ -113,7 +129,7 @@ class ImportFlow internal constructor(
     internal fun receiveEntrusted() {
         val entrustedUris = ImportInbox.consume()
         if (entrustedUris.isEmpty()) return
-        selection = describe(entrustedUris)
+        load(entrustedUris)
         entrusted = true
         destinationDialog = true
     }
@@ -124,22 +140,67 @@ class ImportFlow internal constructor(
      * Le selecteur s'ouvre sur le dossier du dernier fichier charge s'il y en a, sinon sur celui des
      * reglages. Le selecteur du systeme ne sait pas recocher des fichiers deja choisis : une nouvelle
      * selection remplace donc celle d'avant, et y renoncer la laisse en place.
-     *
-     * Seul l'acces complet aux photos dispense de la demande. Avec un acces partiel, elle revient a chaque
-     * fois : le systeme rouvre alors le choix des photos, et celles que cite le nouveau fichier n'ont
-     * aucune raison d'etre parmi celles autorisees pour le precedent.
      */
     fun pickFiles() {
-        if (ContextCompat.checkSelfPermission(ctx, mediaPermissions.first()) == PackageManager.PERMISSION_GRANTED) openPicker()
-        else mediaPermissionLauncher.launch(mediaPermissions.toTypedArray())
+        val lastPicked = selection?.uris?.lastOrNull()
+        filePicker.launch(lastPicked ?: importDir?.takeIf { it.isNotBlank() }?.toUri())
     }
+
+    /** Le bouton "Dossier des photos" : le selecteur du systeme, sans aucune permission. */
+    fun pickPhotoFolder() = photoFolderPicker.launch(photoFolder)
+
+    /**
+     * Cherche dans le dossier choisi les photos encore absentes : un second dossier complete le premier.
+     * Un retour vide laisse ce qui etait retrouve.
+     */
+    internal fun onPhotoFolderPicked(folder: Uri?) {
+        val citedPaths = photos.citedPaths
+        if (folder == null || citedPaths.isEmpty()) return
+        val alreadyFound = photos.found.orEmpty()
+        val missingPaths = citedPaths - alreadyFound.keys
+        photoFolder = folder
+        photoJob?.cancel()
+        photos = photos.copy(busy = true)
+        photoJob = scope.launch {
+            val found = withContext(Dispatchers.IO) {
+                runCatching { CitedPhotos.findInFolder(ctx.contentResolver, folder, missingPaths) { ensureActive() } }
+                    .getOrDefault(emptyMap())
+            }
+            photos = ImportPhotos(citedPaths, alreadyFound + found)
+        }
+    }
+
+    /** Retient [uris], puis cherche dans leur contenu les photos du telephone qu'ils citent. */
+    private fun load(uris: List<Uri>) {
+        val loaded = ImportSelection(uris, uris.map(::displayName))
+        selection = loaded
+        photoJob?.cancel()
+        photos = ImportPhotos(busy = loaded.valid)
+        if (!loaded.valid) return
+        photoJob = scope.launch {
+            val citedPaths = withContext(Dispatchers.IO) {
+                loaded.uris.zip(loaded.names).flatMap { (uri, name) ->
+                    ensureActive()
+                    // Un fichier illisible ne se signale pas ici : l'import le dira.
+                    runCatching {
+                        readBytes(uri)?.let { CitedPhotos.missingPaths(LayerImporter.parse(it, name).points) }
+                    }.getOrNull().orEmpty()
+                }.distinctBy(CitedPhotos::segmentsOf)
+            }
+            photos = ImportPhotos(citedPaths)
+        }
+    }
+
+    private fun readBytes(uri: Uri): ByteArray? =
+        runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
 
     /** Le bouton "Importer" du bas : les fichiers charges partent au dossier et a la discipline retenus. */
     fun confirm(folderId: Long?, profile: RoutingProfile) {
-        val uris = selection?.takeIf { it.valid }?.uris ?: return
+        val uris = selection?.takeIf { it.valid && !photos.busy }?.uris ?: return
+        val foundPhotos = photos.found.orEmpty()
         val wasEntrusted = entrusted
         close()
-        importUris(uris, folderId, profile)
+        importUris(uris, folderId, profile, foundPhotos)
         if (wasEntrusted) onFilesEntrusted()
     }
 
@@ -152,6 +213,8 @@ class ImportFlow internal constructor(
     private fun close() {
         destinationDialog = false
         selection = null
+        photoJob?.cancel()
+        photos = ImportPhotos()
         entrusted = false
     }
 
@@ -159,23 +222,19 @@ class ImportFlow internal constructor(
      * Importe des fichiers designes par leur URI, quelle que soit la main qui les a choisis : le selecteur
      * de l'application, ou une autre application qui nous les confie.
      */
-    internal fun importUris(uris: List<Uri>, folderId: Long?, profile: RoutingProfile) {
+    internal fun importUris(uris: List<Uri>, folderId: Long?, profile: RoutingProfile, foundPhotos: Map<String, Uri>) {
         uris.forEach { uri ->
-            val bytes = runCatching {
-                ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            }.getOrNull() ?: return@forEach
-            onImportLayer(bytes, displayName(uri), folderId, profile)
+            val bytes = readBytes(uri) ?: return@forEach
+            onImportLayer(bytes, displayName(uri), folderId, profile, foundPhotos)
         }
     }
 
     /** Un retour vide est un renoncement : les fichiers deja charges restent. */
     internal fun onFilesPicked(uris: List<Uri>) {
         if (uris.isEmpty()) return
-        selection = describe(uris)
+        load(uris)
         entrusted = false
     }
-
-    private fun describe(uris: List<Uri>) = ImportSelection(uris, uris.map(::displayName))
 
     private fun displayName(uri: Uri): String =
         runCatching {
@@ -184,18 +243,6 @@ class ImportFlow internal constructor(
                 if (cursor.moveToFirst() && column >= 0) cursor.getString(column) else null
             }
         }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/') ?: "import"
-
-    // Photos locales des waypoints (GPX OruxMaps/OsmAnd/Locus/Garmin) : lues en acces fichier direct dans
-    // le stockage partage a l'import (resolveLocalImages) -> permission de lecture des images. Demandee
-    // juste avant le selecteur de fichier ; un refus n'empeche pas l'import (les photos afficheront
-    // "introuvable").
-    // La premiere est l'acces complet (cf. photoReadPermissions).
-    private val mediaPermissions = photoReadPermissions(Build.VERSION.SDK_INT)
-
-    internal fun openPicker() {
-        val lastPicked = selection?.uris?.lastOrNull()
-        filePicker.launch(lastPicked ?: importDir?.takeIf { it.isNotBlank() }?.toUri())
-    }
 }
 
 /**
@@ -208,15 +255,18 @@ class ImportFlow internal constructor(
 @Composable
 fun rememberImportFlow(
     importDir: String?,
-    onImportLayer: (bytes: ByteArray, name: String, folderId: Long?, profile: RoutingProfile) -> Unit,
+    onImportLayer: (
+        bytes: ByteArray, name: String, folderId: Long?, profile: RoutingProfile, photos: Map<String, Uri>,
+    ) -> Unit,
     onFilesEntrusted: () -> Unit,
 ): ImportFlow {
     val ctx = LocalContext.current
-    val flow = remember(ctx) { ImportFlow(ctx, onImportLayer, onFilesEntrusted) }
+    val scope = rememberCoroutineScope()
+    val flow = remember(ctx) { ImportFlow(ctx, scope, onImportLayer, onFilesEntrusted) }
     flow.importDir = importDir
     flow.filePicker = rememberLauncherForActivityResult(remember { PickFile() }) { uris -> flow.onFilesPicked(uris) }
-    flow.mediaPermissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { flow.openPicker() }
+    flow.photoFolderPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { flow.onPhotoFolderPicked(it) }
 
     // Un fichier confie par une autre application : la fenetre d'import s'ouvre d'elle-meme, chargee.
     val inbox by ImportInbox.pending.collectAsState()

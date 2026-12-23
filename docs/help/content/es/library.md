@@ -31,6 +31,8 @@ Otakam lee los archivos GPX, KML, KMZ y GeoJSON.
 
 Si el archivo no contiene las altitudes, Otakam las busca en Internet para poder dibujar el perfil.
 
+Algunos archivos GPX citan fotos que se quedaron en el teléfono. Otakam indica entonces cuántas son. Toca {{action_photo_folder}} y elige la carpeta que las contiene: Otakam busca allí esas fotos, también en las subcarpetas, y solo copia esas. Android no permite elegir la propia carpeta Descargas. En ese caso, mueve las fotos a otra carpeta.
+
 ![La ventana de importación](library-import)
 
 ## El menú de una traza {#menu}

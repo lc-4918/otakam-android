@@ -31,6 +31,8 @@ Did you receive a track by message or email? Open the file or share it, then cho
 
 If the file has no elevations, Otakam looks them up on the Internet so that it can draw the profile.
 
+Some GPX files mention photos that stayed on the phone. Otakam then shows how many. Tap {{action_photo_folder}} and choose the folder that holds them: Otakam looks for these photos there, subfolders included, and copies only those. Android does not let you choose the Download folder itself. In that case, move the photos to another folder.
+
 ![The import window](library-import)
 
 ## The track menu {#menu}

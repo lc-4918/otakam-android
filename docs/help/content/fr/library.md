@@ -31,6 +31,8 @@ Vous avez reçu une trace par message ou par courriel ? Ouvrez le fichier ou par
 
 Si le fichier ne contient pas les altitudes, Otakam les cherche sur Internet pour pouvoir dessiner le profil.
 
+Certains fichiers GPX citent des photos restées sur le téléphone. Otakam indique alors leur nombre. Touchez {{action_photo_folder}} et choisissez le dossier qui les contient : Otakam y cherche ces photos, sous-dossiers compris, et ne copie qu'elles. Android ne permet pas de choisir le dossier Téléchargements lui-même. Déplacez alors les photos dans un autre dossier.
+
 ![La fenêtre d'import](library-import)
 
 ## Le menu d'une trace {#menu}

@@ -22,6 +22,7 @@ import com.otakam.app.data.admin.MobileAdminSettings
 import com.otakam.app.data.backup.BackupArchive
 import com.otakam.app.data.backup.BackupDir
 import com.otakam.app.data.imp.EmptyLayerException
+import com.otakam.app.data.imp.CitedPhotos
 import com.otakam.app.data.imp.LayerImporter
 import com.otakam.app.data.imp.ParsedLayer
 import com.otakam.app.elevation.ElevationFiller
@@ -415,10 +416,12 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     /**
      * [routingProfile] : la discipline choisie a l'import (cle de RoutingProfile), gardee sur la couche
      * comme celle d'un parcours enregistre ; null la laisse a la discipline par defaut des reglages.
+     * [photos] : pour un chemin de photo cite par le fichier, le document ou la lire (cf. CitedPhotos).
      */
     suspend fun importLayer(
         bytes: ByteArray, fileName: String, folderId: Long?, routingProfile: String? = null,
         localOnly: Boolean = false,
+        photos: Map<String, android.net.Uri> = emptyMap(),
         onElevation: (Boolean) -> Unit = {},
     ): ImportedLayer =
         withContext(Dispatchers.IO) {
@@ -428,9 +431,9 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
             if (parsedRaw.lines.isEmpty() && parsedRaw.points.isEmpty()) throw EmptyLayerException(fileName)
             // les champs image détectés qui pointent vers un fichier local (photo de waypoint GPX, cf. section 4.3)
             // sont copiés dans le stockage privé de l'app : le chemin d'origine peut disparaître (stockage
-            // amovible/temporaire) ou nécessiter une permission qu'on ne conservera pas après l'import.
+            // amovible/temporaire), et le dossier choisi par l'utilisateur ne reste pas lisible après l'import.
             val parsed = fillMissingElevation(
-                parsedRaw.copy(points = parsedRaw.points.map { resolveLocalImages(it) }), onElevation,
+                parsedRaw.copy(points = parsedRaw.points.map { resolveLocalImages(it, photos) }), onElevation,
             )
             val written = writeGeometry(parsed.points, parsed.lines)
             val color = Palette.pick(db.layers().colorsInFolder(folderId))
@@ -1073,19 +1076,21 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         }
 
     /** Copie dans le stockage privé de l'app les champs image d'un point qui référencent un fichier local
-     *  existant (ex. photo de waypoint GPX) ; les URL distantes (http/https) sont laissées telles quelles.
+     *  retrouvé dans [photos] (ex. photo de waypoint GPX), ou que l'app sait lire elle-même ; les URL distantes (http/https) sont laissées telles quelles.
      *  Un chemin local caduc (fichier absent) est conservé tel quel : l'infobulle affichera "image introuvable". */
-    private suspend fun resolveLocalImages(f: PointFeature): PointFeature {
+    private suspend fun resolveLocalImages(f: PointFeature, photos: Map<String, android.net.Uri>): PointFeature {
         var changed = false
         val newProps = LinkedHashMap(f.props)
         f.props.forEach { (k, v) ->
             if (v is PropValue.Image && v.path.isNotBlank() &&
                 !v.path.startsWith("http://") && !v.path.startsWith("https://")) {
-                val srcFile = File(v.path.removePrefix("file://"))
-                if (srcFile.isFile) {
-                    runCatching { srcFile.inputStream().use { importImage(it, srcFile.name) } }
-                        .onSuccess { newPath -> newProps[k] = PropValue.Image(newPath); changed = true }
-                }
+                val sourceFile = File(v.path.removePrefix("file://"))
+                val document = CitedPhotos.sourceOf(photos, v.path)
+                runCatching {
+                    val input = if (document != null) ctx.contentResolver.openInputStream(document)
+                        else if (sourceFile.isFile) sourceFile.inputStream() else null
+                    input?.let { importImage(it, CitedPhotos.segmentsOf(v.path).last()) }
+                }.getOrNull()?.let { newPath -> newProps[k] = PropValue.Image(newPath); changed = true }
             }
         }
         return if (changed) f.copy(props = newProps) else f

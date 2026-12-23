@@ -140,6 +140,9 @@ private val ImportLoadedGreenDark = Color(0xFF81C784)
  * A cote de "Selectionner des fichiers", l'etat de la selection : une coche verte et le nombre de fichiers
  * charges, ou une croix rouge si l'un d'eux n'est pas d'un format lisible - "Importer" reste alors grise.
  *
+ * Si les fichiers citent des photos du telephone, un encart propose de designer leur dossier et dit combien
+ * y ont ete retrouvees. Rien n'y oblige : la trace s'importe sans elles.
+ *
  * "Nouveau dossier" ouvre la saisie d'un nom PAR-DESSUS la fenetre, mais le dossier n'est cree qu'a
  * l'import : renoncer ne laisse pas derriere soi un dossier vide.
  *
@@ -154,7 +157,10 @@ internal fun ImportTrackDialog(
     defaultProfile: RoutingProfile,
     /** Les fichiers charges, ou null. */
     selection: ImportSelection?,
+    /** Les photos du telephone que citent ces fichiers. */
+    photos: ImportPhotos,
     onPickFiles: () -> Unit,
+    onPickPhotoFolder: () -> Unit,
     /** Cree un dossier a la racine et rend son identifiant. */
     onCreateFolder: (name: String, onCreated: (Long) -> Unit) -> Unit,
     onImport: (folderId: Long?, profile: RoutingProfile) -> Unit,
@@ -214,6 +220,10 @@ internal fun ImportTrackDialog(
                             ImportSelectionStatus(selection, dark, Modifier.weight(1f))
                         }
                     }
+                    if (photos.citedPaths.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        ImportPhotosCard(photos, dark, onPickPhotoFolder)
+                    }
                 }
             },
             confirmButton = {
@@ -223,7 +233,7 @@ internal fun ImportTrackDialog(
                         if (chosen is ImportFolderOption.Pending) onCreateFolder(chosen.name) { id -> onImport(id, profile) }
                         else onImport((chosen as? ImportFolderOption.Existing)?.id, profile)
                     },
-                    enabled = selection?.valid == true,
+                    enabled = selection?.valid == true && !photos.busy,
                     modifier = Modifier.testTag("import_track_confirm"),
                 ) { Text(stringResource(R.string.action_import)) }
             },
@@ -258,6 +268,47 @@ private fun ImportSelectionStatus(selection: ImportSelection, dark: Boolean, mod
         }
         Spacer(Modifier.width(4.dp))
         Text(text, color = color, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+    }
+}
+
+/** Les photos citees par les fichiers charges : leur nombre, puis ce que le dossier choisi en a rendu. */
+@Composable
+private fun ImportPhotosCard(photos: ImportPhotos, dark: Boolean, onPickPhotoFolder: () -> Unit) {
+    val palette = settingsPalette
+    val citedCount = photos.citedPaths.size
+    val foundCount = photos.found?.size
+    SettingsCard {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp).testTag("import_track_photos")) {
+            Text(pluralStringResource(R.plurals.import_photos_cited, citedCount, citedCount), color = palette.label)
+            if (foundCount == null) {
+                Text(stringResource(R.string.import_photos_hint), color = palette.subtle,
+                    style = MaterialTheme.typography.bodyMedium)
+            } else {
+                val foundColor = when {
+                    foundCount < citedCount -> MaterialTheme.colorScheme.error
+                    dark -> ImportLoadedGreenDark
+                    else -> ImportLoadedGreenLight
+                }
+                Text(stringResource(R.string.import_photos_found, foundCount, citedCount), color = foundColor,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    onClick = onPickPhotoFolder,
+                    enabled = !photos.busy,
+                    border = BorderStroke(1.dp, palette.accent),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.testTag("import_track_photo_folder"),
+                ) {
+                    Text(stringResource(R.string.action_photo_folder), color = palette.accent)
+                }
+                if (photos.busy) {
+                    Spacer(Modifier.width(12.dp))
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+            }
+        }
     }
 }
 
@@ -508,7 +559,9 @@ internal fun MainDialogs(
             defaultProfile = defaultProfile,
             onCreateFolder = { name, onCreated -> vm.createFolder(name, null, onCreated) },
             selection = importFlow.selection,
+            photos = importFlow.photos,
             onPickFiles = { importFlow.pickFiles() },
+            onPickPhotoFolder = { importFlow.pickPhotoFolder() },
             onImport = { folderId, profile -> importFlow.confirm(folderId, profile) },
             // Renoncer, c'est renoncer a l'import : les fichiers qu'une autre application nous a confies
             // sont relaches, sans quoi ils repartiraient au prochain import, celui d'autre chose.

@@ -120,8 +120,10 @@ tête du gestionnaire. La force de l'ombrage se règle dans sa fiche. Voir
   plusieurs d'un coup si l'on en partage plusieurs. Le chemin est ensuite le même que celui du bouton :
   l'application demande le dossier d'accueil, puis ouvre le menu sur l'import en cours - la couche arrive
   dans un dossier que rien à l'écran ne montrerait autrement. Renoncer au dossier renonce à l'import.
-- Les **photos des waypoints GPX** (OruxMaps, OsmAnd, Locus, Garmin) sont récupérées et copiées dans le
-  stockage de l'application.
+- Les **photos des waypoints GPX** (OruxMaps, OsmAnd, Locus, Garmin) sont citées par leur chemin. La fenêtre
+  d'import en donne le nombre et propose de choisir leur dossier : elles y sont retrouvées par leur nom,
+  sous-dossiers compris, et copiées dans le stockage de l'application. Aucune permission n'est demandée, et la
+  trace s'importe aussi sans elles.
 - **Altimétrie manquante** (activée par défaut, sans réglage dans l'application) : un fichier sans altitude en reçoit une, tirée
   d'un modèle de terrain - l'**IGN** sur la France (RGE ALTI, au mètre), **Terrain Tiles** ailleurs
   (tuiles d'altitude publiques, à 30 m environ). Aucune frontière n'est

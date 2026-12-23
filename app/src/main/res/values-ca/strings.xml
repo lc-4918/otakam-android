@@ -210,6 +210,13 @@
         <item quantity="one">%1$d fitxer carregat</item>
         <item quantity="other">%1$d fitxers carregats</item>
     </plurals>
+    <plurals name="import_photos_cited">
+        <item quantity="one">%1$d foto citada</item>
+        <item quantity="other">%1$d fotos citades</item>
+    </plurals>
+    <string name="import_photos_hint">La traça s\'importa també sense fotos.</string>
+    <string name="import_photos_found">Fotos trobades: %1$d de %2$d</string>
+    <string name="action_photo_folder">Carpeta de les fotos</string>
     <string name="dialog_gps_disabled_title">Sensor GPS inactiu</string>
     <string name="dialog_gps_disabled_text">La localització està desactivada. Vols activar-la?</string>
     <string name="dialog_location_off_title">Localització no activa</string>

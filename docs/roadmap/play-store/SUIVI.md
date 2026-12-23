@@ -20,8 +20,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | faite le 2026-12-23 |
 | 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | site deploye le 2026-12-23, calcul de l'Europe a verifier |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
-| 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | **la prochaine** |
-| 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
+| 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
+| 9 | [La variante Play Store](session-9-variante-play.md) | 8 | **la prochaine** |
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | a faire |
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | a faire |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | a faire |
@@ -94,6 +94,19 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : index de lieux copie et servi par le VPS, application poussee sans tag (Luc). Session 7.
 - 2026-12-23 : le VPS sert les lieux OpenStreetMap de toute l'Europe, refaits une fois par mois (Luc). Canaries et outre-mer
   francais ajoutes, choix de Claude : ce sont des territoires des pays couverts.
+
+- 2026-12-23 : photos citees par un GPX retrouvees dans un dossier choisi, pas une a une (Luc). READ_EXTERNAL_STORAGE retiree
+  aussi (Luc).
+
+## Restes de la session 8
+
+- Essai sur appareil a faire : un GPX d'OruxMaps, d'OsmAnd ou de Locus avec photos, dossier DCIM. A essayer aussi sur un Android 12
+  ou plus ancien si possible.
+- Android ne laisse pas choisir la racine du stockage ni le dossier Telechargements lui-meme. L'aide le dit.
+- Les liens relatifs d'un GPX (dossier joint de Locus) restent ignores, comme avant. Le choix du dossier permettrait de les suivre.
+- Donnees de calcul d'itineraire posees a la main dans un dossier partage, sur Android 9 et avant : elles n'etaient lisibles que
+  grace a READ_EXTERNAL_STORAGE, demandee seulement a l'import. Elles ne le sont plus.
+- Un test refuse le retour de toute permission READ_MEDIA ou EXTERNAL_STORAGE au manifeste. La session 9 le reprend pour play.
 
 ## Restes de la session 7
 
@@ -184,7 +197,7 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 
 - Compte : https://support.google.com/googleplay/android-developer/answer/13628312
 - Testeurs : https://support.google.com/googleplay/android-developer/answer/14151465
-- Photos : https://support.google.com/googleplay/android-developer/answer/14115180
+- Photos (relue a la session 8) : https://support.google.com/googleplay/android-developer/answer/14115180
 - Services et plein ecran : https://support.google.com/googleplay/android-developer/answer/13392821
 - Paiements : https://support.google.com/googleplay/android-developer/answer/10281818
 - Signature : https://support.google.com/googleplay/android-developer/answer/9842756

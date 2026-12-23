@@ -1050,11 +1050,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _elevating.update { m -> (m + (folderId to ((m[folderId] ?: 0) + delta))).filterValues { it > 0 } }
     }
 
-    fun importLayer(bytes: ByteArray, fileName: String, folderId: Long?, routingProfile: String? = null) =
+    /** [photos] : les photos citees par le fichier et retrouvees par l'utilisateur (cf. CitedPhotos). */
+    fun importLayer(
+        bytes: ByteArray, fileName: String, folderId: Long?, routingProfile: String? = null,
+        photos: Map<String, android.net.Uri> = emptyMap(),
+    ) =
         viewModelScope.launch {
             bumpImporting(folderId, +1)
             try {
-                unionPendingFit(repo.importLayer(bytes, fileName, folderId, routingProfile) { active ->
+                unionPendingFit(repo.importLayer(bytes, fileName, folderId, routingProfile, photos = photos) { active ->
                     bumpElevating(folderId, if (active) +1 else -1)
                 }.bounds)
             } catch (e: EmptyLayerException) {

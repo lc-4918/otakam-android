@@ -359,4 +359,18 @@ class OtakamRepositoryTest {
             runBlocking { repo.writeReceivedGeometry(LayerEntity(name = "x", folderId = null, geometryFile = ""), "pas du json") }
         }
     }
+
+    @Test fun `une photo retrouvee est copiee dans l'application, une autre garde son chemin`() = runBlocking {
+        val photo = java.io.File.createTempFile("photo", ".jpg").apply { writeText("contenu"); deleteOnExit() }
+        val gpx = """<gpx version="1.1"><wpt lat="43" lon="1"><link href="/sdcard/a.jpg"/></wpt>
+            <wpt lat="43" lon="1"><link href="/sdcard/b.jpg"/></wpt></gpx>"""
+        val layerId = repo.importLayer(gpx.toByteArray(), "photos.gpx", folderId = null,
+            photos = mapOf("/sdcard/a.jpg" to android.net.Uri.fromFile(photo))).layerId
+        val layer = db.layers().byId(layerId)!!
+        val paths = LayerGeoJson.parse(java.io.File(ctx.filesDir, "layers/${layer.geometryFile}").readText()).points
+            .flatMap { it.props.values }.filterIsInstance<com.otakam.app.domain.model.PropValue.Image>().map { it.path }
+        assertEquals("contenu", java.io.File(paths[0]).readText())
+        assertTrue(paths[0].endsWith("a.jpg"))
+        assertEquals("/sdcard/b.jpg", paths[1])
+    }
 }

@@ -31,6 +31,8 @@ Du hast einen Track als Nachricht oder E-Mail bekommen? Öffne oder teile die Da
 
 Enthält die Datei keine Höhen, sucht Otakam sie im Internet, um das Profil zeichnen zu können.
 
+Manche GPX-Dateien erwähnen Fotos, die auf dem Telefon geblieben sind. Otakam zeigt dann ihre Anzahl. Tippe auf {{action_photo_folder}} und wähle den Ordner, der sie enthält: Otakam sucht dort nach diesen Fotos, auch in Unterordnern, und kopiert nur sie. Den Download-Ordner selbst lässt Android nicht auswählen. Verschiebe die Fotos dann in einen anderen Ordner.
+
 ![Das Importfenster](library-import)
 
 ## Das Menü eines Tracks {#menu}

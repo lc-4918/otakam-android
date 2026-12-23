@@ -31,6 +31,8 @@ Hai ricevuto una traccia per messaggio o per e-mail? Apri il file o condividilo 
 
 Se il file non contiene le quote, Otakam le cerca su Internet per poter disegnare il profilo.
 
+Alcuni file GPX citano foto rimaste sul telefono. Otakam indica allora quante sono. Tocca {{action_photo_folder}} e scegli la cartella che le contiene: Otakam vi cerca queste foto, anche nelle sottocartelle, e copia solo quelle. Android non permette di scegliere la cartella Download stessa. In quel caso, sposta le foto in un'altra cartella.
+
 ![La finestra di importazione](library-import)
 
 ## Il menu di una traccia {#menu}

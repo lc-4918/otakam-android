@@ -767,7 +767,9 @@ fun MainScreen(
     // import : dossier -> fichier (une couche peut contenir points et/ou traces, pas de choix de type en amont)
     val importFlow = rememberImportFlow(
         importDir = settings.importDir,
-        onImportLayer = { bytes, name, folderId, profile -> vm.importLayer(bytes, name, folderId, profile.key) },
+        onImportLayer = { bytes, name, folderId, profile, photos ->
+            vm.importLayer(bytes, name, folderId, profile.key, photos)
+        },
         // Un import venu d'ailleurs ouvre le menu : sa couche arrive dans un dossier que rien a l'ecran ne
         // montre, et sans cela l'application ne repondrait que par le silence. Sa fermeture cadre ensuite la
         // carte sur ce qui a ete importe, comme apres n'importe quel import.
