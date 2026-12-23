@@ -219,9 +219,10 @@ class TrackEditScreenTest {
         tap(a, 6.0, 45.005)
         waitFor { holder.edit.selection != null }
         compose.onNodeWithTag("edit_join").performClick()
-        waitFor { holder.edit.second != null }
+        // Les deux champs ensemble : sous le banc Compose, la proposition revient du fond sur un autre fil et les
+        // ecrit l'un apres l'autre. N'attendre que le premier laissait lire le second trop tot.
+        waitFor { holder.edit.second != null && holder.edit.secondSuggested }
         assertEquals(b, holder.edit.second?.layerId)
-        assertTrue(holder.edit.secondSuggested)
         waitFor { present("edit_join_confirm") }
 
         compose.mainClock.autoAdvance = false
