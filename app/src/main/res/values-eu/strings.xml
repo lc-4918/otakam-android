@@ -951,9 +951,9 @@
     <string name="sync_never">Inoiz ez</string>
     <string name="sync_last">Azken sinkronizazioa</string>
     <string name="sync_wifi_only">Wi-Fi bidez soilik</string>
-    <string name="sync_wifi_only_info">Sinkronizazio automatikoak Wi-Fia itxaroten du. Sinkronizatu orain edozein sare erabiltzen du.</string>
+    <string name="sync_wifi_only_info">Sinkronizazio automatikoak Wi-Fia itxaroten du. Sinkronizatu botoiak edozein sare erabiltzen du.</string>
     <string name="sync_running">Sinkronizatzen</string>
-    <string name="sync_now">Sinkronizatu orain</string>
+    <string name="sync_now">Sinkronizatu</string>
     <string name="sync_error_offline">Zerbitzaria ez dago eskuragarri: geroago saiatuko da berriro.</string>
     <string name="sync_error_daily_limit">Eguneko 100 arrasto berrien muga gainditu da: gainerakoa bihar bidaliko da.</string>
     <string name="sync_error_folders">Kontuak karpeta kopuru maximoa lortu du.</string>

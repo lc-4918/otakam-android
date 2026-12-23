@@ -34,7 +34,7 @@ data class SyncState(
  * l'ecran lit.
  *
  * Pas connecte, rien ne part. Connecte : un passage a la connexion et au demarrage, 10 s apres chaque
- * modification de la bibliotheque, toutes les 6 heures, et a la demande ("Synchroniser maintenant").
+ * modification de la bibliotheque, toutes les 6 heures, et a la demande (bouton "Synchroniser").
  */
 class SyncCoordinator(
     private val database: AppDatabase,

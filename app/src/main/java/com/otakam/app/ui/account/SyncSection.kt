@@ -1,11 +1,13 @@
 package com.otakam.app.ui.account
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,10 +23,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.otakam.app.OtakamApp
 import com.otakam.app.R
@@ -72,8 +78,8 @@ private fun entitlementText(state: SyncState): String = when (state.entitled) {
 }
 
 /**
- * Les lignes de la synchronisation dans l'onglet Profil : le droit, le dernier passage, le reglage Wi-Fi et
- * "Synchroniser maintenant". Rien a acheter ici tant que l'abonnement n'existe pas dans l'application.
+ * Les lignes de la synchronisation dans l'onglet Profil : le droit, le dernier passage avec son bouton
+ * "Synchroniser", et le reglage Wi-Fi. Rien a acheter ici tant que l'abonnement n'existe pas dans l'application.
  */
 @Composable
 fun ColumnScopeMarker.SyncRows(coordinator: SyncCoordinator) {
@@ -91,22 +97,25 @@ fun ColumnScopeMarker.SyncRows(coordinator: SyncCoordinator) {
     val last = state.lastSuccessAt?.let { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)) }
         ?: stringResource(R.string.sync_never)
     val error = state.lastError?.let { code -> syncErrorText(code)?.let { stringResource(it) } ?: stringResource(R.string.sync_error_other, code) }
-    SetRow(stringResource(R.string.sync_last), sub = if (error != null) "$last\n$error" else last)
+    SetRow(stringResource(R.string.sync_last), sub = if (error != null) "$last\n$error" else last) {
+        SyncNowButton(state.running) { scope.launch { coordinator.runNow() } }
+    }
     RowDivider()
     SetRow(stringResource(R.string.sync_wifi_only), info = stringResource(R.string.sync_wifi_only_info),
         onClick = { coordinator.setWifiOnly(!state.wifiOnly) }) {
         SettingsSwitch(state.wifiOnly) { coordinator.setWifiOnly(it) }
     }
-    RowDivider()
-    SyncNowRow(state.running) { scope.launch { coordinator.runNow() } }
 }
 
 /** Un passage sans rien a envoyer dure environ 0,2 s : sans ce minimum, le spinner ne ferait que clignoter. */
 internal const val SYNC_SPINNER_MIN_MS = 800L
 
-/** "Synchroniser maintenant" ; pendant un passage, la ligne le dit, tourne au bout et ne se touche plus. */
+/**
+ * "Synchroniser", au bout de la ligne du dernier passage. Pendant un passage, le bouton est desactive et le
+ * spinner, lui dans la couleur active, prend la place du texte : la largeur ne bouge pas.
+ */
 @Composable
-internal fun ColumnScopeMarker.SyncNowRow(syncing: Boolean, onSync: () -> Unit) {
+internal fun SyncNowButton(syncing: Boolean, onSync: () -> Unit) {
     var running by remember { mutableStateOf(syncing) }
     val latestSyncing by rememberUpdatedState(syncing)
     LaunchedEffect(Unit) {
@@ -116,11 +125,17 @@ internal fun ColumnScopeMarker.SyncNowRow(syncing: Boolean, onSync: () -> Unit) 
             if (nowSyncing) delay(SYNC_SPINNER_MIN_MS)
         }
     }
-    SetRow(
-        stringResource(if (running) R.string.sync_running else R.string.sync_now),
-        onClick = if (running) null else onSync,
+    val runningText = stringResource(R.string.sync_running)
+    OutlinedButton(
+        onClick = onSync, enabled = !running, colors = secondaryButtonColors(),
+        border = if (running) ButtonDefaults.outlinedButtonBorder(enabled = false) else secondaryButtonBorder(),
+        modifier = Modifier.testTag("sync_now").semantics { if (running) stateDescription = runningText },
     ) {
-        if (running) CircularProgressIndicator(Modifier.size(18.dp).testTag("sync_spinner"), strokeWidth = 2.dp)
+        Box(contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.sync_now), Modifier.alpha(if (running) 0f else 1f), maxLines = 1)
+            if (running) CircularProgressIndicator(Modifier.size(18.dp).testTag("sync_spinner"),
+                color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
+        }
     }
 }
 

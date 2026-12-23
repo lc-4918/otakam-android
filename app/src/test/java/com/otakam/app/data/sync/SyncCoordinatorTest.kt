@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.util.UUID
 
-/** Un passage demande depuis l'ecran ("Synchroniser maintenant"), donc depuis le thread principal. */
+/** Un passage demande depuis l'ecran (bouton "Synchroniser"), donc depuis le thread principal. */
 @RunWith(RobolectricTestRunner::class)
 class SyncCoordinatorTest {
 

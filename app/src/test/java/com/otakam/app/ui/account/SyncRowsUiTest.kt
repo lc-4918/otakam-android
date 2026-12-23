@@ -6,13 +6,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
 import com.otakam.app.data.sync.SyncStore
@@ -60,34 +60,40 @@ class SyncRowsUiTest {
         assertEquals(PremiumFeature.SYNC, gate.offered)
     }
 
-    @Test fun `a running sync spins at the end of its row`() {
+    @Test fun `the last sync row carries the sync button`() {
+        SyncStore(app).saveEntitlement(true, null)
+        compose.setContent { MaterialTheme { SettingsCard { SyncRows(app.syncCoordinator) } } }
+        val label = compose.onNodeWithText(app.getString(R.string.sync_last)).getUnclippedBoundsInRoot()
+        val button = compose.onNodeWithTag("sync_now").assertIsEnabled().getUnclippedBoundsInRoot()
+        assertTrue("le bouton suit le libelle", button.left >= label.right)
+        assertTrue("sur la meme ligne", button.top < label.bottom && button.bottom > label.top)
+    }
+
+    @Test fun `the sync button is disabled and spins during a sync`() {
         var running by mutableStateOf(false)
         var requests = 0
-        compose.setContent {
-            MaterialTheme { SettingsCard { SyncNowRow(running) { requests++ } } }
-        }
-        compose.onNodeWithTag("sync_spinner").assertDoesNotExist()
-        compose.onNodeWithText(app.getString(R.string.sync_now)).performClick()
+        compose.setContent { MaterialTheme { SyncNowButton(running) { requests++ } } }
+        val button = compose.onNodeWithTag("sync_now")
+        compose.onNodeWithTag("sync_spinner", useUnmergedTree = true).assertDoesNotExist()
+        button.performClick()
         compose.runOnIdle { assertEquals(1, requests) }
 
         // Un passage tres court : le spinner reste le temps minimum (l'attente ne passe pas avec waitForIdle).
         compose.runOnIdle { running = true }
-        compose.onNodeWithTag("sync_spinner").assertExists()
+        compose.onNodeWithTag("sync_spinner", useUnmergedTree = true).assertExists()
         compose.runOnIdle { running = false }
         compose.waitForIdle()
-        val label = compose.onNodeWithText(app.getString(R.string.sync_running)).getUnclippedBoundsInRoot()
-        val spinner = compose.onNodeWithTag("sync_spinner").getUnclippedBoundsInRoot()
-        val root = compose.onRoot().getUnclippedBoundsInRoot()
-        assertTrue("le spinner suit le libelle", spinner.left >= label.right)
-        assertTrue("le spinner est au bord droit", root.right - spinner.right < 40.dp)
-        // Un passage a la fois : la ligne ne repond plus tant qu'il tourne.
-        compose.onNodeWithText(app.getString(R.string.sync_running)).performClick()
+        compose.onNodeWithTag("sync_spinner", useUnmergedTree = true).assertExists()
+        button.assertIsNotEnabled()
+        // Le texte cache tient toujours la largeur du bouton.
+        compose.onNodeWithText(app.getString(R.string.sync_now), useUnmergedTree = true).assertExists()
+        button.performClick()
         assertEquals(1, requests)
 
         compose.mainClock.advanceTimeBy(SYNC_SPINNER_MIN_MS)
         compose.waitForIdle()
-        compose.onNodeWithTag("sync_spinner").assertDoesNotExist()
-        compose.onNodeWithText(app.getString(R.string.sync_now)).assertExists()
+        compose.onNodeWithTag("sync_spinner", useUnmergedTree = true).assertDoesNotExist()
+        button.assertIsEnabled()
     }
 
     @Test fun `sync has no trial`() {

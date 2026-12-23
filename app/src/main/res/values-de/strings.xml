@@ -951,9 +951,9 @@
     <string name="sync_never">Nie</string>
     <string name="sync_last">Letzte Synchronisierung</string>
     <string name="sync_wifi_only">Nur über WLAN</string>
-    <string name="sync_wifi_only_info">Die automatische Synchronisierung wartet auf WLAN. Jetzt synchronisieren nutzt jedes Netz.</string>
+    <string name="sync_wifi_only_info">Die automatische Synchronisierung wartet auf WLAN. Die Schaltfläche Synchronisieren nutzt jedes Netz.</string>
     <string name="sync_running">Synchronisierung läuft</string>
-    <string name="sync_now">Jetzt synchronisieren</string>
+    <string name="sync_now">Synchronisieren</string>
     <string name="sync_error_offline">Server nicht erreichbar: neuer Versuch später.</string>
     <string name="sync_error_daily_limit">Grenze von 100 neuen Tracks pro Tag erreicht: der Rest wird morgen gesendet.</string>
     <string name="sync_error_folders">Das Konto hat die maximale Anzahl an Ordnern erreicht.</string>

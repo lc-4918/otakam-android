@@ -951,9 +951,9 @@
     <string name="sync_never">Nunca</string>
     <string name="sync_last">Última sincronização</string>
     <string name="sync_wifi_only">Só por Wi-Fi</string>
-    <string name="sync_wifi_only_info">A sincronização automática espera pelo Wi-Fi. Sincronizar agora usa qualquer rede.</string>
+    <string name="sync_wifi_only_info">A sincronização automática espera pelo Wi-Fi. O botão Sincronizar usa qualquer rede.</string>
     <string name="sync_running">A sincronizar</string>
-    <string name="sync_now">Sincronizar agora</string>
+    <string name="sync_now">Sincronizar</string>
     <string name="sync_error_offline">Servidor inacessível: nova tentativa mais tarde.</string>
     <string name="sync_error_daily_limit">Limite de 100 novos trilhos por dia atingido: o resto será enviado amanhã.</string>
     <string name="sync_error_folders">A conta atingiu o número máximo de pastas.</string>

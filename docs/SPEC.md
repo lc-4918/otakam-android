@@ -931,7 +931,7 @@ le serveur qui le tient. À sa fin, la fonction se referme et rien n'est effacé
 Les dossiers et les traces, avec leurs waypoints et leurs photos, sont les mêmes sur le téléphone et sur le site.
 
 - Un passage a lieu à la connexion et au démarrage, 10 secondes après une modification, et toutes les 6 heures.
-  WorkManager attend le réseau, ou le Wi-Fi seul si on le demande. *Synchroniser maintenant* passe outre ce choix.
+  WorkManager attend le réseau, ou le Wi-Fi seul si on le demande. Le bouton *Synchroniser*, au bout de la ligne *Dernière synchronisation*, passe outre ce choix.
 - Le téléphone envoie d'abord, puis lit. En cas de conflit, le serveur tranche **champ par champ**, le plus récent
   gagne, et une suppression l'emporte sur une modification.
 - Les photos partent réduites à 2048 pixels.

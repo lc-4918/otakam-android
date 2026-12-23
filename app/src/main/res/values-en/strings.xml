@@ -951,9 +951,9 @@
     <string name="sync_never">Never</string>
     <string name="sync_last">Last sync</string>
     <string name="sync_wifi_only">Wi-Fi only</string>
-    <string name="sync_wifi_only_info">Automatic sync waits for Wi-Fi. Sync now uses any network.</string>
+    <string name="sync_wifi_only_info">Automatic sync waits for Wi-Fi. The Sync button uses any network.</string>
     <string name="sync_running">Syncing</string>
-    <string name="sync_now">Sync now</string>
+    <string name="sync_now">Sync</string>
     <string name="sync_error_offline">Server unreachable: will try again later.</string>
     <string name="sync_error_daily_limit">Limit of 100 new tracks per day reached: the rest will be sent tomorrow.</string>
     <string name="sync_error_folders">The account has reached the maximum number of folders.</string>

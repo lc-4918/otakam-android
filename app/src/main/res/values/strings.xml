@@ -954,9 +954,9 @@
     <string name="sync_never">Jamais</string>
     <string name="sync_last">Dernière synchronisation</string>
     <string name="sync_wifi_only">Seulement en Wi-Fi</string>
-    <string name="sync_wifi_only_info">La synchronisation automatique attend le Wi-Fi. Synchroniser maintenant passe par n\'importe quel réseau.</string>
+    <string name="sync_wifi_only_info">La synchronisation automatique attend le Wi-Fi. Le bouton Synchroniser passe par n\'importe quel réseau.</string>
     <string name="sync_running">Synchronisation en cours</string>
-    <string name="sync_now">Synchroniser maintenant</string>
+    <string name="sync_now">Synchroniser</string>
     <string name="sync_error_offline">Serveur injoignable : nouvel essai plus tard.</string>
     <string name="sync_error_daily_limit">Limite de 100 nouvelles traces par jour atteinte : la suite partira demain.</string>
     <string name="sync_error_folders">Le compte a atteint le nombre maximal de dossiers.</string>

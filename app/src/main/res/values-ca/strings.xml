@@ -951,9 +951,9 @@
     <string name="sync_never">Mai</string>
     <string name="sync_last">Darrera sincronització</string>
     <string name="sync_wifi_only">Només amb Wi-Fi</string>
-    <string name="sync_wifi_only_info">La sincronització automàtica espera el Wi-Fi. Sincronitza ara fa servir qualsevol xarxa.</string>
+    <string name="sync_wifi_only_info">La sincronització automàtica espera el Wi-Fi. El botó Sincronitza fa servir qualsevol xarxa.</string>
     <string name="sync_running">Sincronitzant</string>
-    <string name="sync_now">Sincronitza ara</string>
+    <string name="sync_now">Sincronitza</string>
     <string name="sync_error_offline">Servidor inaccessible: es tornarà a provar més tard.</string>
     <string name="sync_error_daily_limit">S\'ha arribat al límit de 100 traces noves al dia: la resta s\'enviarà demà.</string>
     <string name="sync_error_folders">El compte ha arribat al nombre màxim de carpetes.</string>
