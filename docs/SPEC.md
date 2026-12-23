@@ -873,13 +873,14 @@ choisit dans les réglages, indépendamment de celle du système.
 
 ## 18. Premier lancement et visites guidées
 
-Une installation neuve s'ouvre sur un accueil en trois pages, une seule fois. Une mise à jour ne le montre pas
-(la base existe déjà), ni une sauvegarde restaurée par Android.
+Une installation neuve s'ouvre sur un accueil en trois pages. Il revient une fois à chaque nouvelle version installée,
+pour tout le monde, connecté et premium compris, avec deux pages seulement : le compte et les visites guidées.
 
 1. **Le compte**, sur une photo en plein écran : *Continuer avec Google*, *Créer un compte* (sur le site),
-   *J'ai déjà un compte*, *Continuer sans compte*. Le voile sombre suit la hauteur du texte.
+   *J'ai déjà un compte*, *Continuer sans compte*. Le voile sombre suit la hauteur du texte. Connecté, une carte
+   remplace le formulaire : l'en-tête de l'onglet Profil (photo, initiale, pseudonyme, puce Premium), puis *Continuer*.
 2. **Vos boutons sur la carte** : un interrupteur pour chacun des cinq boutons masqués. Rien ne s'écrit avant
-   *Continuer*.
+   *Continuer*. Installation neuve seulement.
 3. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 11 visites*, *Aller à la carte*. Une phrase y dit
    ce qu'est une visite guidée et à quoi elle sert.
 

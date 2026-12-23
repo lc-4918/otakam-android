@@ -84,6 +84,7 @@ fun AppRoot(
     CompositionLocalProvider(LocalGuidedTour provides tour) { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         if (showsOnboarding) OnboardingScreen(
             session = rememberAccountSession(),
+            showsButtonsPage = remember { OnboardingPrefs.showsButtonsPage(context) },
             shownButtons = OptionalMapButton.shownIn(repository?.settingsFlow?.collectAsState(null)?.value ?: SettingsEntity()),
             onButtonsChosen = { shown ->
                 scope.launch {

@@ -70,12 +70,16 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.otakam.app.R
+import com.otakam.app.account.Account
 import com.otakam.app.account.AccountSession
 import com.otakam.app.account.AccountState
 import com.otakam.app.account.ExternalBrowser
+import com.otakam.app.ui.account.ProfileHeader
 import com.otakam.app.ui.account.SignInDialog
 import com.otakam.app.ui.account.providerLabel
+import com.otakam.app.ui.account.rememberBasemapAccess
 import com.otakam.app.ui.account.signInErrorText
+import com.otakam.app.ui.premium.rememberPremiumStatus
 import com.otakam.app.ui.theme.BrandName
 import com.otakam.app.ui.theme.OtakamDark
 import com.otakam.app.ui.theme.brandedText
@@ -96,6 +100,9 @@ private const val GoogleProvider = "google"
  * Il se montre A LA PLACE de la carte et non par-dessus : elle demande l'autorisation de localisation des son
  * ouverture, et la question tomberait au milieu de l'accueil.
  *
+ * Un utilisateur connecte passe aussi par la page du compte : sa carte de profil y remplace le formulaire.
+ *
+ * @param showsButtonsPage faux pour une application deja utilisee : le compte mene droit aux visites.
  * @param shownButtons les boutons facultatifs allumes dans les reglages.
  * @param onButtonsChosen le choix de la page des boutons, a ecrire dans les reglages.
  * @param onOpenMap l'accueil est fini : la carte s'ouvre.
@@ -103,6 +110,7 @@ private const val GoogleProvider = "google"
 @Composable
 internal fun OnboardingScreen(
     session: AccountSession?,
+    showsButtonsPage: Boolean,
     completedTours: Set<GuidedTour>,
     shownButtons: Set<OptionalMapButton>,
     onButtonsChosen: (Set<OptionalMapButton>) -> Unit,
@@ -117,14 +125,11 @@ internal fun OnboardingScreen(
     var chosenButtons by rememberSaveable { mutableStateOf<ArrayList<OptionalMapButton>?>(null) }
 
     val accountState = session?.state?.collectAsState()?.value
-    val signedIn = accountState is AccountState.SignedIn
-    LaunchedEffect(signedIn) {
-        if (signedIn) {
-            signInOpen = false
-            // Seulement depuis le compte : un ecran recree plus loin reste ou il est.
-            if (page == OnboardingPage.ACCOUNT) page = OnboardingPage.BUTTONS
-        }
-    }
+    val account = (accountState as? AccountState.SignedIn)?.account
+    val signedIn = account != null
+    // La page du compte reste affichee : sa carte de profil confirme la connexion.
+    LaunchedEffect(signedIn) { if (signedIn) signInOpen = false }
+    val pageAfterAccount = if (showsButtonsPage) OnboardingPage.BUTTONS else OnboardingPage.TOURS
     // Le retour de Google. Suivi d'ici et non de la page du compte : la session s'ouvre un instant avant que
     // l'issue ne soit publiee, et une issue que personne ne lit fermerait la prochaine fenetre de connexion.
     val externalOutcome = session?.externalOutcome?.collectAsState()?.value
@@ -137,13 +142,12 @@ internal fun OnboardingScreen(
     LightSystemBarIcons(onDarkBottom = page == OnboardingPage.ACCOUNT)
     when (page) {
         OnboardingPage.ACCOUNT -> AccountPage(
-            session = session, message = error, onMessage = { error = it },
+            session = session, account = account, message = error, onMessage = { error = it },
             onSignIn = { error = null; signInOpen = true },
-            onSkip = { page = OnboardingPage.BUTTONS },
+            onContinue = { page = pageAfterAccount },
         )
         OnboardingPage.BUTTONS -> {
-            // Connecte, il n'y a plus de compte a proposer : le retour mene a la carte.
-            BackHandler { if (signedIn) onOpenMap() else page = OnboardingPage.ACCOUNT }
+            BackHandler { page = OnboardingPage.ACCOUNT }
             val shown = chosenButtons?.toSet() ?: shownButtons
             ButtonsPage(shown, onChange = { chosenButtons = ArrayList(it) }, onContinue = {
                 onButtonsChosen(shown)
@@ -151,7 +155,7 @@ internal fun OnboardingScreen(
             })
         }
         OnboardingPage.TOURS -> {
-            BackHandler { page = OnboardingPage.BUTTONS }
+            BackHandler { page = if (showsButtonsPage) OnboardingPage.BUTTONS else OnboardingPage.ACCOUNT }
             ToursPage(completedTours, onChooseTour, onAllTours, onOpenMap)
         }
     }
@@ -200,10 +204,11 @@ internal fun veilRange(textTop: Float): Pair<Float, Float> {
 @Composable
 private fun AccountPage(
     session: AccountSession?,
+    account: Account?,
     @StringRes message: Int?,
     onMessage: (Int?) -> Unit,
     onSignIn: () -> Unit,
-    onSkip: () -> Unit,
+    onContinue: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -262,50 +267,74 @@ private fun AccountPage(
                     }
                     Text(stringResource(R.string.onboarding_title), Modifier.semantics { heading() },
                         style = MaterialTheme.typography.displaySmall.copy(lineBreak = LineBreak.Heading), color = Color.White)
-                    AccountBenefits.forEach { benefit ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Icon(Icons.Filled.Check, null, Modifier.padding(top = 2.dp).size(20.dp), tint = scheme.onSurface)
-                            Text(stringResource(benefit), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                    if (account != null) SignedInCard(account, onContinue)
+                    else {
+                        AccountBenefits.forEach { benefit ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Filled.Check, null, Modifier.padding(top = 2.dp).size(20.dp), tint = scheme.onSurface)
+                                Text(stringResource(benefit), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                            }
                         }
-                    }
-                    if (message != null) Text(
-                        stringResource(message), Modifier.testTag("onboarding_message").semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface,
-                    )
-                    Button(
-                        onClick = ::continueWithGoogle, enabled = !busy,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = scheme.onPrimaryContainer, contentColor = scheme.onPrimary,
-                            disabledContainerColor = scheme.onPrimaryContainer, disabledContentColor = scheme.onPrimary,
-                        ),
-                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 52.dp).testTag("onboarding_google"),
-                    ) {
-                        // Le G de Google garde ses couleurs : il lui faut un fond blanc.
-                        Box(Modifier.size(28.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                            if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = scheme.onPrimary, strokeWidth = 2.dp)
-                            else Image(painterResource(R.drawable.ic_google_g), null, Modifier.size(20.dp))
+                        if (message != null) Text(
+                            stringResource(message), Modifier.testTag("onboarding_message").semantics { liveRegion = LiveRegionMode.Polite },
+                            style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface,
+                        )
+                        Button(
+                            onClick = ::continueWithGoogle, enabled = !busy,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = scheme.onPrimaryContainer, contentColor = scheme.onPrimary,
+                                disabledContainerColor = scheme.onPrimaryContainer, disabledContentColor = scheme.onPrimary,
+                            ),
+                            modifier = Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 52.dp).testTag("onboarding_google"),
+                        ) {
+                            // Le G de Google garde ses couleurs : il lui faut un fond blanc.
+                            Box(Modifier.size(28.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                                if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = scheme.onPrimary, strokeWidth = 2.dp)
+                                else Image(painterResource(R.drawable.ic_google_g), null, Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text(stringResource(R.string.account_continue_with, providerLabel(GoogleProvider)),
+                                style = MaterialTheme.typography.titleMedium)
                         }
-                        Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.account_continue_with, providerLabel(GoogleProvider)),
-                            style = MaterialTheme.typography.titleMedium)
-                    }
-                    OutlinedButton(
-                        onClick = ::register, border = BorderStroke(1.dp, Color.White),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("onboarding_register"),
-                    ) { Text(stringResource(R.string.account_create), style = MaterialTheme.typography.titleMedium) }
-                    // Deux textes longs dans certaines langues : ils passent l'un sous l'autre plutot que de se couper.
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        val linkColors = ButtonDefaults.textButtonColors(contentColor = Color.White)
-                        TextButton(onClick = onSignIn, colors = linkColors, modifier = Modifier.testTag("onboarding_sign_in")) {
-                            Text(stringResource(R.string.onboarding_have_account))
-                        }
-                        TextButton(onClick = onSkip, colors = linkColors, modifier = Modifier.testTag("onboarding_skip")) {
-                            Text(stringResource(R.string.onboarding_skip))
+                        OutlinedButton(
+                            onClick = ::register, border = BorderStroke(1.dp, Color.White),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("onboarding_register"),
+                        ) { Text(stringResource(R.string.account_create), style = MaterialTheme.typography.titleMedium) }
+                        // Deux textes longs dans certaines langues : ils passent l'un sous l'autre plutot que de se couper.
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            val linkColors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                            TextButton(onClick = onSignIn, colors = linkColors, modifier = Modifier.testTag("onboarding_sign_in")) {
+                                Text(stringResource(R.string.onboarding_have_account))
+                            }
+                            TextButton(onClick = onContinue, colors = linkColors, modifier = Modifier.testTag("onboarding_skip")) {
+                                Text(stringResource(R.string.onboarding_skip))
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/** A la place du formulaire, l'en-tete de l'onglet Profil en carte, et de quoi continuer (demande de Luc, 2026-12-23). */
+@Composable
+private fun SignedInCard(account: Account, onContinue: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val premium = rememberPremiumStatus().premium
+    val premiumUntilMs = rememberBasemapAccess()?.state?.collectAsState()?.value?.untilMs
+    Surface(
+        Modifier.padding(top = 10.dp).fillMaxWidth().testTag("onboarding_signed_in"),
+        shape = MaterialTheme.shapes.large, color = scheme.surfaceContainer,
+    ) {
+        Column {
+            ProfileHeader(account, premium, premiumUntilMs, onEditUsername = null)
+            Button(
+                onClick = onContinue,
+                colors = ButtonDefaults.buttonColors(containerColor = scheme.onPrimaryContainer, contentColor = scheme.onPrimary),
+                modifier = Modifier.padding(16.dp).fillMaxWidth().heightIn(min = 52.dp).testTag("onboarding_account_continue"),
+            ) { Text(stringResource(R.string.action_continue), style = MaterialTheme.typography.titleMedium) }
         }
     }
 }

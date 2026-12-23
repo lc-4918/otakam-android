@@ -262,9 +262,10 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         startBackgroundWork()
     }
 
-    /** L'accueil du premier lancement est-il a montrer ? Ouverte : les tests d'ecran partent de la carte. */
+    /** L'accueil est-il a montrer (installation, nouvelle version) ? Ouverte : les tests d'ecran partent de la carte. */
     protected open fun decideOnboarding() =
-        OnboardingPrefs.decide(this, databaseExists = getDatabasePath(AppDatabase.FILE_NAME).exists())
+        OnboardingPrefs.decide(this, databaseExists = getDatabasePath(AppDatabase.FILE_NAME).exists(),
+            versionCode = BuildConfig.VERSION_CODE)
 
     /** Ce que le demarrage lance en tache de fond. Separee et ouverte : voir la note de classe. */
     protected open fun startBackgroundWork() {

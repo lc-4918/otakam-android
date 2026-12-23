@@ -74,7 +74,7 @@ class OnboardingUiTest {
     @Before fun freshInstall() {
         ImportInbox.clear()
         LocationHub.stopRequestedByUser()
-        OnboardingPrefs.decide(app, databaseExists = false)
+        OnboardingPrefs.decide(app, databaseExists = false, versionCode = 1)
         runBlocking {
             app.repository.adminSettingsApplied = false
             app.repository.ensureSeed()
@@ -252,11 +252,11 @@ class OnboardingUiTest {
     private val store = AccountStore(app.getSharedPreferences("onboarding_test", 0), ReversibleCipher())
     private val jeanneJson = """{"id":7,"username":"jeanne","email":"jeanne@example.org","role":"USER","hasPassword":true}"""
 
-    private fun showScreen(): AccountSession {
+    private fun showScreen(showsButtonsPage: Boolean = true): AccountSession {
         val session = AccountSession(AccountApi("https://otakam.test", "0.57.0", server), store,
             "com.otakam.app.debug:/oauth", Dispatchers.Unconfined)
         compose.setContent {
-            OtakamTheme { OnboardingScreen(session, emptySet(), emptySet(), onButtonsChosen = {}, onChooseTour = {}, onAllTours = {}, onOpenMap = {}) }
+            OtakamTheme { OnboardingScreen(session, showsButtonsPage, emptySet(), emptySet(), onButtonsChosen = {}, onChooseTour = {}, onAllTours = {}, onOpenMap = {}) }
         }
         return session
     }
@@ -274,7 +274,7 @@ class OnboardingUiTest {
         compose.onNodeWithTag("onboarding_skip").assertIsDisplayed()
     }
 
-    @Test fun `Google ouvre le navigateur, et son retour mene aux boutons`() {
+    @Test fun `Google ouvre le navigateur, et son retour montre la carte du profil`() {
         server.reply = { request ->
             when {
                 request.url.endsWith("/auth/providers") -> HttpResponse(200, emptyMap(), """["google"]""")
@@ -287,7 +287,7 @@ class OnboardingUiTest {
         compose.waitForIdle()
         assertTrue(openedAddress()!!.contains("/google"))
         runBlocking { session.handleExternalReturn("com.otakam.app.debug:/oauth?code=c") }
-        waitFor { shown("onboarding_buttons") }
+        waitFor { shown("onboarding_signed_in") }
         // L'issue est lue : laissee la, elle fermerait la prochaine fenetre de connexion.
         waitFor { session.externalOutcome.value == null }
     }
@@ -324,9 +324,27 @@ class OnboardingUiTest {
         compose.onNodeWithTag("sign_in_dialog").assertIsDisplayed()
     }
 
-    @Test fun `deja connecte, l'accueil commence aux boutons`() {
+    private fun pressBack() = compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+    @Test fun `deja connecte, la carte du profil remplace le formulaire`() {
         store.saveSession("token", Account(7, "jeanne", "jeanne@example.org", hasPassword = true))
         showScreen()
+        waitFor { shown("onboarding_signed_in") }
+        compose.onNodeWithText("jeanne").assertIsDisplayed()
+        listOf("onboarding_google", "onboarding_register", "onboarding_sign_in", "onboarding_skip")
+            .forEach { assertFalse(it, shown(it)) }
+        touch("onboarding_account_continue")
         waitFor { shown("onboarding_buttons") }
+        pressBack()
+        waitFor { shown("onboarding_signed_in") }
+    }
+
+    @Test fun `application deja utilisee, le compte mene droit aux visites`() {
+        store.saveSession("token", Account(7, "jeanne", "jeanne@example.org", hasPassword = true))
+        showScreen(showsButtonsPage = false)
+        touch("onboarding_account_continue")
+        waitFor { shown("onboarding_tours") }
+        pressBack()
+        waitFor { shown("onboarding_signed_in") }
     }
 }
