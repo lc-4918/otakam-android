@@ -26,7 +26,7 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | faite le 2026-12-23 |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | codee le 2026-12-23, videos a tourner et a envoyer sur YouTube |
 | 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | faite le 2026-12-23, compte des examinateurs a creer par Luc |
-| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | codee le 2026-12-23, essai sur telephone a faire |
+| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | faite le 2026-12-23, donnees a confirmer par Luc |
 | 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | **la prochaine** |
 | 16 | [Le test interne et la production](session-16-test-interne-et-production.md) | 14, 15 | a faire |
 | 17 | [La bascule et la fermeture de GitHub](session-17-fermeture-de-github.md) | 16, application active sur le Play Store | a faire |
@@ -122,8 +122,9 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 ## Restes de la session 14
 
-- Essai sur telephone, autorise par Luc, telephone non branche : App Bundle signe de la cle actuelle, installe par-dessus la version
-  GitHub. Il faut le fichier .jks et son mot de passe, tapes par Luc. Jamais de desinstallation.
+- Essai sur telephone fait le 2026-12-23 (S10e, Android 12) : App Bundle signe de la cle actuelle installe par-dessus la 0.57.0 de
+  GitHub, puis la version GitHub remise par-dessus. Compte garde, aucun plantage. Traces, cartes et reglages a confirmer par Luc.
+- Cle de l'application retrouvee le 2026-12-23, empreinte controlee : la remise a Google est possible.
 - Pas de tag : l'accord de Luc ne couvre que le commit et le push.
 - Regles relues le 2026-12-23 : targetSdk 36 suffit (nouvelles applications et mises a jour depuis le 2026-08-31). Compte d'entreprise :
   D-U-N-S obligatoire. Les 12 testeurs pendant 14 jours ne concernent que les comptes personnels.
