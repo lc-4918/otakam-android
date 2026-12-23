@@ -1,0 +1,69 @@
+name: Recover signing key (temporary)
+
+# Une seule execution, a la main : rend au proprietaire du depot sa cle de signature, chiffree pour un certificat dont
+# la cle privee n'existe que sur son PC. Rien en clair dans les journaux ni dans l'artefact.
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  recover:
+    if: github.actor == 'lc-4918' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Encrypt the signing key
+        env:
+          KEYSTORE_FILE: ${{ secrets.KEYSTORE_FILE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RECIPIENT: |
+            -----BEGIN CERTIFICATE-----
+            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
+            -----END CERTIFICATE-----
+        run: |
+          set -euo pipefail
+          umask 077
+          plain="$(mktemp -d)"
+          trap 'rm -rf "$plain"' EXIT
+          printf '%s' "$KEYSTORE_FILE" | base64 -d > "$plain/release.jks"
+          printf '%s' "$KEYSTORE_PASSWORD" > "$plain/store-password"
+          printf '%s' "$KEY_ALIAS" > "$plain/alias"
+          printf '%s' "$KEY_PASSWORD" > "$plain/key-password"
+          printf '%s' "$RECIPIENT" > "$RUNNER_TEMP/recipient.pem"
+          tar -C "$plain" -cf - release.jks store-password alias key-password \
+            | openssl cms -encrypt -binary -aes-256-cbc -outform DER -out "$RUNNER_TEMP/signing-key.cms" \
+                -recip "$RUNNER_TEMP/recipient.pem" -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signing-key
+          path: ${{ runner.temp }}/signing-key.cms
+          retention-days: 1
+          if-no-files-found: error
