@@ -130,4 +130,11 @@ class CommunityTracksTest {
         assertEquals("ma maison", Json.parseToJsonElement(sent.body!!).jsonObject.getValue("comment").jsonPrimitive.content)
         assertEquals(CommunityOutcome.Refused("already_reported"), service.report(track, "WRONG", ""))
     }
+
+    /** Un serveur d'avant l'identifiant des auteurs n'en donne pas : la trace se lit quand meme. */
+    @Test fun `the author identifier is read, and may be missing`() {
+        fun trackWith(properties: String) = CommunityTracks.track("""{"properties":{"id":"a1","author":"alice"$properties}}""")!!
+        assertEquals("id-a", trackWith(""","authorId":"id-a"""").authorId)
+        assertEquals("", trackWith("").authorId)
+    }
 }

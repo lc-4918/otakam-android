@@ -55,6 +55,7 @@ import coil3.compose.AsyncImage
 import com.otakam.app.R
 import com.otakam.app.data.LocalePrefs
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.data.publication.HiddenAuthor
 import com.otakam.app.data.publication.HiddenAuthors
 import com.otakam.app.domain.model.MapButtonStyle
 import com.otakam.app.data.repo.StoragePaths
@@ -331,14 +332,14 @@ import com.otakam.app.ui.tour.tourTarget
 }
 
 /** Les auteurs masques de la carte Communaute, chacun avec de quoi le revoir. Rien tant qu'aucun n'est masque. */
-@Composable internal fun HiddenAuthorsGroup(authors: List<String>, onShow: (String) -> Unit) {
+@Composable internal fun HiddenAuthorsGroup(authors: List<HiddenAuthor>, onShow: (HiddenAuthor) -> Unit) {
     if (authors.isEmpty()) return
     GroupTitle(stringResource(R.string.settings_hidden_authors))
     SettingsCard {
         authors.forEachIndexed { index, author ->
             if (index > 0) RowDivider()
-            SetRow(author) {
-                TextButton(onClick = { onShow(author) }, modifier = Modifier.testTag("show_author_$author")) {
+            SetRow(author.name) {
+                TextButton(onClick = { onShow(author) }, modifier = Modifier.testTag("show_author_${author.name}")) {
                     Text(stringResource(R.string.settings_hidden_author_show))
                 }
             }

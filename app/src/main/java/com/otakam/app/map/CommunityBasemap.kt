@@ -1,6 +1,7 @@
 package com.otakam.app.map
 
 import com.otakam.app.R
+import com.otakam.app.data.publication.HiddenAuthor
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -32,7 +33,7 @@ object CommunityBasemap {
     fun isTracksLayer(layerId: String): Boolean = layerId.endsWith("-$LINE_LAYER_ID")
 
     /** Le style de la carte : un trait violet borde de blanc, sur les traces de [tracksUrl], sauf celles des [hiddenAuthors]. */
-    fun style(tracksUrl: String, hiddenAuthors: List<String> = emptyList()): JSONObject = JSONObject()
+    fun style(tracksUrl: String, hiddenAuthors: List<HiddenAuthor> = emptyList()): JSONObject = JSONObject()
         .put("version", 8)
         .put("sources", JSONObject().put(SOURCE_ID, JSONObject().put("type", "geojson").put("data", tracksUrl)))
         .put("layers", JSONArray()
@@ -40,10 +41,18 @@ object CommunityBasemap {
             .put(line(LINE_LAYER_ID, LINE_COLOR, 1.2, 2.2, 3.4).withoutAuthors(hiddenAuthors)))
 
     /** Une trace filtree n'est ni dessinee ni touchee. */
-    private fun JSONObject.withoutAuthors(authors: List<String>): JSONObject =
-        if (authors.isEmpty()) this
-        else put("filter", JSONArray().put("!").put(JSONArray().put("in")
-            .put(JSONArray().put("get").put("author")).put(JSONArray().put("literal").put(JSONArray(authors)))))
+    private fun JSONObject.withoutAuthors(authors: List<HiddenAuthor>): JSONObject {
+        if (authors.isEmpty()) return this
+        val (identified, namedOnly) = authors.partition { it.id.isNotEmpty() }
+        return put("filter", JSONArray().put("!").put(JSONArray().put("any")
+            .put(propertyIn("authorId", identified.map { it.id }))
+            .put(propertyIn("author", namedOnly.map { it.name }))))
+    }
+
+    /** "to-string" : une trace sans cette propriete vaut un texte vide, et non une erreur d'expression. */
+    private fun propertyIn(property: String, values: List<String>): JSONArray = JSONArray().put("in")
+        .put(JSONArray().put("to-string").put(JSONArray().put("get").put(property)))
+        .put(JSONArray().put("literal").put(JSONArray(values)))
 
     /** Un trait dont la largeur grandit du zoom 8 au zoom 16. */
     private fun line(id: String, color: String, widthAt8: Double, widthAt12: Double, widthAt16: Double): JSONObject {

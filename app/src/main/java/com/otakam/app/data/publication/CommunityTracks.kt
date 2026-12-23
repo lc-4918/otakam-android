@@ -22,6 +22,8 @@ data class CommunityTrack(
     val country: String?,
     val lengthMeters: Int,
     val author: String,
+    /** L'identifiant public de l'auteur, qui survit a un changement de pseudonyme ; vide si le serveur ne le donne pas. */
+    val authorId: String = "",
 )
 
 /** Lecture d'une trace de la carte, et passage d'une trace publiee a une couche de la bibliotheque. */
@@ -46,6 +48,7 @@ object CommunityTracks {
             // Le moteur de la carte peut rendre un entier en nombre a virgule.
             lengthMeters = (properties["lengthMeters"] as? JsonPrimitive)?.doubleOrNull?.roundToInt() ?: 0,
             author = properties.text("author").orEmpty(),
+            authorId = properties.text("authorId").orEmpty(),
         )
     }
 

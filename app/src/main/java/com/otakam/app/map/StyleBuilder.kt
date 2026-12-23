@@ -1,6 +1,7 @@
 package com.otakam.app.map
 
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.data.publication.HiddenAuthor
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -26,7 +27,7 @@ object StyleBuilder {
         dem: ProviderEntity?,
         mbtilesDir: File,
         overlayOpacities: Map<String, Float> = emptyMap(),
-        hiddenAuthors: List<String> = emptyList(),
+        hiddenAuthors: List<HiddenAuthor> = emptyList(),
     ): Result {
         val sources = JSONObject()
         val layers = JSONArray()
@@ -57,7 +58,7 @@ object StyleBuilder {
     private suspend fun addLayer(
         sources: JSONObject, layers: JSONArray, styleRoot: JSONObject,
         p: ProviderEntity, idPrefix: String, mbtilesDir: File, opacity: Float, isBase: Boolean,
-        hiddenAuthors: List<String>,
+        hiddenAuthors: List<HiddenAuthor>,
     ) {
         if (p.type != "VECTOR") {
             sources.put(idPrefix, rasterSource(p, mbtilesDir))

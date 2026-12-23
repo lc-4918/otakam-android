@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.otakam.app.data.publication.CommunityTrack
 import com.otakam.app.data.publication.CommunityTrackService
+import com.otakam.app.data.publication.HiddenAuthor
 import com.otakam.app.data.publication.PublicationApi
 import com.otakam.app.data.publication.PublicationDiscipline
 import com.otakam.app.data.sync.BinaryResponse
@@ -36,7 +37,7 @@ class CommunityTrackDialogUiTest {
     @get:Rule(order = 0) val snapshotChanges = SnapshotChangesRule()
     @get:Rule(order = 1) val compose = createComposeRule()
 
-    private val track = CommunityTrack("a1", "Boucle de la Bastille", PublicationDiscipline.MOUNTAIN_BIKE, "france", 12400, "alice")
+    private val track = CommunityTrack("a1", "Boucle de la Bastille", PublicationDiscipline.MOUNTAIN_BIKE, "france", 12400, "alice", "id-a")
     private val detail = """{"publication":{"id":"a1","name":"Boucle de la Bastille","description":"Belle vue sur Grenoble",
         "author":"alice","lengthMeters":12400,"ascentMeters":640,"descentMeters":640,"pageUrl":"https://otakam.com/traces/a1"},
         "geometry":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},
@@ -54,7 +55,7 @@ class CommunityTrackDialogUiTest {
 
     private var added: Pair<String, String?>? = null
     private var dismissed = false
-    private var hiddenAuthor: String? = null
+    private var hiddenAuthor: HiddenAuthor? = null
 
     private fun show(signedIn: Boolean) {
         compose.setContent {
@@ -106,7 +107,7 @@ class CommunityTrackDialogUiTest {
         assertEquals(null, hiddenAuthor)
         compose.onNodeWithTag("community_hide_author_confirm").performClick()
         compose.waitForIdle()
-        assertEquals("alice", hiddenAuthor)
+        assertEquals(HiddenAuthor("id-a", "alice"), hiddenAuthor)
     }
 
     /** Le serveur ne connait que quatre motifs : l'auteur vise est nomme dans le commentaire. */

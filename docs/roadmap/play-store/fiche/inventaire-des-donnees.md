@@ -14,7 +14,7 @@ de Google (securite-des-donnees.md) en decoulent : une ligne qui change ici chan
 | Identifiant Google ou Apple | connexion par eux | tant que le compte existe |
 | Traces, dossiers, points, notes, heures, identifiant d'installation | synchronisation (Premium) | tant que le compte existe, corbeille 30 jours |
 | Photos des points, reduites a 2048 px, sans donnees EXIF | synchronisation (Premium) | idem. Apres la suppression du compte, effacees la nuit suivante |
-| Copie d'une trace, sans heures, points ni photos | publication | publique, copie gardee 30 jours apres le retrait |
+| Copie d'une trace, sans heures, points ni photos, avec le pseudonyme et un identifiant public tire au hasard | publication | publique, copie gardee 30 jours apres le retrait |
 | Signalement d'une trace | geste de l'utilisateur | tant que le compte existe |
 | Bug ou suggestion, captures, modele, version, langue, theme, parametres masques | geste de l'utilisateur, sans compte | PUBLIC sur GitHub, captures et parametres sur notre serveur, sans duree |
 | Adresse IP | evenements de securite | 90 jours. Caddy n'a pas de journal des acces |

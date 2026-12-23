@@ -52,6 +52,6 @@ class StyleSettingsTest {
     }
 
     @Test fun `hiding an author redraws the map`() {
-        assertFalse(sameStyleSettings(base, base.copy(hiddenAuthors = "alice")))
+        assertFalse(sameStyleSettings(base, base.copy(hiddenAuthors = "id-a\talice")))
     }
 }

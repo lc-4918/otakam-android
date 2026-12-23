@@ -128,8 +128,8 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - Regles relues le 2026-12-23 : targetSdk 36 suffit (nouvelles applications et mises a jour depuis le 2026-08-31). Compte d'entreprise :
   D-U-N-S obligatoire. Les 12 testeurs pendant 14 jours ne concernent que les comptes personnels.
 - Nouvelle declaration de la position precise, obligatoire le 2027-01-27 : texte pret dans fiche/declarations.md, partie 4.
-- Un auteur masque est reconnu a son pseudonyme, seul nom que le serveur publie. S'il en change, il reapparait. Pour l'eviter, le
-  site devrait publier un identifiant stable (PublicationService.previews), avec un deploiement.
+- Un auteur masque est reconnu a un identifiant public tire au hasard, publie par le site depuis le 2026-12-23 (V18, authorId). Un
+  changement de pseudonyme ne le fait plus reapparaitre.
 - Un auteur signale arrive dans l'administration du site sous "autre raison", le commentaire commence par "[Auteur : pseudonyme]".
   Signaler demande un compte, masquer non.
 - Aide : la capture layers-hybrid montre encore l'hybride de l'AF3V, dans les cinq langues. A refaire avec un telephone

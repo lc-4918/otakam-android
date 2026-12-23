@@ -1,6 +1,7 @@
 package com.otakam.app.map
 
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.data.publication.HiddenAuthor
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -128,8 +129,10 @@ class StyleBuilderTest {
     @Test fun `the community map leaves out the hidden authors`() = runTest {
         val community = p(CommunityBasemap.PROVIDER_ID, "VECTOR", CommunityBasemap.TRACKS_URL, opaque = false)
         val osm = p("osm", "XYZ", "https://t/{z}/{x}/{y}.png")
-        val expected = """["!",["in",["get","author"],["literal",["alice","l'\"ami\""]]]]"""
-        val authors = listOf("alice", "l'\"ami\"")
+        val expected = """["!",["any",["in",["to-string",["get","authorId"]],["literal",["id-a"]]],""" +
+            """["in",["to-string",["get","author"]],["literal",["bob"]]]]]"""
+        // Bob, masque sans identifiant, se reconnait a son pseudonyme.
+        val authors = listOf(HiddenAuthor("id-a", "alice"), HiddenAuthor("", "bob"))
         listOf(StyleBuilder.build(community, emptyList(), null, dir, hiddenAuthors = authors),
             StyleBuilder.build(osm, listOf(community), null, dir, hiddenAuthors = authors)).forEach { result ->
             val lines = BasemapLayers.parse(result.styleJson).layers.filter { "community" in it.id }

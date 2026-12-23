@@ -24,6 +24,7 @@ import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.data.SettingsSnapshot
 import com.otakam.app.data.ThemePrefs
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.data.publication.HiddenAuthor
 import com.otakam.app.data.publication.HiddenAuthors
 import com.otakam.app.data.imp.EmptyLayerException
 import com.otakam.app.data.repo.OtakamRepository
@@ -1472,7 +1473,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Ne plus montrer les traces de [author] sur la carte Communaute (cf. HiddenAuthors). */
-    fun hideAuthor(author: String) = viewModelScope.launch {
+    fun hideAuthor(author: HiddenAuthor) = viewModelScope.launch {
         val s = repo.settings.get() ?: return@launch
         repo.settings.upsert(s.copy(hiddenAuthors = HiddenAuthors.hide(s.hiddenAuthors, author)))
     }

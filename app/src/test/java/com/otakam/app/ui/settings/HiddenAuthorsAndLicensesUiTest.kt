@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.otakam.app.data.publication.HiddenAuthor
 import com.otakam.app.ui.routes.TestOtakamApp
 import com.otakam.app.ui.tour.SnapshotChangesRule
 import org.junit.Assert.assertEquals
@@ -27,11 +28,12 @@ class HiddenAuthorsAndLicensesUiTest {
     @get:Rule(order = 1) val compose = createComposeRule()
 
     @Test fun `each hidden author can be shown again`() {
-        val shown = mutableListOf<String>()
-        compose.setContent { MaterialTheme { androidx.compose.foundation.layout.Column { HiddenAuthorsGroup(listOf("alice", "bob")) { shown += it } } } }
+        val shown = mutableListOf<HiddenAuthor>()
+        val authors = listOf(HiddenAuthor("id-a", "alice"), HiddenAuthor("id-b", "bob"))
+        compose.setContent { MaterialTheme { androidx.compose.foundation.layout.Column { HiddenAuthorsGroup(authors) { shown += it } } } }
         compose.onNodeWithText("alice").assertIsDisplayed()
         compose.onNodeWithTag("show_author_bob").performClick()
-        assertEquals(listOf("bob"), shown)
+        assertEquals(listOf(authors[1]), shown)
     }
 
     @Test fun `the group is absent while nobody is hidden`() {

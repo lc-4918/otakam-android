@@ -42,6 +42,7 @@ import com.otakam.app.data.publication.CommunityTrack
 import com.otakam.app.data.publication.CommunityTrackDetail
 import com.otakam.app.data.publication.CommunityTrackService
 import com.otakam.app.data.publication.CommunityTracks
+import com.otakam.app.data.publication.HiddenAuthor
 import com.otakam.app.data.publication.PublicationDiscipline
 import com.otakam.app.domain.geo.Format
 import com.otakam.app.ui.components.CompactOutlinedTextField
@@ -64,7 +65,7 @@ internal fun CommunityTrackDialog(
     imperial: Boolean,
     onDismiss: () -> Unit,
     onAdd: (geoJson: String, routingProfile: String?) -> Unit,
-    onHideAuthor: (author: String) -> Unit,
+    onHideAuthor: (author: HiddenAuthor) -> Unit,
     service: CommunityTrackService? = null,
     signedIn: Boolean? = null,
 ) {
@@ -91,7 +92,7 @@ internal fun CommunityTrackDialog(
     }
 
     if (hidingAuthor) {
-        HideAuthorDialog(track.author, onConfirm = { onHideAuthor(track.author) }, onDismiss = { hidingAuthor = false })
+        HideAuthorDialog(track.author, onConfirm = { onHideAuthor(HiddenAuthor(track.authorId, track.author)) }, onDismiss = { hidingAuthor = false })
         return
     }
 

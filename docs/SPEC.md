@@ -955,5 +955,6 @@ ensuite de mettre à jour la publication ou de la retirer.
 Les traces publiées se voient sur la carte **Otakam traces**, gratuite. Toucher l'une d'elles ouvre sa fiche :
 l'ajouter à sa bibliothèque, ouvrir sa page du site, ou la signaler, ce qui demande un compte. Le signalement peut
 viser l'auteur. **Masquer cet auteur**, sans compte, retire toutes ses traces de la carte (Google l'exige pour du contenu
-publié par d'autres). L'auteur est reconnu à son pseudonyme, le choix reste sur le téléphone, et l'onglet Système des
+publié par d'autres). L'auteur est reconnu à un identifiant fixe tiré au
+hasard (`authorId`), pas à son pseudonyme, qu'il peut changer. Le choix reste sur le téléphone, et l'onglet Système des
 paramètres liste les auteurs masqués pour les réafficher. La réinitialisation des réglages ne les réaffiche pas.
