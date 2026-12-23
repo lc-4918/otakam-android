@@ -55,6 +55,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import java.net.URLEncoder
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import com.otakam.app.ui.mappoint.MeasureState
 import com.otakam.app.ui.geocode.CloseCorner
 import com.otakam.app.ui.geocode.MeasureAction
@@ -200,6 +204,7 @@ fun PoiBubble(
                         Box(Modifier.weight(1f)) { if (poi.label.isNotBlank()) CategoryChip(poi, fontSp) }
                         GoogleMapsLink(poi, fontSp, onOpenWeb, Modifier.testTag("poi_google_maps"))
                     }
+                    PoiCredits(poi, fontSp)
                     /*
                      * Les memes cinq actions que l'infobulle d'un appui long, et dans le meme ordre : les
                      * deux mesures d'abord, les trois actions d'itineraire ensuite.
@@ -331,6 +336,32 @@ internal fun googleMapsUrl(poi: Poi): String {
     return "https://www.google.com/maps/search/?api=1&query=" +
         URLEncoder.encode(recherche, "UTF-8")
 }
+
+/** Le credit de la photo, puis la source de la fiche avec sa date : la licence de DATAtourisme impose les deux. */
+@Composable
+private fun PoiCredits(poi: Poi, fontSp: Int) {
+    if (!poi.isFromDatatourisme) return
+    val source = listOfNotNull(poi.producer, DATATOURISME_NAME).joinToString(", ")
+    val updatedOn = poi.updatedOn?.let(::localizedDate)
+    val lines = listOfNotNull(
+        poi.imageCredit?.takeIf { poi.imageUrl != null }?.let { stringResource(R.string.poi_photo_credit, it) },
+        if (updatedOn == null) stringResource(R.string.poi_source, source)
+        else stringResource(R.string.poi_source_dated, source, updatedOn),
+    )
+    Column(Modifier.padding(top = Spacing.xs)) {
+        lines.forEach { line ->
+            Text(line, fontSize = (fontSp - 4).sp, lineHeight = fontSp.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private const val DATATOURISME_NAME = "DATAtourisme"
+
+/** Une date `AAAA-MM-JJ` ecrite dans la langue de l'application, null si elle est illisible. */
+internal fun localizedDate(isoDate: String): String? = runCatching {
+    LocalDate.parse(isoDate).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
+}.getOrNull()
 
 /** La couleur de la categorie, celle du marqueur. */
 private fun categoryTint(poi: Poi): Color = Color(android.graphics.Color.parseColor(poiCategoryColor(poi.category)))

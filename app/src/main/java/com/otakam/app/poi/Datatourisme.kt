@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.URLEncoder
+import java.time.LocalDate
 
 /**
  * Un point d'intérêt posé sur la carte : où il est, ce qu'il est, et de quoi remplir son infobulle.
@@ -31,7 +32,18 @@ data class Poi(
     val bikeTheme: Boolean = false,
     /** Renseigne pour une photo de la couche Photos (cf. [PhotoIndex]), null pour un lieu. */
     val photo: PoiPhoto? = null,
-)
+    /** Le credit a ecrire sous [imageUrl], null quand la source n'en donne aucun. */
+    val imageCredit: String? = null,
+    /** L'organisme qui a saisi la fiche : DATAtourisme impose de le citer, avec [updatedOn]. */
+    val producer: String? = null,
+    /** Date de derniere mise a jour de la fiche, `AAAA-MM-JJ`. */
+    val updatedOn: String? = null,
+) {
+    /** Ce lieu vient de DATAtourisme : ni OpenStreetMap, ni un lieu de baignade ou une photo embarques. */
+    val isFromDatatourisme: Boolean
+        get() = photo == null && !uuid.startsWith(SwimmingSpots.UUID_PREFIX) &&
+            PoiSource.ofUuid(uuid) == PoiSource.DATATOURISME
+}
 
 /**
  * Client de l'API **DATAtourisme**, la base publique des points d'intérêt touristiques français
@@ -69,7 +81,8 @@ object Datatourisme {
      * Champs demandés. Sans eux la réponse n'aurait ni le thème ni l'image ; avec eux, elle n'a pas les
      * dizaines d'autres champs du modèle sémantique, dont l'infobulle n'a que faire.
      */
-    private const val FIELDS = "uuid,label,type,isLocatedAt,hasTheme,hasMainRepresentation,hasContact"
+    private const val FIELDS = "uuid,label,type,isLocatedAt,hasTheme,hasMainRepresentation,hasContact," +
+        "hasBeenCreatedBy.legalName,hasBeenPublishedBy.legalName,lastUpdate"
 
     /**
      * Le maximum que l'API accorde.
@@ -129,13 +142,15 @@ object Datatourisme {
      * Un POI sans coordonnées, sans nom ou sans catégorie connue est écarté silencieusement : le service
      * rend un catalogue vivant, et un enregistrement incomplet ne doit pas priver la carte des autres.
      */
-    fun parse(body: String, retenues: Set<PoiCategory> = PoiCategory.entries.toSet()): List<Poi> =
+    fun parse(
+        body: String, retenues: Set<PoiCategory> = PoiCategory.entries.toSet(), today: LocalDate = LocalDate.now(),
+    ): List<Poi> =
         runCatching {
             val racine = json.parseToJsonElement(body).jsonObject
-            racine["objects"]?.jsonArray.orEmpty().mapNotNull { poiOf(it, retenues) }
+            racine["objects"]?.jsonArray.orEmpty().mapNotNull { poiOf(it, retenues, today) }
         }.getOrDefault(emptyList())
 
-    private fun poiOf(e: JsonElement, retenues: Set<PoiCategory>): Poi? = runCatching {
+    private fun poiOf(e: JsonElement, retenues: Set<PoiCategory>, today: LocalDate): Poi? = runCatching {
         val o = e.jsonObject
         val geo = o["isLocatedAt"]?.premier()?.get("geo")?.premier()
         val lat = geo?.get("latitude")?.nombre() ?: return null
@@ -147,6 +162,13 @@ object Datatourisme {
         val nom = o["label"]?.jsonObject?.get("@fr")?.texte()
             ?: o["label"]?.jsonObject?.values?.firstOrNull()?.texte() ?: return null
         val themes = o["hasTheme"]?.jsonArray.orEmpty().mapNotNull { it.jsonObject["key"]?.texte() }
+        val producer = legalName(o["hasBeenCreatedBy"]) ?: legalName(o["hasBeenPublishedBy"])
+        val representation = o["hasMainRepresentation"]?.premier()
+        val annotation = representation?.get("hasAnnotation")?.premier()
+        // Chemins releves sur des reponses reelles, et non deduits du modele semantique : l'image est trois
+        // niveaux plus bas que son champ, sans le prefixe "ebucore:" que le modele laisse attendre.
+        val imageUrl = representation?.get("hasRelatedResource")?.premier()?.get("locator")?.texteOuPremier()
+            ?.takeIf { isPhotoAllowed(annotation, today) }
         Poi(
             uuid = o["uuid"]?.texte() ?: return null,
             label = nom,
@@ -158,16 +180,49 @@ object Datatourisme {
             // entier - la carte restait vide sans que rien ne le dise.
             city = o["isLocatedAt"]?.premier()?.get("address")?.premier()
                 ?.get("addressLocality")?.texte(),
-            // Chemins relevés sur des réponses réelles, et non déduits du modèle sémantique : l'image
-            // est trois niveaux plus bas que son champ, et sans le préfixe "ebucore:" que le modèle
-            // laisse attendre. Environ un POI sur trois en porte une, d'où le visuel de repli.
-            imageUrl = o["hasMainRepresentation"]?.premier()
-                ?.get("hasRelatedResource")?.premier()
-                ?.get("locator")?.texteOuPremier(),
+            imageUrl = imageUrl,
+            imageCredit = if (imageUrl == null) null else photoCredit(annotation, producer),
+            producer = producer,
+            updatedOn = o["lastUpdate"]?.texte()?.take(ISO_DATE_LENGTH),
             webUrl = o["hasContact"]?.premier()?.get("homepage")?.texteOuPremier(),
             bikeTheme = BIKE_THEME in themes,
         )
     }.getOrNull()
+
+    private fun legalName(organization: JsonElement?): String? =
+        organization?.premier()?.get("legalName")?.texteOuPremier()?.trim()?.ifEmpty { null }
+
+    /**
+     * Une photo se montre-t-elle : sa licence propre ne doit pas interdire l'usage commercial, et ses droits
+     * doivent courir a la date [today].
+     *
+     * Releve le 2026-12-23 sur 898 photos : la moitie porte `isCoveredBy` = "By-NC-ND 4.0", les autres
+     * n'ont aucune licence propre et suivent donc la Licence Ouverte du jeu de donnees.
+     */
+    private fun isPhotoAllowed(annotation: JsonObject?, today: LocalDate): Boolean {
+        val license = annotation?.get("isCoveredBy")?.texteOuPremier().orEmpty()
+        if (NON_COMMERCIAL.containsMatchIn(license)) return false
+        val day = today.toString()
+        val start = annotation?.get("rightsStartDate")?.texteOuPremier()?.take(ISO_DATE_LENGTH)
+        val end = annotation?.get("rightsEndDate")?.texteOuPremier()?.take(ISO_DATE_LENGTH)
+        return (start == null || start <= day) && (end == null || end >= day)
+    }
+
+    /** Le credit de la photo, suivi de sa licence si elle en a une. Un credit absent ou vide de sens
+     *  ("©", "DR") laisse la place au producteur de la fiche. */
+    private fun photoCredit(annotation: JsonObject?, producer: String?): String? {
+        val credits = annotation?.get("credits")
+        val names = runCatching { credits?.jsonArray?.mapNotNull { it.texte() } }.getOrNull()
+            ?: listOfNotNull(credits?.texte())
+        val author = names.map { it.trim() }.filterNot { MEANINGLESS_CREDIT.matches(it) }
+            .joinToString(", ").ifEmpty { producer }
+        val license = annotation?.get("isCoveredBy")?.texteOuPremier()?.trim()?.ifEmpty { null }
+        return listOfNotNull(author, license).joinToString(", ").ifEmpty { null }
+    }
+
+    private const val ISO_DATE_LENGTH = 10
+    private val NON_COMMERCIAL = Regex("""(^|[^a-z])nc([^a-z]|$)|non[ -]?commercial|pas d.utilisation commerciale""", RegexOption.IGNORE_CASE)
+    private val MEANINGLESS_CREDIT = Regex("""[\s©(]*(c\)|dr|d\.r\.?)?[\s)]*""", RegexOption.IGNORE_CASE)
 
     /** Le modèle sémantique rend tantôt un objet, tantôt un tableau d'un seul objet : les deux se lisent
      *  pareil ici, faute de quoi la moitié des champs serait perdue selon l'humeur de la source. */

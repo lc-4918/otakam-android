@@ -37,6 +37,8 @@ Dazu gehören Campingplätze, Unterkünfte, Restaurants, Geschäfte, Trinkwasser
 3. Geh nah genug heran: Ist der Ausschnitt zu groß, bietet die Karte an zu zoomen.
 4. Tippe auf einen Ort, um seine Angaben zu öffnen.
 
+In Frankreich stammt ein Teil der Orte von DATAtourisme. Ihre Angaben nennen die Organisation, die sie beschrieben hat, das Datum der letzten Aktualisierung und den Urheber des Fotos.
+
 Das Auge blendet die Orte aus und behält deine Auswahl. Der Papierkorb hebt die ganze Auswahl auf.
 
 > Diese Funktion gehört zu Premium. Du kannst sie [7 Tage lang testen](account#trial).

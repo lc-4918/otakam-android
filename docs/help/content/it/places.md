@@ -37,6 +37,8 @@ Mostrano i luoghi utili: campeggi, alloggi, ristoranti, negozi, acqua potabile, 
 3. Avvicinati abbastanza: da troppo lontano, la mappa propone di ingrandire.
 4. Tocca un luogo per aprirne la scheda.
 
+In Francia, una parte dei luoghi viene da DATAtourisme. La loro scheda indica l'ente che li ha descritti, la data di aggiornamento e il credito della foto.
+
 L'occhio nasconde i luoghi senza perdere le tue scelte. Il cestino le toglie tutte.
 
 > Questa funzione è riservata a Premium. Puoi [provarla per 7 giorni](account#trial).

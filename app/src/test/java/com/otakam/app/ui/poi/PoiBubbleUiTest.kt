@@ -218,6 +218,26 @@ class PoiBubbleUiTest {
         assertTrue("le G touche le bord droit : ${g.right / densite} pour $bord", g.right / densite >= bord - 1f)
     }
 
+    @Test fun `a DATAtourisme place shows its producer, date and photo credit`() {
+        ouvre(camping.copy(imageUrl = "https://exemple.fr/a.jpg", imageCredit = "Jean", producer = "OT Grenoble", updatedOn = "2026-12-21"))
+        compose.onNodeWithText("Photo : Jean").assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.poi_source_dated, "OT Grenoble, DATAtourisme", localizedDate("2026-12-21"))).assertIsDisplayed()
+    }
+
+    /** Une fiche gardee avant la mise a jour n'a ni producteur ni date : la source reste citee. */
+    @Test fun `an old cached place still names its source`() {
+        ouvre(camping)
+        compose.onNodeWithText("Source : DATAtourisme").assertIsDisplayed()
+    }
+
+    @Test fun `an OpenStreetMap or bundled place does not claim DATAtourisme`() {
+        assertTrue(camping.isFromDatatourisme)
+        assertEquals(false, fontaine.isFromDatatourisme)
+        assertEquals(false, com.otakam.app.poi.SwimmingSpots.parse(sequenceOf("Lac\t42.0\t-2.0")).single().isFromDatatourisme)
+        ouvre(fontaine)
+        compose.onAllNodesWithText("DATAtourisme", substring = true).assertCountEquals(0)
+    }
+
     @Test fun `une photo montre son credit et s'agrandit`() {
         ouvre(camping.copy(imageUrl = "https://exemple.fr/a.jpg", photo = PoiPhoto("a.jpg", 8, "Jean", "CC BY-SA 4.0")))
         compose.onNodeWithText("Jean, CC BY-SA 4.0").assertIsDisplayed()

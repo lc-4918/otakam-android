@@ -37,6 +37,8 @@ They show useful places: campsites, guest houses, restaurants, shops, drinking w
 3. Get close enough: from too far away, the map offers to zoom in.
 4. Tap a place to open its details.
 
+In France, some of the places come from DATAtourisme. Their details give the organization that described them, the date of the last update and the photo credit.
+
 The eye hides the places without losing your choices. The bin clears them all.
 
 > This feature is for Premium accounts. You can [try it for 7 days](account#trial).

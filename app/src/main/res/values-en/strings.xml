@@ -605,6 +605,9 @@
     <string name="poi_one_canoe">Canoe rental</string>
     <string name="poi_bubble_title">Point of interest</string>
     <string name="poi_google_maps">Google Maps listing</string>
+    <string name="poi_photo_credit">Photo: %1$s</string>
+    <string name="poi_source">Source: %1$s</string>
+    <string name="poi_source_dated">Source: %1$s, updated %2$s</string>
     <string name="poi_set_start">Set as start point</string>
     <string name="poi_set_end">Set as end point</string>
     <string name="poi_add_step">Add as stop</string>

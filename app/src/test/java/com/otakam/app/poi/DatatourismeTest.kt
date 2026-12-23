@@ -122,6 +122,60 @@ class DatatourismeTest {
         assertTrue(p.bikeTheme)
     }
 
+    private fun placeWith(vararg fields: String): Poi = Datatourisme.parse(
+        """{"objects":[{"uuid":"a","label":{"@fr":"X"},"type":["Hotel"],
+            "isLocatedAt":[{"geo":{"latitude":1.0,"longitude":2.0}}],${fields.joinToString(",")}}]}""",
+        today = java.time.LocalDate.of(2026, 12, 23),
+    ).single()
+
+    private fun photo(annotation: String) =
+        """"hasMainRepresentation":[{"hasAnnotation":[{$annotation}],"hasRelatedResource":[{"locator":["https://x/a.jpg"]}]}]"""
+
+    private val creator = """"hasBeenCreatedBy":{"legalName":"OT Montpellier"}"""
+
+    @Test fun `the request asks for the producer and the update date`() {
+        val url = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8, setOf(PoiCategory.HOTELS))!!)
+        listOf("hasBeenCreatedBy.legalName", "hasBeenPublishedBy.legalName", "lastUpdate").forEach { assertTrue(it, it in url) }
+    }
+
+    @Test fun `producer and update date are read, the publisher replaces an unnamed producer`() {
+        val place = placeWith(creator, """"lastUpdate":"2026-12-21"""")
+        assertEquals("OT Montpellier", place.producer)
+        assertEquals("2026-12-21", place.updatedOn)
+        assertEquals("Haute-Garonne Tourisme",
+            placeWith(""""hasBeenCreatedBy":{"identifier":"x"}""", """"hasBeenPublishedBy":[{"legalName":"Haute-Garonne Tourisme"}]""").producer)
+    }
+
+    @Test fun `a photo without its own license is shown with its credit`() {
+        val place = placeWith(creator, photo(""""credits":["Jean","Anne"]"""))
+        assertEquals("https://x/a.jpg", place.imageUrl)
+        assertEquals("Jean, Anne", place.imageCredit)
+    }
+
+    @Test fun `a non commercial photo is hidden, the place stays`() {
+        listOf("By-NC-ND 4.0", "CC BY-NC-SA", "cc-by-nc").forEach { license ->
+            val place = placeWith(creator, photo(""""credits":["Jean"],"isCoveredBy":"$license""""))
+            assertNull(license, place.imageUrl)
+            assertNull(license, place.imageCredit)
+        }
+        val allowed = placeWith(photo(""""credits":["Vincent"],"isCoveredBy":"CC BY 4.0""""))
+        assertEquals("Vincent, CC BY 4.0", allowed.imageCredit)
+        assertNotNull(allowed.imageUrl)
+    }
+
+    @Test fun `a photo is shown only while its rights run`() {
+        assertNull(placeWith(photo(""""credits":["J"],"rightsEndDate":"2026-12-22"""")).imageUrl)
+        assertNull(placeWith(photo(""""credits":["J"],"rightsStartDate":"2026-12-24"""")).imageUrl)
+        assertNotNull(placeWith(photo(""""credits":["J"],"rightsStartDate":"2026-12-23","rightsEndDate":"2026-12-23"""")).imageUrl)
+    }
+
+    /** Choix de Luc : une photo sans auteur connu reste, creditee au producteur de la fiche. */
+    @Test fun `a missing or meaningless credit falls back to the producer`() {
+        listOf(""""title":{}""", """"credits":[]""", """"credits":["©"]""", """"credits":["DR"]""", """"credits":["© DR"]""")
+            .forEach { assertEquals(it, "OT Montpellier", placeWith(creator, photo(it)).imageCredit) }
+        assertEquals("Drac", placeWith(creator, photo(""""credits":["Drac"]""")).imageCredit)
+    }
+
     /** Le service rend `geo` et `address` tantot en objet, tantot en tableau d'un objet. Les deux doivent
      *  se lire, faute de quoi la moitie des POIs disparait selon l'humeur de la source. */
     @Test fun `un objet ou un tableau d'un objet se lisent pareil`() {

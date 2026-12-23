@@ -715,8 +715,9 @@ Les lieux de baignade d'Espagne sont livrés avec l'application.
 
 Chaque lieu est une **pastille ronde**, ou un marqueur en forme de goutte au choix (mode expert), à la couleur de son groupe et portant le pictogramme de
 sa catégorie - une tente pour un camping, un panier pour un marché, une goutte pour un point d'eau. Un tap
-ouvre son infobulle : sa **photo en image de garde** quand il en publie une (un lieu sur trois environ), son
-nom par-dessus sur fond blanc, cliquable vers son site s'il en a un, et le badge de sa catégorie. À l'autre
+ouvre son infobulle : sa **photo en image de garde** quand il en publie une dont la licence permet l'usage commercial (un lieu sur six environ), son
+nom par-dessus sur fond blanc, cliquable vers son site s'il en a un, et le badge de sa catégorie. Un lieu de DATAtourisme cite
+ensuite le crédit de sa photo, le producteur de sa fiche et la date de mise à jour. À l'autre
 bout de cette ligne-là, le **"G" de Google Maps** mène à la fiche du lieu : ce que les deux bases ne disent
 pas - les horaires du jour, le téléphone, les avis, la photo prise la semaine dernière - s'y trouve déjà, et
 l'infobulle ne cherche pas à le reproduire. La recherche vise le **nom et la commune** plutôt que les seules

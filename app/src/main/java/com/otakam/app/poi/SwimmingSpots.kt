@@ -9,6 +9,7 @@ import com.otakam.app.domain.model.PoiCategory
  */
 object SwimmingSpots {
     const val ASSET = "poi/swimming_spots.tsv"
+    const val UUID_PREFIX = "swim:"
     private const val FIELD_COUNT = 3
 
     /** Une ligne par lieu : nom (parfois vide), latitude, longitude. Une ligne illisible est ignoree. */
@@ -18,7 +19,7 @@ object SwimmingSpots {
         val lat = fields[1].toDoubleOrNull() ?: return@mapNotNull null
         val lon = fields[2].toDoubleOrNull() ?: return@mapNotNull null
         Poi(
-            uuid = "swim:${fields[1]},${fields[2]}",
+            uuid = "$UUID_PREFIX${fields[1]},${fields[2]}",
             label = fields[0], lat = lat, lon = lon,
             category = PoiCategory.SWIMMING,
         )

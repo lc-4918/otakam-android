@@ -1907,7 +1907,7 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
         assertEquals("1:42|1:36", scalar(db,
             "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
-        assertEquals(listOf(109 to 110, 110 to 111, 111 to 112), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
+        assertEquals(listOf(110 to 111, 111 to 112, 112 to 113), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
         db.close()
     }
 
@@ -2026,6 +2026,23 @@ class MigrationsTest {
         val db = compositesV109("m109110empty", listOf("otakam", "community"))
         db.execSQL(MigrationSql.INSERT_COMMUNITY_COMPOSITE)
         assertEquals(CompositeSortOrder, scalar(db, "SELECT sortOrder FROM composites") { it.getInt(0) })
+        db.close()
+    }
+
+    /** La photo d'une fiche DATAtourisme part, sa licence est inconnue ; ses cellules se redemandent. */
+    @Test fun `112 vers 113 drops unlicensed photos and refreshes the DATAtourisme cells`() {
+        val db = freshDb("m112113")
+        db.execSQL(MigrationSql.CREATE_POI_CACHE)
+        db.execSQL(MigrationSql.ADD_POI_CELL)
+        db.execSQL(MigrationSql.CREATE_POI_CELLS)
+        listOf("abc", "osm:node/1").forEach {
+            db.execSQL("INSERT INTO poi_cache VALUES ('$it', 'X', 43.0, 1.8, 'campings', null, 'https://x/a.jpg', null, 0, 1000, 1, '18_430')")
+        }
+        db.execSQL("INSERT INTO poi_cells VALUES ('18_430', 'g', 'dt', 1000, 1), ('18_430', 'g', 'osm', 1000, 1)")
+        MigrationSql.ADD_POI_CREDITS.forEach(db::execSQL)
+        assertEquals("osm:node/1", scalar(db, "SELECT group_concat(uuid) FROM poi_cache WHERE imageUrl IS NOT NULL") { it.getString(0) })
+        assertEquals(2, scalar(db, "SELECT COUNT(*) FROM poi_cache WHERE producer IS NULL AND updatedOn IS NULL AND imageCredit IS NULL") { it.getInt(0) })
+        assertEquals("osm", scalar(db, "SELECT group_concat(source) FROM poi_cells WHERE fetchedAt > 0") { it.getString(0) })
         db.close()
     }
 }

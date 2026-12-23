@@ -424,7 +424,8 @@ des sous-dossiers d'une autre couleur.
 
 | Fichier | Tests | Ce qui est verrouillé |
 |---|---|---|
-| `DatatourismeTest` | 18 | requête et lecture de la réponse de DATAtourisme, table des 27 catégories |
+| `DatatourismeTest` | 26 | requête et lecture de la réponse de DATAtourisme, droits et crédit des photos, table des 27 catégories |
+| `PoiRepositoryTest` | 3 | crédit, producteur et date gardés en cache, cellule emportée à redemander après une migration |
 | `OverpassTest` | 13 | requête et lecture de la réponse d'OpenStreetMap, la seconde source |
 | `PoiSourcesTest` | 18 | qui répond où, pour quelles catégories, le découpage par groupe et la réunion des réponses |
 | `PoiStreamTest` | 14 | l'ordre d'affichage des sources, et l'aveu d'un affichage partiel |

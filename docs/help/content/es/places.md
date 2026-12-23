@@ -37,6 +37,8 @@ Muestran los lugares útiles: campings, casas rurales, restaurantes, comercios, 
 3. Acércate lo suficiente: desde muy lejos, el mapa te propone acercarte.
 4. Toca un lugar para abrir su ficha.
 
+En Francia, una parte de los lugares viene de DATAtourisme. Su ficha indica el organismo que los describió, la fecha de actualización y el crédito de la foto.
+
 El ojo oculta los lugares sin perder tu selección. La papelera los desmarca todos.
 
 > Esta función está reservada a Premium. Puedes [probarla durante 7 días](account#trial).

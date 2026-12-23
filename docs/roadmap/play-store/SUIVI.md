@@ -15,8 +15,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 1 | [L'attribution sur la carte](session-1-attribution-carte.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 2 | [AF3V, Pologne et courriels](session-2-af3v-pologne-courriels.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
 | 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
-| 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | **la prochaine** |
-| 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | a faire |
+| 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | faite le 2026-12-23, donnees du site a regenerer |
+| 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | **la prochaine** |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | a faire |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | a faire |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
@@ -83,6 +83,20 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : vignette de localisation sans CARTO, et pas de satellite, on ne s'y repere pas (Luc). OpenFreeMap Positron.
 - 2026-12-23 : lieux de baignade d'Espagne gardes sans mention, licence non prouvee, risque assume (Luc).
 - 2026-12-23 : hors ligne bloque aussi pour la Norvege, la Suisse, Freemap et OpenFreeMap Liberty, d'apres leurs conditions.
+- 2026-12-23 : photos DATAtourisme non commerciales masquees. Celles sans credit restent, creditees au producteur (Luc).
+- 2026-12-23 : photos des lieux OpenStreetMap gardees sans credit ni licence connus, risque assume (Luc).
+- 2026-12-23 : site code maintenant, mentions publiees a la prochaine regeneration des donnees (Luc).
+
+## Restes de la session 4
+
+- Site : relancer la chaine des points d'interet (45 avec --update, puis 51, 52 et 60) et redeployer. Avant cela, aucune mention
+  n'apparait dans l'infobulle du site.
+- Session 5 : le relais doit laisser passer `hasBeenCreatedBy.legalName`, `hasBeenPublishedBy.legalName`, `lastUpdate` et tout
+  `hasMainRepresentation` (credit, licence, dates de droits).
+- Migration 112 -> 113 : les photos des lieux deja gardes partent et leurs cellules se redemandent, emportees comprises.
+- CGU diffuseur v2.0, articles 62 a 66 : usage commercial permis, producteur et date obligatoires. Article 22 : pas d'usage de
+  l'interface a des fins publicitaires ou de vente de produits.
+- L'interface diffuseurs ferme en octobre 2027, l'API la remplace.
 
 ## Restes de la session 3
 
@@ -117,6 +131,7 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 - Attribution OSM : https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
 - Tuiles OSM : https://operations.osmfoundation.org/policies/tiles/
 - Overpass : https://wiki.openstreetmap.org/wiki/Overpass_API et https://overpass.private.coffee/
-- DATAtourisme : https://www.datatourisme.fr/conditions-de-reutilisation/ et https://api.datatourisme.fr/
+- DATAtourisme : https://www.datatourisme.fr/conditions-de-reutilisation/, https://api.datatourisme.fr/ et
+  https://www.datatourisme.fr/wp-content/uploads/2025/12/datatourisme-cgu-diffuseur-v2.0.pdf
 - AF3V : https://www.af3v.org/mentions-legales/
 - Pologne : https://www.geoportal.gov.pl/regulamin/ et le GetCapabilities de mapy.geoportal.gov.pl (TOPO)

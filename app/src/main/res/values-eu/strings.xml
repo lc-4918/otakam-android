@@ -605,6 +605,9 @@
     <string name="poi_one_canoe">Kanoa-alokairua</string>
     <string name="poi_bubble_title">Interesgunea</string>
     <string name="poi_google_maps">Google Maps fitxa</string>
+    <string name="poi_photo_credit">Argazkia: %1$s</string>
+    <string name="poi_source">Iturria: %1$s</string>
+    <string name="poi_source_dated">Iturria: %1$s, eguneratzea: %2$s</string>
     <string name="poi_set_start">Ezarri hasiera-puntu gisa</string>
     <string name="poi_set_end">Ezarri helmuga-puntu gisa</string>
     <string name="poi_add_step">Gehitu etapa gisa</string>

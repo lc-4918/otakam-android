@@ -45,7 +45,7 @@ class PoiRepository(private val dao: PoiDao) {
             val cle = Triple(u.cell.key, u.group.key, u.source.key)
             val lieux = parUnite[cle].orEmpty()
             val m = marques[cle]
-            if (m != null && (m.pinned || m.fetchedAt >= now - TTL_MS)) frais[u] = lieux else perimes[u] = lieux
+            if (m != null && isFresh(m, now)) frais[u] = lieux else perimes[u] = lieux
         }
         return PoiLookup(frais, perimes)
     }
@@ -75,19 +75,22 @@ class PoiRepository(private val dao: PoiDao) {
         return PoiFetch(parGroupe, failed = false)
     }
 
-    private suspend fun garder(job: PoiJob, parGroupe: Map<PoiGroup, List<Poi>>, pinned: Boolean) {
+    internal suspend fun garder(job: PoiJob, parGroupe: Map<PoiGroup, List<Poi>>, pinned: Boolean) {
         val now = System.currentTimeMillis()
         runCatching {
+            // Une cellule emportee le reste quand la carte la rafraichit au passage.
+            val pinnedGroups = dao.cellMarks(listOf(job.cell.key))
+                .filter { it.pinned && it.source == job.source.key }.map { it.groupKey }.toSet()
             parGroupe.forEach { (g, lieux) ->
                 dao.deleteInCell(
                     job.cell.key, PoiCategory.of(g).map { it.key }, osm = job.source == PoiSource.OSM,
                 )
-                if (lieux.isNotEmpty()) dao.upsertAll(lieux.map { it.toEntity(now, job.cell, pinned) })
+                if (lieux.isNotEmpty()) dao.upsertAll(lieux.map { it.toEntity(now, job.cell, pinned || g.key in pinnedGroups) })
             }
             // La marque en DERNIER : une ecriture interrompue avant elle laisse la cellule a redemander,
             // jamais une cellule marquee chargee et a moitie vide.
             dao.markCells(parGroupe.keys.map { g ->
-                PoiCellEntity(job.cell.key, g.key, job.source.key, now, pinned)
+                PoiCellEntity(job.cell.key, g.key, job.source.key, now, pinned || g.key in pinnedGroups)
             })
             dao.deleteOlderThan(now - TTL_MS)
             dao.deleteCellsOlderThan(now - TTL_MS)
@@ -140,6 +143,10 @@ class PoiRepository(private val dao: PoiDao) {
     }
 
     companion object {
+        /** Une cellule emportee ne se perime pas, sauf quand une migration l'a marquee a redemander (date a zero). */
+        internal fun isFresh(mark: PoiCellEntity, now: Long): Boolean =
+            (mark.pinned && mark.fetchedAt > 0) || mark.fetchedAt >= now - TTL_MS
+
         /**
          * Durée de vie du cache : une semaine.
          *
@@ -195,10 +202,13 @@ internal fun quadrants(box: Bbox): List<Bbox> {
 private fun Poi.toEntity(now: Long, cell: PoiCell, pinned: Boolean) = PoiCacheEntity(
     uuid = uuid, label = label, lat = lat, lon = lon, categoryKey = category.key,
     city = city, imageUrl = imageUrl, webUrl = webUrl, bikeTheme = bikeTheme, fetchedAt = now,
-    pinned = pinned, cell = cell.key,
+    pinned = pinned, cell = cell.key, imageCredit = imageCredit, producer = producer, updatedOn = updatedOn,
 )
 
 private fun PoiCacheEntity.toPoi(): Poi? {
     val cat = PoiCategory.byKey(categoryKey) ?: return null
-    return Poi(uuid, label, lat, lon, cat, city, imageUrl, webUrl, bikeTheme)
+    return Poi(
+        uuid, label, lat, lon, cat, city, imageUrl, webUrl, bikeTheme,
+        imageCredit = imageCredit, producer = producer, updatedOn = updatedOn,
+    )
 }

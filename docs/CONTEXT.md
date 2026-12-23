@@ -240,6 +240,13 @@ ont dû être établis en interrogeant le service pour de vrai, et chacun est ve
 - `geo`, `address` et `hasContact` arrivent tantôt en objet, tantôt en tableau d'un objet. Lus en dur, ils
   levaient, et l'exception emportait le point d'intérêt entier.
 
+**Une photo sur deux est réservée à un usage non commercial.** Mesuré le 2026-12-23 sur 2 883 lieux et 898 photos : 473
+portent `isCoveredBy` = "By-NC-ND 4.0" dans `hasMainRepresentation.hasAnnotation`, les autres n'ont aucune licence propre et
+suivent la Licence Ouverte. Les premières ne s'affichent pas, ni celles dont les droits (`rightsStartDate`, `rightsEndDate`) ne
+courent pas à la date du jour. Une photo sans crédit utile est créditée au producteur de la fiche. La licence impose aussi de citer
+ce producteur (`hasBeenCreatedBy.legalName`, ou `hasBeenPublishedBy` quand il manque, 3 % des lieux) et la date `lastUpdate` :
+l'infobulle écrit les deux.
+
 **Le label Accueil Vélo n'existe pas dans cette API.** Le thésaurus `Label` est vide, et ni `Theme` (758
 valeurs) ni `Amenity` (312) n'en portent l'équivalent. Le rattachement à une véloroute ne marche pas non
 plus : les 212 thèmes `BikeRoute*` ne sont portés que par les tronçons d'itinéraire eux-mêmes - zéro

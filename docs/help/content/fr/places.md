@@ -37,6 +37,8 @@ Ils montrent les lieux utiles : campings, gîtes, restaurants, commerces, points
 3. Rapprochez-vous assez : de trop loin, la carte vous propose de zoomer.
 4. Touchez un lieu pour ouvrir sa fiche.
 
+En France, une partie des lieux vient de DATAtourisme. Leur fiche indique l'organisme qui les a décrits, la date de mise à jour et le crédit de la photo.
+
 L'oeil masque les lieux sans perdre vos choix. La corbeille les décoche tous.
 
 > Cette fonction est réservée au premium. Vous pouvez l'[essayer pendant 7 jours](account#trial).

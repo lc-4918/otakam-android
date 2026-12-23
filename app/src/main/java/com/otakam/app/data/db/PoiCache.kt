@@ -48,6 +48,10 @@ data class PoiCacheEntity(
      * batiment a cheval sur deux cellules est rendu par les deux, et n'appartient qu'a une.
      */
     val cell: String = "",
+    /** Credit de la photo, producteur de la fiche et date de mise a jour (cf. `Poi`) : ils suivent le lieu hors ligne. */
+    val imageCredit: String? = null,
+    val producer: String? = null,
+    val updatedOn: String? = null,
 )
 
 /**
