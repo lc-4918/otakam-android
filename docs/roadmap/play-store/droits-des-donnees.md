@@ -48,7 +48,10 @@ la montre. Ce tableau est une lecture des conditions publiees, pas un avis jurid
 | DATAtourisme, fiches | Licence Ouverte Etalab 2.0 | oui, ecrit (CGU diffuseur v2.0, article 64) | permis | producteur et date de mise a jour (article 65) | conforme dans l'application. Site code, en attente de regeneration |
 | DATAtourisme, photos | Licence Ouverte sans licence propre, sinon celle de `isCoveredBy` : By-NC-ND 4.0 pour 473 photos sur 898 | **non** pour les NC | photos non embarquees | credit sous la photo | NC et droits echus masques. Sans credit : credit au producteur, choix de Luc |
 | Photos des lieux OpenStreetMap (etiquette `image`) | inconnue, lien quelconque du web | non prouve | photos non embarquees | aucune | gardees en l'etat, risque assume par Luc le 2026-12-23 |
-| Serveurs Overpass | session 6 | session 6 | session 6 | session 6 | session 6 |
+| overpass-api.de (FOSSGIS) | wiki OpenStreetMap : contraire a leurs conditions "in pretty much all cases" pour une application commerciale | **non** | non | OpenStreetMap | **retire**, jamais interroge meme si un reglage le nomme |
+| overpass.openstreetmap.fr | aucune condition publiee trouvee | inconnu, message a envoyer par Luc | inconnu | OpenStreetMap | garde par defaut en attendant la reponse, choix de Luc le 2026-12-23 |
+| overpass.private.coffee | conditions du 2026-04-10 : usage commercial permis, sans limite, prevenir au-dela de 10 requetes par seconde, don suggere | oui, ecrit | rien ne l'interdit | OpenStreetMap | premier secours. En panne le 2026-12-23 |
+| maps.vk.com (ex maps.mail.ru) | wiki OpenStreetMap : "in any project", sans limite | oui | rien ne l'interdit | OpenStreetMap | dernier secours, choix de Luc. Serveur en Russie, a dire a la session 11 |
 
 ## Restes
 

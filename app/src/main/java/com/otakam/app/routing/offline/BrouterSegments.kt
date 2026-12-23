@@ -253,7 +253,7 @@ class BrouterSegments(
         private const val TIMEOUT_MS = 30_000
         private const val BLOCK = 64 * 1024
         private val USER_AGENT =
-            "Otakam/${BuildConfig.VERSION_NAME} (Android; +https://github.com/lc-4918/otakam-android)"
+            "Otakam/${BuildConfig.VERSION_NAME} (Android; +https://otakam.com)"
 
         /** Une ligne de l'index : `<a href="E5_N45.rd5">E5_N45.rd5</a>   19-Sep-2026 01:03   252331519`. */
         private val LIGNE = Regex(

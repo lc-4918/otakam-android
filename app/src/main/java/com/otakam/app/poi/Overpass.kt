@@ -62,16 +62,29 @@ object Overpass {
      * | overpass.kumi.systems | rien en 60 s |
      * | overpass-api.de | liaison refusee |
      *
+     * Ce tableau date d'avant le 2026-12-23. Ce jour-la, celle d'OSM France n'a repondu a aucune requete,
+     * celle de private.coffee avait perdu sa base, et celle de VK repondait en 5 a 19 s, deux fois sur trois.
+     *
+     * Aucune condition d'usage n'est publiee pour celle d'OSM France. Elle reste par defaut en attendant sa
+     * reponse, choix de Luc (docs/roadmap/play-store/SUIVI.md).
+     *
      * L'instance francaise couvre le monde entier, et non la seule France : la meme requete sur Logrono,
      * Madrid ou Berlin y repond en une a sept secondes pour les cellules les plus denses.
      */
     const val DEFAULT_URL = "https://overpass.openstreetmap.fr/api/interpreter"
 
     /**
-     * L'ancienne instance par defaut. Un reglage qui la nomme a ete ecrit par l'ecran quand elle etait le
-     * defaut, et non par un choix : il suit le nouveau defaut, repli compris.
+     * L'ancienne instance par defaut, **jamais interrogee** : ses conditions excluent presque tout usage
+     * commercial, et les applications qui ne font que montrer OpenStreetMap. Un reglage qui la nomme a ete
+     * ecrit quand elle etait le defaut : il suit le nouveau, repli compris. Ses machines repondent aussi
+     * sous leur propre nom (`lz4.overpass-api.de`), d'ou l'hote et non l'adresse entiere.
      */
-    private const val LEGACY_DEFAULT_URL = "https://overpass-api.de/api/interpreter"
+    private const val EXCLUDED_HOST = "overpass-api.de"
+
+    private fun isExcluded(url: String): Boolean {
+        val host = url.trim().substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
+        return host == EXCLUDED_HOST || host.endsWith(".$EXCLUDED_HOST")
+    }
 
     /**
      * Les instances de SECOURS, essayees dans l'ordre quand celle d'origine n'a pas repondu.
@@ -79,12 +92,15 @@ object Overpass {
      * Elles ne sont essayees que si l'on interroge l'instance PAR DEFAUT. Qui vise sa propre instance a
      * une raison de le faire - un reseau ferme, une base a soi -, et l'envoyer en cachette chez des tiers
      * trahirait ce choix.
+     *
+     * N'entre ici qu'une instance dont les conditions, lues a la source, permettent un usage commercial :
+     * private.coffee l'ecrit sur sa page, VK s'ouvre a tout projet (wiki d'OpenStreetMap, 2026-12-23).
      */
     private val MIRRORS = listOf(
         "https://overpass.private.coffee/api/interpreter",
-        LEGACY_DEFAULT_URL,
-        // En dernier : lente, et refusee par Android 12, qui ne connait pas l'autorite de son certificat.
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+        // En dernier : lente. L'adresse maps.vk.com et non maps.mail.ru, la meme instance : Android 12 ne
+        // connait pas l'autorite du certificat de la seconde.
+        "https://maps.vk.com/osm/tools/overpass/api/interpreter",
     )
 
     /** Délai annoncé au serveur, en secondes : c'est lui qui abandonne, plutôt que nous. Une cellule de
@@ -97,13 +113,14 @@ object Overpass {
     /**
      * Delai de lecture quand il reste une instance a essayer derriere : une instance en panne peut ouvrir la
      * liaison puis se taire (celle d'OSM France, le 2026-12-22), et chaque cellule attendait alors les
-     * [READ_TIMEOUT_MS] entieres. Vingt secondes laissent passer la cellule la plus lourde, qui en met sept.
+     * [READ_TIMEOUT_MS] entieres. Douze secondes laissent passer la cellule la plus lourde, qui en met sept,
+     * et gardent plus de la moitie de [MAP_BUDGET_MS] au dernier secours, qui en a pris jusqu'a dix-neuf.
      */
-    private const val READ_TIMEOUT_WITH_FALLBACK_MS = 20_000
+    private const val READ_TIMEOUT_WITH_FALLBACK_MS = 12_000
 
     /**
-     * Duree donnee a la cascade ENTIERE pour une cellule de la carte. Quatre instances muettes coutaient sinon
-     * pres de deux minutes, pendant lesquelles le rond du bouton tournait pour rien.
+     * Duree donnee a la cascade ENTIERE pour une cellule de la carte. Des instances muettes coutaient sinon
+     * plus d'une minute, pendant lesquelles le rond du bouton tournait pour rien.
      */
     internal const val MAP_BUDGET_MS = 30_000
 
@@ -153,7 +170,7 @@ object Overpass {
 
     /** La cible est-elle l'instance par defaut - et donc le repli permis (cf. [MIRRORS]). */
     internal fun isDefault(base: String): Boolean =
-        base.isBlank() || base.trim() == DEFAULT_URL || base.trim() == LEGACY_DEFAULT_URL
+        base.isBlank() || base.trim() == DEFAULT_URL || isExcluded(base)
 
     /**
      * La requête Overpass QL pour une emprise et un jeu de catégories, ou null si aucune catégorie retenue

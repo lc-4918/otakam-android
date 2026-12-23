@@ -763,9 +763,9 @@ rafale aux heures chargées, parfois plusieurs minutes durant, et il lui arrive 
 court : insister sur le même serveur ne mène alors nulle part. Le groupe *Manger* - que la base touristique
 ne connaît qu'à travers les hôtels qui servent à manger, et qui vient donc d'OpenStreetMap - disparaissait
 de la carte sans explication, pendant que l'hébergement, servi par l'autre source, restait là. Les instances
-publiques sont donc essayées dans l'ordre openstreetmap.fr, private.coffee, overpass-api.de, mail.ru. Une
-instance en échec passe après les autres pendant 5 minutes, et n'est attendue que 20 secondes s'il en reste une
-derrière. Pendant la recherche, seul le rond du bouton
+publiques sont donc essayées dans l'ordre openstreetmap.fr, private.coffee, maps.vk.com. overpass-api.de n'est
+jamais interrogée : ses conditions excluent l'usage commercial. Une instance en échec passe après les autres
+pendant 5 minutes, et n'est attendue que 12 secondes s'il en reste une derrière. Pendant la recherche, seul le rond du bouton
 tourne, une minute au plus par vue : une cellule n'a que 30 secondes pour faire le tour des instances, et deux
 échecs d'affilée arrêtent la recherche. La carte dit quand aucune n'a répondu.
 

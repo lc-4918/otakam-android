@@ -103,6 +103,25 @@ class OverpassTest {
         assertEquals(Overpass.cascade("", null), Overpass.cascade("https://overpass-api.de/api/interpreter", null))
     }
 
+    /** Les conditions d'overpass-api.de excluent l'application : aucun reglage ne doit y mener. */
+    @Test fun `overpass-api de n'est jamais interrogee`() {
+        val addresses = listOf(
+            "", Overpass.DEFAULT_URL, "https://overpass-api.de/api/interpreter",
+            "http://overpass-api.de/api/interpreter/", " https://lz4.Overpass-API.de/api/interpreter ",
+        )
+        addresses.forEach { address ->
+            val instances = Overpass.cascade(address, derniere = "https://overpass-api.de/api/interpreter")
+            assertEquals(address, Overpass.cascade("", derniere = null), instances)
+            assertTrue(address, instances.none { "overpass-api.de" in it })
+        }
+    }
+
+    /** Un nom qui ressemble a l'instance exclue reste un choix, et se respecte. */
+    @Test fun `une adresse voisine de l'instance exclue reste un choix`() {
+        val ownInstance = "https://my-overpass-api.de/api/interpreter"
+        assertEquals(listOf(ownInstance), Overpass.cascade(ownInstance, derniere = null))
+    }
+
     /** Qui vise sa propre instance n'est jamais envoye chez des tiers. */
     @Test fun `une instance choisie n'a pas de secours`() {
         assertEquals(listOf("https://ma.base/api/interpreter"),
@@ -142,9 +161,17 @@ class OverpassTest {
         assertTrue(Overpass.readTimeoutMs(isLast = false) < Overpass.readTimeoutMs(isLast = true))
     }
 
-    /** mail.ru est refusee par Android 12 : elle ne doit jamais faire attendre les autres. */
-    @Test fun `mail ru est le dernier recours`() {
-        assertTrue("maps.mail.ru" in Overpass.cascade("", derniere = null).last())
+    /** L'instance de VK est lente : elle ne passe qu'apres les autres, sous l'adresse qu'Android 12 accepte. */
+    @Test fun `VK est le dernier recours`() {
+        val instances = Overpass.cascade("", derniere = null)
+        assertTrue("//maps.vk.com/" in instances.last())
+        assertTrue(instances.none { "maps.mail.ru" in it })
+    }
+
+    /** Une instance par defaut muette laisse au dernier secours de quoi repondre dans le budget de la cellule. */
+    @Test fun `le dernier secours garde plus de la moitie du budget`() {
+        val remainingMs = Overpass.MAP_BUDGET_MS - Overpass.readTimeoutMs(isLast = false)
+        assertTrue(remainingMs > Overpass.MAP_BUDGET_MS / 2)
     }
 
     /** Aucune categorie retenue ne porte d'etiquette OSM : il n'y a rien a demander, et on ne demande rien. */

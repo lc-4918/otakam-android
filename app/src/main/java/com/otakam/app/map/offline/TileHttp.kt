@@ -19,13 +19,13 @@ object TileHttp {
     /**
      * Ce que l'application dit d'elle aux services qu'elle interroge.
      *
-     * Nom, version reelle et adresse du depot : c'est ce que demandent les politiques d'usage des services
+     * Nom, version reelle et adresse du site : c'est ce que demandent les politiques d'usage des services
      * publics qu'on appelle - celle d'Overpass en particulier, qui refuse ou limite plus durement ce qui
      * ressemble a un robot anonyme. La version en dur n'apprenait rien a personne, et l'adresse donne a un
      * administrateur de quoi nous joindre plutot que de nous bloquer.
      */
     internal val USER_AGENT =
-        "Otakam/${BuildConfig.VERSION_NAME} (Android; +https://github.com/lc-4918/otakam-android)"
+        "Otakam/${BuildConfig.VERSION_NAME} (Android; +https://otakam.com)"
 
     /** Statut HTTP et corps de la réponse. [status] vaut 0 quand la requête n'a pas abouti du tout
      *  (pas de réseau, délai dépassé) : un appelant qui doit distinguer "le serveur répond qu'il n'y

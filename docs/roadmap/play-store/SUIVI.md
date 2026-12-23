@@ -17,12 +17,13 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
 | 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | faite le 2026-12-23, donnees du site a regenerer |
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | codee le 2026-12-23, cle a installer et relais a deployer |
-| 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | **la prochaine** |
+| 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | faite le 2026-12-23 |
+| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | **la prochaine** |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | a faire |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | a faire |
-| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6, 8 | a faire |
+| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | a faire |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | a faire |
 | 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | a faire |
 | 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | a faire |
@@ -86,6 +87,21 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : photos DATAtourisme non commerciales masquees. Celles sans credit restent, creditees au producteur (Luc).
 - 2026-12-23 : photos des lieux OpenStreetMap gardees sans credit ni licence connus, risque assume (Luc).
 - 2026-12-23 : site code maintenant, mentions publiees a la prochaine regeneration des donnees (Luc).
+- 2026-12-23 : points d'interet OpenStreetMap servis par le VPS, serveurs publics autorises en secours (Luc). Session 6 bis.
+- 2026-12-23 : overpass.openstreetmap.fr reste par defaut en attendant sa reponse (Luc). Sans accord ecrit, a trancher a la
+  session 14.
+- 2026-12-23 : serveur de VK garde en dernier secours (Luc). A revoir quand le VPS servira les points d'interet.
+
+## Restes de la session 6
+
+- Mesure du 2026-12-23 vers 11 h, 8 requetes par serveur sur Toulouse, Logrono, Berlin et la Lozere : OSM France 0 reponse,
+  private.coffee 0 (base absente du serveur), VK 5 a 19 s et environ un echec sur trois, sous ses deux adresses.
+- Une instance muette n'est plus attendue que 12 s au lieu de 20, pour laisser 18 s au dernier secours.
+- Message a OSM France toujours a envoyer : c'est la seule condition inconnue parmi les serveurs interroges.
+- VK et private.coffee recoivent l'adresse IP et la zone regardee : a dire a la session 11.
+- User-Agent : l'adresse du site remplace celle du depot GitHub, qui fermera.
+- Site, etape 41 de la chaine : overpass-api.de remplace par private.coffee puis VK (depot otakam-web).
+- Attributs des voies (statistiques d'une trace) : ils passent aussi par Overpass, la session 6 bis ne les couvre pas.
 
 ## Restes de la session 5
 
