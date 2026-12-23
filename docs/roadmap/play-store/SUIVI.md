@@ -58,11 +58,11 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 | A qui | Sujet | Envoye | Reponse |
 |---|---|---|---|
-| AF3V (info@af3v.org) | couche, hors ligne, traces du site | courriel pret, a envoyer | - |
-| OpenStreetMap France (formulaire de openstreetmap.fr/contact) | serveur Overpass | message pret, a envoyer | - |
-| Waymarked Trails (lonvia@denofr.de) | tuiles dans une application commerciale | courriel pret, a envoyer | - |
-| turistautak.hu (Hongrie) | affichage des tuiles | courriel pret, a envoyer | - |
-| Freemap Slovakia | affichage et hors ligne | courriel pret, a envoyer | - |
+| AF3V (info@af3v.org) | couche, hors ligne, traces du site | 2026-12-23 | - |
+| OpenStreetMap France (formulaire de openstreetmap.fr/contact) | serveur Overpass | non envoye, serveur retire | - |
+| Waymarked Trails (lonvia@denofr.de) | tuiles dans une application commerciale | 2026-12-23 | - |
+| turistautak.hu (info@turistautak.hu) | affichage des tuiles | 2026-12-23 | - |
+| Freemap Slovakia (freemap@freemap.sk) | affichage et hors ligne | 2026-12-23 | - |
 | FFRandonnee | traces GR | 2026-12-15 | - |
 
 ## Decisions
