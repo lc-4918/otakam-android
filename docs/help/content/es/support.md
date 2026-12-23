@@ -86,3 +86,5 @@ Con una dirección de correo, abre primero el enlace que recibiste al registrart
 - El historial de lugares buscados también se queda en el teléfono.
 - Los mapas, la búsqueda, la ruta en línea y los puntos de interés usan servicios de Internet. Reciben la zona o el lugar solicitado.
 - Con una cuenta Premium, tus trazas se guardan también en el servidor de Otakam. Puedes [descargarlas o eliminarlas](account#profile).
+
+Los detalles están en la [política de privacidad](https://otakam.com/es/privacy). Para eliminar tu cuenta, lee [esta página](https://otakam.com/es/account/delete).

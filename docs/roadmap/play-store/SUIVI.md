@@ -23,8 +23,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | faite le 2026-12-23 |
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | codee le 2026-12-23, cle d'envoi a creer par Luc |
-| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | **la prochaine** |
-| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | a faire |
+| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | faite le 2026-12-23 |
+| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | **la prochaine** |
 | 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | a faire |
 | 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | a faire |
 | 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | a faire |
@@ -103,6 +103,21 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : cle d'envoi separee, creee et gardee par Luc. La CI ne garde plus d'APK debug (Luc).
 - 2026-12-23 : se placer au plus pres de la fin, Play Store seul et depot prive (Luc). D'ou un job a part pour l'App Bundle, en
   artefact simple garde 14 jours, qui restera seul apres la session 17. D'ici la, un compte GitHub suffit pour le telecharger.
+
+- 2026-12-23 : position exacte declaree "partagee" a Google, a cause des envois automatiques a l'IGN et a Valhalla (Luc).
+- 2026-12-23 : position envoyee a Photon arrondie a 10 km environ, http non chiffre refuse partout, sauvegardes de plus de 14 jours
+  effacees aussi du PC (Luc).
+
+## Restes de la session 11
+
+- Inventaire et reponses au formulaire : [fiche/inventaire-des-donnees.md](fiche/inventaire-des-donnees.md) et
+  [fiche/securite-des-donnees.md](fiche/securite-des-donnees.md). Un nouvel envoi de donnees change les deux et la page du site.
+- Site a deployer avant le tag : le bouton "Politique de confidentialite" de l'application ouvre la page. L'aide a republier ensuite.
+- L'editeur affiche encore une adresse et un telephone fictifs, a remplacer a la session 15.
+- Session 12 : Google veut une explication a l'ecran avant la permission de position. A verifier avec les declarations.
+- Session 17 : depot prive, les rapports de bug ne seront plus publics. Corriger la page, le formulaire et l'inventaire.
+- Une carte ajoutee a la main en http ne marche plus, y compris sur les quatre serveurs autorises avant.
+- Le journal technique du serveur (Docker) n'a pas de duree limite. Il ne garde qu'une partie d'empreinte, en cas de depassement.
 
 ## Restes de la session 10
 
@@ -232,7 +247,8 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 - Mise a jour hors du store : https://support.google.com/googleplay/android-developer/answer/9888379
 - REQUEST_INSTALL_PACKAGES : https://support.google.com/googleplay/android-developer/answer/12085295
 - Signature : https://support.google.com/googleplay/android-developer/answer/9842756
-- Suppression de compte : https://support.google.com/googleplay/android-developer/answer/13327111
+- Securite des donnees (relue a la session 11) : https://support.google.com/googleplay/android-developer/answer/10787469
+- Suppression de compte (relue a la session 11) : https://support.google.com/googleplay/android-developer/answer/13327111
 - Attribution OSM : https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
 - Tuiles OSM : https://operations.osmfoundation.org/policies/tiles/
 - Overpass : https://wiki.openstreetmap.org/wiki/Overpass_API et https://overpass.private.coffee/

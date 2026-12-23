@@ -730,6 +730,7 @@
     <string name="feedback_error_image">This image cannot be read.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_report_intro">Report a problem or suggest an improvement:</string>
+    <string name="about_privacy">Privacy policy</string>
     <string name="planner_show_details">Show details</string>
     <string name="planner_hide_details">Hide details</string>
     <string name="planner_details_surfaces">Surfaces</string>

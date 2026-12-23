@@ -46,4 +46,11 @@ class BundledRootCertificatesTest {
         // Hors de ce bloc, aucune autre ancre de confiance.
         assertEquals(1, Regex("<trust-anchors>").findAll(config).count())
     }
+
+    /** Ce que declare le formulaire "Securite des donnees" du Play Store. */
+    @Test fun `aucun serveur n'est lu sans chiffrement`() {
+        val config = File(resources, "xml/network_security_config.xml").readText()
+        assertTrue(config.contains("cleartextTrafficPermitted=\"false\""))
+        assertTrue(!config.contains("cleartextTrafficPermitted=\"true\""))
+    }
 }

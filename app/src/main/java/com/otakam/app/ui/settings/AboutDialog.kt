@@ -26,9 +26,10 @@ import com.otakam.app.ui.theme.secondaryButtonColors
  * produite (cf. build.gradle.kts), et non d'une constante qu'on oublierait d'incrementer.
  *
  * @param onFeedback ouvre "Bug ou suggestion" : le formulaire ne demande pas de compte GitHub.
+ * @param onPrivacy ouvre la politique de confidentialite, que Google demande de pouvoir lire depuis l'application.
  */
 @Composable
-fun AboutDialog(onFeedback: () -> Unit, onDismiss: () -> Unit) {
+fun AboutDialog(onFeedback: () -> Unit, onPrivacy: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(brandedText(stringResource(R.string.app_name))) },
@@ -42,6 +43,11 @@ fun AboutDialog(onFeedback: () -> Unit, onDismiss: () -> Unit) {
                     onClick = onFeedback, colors = secondaryButtonColors(), border = secondaryButtonBorder(),
                     modifier = Modifier.testTag("about_feedback"),
                 ) { Text(stringResource(R.string.feedback_title)) }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onPrivacy, colors = secondaryButtonColors(), border = secondaryButtonBorder(),
+                    modifier = Modifier.testTag("about_privacy"),
+                ) { Text(stringResource(R.string.about_privacy)) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },

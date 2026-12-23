@@ -732,6 +732,7 @@
     <string name="feedback_error_image">Cette image ne peut pas être lue.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_report_intro">Signaler un problème ou proposer une amélioration :</string>
+    <string name="about_privacy">Politique de confidentialité</string>
     <string name="planner_show_details">Afficher les détails</string>
     <string name="planner_hide_details">Masquer les détails</string>
     <string name="planner_details_surfaces">Surfaces</string>

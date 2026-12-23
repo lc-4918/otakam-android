@@ -19,6 +19,12 @@ class HelpLinkTest {
         assertEquals("https://otakam.com/help/android/en/", helpUrl("ja"))
     }
 
+    @Test fun `la confidentialite s'ouvre dans la langue, ou une langue proche`() {
+        HelpLanguages.forEach { assertEquals("https://otakam.com/$it/privacy", privacyUrl(it)) }
+        assertEquals("https://otakam.com/es/privacy", privacyUrl("eu"))
+        assertEquals("https://otakam.com/en/privacy", privacyUrl("pt"))
+    }
+
     @Test fun `chaque langue de l'application mene a une aide ecrite`() {
         val content = listOf(File("../docs/help/content"), File("docs/help/content")).first { it.isDirectory }
         LocalePrefs.SELECTABLE.forEach { language ->

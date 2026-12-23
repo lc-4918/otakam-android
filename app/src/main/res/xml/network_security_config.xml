@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- Aucune exception : le formulaire "Securite des donnees" de Google dit que tout est chiffre en transit. -->
     <base-config cleartextTrafficPermitted="false" />
-    <!-- Hôtes hérités encore en http (cf. SPEC section 10). Préférez https si possible. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">terkep.turistautak.hu</domain>
-        <domain includeSubdomains="true">freemap.sk</domain>
-        <domain includeSubdomains="true">opencache.statkart.no</domain>
-        <domain includeSubdomains="true">geoportal.dgu.hr</domain>
-    </domain-config>
     <!--
         Racines absentes d'Android 12 et avant (constate sur le S10e le 2026-11-29) : sans elles, la carte et
         la miniature de ces fonds echouent a la connexion. Copiees du magasin Mozilla, limitees a ces hotes.

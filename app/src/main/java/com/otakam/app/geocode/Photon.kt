@@ -81,9 +81,18 @@ object Photon {
         val sb = StringBuilder(base.trimEnd('&', '?'))
         sb.append(sep).append("q=").append(URLEncoder.encode(query, "UTF-8"))
         sb.append("&limit=").append(limit).append("&lang=").append(l)
-        center?.let { (lon, lat) -> sb.append("&lat=").append(lat).append("&lon=").append(lon) }
+        center?.let { (lon, lat) ->
+            sb.append("&lat=").append(coarseDegrees(lat)).append("&lon=").append(coarseDegrees(lon))
+        }
         return sb.toString()
     }
+
+    /**
+     * Un degre au dixieme, soit une dizaine de kilometres : [url] envoie a un tiers la position du porteur, et
+     * elle ne sert la-bas qu'a faire entrer les lieux de la region. Le classement, lui, se fait ici avec la
+     * position exacte (cf. [rank]). La page de confidentialite du site le dit : la changer si ceci change.
+     */
+    private fun coarseDegrees(degrees: Double): String = "%.1f".format(java.util.Locale.US, degrees)
 
     /**
      * Le dosage du classement (cf. [rank]) : la distance en deçà de laquelle la proximité ne pèse presque

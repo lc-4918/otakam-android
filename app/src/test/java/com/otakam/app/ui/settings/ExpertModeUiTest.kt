@@ -546,6 +546,11 @@ class ExpertModeUiTest {
         compose.onNodeWithTag("menu_about").performClick()
         compose.waitForIdle()
         compose.onNodeWithText(app.getString(R.string.about_version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
+        compose.onNodeWithTag("about_privacy").performClick()
+        compose.waitForIdle()
+        val opened = org.robolectric.Shadows.shadowOf(app).nextStartedActivity
+        assertEquals(android.content.Intent.ACTION_VIEW, opened.action)
+        assertTrue("${opened.data}", opened.dataString!!.matches(Regex("https://otakam\\.com/[a-z]{2}/privacy")))
         compose.onNodeWithTag("about_feedback").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("feedback_dialog").assertExists()

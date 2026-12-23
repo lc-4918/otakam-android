@@ -86,3 +86,5 @@ With an email address, first open the link you received when you signed up. Look
 - The history of places you searched for also stays on the phone.
 - Maps, search, online route planning and points of interest use services on the Internet. They receive the area or the place requested.
 - With a Premium account, your tracks are also kept on the Otakam server. You can [download or delete them](account#profile).
+
+Details are in the [privacy policy](https://otakam.com/en/privacy). To delete your account, read [this page](https://otakam.com/en/account/delete).

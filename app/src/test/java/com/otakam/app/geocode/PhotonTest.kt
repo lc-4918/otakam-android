@@ -28,7 +28,19 @@ class PhotonTest {
      */
     @Test fun `la requete porte le centre quand on le connait`() {
         val u = Photon.url(Photon.DEFAULT_URL, "beziers", "fr", 4, 3.21 to 43.34)
-        assertTrue("centre absent de $u", "lat=43.34" in u && "lon=3.21" in u)
+        assertTrue("centre absent de $u", "lat=43.3&" in u && u.endsWith("lon=3.2"))
+    }
+
+    /** La position du porteur part chez un tiers : au dixieme de degre, avec un point quelle que soit la langue. */
+    @Test fun `la position envoyee est arrondie`() {
+        val savedLocale = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.FRANCE)
+            val url = Photon.url(Photon.DEFAULT_URL, "beziers", "fr", 4, -3.216789 to 43.341234)
+            assertTrue("position trop precise dans $url", url.endsWith("&lat=43.3&lon=-3.2"))
+        } finally {
+            java.util.Locale.setDefault(savedLocale)
+        }
     }
 
     /** Aucun centre connu - localisation eteinte, carte pas encore cadree : la requete est celle d'avant,
