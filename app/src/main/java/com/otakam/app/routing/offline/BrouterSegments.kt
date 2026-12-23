@@ -241,9 +241,10 @@ class BrouterSegments(
 
         /**
          * Ou sont publies les index de lieux : les fichiers que `tools/geocode-index/build_index.py` ecrit,
-         * dans une release du depot.
+         * sur le serveur d'Otakam (`tools/geocode-index/publish.sh`). Les versions jusqu'a v0.57.2 lisent une
+         * release du depot GitHub.
          */
-        const val DEFAULT_GEOCODE_URL = "https://github.com/lc-4918/otakam-android/releases/download/geocode-index/"
+        const val DEFAULT_GEOCODE_URL = "https://otakam.com/geocode-index/"
 
         /** L'extension d'un index de lieux sur le serveur : la base du carre, compressee. */
         private const val GEOCODE_REMOTE_SUFFIX = BrouterTile.GEOCODE_SUFFIX + ".gz"

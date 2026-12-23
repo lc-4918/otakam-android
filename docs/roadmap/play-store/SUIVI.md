@@ -19,8 +19,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | codee le 2026-12-23, cle a installer et relais a deployer |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | faite le 2026-12-23 |
 | 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | site deploye le 2026-12-23, calcul de l'Europe a verifier |
-| 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | **la prochaine** |
-| 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
+| 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
+| 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | **la prochaine** |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | a faire |
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | a faire |
@@ -91,8 +91,23 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : overpass.openstreetmap.fr reste par defaut en attendant sa reponse (Luc). Sans accord ecrit, a trancher a la
   session 14.
 - 2026-12-23 : serveur de VK garde en dernier secours (Luc). A revoir quand le VPS servira les points d'interet.
+- 2026-12-23 : index de lieux copie et servi par le VPS, application poussee sans tag (Luc). Session 7.
 - 2026-12-23 : le VPS sert les lieux OpenStreetMap de toute l'Europe, refaits une fois par mois (Luc). Canaries et outre-mer
   francais ajoutes, choix de Claude : ce sont des territoires des pays couverts.
+
+## Restes de la session 7
+
+- Index de lieux en ligne le 2026-12-23 : https://otakam.com/geocode-index/, 102 carres et index.txt, 478 Mo, sommes de controle
+  identiques a celles de la release GitHub.
+- Regenerer l'index : tools/geocode-index/build_europe.sh, puis publish.sh. Tant que des versions jusqu'a v0.57.2 circulent, publier
+  aussi dans la release (gh release upload geocode-index --clobber), qui reste en place.
+- Restent sur le depot GitHub, a la session 17 : la mise a jour de l'application (UpdateManager.kt), et le lien "Voir sur GitHub"
+  apres un bug ou une suggestion, qui ne s'ouvrira plus depot prive. Les textes disent aussi que le message y est public
+  (application en huit langues, aide en cinq). Un test refuse toute autre lecture du depot.
+- FlagStore.kt lit les drapeaux dans le depot public d'un tiers (lipis/flag-icons), sans rapport avec la fermeture.
+- Le VPS voit maintenant l'adresse IP et le carre telecharge, a dire a la session 11.
+- Defaut ancien, non traite : si l'application est tuee entre la fin du transfert d'un index et sa decompression, la reprise
+  demande zero octet, le serveur repond 416 et l'index n'arrive plus tant que le carre n'est pas supprime.
 
 ## Restes de la session 6 bis
 

@@ -1053,6 +1053,9 @@ un **index des lieux** de ce carré : `E5_N45.gc.sqlite`, à côté de `E5_N45.r
   géocodage inverse. Les identifiants vont par ordre d'importance : une table FTS rend ses lignes dans cet
   ordre, donc s'arrêter aux N premières, c'est garder les villes avant les hameaux.
 - **SQLite embarqué** (`androidx.sqlite:sqlite-bundled`) : FTS5 n'est pas garanti dans celui du système.
+- **Hébergement** : `https://otakam.com/geocode-index/`, servi par le VPS. `tools/geocode-index/publish.sh` vérifie le
+  dossier généré, envoie ce qui a changé, relit les sommes de contrôle sur le serveur et place `index.txt` en dernier.
+  Les versions jusqu'à v0.57.2 lisent la release GitHub `geocode-index`, à laisser en place tant qu'elles circulent.
 - **Téléchargement** : `BrouterDownloads.downloadTile` enchaîne, pour un carré, ses données d'itinéraire puis
   son index (`BrouterSegments.downloadGeocode` : transfert compressé repris si interrompu, décompressé, nommé
   une fois entier). Une seule barre, des octets décompressés. L'index est un plus : un carré dont l'index n'est
