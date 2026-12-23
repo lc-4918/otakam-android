@@ -170,8 +170,8 @@ lui-même s'il existe une version plus récente et vous propose de l'installer.
   points concernés (dont votre position GPS si vous la demandez depuis celle-ci) au service
   d'itinéraire. La recherche par le nom est **désactivée par défaut**, et les deux services visés sont
   configurables : vous pouvez héberger les vôtres.
-- La **couche des points d'intérêt**, quand vous l'allumez, demande à ses deux sources - DATAtourisme et
-  OpenStreetMap - les lieux de la zone que vous regardez, et rien d'autre : ni qui vous êtes, ni où vous
+- La **couche des points d'intérêt**, quand vous l'allumez, demande à ses deux sources - DATAtourisme,
+  par le serveur Otakam, et OpenStreetMap - les lieux de la zone que vous regardez, et rien d'autre : ni qui vous êtes, ni où vous
   êtes. Elle est **éteinte par défaut**, et ne redemande rien tant que la carte reste dans ce qui a déjà
   été chargé.
 - Le **suivi de position** ne quitte jamais l'appareil : ni envoyé, ni conservé une fois le suivi arrêté,

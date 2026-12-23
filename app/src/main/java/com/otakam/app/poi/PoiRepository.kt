@@ -64,7 +64,7 @@ class PoiRepository(private val dao: PoiDao) {
             PoiSource.OSM -> Overpass.fetch(
                 osmBase, box, categories, budgetMs = if (pinned) null else Overpass.MAP_BUDGET_MS,
             ).let { it.pois to it.failed }
-            PoiSource.DATATOURISME -> datatourisme(box, categories).let { it.pois to it.echec }
+            PoiSource.DATATOURISME -> Datatourisme.catalog(job.cell, categories).let { it.pois to it.failed }
         }
         if (echec) return PoiFetch(emptyMap(), failed = true)
         // Un batiment a cheval sur deux cellules est rendu par les deux requetes : il n'appartient qu'a
@@ -95,24 +95,6 @@ class PoiRepository(private val dao: PoiDao) {
             dao.deleteOlderThan(now - TTL_MS)
             dao.deleteCellsOlderThan(now - TTL_MS)
         }
-    }
-
-    /**
-     * DATAtourisme sur une emprise, **découpée tant qu'elle déborde** : le service ne rend que
-     * [Datatourisme.PAGE_SIZE] lieux par requête, et en connaît parfois plus sur une cellule de
-     * centre-ville. Deux niveaux au plus - une cellule de 0,1 degré coupée en seize.
-     */
-    private suspend fun datatourisme(box: Bbox, categories: Set<PoiCategory>, depth: Int = 0): Datatourisme.Catalog {
-        val r = Datatourisme.catalog(
-            Datatourisme.DEFAULT_URL, box.north, box.west, box.south, box.east, categories,
-        )
-        if (r.echec || !r.tronque || depth >= DT_MAX_DEPTH) return r
-        val parts = quadrants(box).map { datatourisme(it, categories, depth + 1) }
-        return Datatourisme.Catalog(
-            parts.flatMap { it.pois }.distinctBy { it.uuid },
-            tronque = parts.any { it.tronque },
-            echec = parts.any { it.echec },
-        )
     }
 
     /**
@@ -165,9 +147,6 @@ class PoiRepository(private val dao: PoiDao) {
          */
         const val PARALLEL_PER_SOURCE = 2
 
-        /** Profondeur du découpage d'une cellule que DATAtourisme ne rend pas en une page. */
-        private const val DT_MAX_DEPTH = 2
-
         /** Plafond des cellules emportées avec une zone hors ligne : une région entière, une centaine de
          *  kilomètres de côté. Au-delà, le téléchargement durerait des heures pour des lieux qu'on ne
          *  visitera pas. */
@@ -186,18 +165,6 @@ data class PoiLookup(val fresh: Map<PoiUnit, List<Poi>>, val stale: Map<PoiUnit,
 
 /** Ce qu'une requête a rendu, groupe par groupe, ou le constat qu'elle a échoué. */
 data class PoiFetch(val pois: Map<PoiGroup, List<Poi>>, val failed: Boolean)
-
-/** Les quatre quadrants d'une emprise, dans l'ordre sud-ouest, sud-est, nord-ouest, nord-est. */
-internal fun quadrants(box: Bbox): List<Bbox> {
-    val midLon = (box.west + box.east) / 2
-    val midLat = (box.south + box.north) / 2
-    return listOf(
-        Bbox(west = box.west, south = box.south, east = midLon, north = midLat),
-        Bbox(west = midLon, south = box.south, east = box.east, north = midLat),
-        Bbox(west = box.west, south = midLat, east = midLon, north = box.north),
-        Bbox(west = midLon, south = midLat, east = box.east, north = box.north),
-    )
-}
 
 private fun Poi.toEntity(now: Long, cell: PoiCell, pinned: Boolean) = PoiCacheEntity(
     uuid = uuid, label = label, lat = lat, lon = lon, categoryKey = category.key,

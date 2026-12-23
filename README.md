@@ -170,9 +170,9 @@ itself whether a newer version exists and offers to install it.
   concerned (including your GPS position if you ask for the distance from it) to the routing
   service. Search by name is **disabled by default**, and both services are configurable: you can
   host your own.
-- The **points of interest layer**, when you turn it on, asks its two sources - DATAtourisme and
-  OpenStreetMap - for the venues in the area you are looking at, and nothing else: not who you are, not
-  where you are. It is **off by default**, and asks for nothing more as long as the map stays within what
+- The **points of interest layer**, when you turn it on, asks its two sources - DATAtourisme,
+  through the Otakam server, and OpenStreetMap - for the venues in the area you are looking at, and nothing
+  else: not who you are, not where you are. It is **off by default**, and asks for nothing more as long as the map stays within what
   has already been loaded.
 - **Location tracking** never leaves the device: not sent, and not kept once tracking stops, unless you
   record a track. It runs in a service its notification announces at all times, and that you stop in one

@@ -424,9 +424,9 @@ des sous-dossiers d'une autre couleur.
 
 | Fichier | Tests | Ce qui est verrouillé |
 |---|---|---|
-| `DatatourismeTest` | 26 | requête et lecture de la réponse de DATAtourisme, droits et crédit des photos, table des 27 catégories |
+| `DatatourismeTest` | 21 | demande au relais Otakam et lecture de la réponse de DATAtourisme, droits et crédit des photos, table des 27 catégories |
 | `PoiRepositoryTest` | 3 | crédit, producteur et date gardés en cache, cellule emportée à redemander après une migration |
-| `OverpassTest` | 13 | requête et lecture de la réponse d'OpenStreetMap, la seconde source |
+| `OverpassTest` | 29 | requête et lecture de la réponse d'OpenStreetMap, la seconde source |
 | `PoiSourcesTest` | 18 | qui répond où, pour quelles catégories, le découpage par groupe et la réunion des réponses |
 | `PoiStreamTest` | 14 | l'ordre d'affichage des sources, et l'aveu d'un affichage partiel |
 | `PoiFiltersTest` | 13 | ce qu'on coche, ce que le service reçoit, et la forme enregistrée |
@@ -438,10 +438,10 @@ Ces trois-là gardent une fonction dont **aucune faute ne se voit** : un filtre 
 écrite ou un chemin de champ inexact ne lèvent rien - ils rendent zéro point d'intérêt, et une carte sans
 marqueur ressemble à une carte sans marqueur.
 
-`DatatourismeTest` verrouille les quatre écarts entre la documentation du service et sa réponse réelle
-(cf. [`CONTEXT.md`](CONTEXT.md)), chacun relevé sur un appel véritable : le ` AND ` entre conditions, le
-chemin `hasTheme.key`, le paramètre `fields` sans lequel ni le thème ni l'image n'arrivent, et les champs
-qui sont tantôt un objet, tantôt un tableau d'un objet. Ce dernier avait vidé la carte entière au premier
+`DatatourismeTest` verrouille les écarts entre la documentation du service et sa réponse réelle
+(cf. [`CONTEXT.md`](CONTEXT.md)), chacun relevé sur un appel véritable : les champs
+qui sont tantôt un objet, tantôt un tableau d'un objet. La requête elle-même s'écrit dans le relais du serveur,
+et se teste dans otakam-web (`DatatourismeRelayTests`). Ce défaut avait vidé la carte entière au premier
 essai, sans le moindre message.
 
 `PoiLoadingTest` garde les règles qui décident du **nombre d'appels au service** - le seul endroit d'où peut

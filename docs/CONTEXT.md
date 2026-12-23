@@ -226,8 +226,9 @@ terminaison changée) et, à défaut, du geste : on ne s'attarde pas par acciden
 ### DATAtourisme : ce que l'API ne dit pas, et ce qu'elle ne sait pas
 
 Les points d'intérêt viennent de **DATAtourisme** parce que c'est la base publique française du tourisme,
-sous Licence Ouverte, sans clé facturée ni quota qui gêne un usage personnel. Le choix n'a rien coûté ; sa
-mise en oeuvre, si.
+sous Licence Ouverte, sans clé facturée. Son quota, 1 000 requêtes par heure et par clé, ne suffit pas à une
+application publiée. Depuis le 2026-12-23, l'application passe donc par un relais du serveur Otakam, qui porte
+la clé et garde chaque cellule 7 jours (`com.otakam.web.poi` du dépôt otakam-web). C'est lui qui écrit la requête.
 
 **Sa documentation et sa réponse divergent**, et chaque écart se paie en silence - une requête mal formée ne
 lève pas, elle rend zéro lieu, et une carte sans marqueur ressemble à une carte sans marqueur. Quatre points
@@ -358,8 +359,13 @@ d'autant plus fort. Une zone en échec attend donc une minute - l'échec seul : 
 se redemande toujours au geste suivant, puisque le service a répondu. Une requête qui n'aboutit pas se
 distingue enfin d'une zone déserte, ce qui n'était pas le cas : les deux rendaient une liste vide.
 
-**Le plafond de la réponse ne se tait plus.** Chaque source rend au plus 250 lieux par requête - le maximum
-que DATAtourisme accorde. Il était de 100, choisi pour la lisibilité, et c'était une perte silencieuse :
+**Le plafond de DATAtourisme a changé sans bruit.** Le 15 juillet 2026, la page est passée de 250 à 100 lieux.
+La documentation annonce une erreur 400 au-delà, l'API rend 100 lieux avec un statut 200 (relevé le 2026-12-23) :
+l'application, qui en demandait 250, perdait la fin des cellules de 101 à 250 lieux. Le relais lit toutes les pages,
+et leur nombre dans la réponse. Le paragraphe suivant raconte la première version de cette faute.
+
+**Le plafond de la réponse ne se tait plus.** Chaque source rendait au plus 250 lieux par requête - le maximum
+que DATAtourisme accordait. Il était de 100, choisi pour la lisibilité, et c'était une perte silencieuse :
 autour de Souillac, le service connaît 149 lieux, l'application n'en demandait que 100, et les 49 autres
 étaient écartés dans un ordre que rien ne fixe. D'un déplacement de carte au suivant, ce n'étaient pas les
 mêmes - un loueur de canoës apparaissait, puis disparaissait. Relevé sur le terrain, et c'est le pire genre

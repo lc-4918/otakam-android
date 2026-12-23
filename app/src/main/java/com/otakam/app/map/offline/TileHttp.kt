@@ -67,8 +67,7 @@ object TileHttp {
         }
     }
 
-    /** [headers] porte les en-têtes propres à un service - la clé d'API de DATAtourisme, seul appelant à
-     *  ce jour, qui l'attend en `X-API-Key` et non dans l'URL. */
+    /** [headers] porte les en-têtes propres à un service, comme la version de l'application pour le serveur Otakam. */
     fun fetch(
         url: String, connectTimeoutMs: Int = CONNECT_TIMEOUT_MS, readTimeoutMs: Int = READ_TIMEOUT_MS,
         headers: Map<String, String> = emptyMap(),

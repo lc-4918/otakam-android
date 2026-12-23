@@ -16,8 +16,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 2 | [AF3V, Pologne et courriels](session-2-af3v-pologne-courriels.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
 | 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
 | 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | faite le 2026-12-23, donnees du site a regenerer |
-| 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | **la prochaine** |
-| 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | a faire |
+| 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | codee le 2026-12-23, cle a installer et relais a deployer |
+| 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | **la prochaine** |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | a faire |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
@@ -87,12 +87,22 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : photos des lieux OpenStreetMap gardees sans credit ni licence connus, risque assume (Luc).
 - 2026-12-23 : site code maintenant, mentions publiees a la prochaine regeneration des donnees (Luc).
 
+## Restes de la session 5
+
+- Ordre impose : la nouvelle cle dans /opt/otakam/.env (OTAKAM_DATATOURISME_APIKEY), puis le deploiement du site, puis seulement un
+  tag de l'application. Sans relais en ligne, une version neuve n'a plus d'hebergements ni de loisirs en France.
+- L'ancienne cle reste dans l'historique Git et dans les versions jusqu'a v0.57.1. La revoquer quand elles auront disparu : tant
+  qu'elles tournent, elles n'ont rien d'autre.
+- Defaut trouve : depuis le 2026-07-15 l'API rend 100 lieux par page au lieu de 250, sans erreur. Les versions publiees perdent donc
+  des lieux dans les cellules denses. Le relais lit toutes les pages.
+- Quota : 1 000 requetes par heure pour la cle, le relais s'arrete a 950. Une grande zone hors ligne jamais demandee en consomme
+  400 ou plus a elle seule. Un quota plus grand peut se demander a DATAtourisme.
+- Page de confidentialite completee dans les cinq langues, publiee avec le deploiement.
+
 ## Restes de la session 4
 
 - Site : relancer la chaine des points d'interet (45 avec --update, puis 51, 52 et 60) et redeployer. Avant cela, aucune mention
   n'apparait dans l'infobulle du site.
-- Session 5 : le relais doit laisser passer `hasBeenCreatedBy.legalName`, `hasBeenPublishedBy.legalName`, `lastUpdate` et tout
-  `hasMainRepresentation` (credit, licence, dates de droits).
 - Migration 112 -> 113 : les photos des lieux deja gardes partent et leurs cellules se redemandent, emportees comprises.
 - CGU diffuseur v2.0, articles 62 a 66 : usage commercial permis, producteur et date obligatoires. Article 22 : pas d'usage de
   l'interface a des fins publicitaires ou de vente de produits.

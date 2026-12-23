@@ -497,7 +497,7 @@ cas nominal, jamais comme une exception.
 | **BRouter** (défaut) ou **Valhalla** | Itinéraires | oui | `null` ; l'écran annonce l'échec |
 | **Photon** | Géocodage direct et inverse | oui | Deux tentatives, puis l'index de lieux du téléphone s'il y en a un, sinon état `Failed` affiché |
 | **Index de lieux** (carrés BRouter) | Recherche de lieux et adresse d'un point, sans réseau | non (`BrouterSegments.DEFAULT_GEOCODE_URL`) | Carré sans index : Photon seul, comme avant |
-| **DATAtourisme** | Points d'intérêt (France) | oui | Liste vide, cache pris en relais |
+| **DATAtourisme**, par le relais du serveur Otakam (`/api/v1/poi/datatourisme`) | Points d'intérêt (France) | non | Échec distinct d'une cellule vide, cache pris en relais |
 | **Overpass** | Points d'intérêt (monde, et restauration en France) | oui | `null` distinct d'une liste vide, frein de 60 s |
 | **IGN** / **Terrain Tiles** | Altitudes manquantes à l'import | oui | Trace importée sans altitude |
 | **GitHub Releases** | Mises à jour | non | Vérification silencieuse ; aucun message |
@@ -594,9 +594,8 @@ Deux points d'attention connus :
 - `REQUEST_INSTALL_PACKAGES` (C2) : l'application installe ses propres mises à jour. Le manifeste est
   servi par GitHub Releases en HTTPS, et l'APK est signé par la clé de la CI. Une compromission du dépôt
   compromettrait la chaîne.
-- Les clés d'API des services de tuiles et de DATAtourisme sont **en dur dans le code**, dépôt public
-  compris. C'est un choix assumé pour des clés personnelles à quota gratuit ; il serait inacceptable
-  pour une application distribuée en store.
+- Aucune clé d'API n'est dans l'application. Celle de DATAtourisme est sur le serveur Otakam, dont le relais
+  garde les réponses : son quota de 1 000 requêtes par heure vaut pour tous les utilisateurs à la fois.
 
 ---
 

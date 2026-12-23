@@ -147,34 +147,6 @@ class OverpassTest {
         assertTrue("maps.mail.ru" in Overpass.cascade("", derniere = null).last())
     }
 
-    // ---------- le decoupage d'une emprise que DATAtourisme ne rend pas en une page ----------
-
-    /**
-     * Les quatre quadrants pavent l'emprise sans trou ni recouvrement.
-     *
-     * Un trou serait une bande de carte sans point d'interet, qu'aucun geste ne peuplerait ; un
-     * recouvrement rendrait deux fois les memes lieux - sans dommage, mais pour rien.
-     */
-    @Test fun `les quadrants pavent l'emprise`() {
-        val q = quadrants(grenoble)
-        assertEquals(4, q.size)
-        assertEquals(grenoble.west, q.minOf { it.west }, 1e-9)
-        assertEquals(grenoble.east, q.maxOf { it.east }, 1e-9)
-        assertEquals(grenoble.south, q.minOf { it.south }, 1e-9)
-        assertEquals(grenoble.north, q.maxOf { it.north }, 1e-9)
-        val milieuLon = (grenoble.west + grenoble.east) / 2
-        val milieuLat = (grenoble.south + grenoble.north) / 2
-        assertTrue("les quatre se touchent au centre", q.all {
-            (it.west == grenoble.west || it.west == milieuLon) &&
-                (it.south == grenoble.south || it.south == milieuLat)
-        })
-        assertEquals("chacun fait le quart de la surface",
-            aire(grenoble) / 4, aire(q.first()), 1e-9)
-        assertEquals("et ils sont distincts", 4, q.toSet().size)
-    }
-
-    private fun aire(b: Bbox) = (b.east - b.west) * (b.north - b.south)
-
     /** Aucune categorie retenue ne porte d'etiquette OSM : il n'y a rien a demander, et on ne demande rien. */
     @Test fun `sans etiquette connue, pas de requete`() {
         assertNull(Overpass.query(grenoble, setOf(PoiCategory.HERITAGE_VILLAGES)))

@@ -3,6 +3,7 @@ package com.otakam.app.poi
 import com.otakam.app.domain.model.PoiCategory
 import com.otakam.app.domain.model.PoiGroup
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -25,40 +26,15 @@ class DatatourismeTest {
 
     // ---------- Requete ----------
 
-    /**
-     * Les conditions se combinent par " AND ". Une virgule ou un "&" entre deux conditions rend une
-     * erreur 400 : la virgule est deja le separateur des valeurs d'un [in].
-     */
-    @Test fun `les conditions se combinent par AND`() {
-        val u = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8,
-            setOf(PoiCategory.HOTELS), bikeOnly = true)!!)
-        assertTrue(u, "type[in]=" in u)
-        assertTrue(u, " AND hasTheme.key[eq]=Bike" in u)
-    }
+    private val grenobleCell = PoiCell(57, 451)
 
-    /**
-     * Le chemin d'un theme est hasTheme.key, et non hasTheme : ce dernier rend zero resultat SANS
-     * protester, et c'est la faute la plus couteuse que ce fichier puisse laisser passer.
-     */
-    @Test fun `le theme se filtre par son chemin de cle`() {
-        val u = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8,
-            setOf(PoiCategory.HOTELS), bikeOnly = true)!!)
-        assertTrue(u, "hasTheme.key[eq]=" in u)
-        assertTrue("hasTheme sans .key ne filtre rien", "hasTheme[eq]" !in u)
-    }
+    private fun cellUrl(vararg categories: PoiCategory, serverUrl: String = "https://server") =
+        Datatourisme.cellUrl(serverUrl, grenobleCell, categories.toSet())
 
-    /** Sans le filtre, on ne demande pas le theme : c'est une condition de moins pour le service. */
-    @Test fun `sans le filtre velo, la requete ne parle pas de theme`() {
-        val u = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8,
-            setOf(PoiCategory.HOTELS))!!)
-        assertTrue(u, "hasTheme.key" !in u)
-    }
-
-    /** L'emprise s'ecrit haut, gauche, bas, droite - lat max, lon min, lat min, lon max. */
-    @Test fun `l'emprise part dans l'ordre attendu par le service`() {
-        val u = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.22, 5.68, 45.14, 5.78,
-            setOf(PoiCategory.HOTELS))!!)
-        assertTrue(u, "geo_bounding=45.22,5.68,45.14,5.78" in u)
+    @Test fun `the request goes to the Otakam relay, without any key`() {
+        val url = cellUrl(PoiCategory.HOTELS, serverUrl = "https://server/")!!
+        assertTrue(url, url.startsWith("https://server/api/v1/poi/datatourisme?cell=57_451&classes="))
+        assertTrue(url, "key" !in url.lowercase())
     }
 
     /**
@@ -66,31 +42,35 @@ class DatatourismeTest {
      * "hotels" ne suffit pas, le service ne connait que Hotel, HotelRestaurant, HotelTrade.
      */
     @Test fun `une categorie se traduit en toutes ses classes`() {
-        val u = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8,
-            setOf(PoiCategory.HOTELS))!!)
-        PoiCategory.HOTELS.classes.forEach { assertTrue("$it absent de $u", it in u) }
+        val requested = urlDecodee(cellUrl(PoiCategory.HOTELS)!!).substringAfter("classes=").split(",")
+        assertEquals(PoiCategory.HOTELS.classes.sorted(), requested)
     }
 
-    /** Deux categories partagent parfois une classe : la demander deux fois alourdirait l'URL pour rien. */
-    @Test fun `les classes communes a deux categories ne partent qu'une fois`() {
-        val u = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8,
-            setOf(PoiCategory.HOTELS, PoiCategory.RESTAURANTS))!!)
-        val classes = u.substringAfter("type[in]=").substringBefore(" AND ").substringBefore("&").split(",")
+    /** L'ordre et l'unicite comptent : le relais garde une reponse par jeu de classes. */
+    @Test fun `the same categories in another order make the same request`() {
+        val url = urlDecodee(cellUrl(PoiCategory.HOTELS, PoiCategory.RESTAURANTS)!!)
+        assertEquals(url, urlDecodee(cellUrl(PoiCategory.RESTAURANTS, PoiCategory.HOTELS)!!))
+        val classes = url.substringAfter("classes=").split(",")
         assertEquals("une classe en double", classes.size, classes.distinct().size)
     }
 
-    /**
-     * Aucune categorie cochee : pas de requete du tout. Une requete sans type rapatrierait le catalogue
-     * entier de la zone - des centaines de lieux dont pas un n'est demande.
-     */
-    @Test fun `sans categorie retenue, il n'y a rien a demander`() {
-        assertNull(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8, emptySet()))
+    /** Le relais refuse un nom de classe hors de [A-Za-z0-9] et plus de 150 classes : cf. PoiController du site. */
+    @Test fun `every class of the table is accepted by the relay`() {
+        val classes = PoiCategory.entries.flatMap { it.classes }.distinct()
+        assertTrue(classes.all { Regex("[A-Za-z0-9]{1,60}").matches(it) })
+        assertTrue("${classes.size} classes", classes.size <= 150)
     }
 
-    /** Instance derriere un proxy, ou URL de base finissant par une barre : le chemin doit rester sain. */
-    @Test fun `l'url de base est nettoyee avant le chemin`() {
-        val u = Datatourisme.catalogUrl("https://x/v1/", 45.2, 5.6, 45.1, 5.8, setOf(PoiCategory.HOTELS))!!
-        assertTrue(u, u.startsWith("https://x/v1/catalog?"))
+    @Test fun `sans categorie retenue, il n'y a rien a demander`() {
+        assertNull(cellUrl())
+    }
+
+    @Test fun `a silent relay is a failure, an empty cell is not`() {
+        val categories = setOf(PoiCategory.HOTELS)
+        assertTrue(Datatourisme.catalogOf(null, categories).failed)
+        assertTrue(Datatourisme.catalogOf("<html>Wifi</html>", categories).failed)
+        assertFalse(Datatourisme.catalogOf("""{"objects":[],"meta":{"total":0}}""", categories).failed)
+        assertEquals("abc", Datatourisme.catalogOf(REPONSE, categories).pois.single().uuid)
     }
 
     // ---------- Reponse ----------
@@ -132,11 +112,6 @@ class DatatourismeTest {
         """"hasMainRepresentation":[{"hasAnnotation":[{$annotation}],"hasRelatedResource":[{"locator":["https://x/a.jpg"]}]}]"""
 
     private val creator = """"hasBeenCreatedBy":{"legalName":"OT Montpellier"}"""
-
-    @Test fun `the request asks for the producer and the update date`() {
-        val url = urlDecodee(Datatourisme.catalogUrl(Datatourisme.DEFAULT_URL, 45.2, 5.6, 45.1, 5.8, setOf(PoiCategory.HOTELS))!!)
-        listOf("hasBeenCreatedBy.legalName", "hasBeenPublishedBy.legalName", "lastUpdate").forEach { assertTrue(it, it in url) }
-    }
 
     @Test fun `producer and update date are read, the publisher replaces an unnamed producer`() {
         val place = placeWith(creator, """"lastUpdate":"2026-12-21"""")
@@ -281,23 +256,4 @@ class DatatourismeTest {
     }
 
     // ---------- la troncature, lue et non devinee ----------
-
-    /**
-     * `meta.total` dit exactement ce que le service connait, page rendue mise a part.
-     *
-     * La troncature se devinait sur le nombre de POI RETENUS apres filtrage, ce qui est une approximation
-     * par le bas : une reponse de 250 objets dont 40 sont ecartes faute de categorie connue en laisse 210,
-     * et passait donc pour complete. L'emprise etait alors retenue comme chargee, et les lieux manquants
-     * ne revenaient jamais.
-     */
-    @Test fun `le total connu du service se lit dans la reponse`() {
-        val corps = """{"objects":[],"meta":{"total":1781,"page":1,"page_size":250,"total_pages":8}}"""
-        assertEquals(1781, Datatourisme.total(corps))
-    }
-
-    /** Une reponse sans meta ne leve pas : on retombe sur l'ancienne approximation, qui vaut mieux que rien. */
-    @Test fun `une reponse sans meta ne donne aucun total`() {
-        assertNull(Datatourisme.total("""{"objects":[]}"""))
-        assertNull(Datatourisme.total("pas du json"))
-    }
 }
