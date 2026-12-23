@@ -219,7 +219,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         val filled = try {
             ElevationFiller.fill(
                 layer.points, layer.lines,
-                ElevationServices(s.elevationIgnUrl, s.elevationWorldUrl, s.elevationWorldKey),
+                ElevationServices(s.elevationIgnUrl, s.elevationWorldUrl),
             )
         } finally {
             onElevation(false)
@@ -526,7 +526,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         val filled = runCatching {
             ElevationFiller.fill(
                 emptyList(), holes,
-                ElevationServices(s.elevationIgnUrl, s.elevationWorldUrl, s.elevationWorldKey),
+                ElevationServices(s.elevationIgnUrl, s.elevationWorldUrl),
                 elevationFetcher,
             )
         }.getOrNull() ?: return lines

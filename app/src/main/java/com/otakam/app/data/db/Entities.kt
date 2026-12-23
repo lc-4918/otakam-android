@@ -390,9 +390,10 @@ data class SettingsEntity(
     val fillMissingElevation: Boolean = true,
     // Service altimetrique francais (API Geoplateforme). Vide = instance publique (IgnElevation.DEFAULT_URL).
     val elevationIgnUrl: String = "",
-    // Service altimetrique mondial (API OpenTopography). Vide = instance publique (OpenTopo.DEFAULT_URL).
+    // Gabarit des tuiles d'altitude mondiales (codage terrarium). Vide = TerrainTiles.DEFAULT_URL.
     val elevationWorldUrl: String = "",
-    // Cle du service mondial. Vide = celle livree avec l'application (OpenTopo.DEFAULT_KEY).
+    // Sans usage depuis le 2026-12-23 : les tuiles d'altitude n'ont pas de cle. La colonne et le champ de
+    // l'administration du site restent, une colonne ne se retire pas sans recopier la table.
     val elevationWorldKey: String = "",
     // Bouton du planificateur d'itineraire sur la carte. Affiche par defaut : preparer un trajet est
     // l'une des raisons d'ouvrir l'application, et le bouton ne lance rien tout seul - ce sont les

@@ -841,7 +841,7 @@
     <string name="recording_notice_with">Grabaketa martxan. %1$s</string>
     <string name="recording_resume_same_segment">Jarraitu segmentu berean</string>
     <string name="settings_label_recording_smooth_elevation">Altuerak lursailaren eredu digitalarekin leundu</string>
-    <string name="settings_recording_smooth_elevation_hint">Arrastoa gordetzean, GPSaren altuerak lur-ereduarenekin ordezten dira (IGN Frantzian, OpenTopography beste leku batzuetan). Sarea behar da. Gabe, GPSaren altuera gordetzen da.</string>
+    <string name="settings_recording_smooth_elevation_hint">Arrastoa gordetzean, GPSaren altuerak lur-ereduarenekin ordezten dira (IGN Frantzian, Terrain Tiles beste leku batzuetan). Sarea behar da. Gabe, GPSaren altuera gordetzen da.</string>
     <string name="settings_sw_recording">Grabaketa</string>
     <string name="settings_group_recording">Grabaketa</string>
     <string name="settings_recording_resume_info">Aktibatuta, etenaldiaren ondorengo jarraipenak segmentu bera jarraitzen du: lerro zuzen batek etenaldiaren lekua eta jarraipenarena lotzen ditu. Desaktibatuta, segmentu berri bat irekitzen du, lerrorik gabe.</string>

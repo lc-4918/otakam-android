@@ -659,20 +659,17 @@ vaut bien dix fois cela.
 
 | Fichier | Tests | Ce qui est verrouillé |
 |---|---|---|
-| `AsciiGridTest` | 9 | lecture d'une grille de terrain et interpolation entre ses cellules |
-| `ElevationSourcesTest` | 14 | requêtes et réponses des services IGN et OpenTopography, calcul des emprises |
-| `ElevationFillerTest` | 21 | qui est interrogé, dans quel ordre, et ce qui est écrit au bout |
+| `TerrainTilesTest` | 7 | choix, adresse et lecture des tuiles d'altitude, interpolation entre leurs pixels |
+| `ElevationSourcesTest` | 7 | requêtes et réponses du service IGN |
+| `ElevationFillerTest` | 18 | qui est interrogé, dans quel ordre, et ce qui est écrit au bout |
 
 Toute faute y est **muette** : la couche s'importe alors sans altitude, ce qui est exactement ce qui
 arrive quand le fichier n'en portait pas.
 
-`AsciiGridTest` garde la géométrie de la grille. Une grille lue à l'envers, ou décalée d'une
-demi-cellule, ne lève rien : elle pose des altitudes voisines, et rend un profil plausible et faux. Le
-test verrouille donc le sens du nord (la première ligne du fichier est la plus haute), le demi-pas qui
-sépare le coin déclaré du centre de sa cellule, et le refus des trous du modèle - y compris quand la
-grille ne déclare pas sa valeur d'absence, ce qui est le cas courant : les grilles Copernicus servies par
-OpenTopography arrivent **sans ligne `NODATA_value`**, et un vide y passerait pour une altitude de trente
-mille mètres sous la mer.
+`TerrainTilesTest` garde la géométrie des tuiles. Une tuile mal numérotée, ou lue avec un demi-pixel de
+décalage, ne lève rien : elle pose des altitudes voisines, et rend un profil plausible et faux. Le test
+verrouille aussi le fond de la mer, compté à zéro : ces tuiles portent la bathymétrie, et un pont y
+plongerait de plusieurs centaines de mètres.
 
 `ElevationFillerTest` remplace les services par des réponses écrites dans le test. Ce qu'il vérifie n'est
 pas qu'ils répondent, mais les deux règles qui ne se voient pas à l'usage et se paient cher :

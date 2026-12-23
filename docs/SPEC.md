@@ -123,8 +123,8 @@ tête du gestionnaire. La force de l'ombrage se règle dans sa fiche. Voir
 - Les **photos des waypoints GPX** (OruxMaps, OsmAnd, Locus, Garmin) sont récupérées et copiées dans le
   stockage de l'application.
 - **Altimétrie manquante** (activée par défaut, sans réglage dans l'application) : un fichier sans altitude en reçoit une, tirée
-  d'un modèle de terrain - l'**IGN** sur la France (RGE ALTI, au mètre), **OpenTopography** ailleurs
-  (Copernicus GLO-90, à 90 m). Aucune frontière n'est
+  d'un modèle de terrain - l'**IGN** sur la France (RGE ALTI, au mètre), **Terrain Tiles** ailleurs
+  (tuiles d'altitude publiques, à 30 m environ). Aucune frontière n'est
   codée : on demande d'abord à l'IGN, qui répond lui-même là où il ne sait pas. Une trace est complétée
   **entièrement ou pas du tout** - un profil auquel il manque des points plongerait au niveau de la mer et
   fausserait le D+ ; les waypoints, eux, se complètent chacun pour son compte. Un échec (service muet,
@@ -619,7 +619,7 @@ rouge plein, fond allumé), ou il n'enregistre pas (même rond, fond éteint).
   signal est donc gardée. Des positions écartées qui s'accordent pendant 10 secondes sont reconnues : le
   compteur repart de là sans compter le saut, et la trace ouvre un nouveau segment.
 - **Altitude** : celle du GPS. L'interrupteur *Lisser les altitudes sur le modèle numérique de terrain*, dans
-  la boîte de fin, la remplace par celle de l'IGN en France, d'OpenTopography ailleurs ; là où le service ne
+  la boîte de fin, la remplace par celle de l'IGN en France, des Terrain Tiles ailleurs ; là où le service ne
   répond pas, l'altitude du GPS reste. Le choix fait devient celui proposé la fois suivante.
 - **Sur la carte**, le parcours se dessine en direct, en rouge bordé de blanc, en enregistrement comme en
   pause. Une fois terminé, la couche rangée prend le relais.

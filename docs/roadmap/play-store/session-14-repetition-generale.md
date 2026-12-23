@@ -17,7 +17,10 @@ Dernier controle avant l'attente de la micro-entreprise.
    l'hybride Otakam + Af3v, avec migration. Une ancienne liste de cartes restauree doit continuer a remettre la carte (Luc,
    2026-12-23) : `importedAttribution` et `importedLegendAsset` lisent `Providers.defaults()`, garder pour elle sa mention
    et sa legende (`legends/af3v.png`), avec un test.
-4. Corriger ce qui reste.
+4. Reprendre les reponses de Waymarked Trails et de turistautak.hu. Sans accord ecrit, retirer `way_mtb`, `way_cycle` et `hu` avec
+   migration, sur le modele de `RETIRE_BELGIUM` (Luc, 2026-12-23).
+5. Relire les restes de `droits-des-donnees.md`, dont l'ecran des licences.
+6. Corriger ce qui reste.
 
 ## Fini quand
 

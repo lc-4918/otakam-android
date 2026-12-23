@@ -14,8 +14,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 0 | Creer le sous-projet | - | faite le 2026-12-23 |
 | 1 | [L'attribution sur la carte](session-1-attribution-carte.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 2 | [AF3V, Pologne et courriels](session-2-af3v-pologne-courriels.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
-| 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | **la prochaine** |
-| 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | a faire |
+| 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
+| 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | **la prochaine** |
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | a faire |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | a faire |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | a faire |
@@ -59,6 +59,9 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 |---|---|---|---|
 | AF3V (info@af3v.org) | couche, hors ligne, traces du site | courriel pret, a envoyer | - |
 | OpenStreetMap France (formulaire de openstreetmap.fr/contact) | serveur Overpass | message pret, a envoyer | - |
+| Waymarked Trails (lonvia@denofr.de) | tuiles dans une application commerciale | courriel pret, a envoyer | - |
+| turistautak.hu (Hongrie) | affichage des tuiles | courriel pret, a envoyer | - |
+| Freemap Slovakia | affichage et hors ligne | courriel pret, a envoyer | - |
 | FFRandonnee | traces GR | 2026-12-15 | - |
 
 ## Decisions
@@ -74,6 +77,16 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : sans accord de l'AF3V a la sortie, sa carte et l'hybride Otakam + Af3v sont retires (Luc). Une ancienne liste
   de cartes restauree doit pouvoir reafficher la carte (Luc). A faire a la session 14.
 - 2026-12-23 : les traces de l'AF3V restent en ligne sur le site en attendant sa reponse (Luc). Le courriel le dit.
+- 2026-12-23 : carte belge retiree (CC BY-NC). Waymarked Trails et la Hongrie restent en affichage seul, retirees a la
+  session 14 sans accord ecrit (Luc).
+- 2026-12-23 : altitude hors de France lue dans les tuiles Terrain Tiles au lieu d'OpenTopography (Luc).
+- 2026-12-23 : vignette de localisation sans CARTO, et pas de satellite, on ne s'y repere pas (Luc). OpenFreeMap Positron.
+- 2026-12-23 : lieux de baignade d'Espagne gardes sans mention, licence non prouvee, risque assume (Luc).
+- 2026-12-23 : hors ligne bloque aussi pour la Norvege, la Suisse, Freemap et OpenFreeMap Liberty, d'apres leurs conditions.
+
+## Restes de la session 3
+
+Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 
 ## Restes de la session 2
 

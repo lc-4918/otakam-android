@@ -181,7 +181,7 @@ itself whether a newer version exists and offers to install it.
 - A **recorded track** is stored on the phone only, like an imported one. To name it, Otakam asks for
   the town of its first and last points: from the offline place index, or from the geocoder if place
   search is enabled, which then receives those two points. **Smoothing elevations** on the terrain model,
-  off by default, sends the track's points to the elevation services (IGN, OpenTopography) when the recording is finished.
+  off by default, sends the track's points to the elevation services (IGN, Terrain Tiles) when the recording is finished.
 - **Measuring along a track**, on the other hand, never leaves the phone: it is read from the track
   you imported, and queries no service.
 

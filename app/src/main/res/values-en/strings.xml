@@ -841,7 +841,7 @@
     <string name="recording_notice_with">Recording in progress. %1$s</string>
     <string name="recording_resume_same_segment">Continue the same segment</string>
     <string name="settings_label_recording_smooth_elevation">Smooth elevations on the digital terrain model</string>
-    <string name="settings_recording_smooth_elevation_hint">When the track is saved, GPS elevations are replaced with terrain model ones (IGN in France, OpenTopography elsewhere). This needs a network; without one, the GPS elevation is kept.</string>
+    <string name="settings_recording_smooth_elevation_hint">When the track is saved, GPS elevations are replaced with terrain model ones (IGN in France, Terrain Tiles elsewhere). This needs a network; without one, the GPS elevation is kept.</string>
     <string name="settings_sw_recording">Recording</string>
     <string name="settings_group_recording">Recording</string>
     <string name="settings_recording_resume_info">On, resuming after a pause continues the same segment: a straight line joins where you paused to where you resumed. Off, it starts a new segment, with no line.</string>

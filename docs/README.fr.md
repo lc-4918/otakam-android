@@ -182,7 +182,7 @@ lui-même s'il existe une version plus récente et vous propose de l'installer.
   cherche la commune de son premier et de son dernier point : dans l'index de lieux hors ligne, ou auprès
   du géocodeur si la recherche de lieux est activée, qui reçoit alors ces deux points. Le **lissage des
   altitudes** sur le modèle de terrain, éteint par défaut, envoie à la fin de l'enregistrement les points du parcours
-  aux services d'altimétrie (IGN, OpenTopography).
+  aux services d'altimétrie (IGN, Terrain Tiles).
 - La **mesure sur une trace**, elle, ne sort pas du téléphone : elle se lit sur la trace que vous avez
   importée, et n'interroge aucun service.
 

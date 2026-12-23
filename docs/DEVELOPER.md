@@ -41,7 +41,7 @@ app/src/main/java/com/otakam/app/
 │  ├─ seed/Providers.kt         Fonds de carte par défaut
 │  ├─ imp/                      LayerImporter (GPX/GeoJSON/KML), PropertyDetector
 │  └─ repo/                     OtakamRepository, LayerGeoJson, StoragePaths
-├─ elevation/                   altitudes manquantes : IGN en France, OpenTopography ailleurs
+├─ elevation/                   altitudes manquantes : IGN en France, Terrain Tiles ailleurs
 ├─ geocode/                     Photon (recherche de lieu / adresse), etat de connexion
 ├─ location/                    suivi de position hors de l'ecran : service de premier plan, veille sur la trace, son de l'alerte
 ├─ net/                         ServiceUrl (reseau local ou service externe)

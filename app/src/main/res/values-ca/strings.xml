@@ -841,7 +841,7 @@
     <string name="recording_notice_with">Enregistrament en curs. %1$s</string>
     <string name="recording_resume_same_segment">Continuar el mateix segment</string>
     <string name="settings_label_recording_smooth_elevation">Suavitzar les altituds amb el model digital del terreny</string>
-    <string name="settings_recording_smooth_elevation_hint">En desar la traça, les altituds del GPS se substitueixen per les del model del terreny (IGN a França, OpenTopography a la resta). Cal xarxa. Sense, es manté l\'altitud del GPS.</string>
+    <string name="settings_recording_smooth_elevation_hint">En desar la traça, les altituds del GPS se substitueixen per les del model del terreny (IGN a França, Terrain Tiles a la resta). Cal xarxa. Sense, es manté l\'altitud del GPS.</string>
     <string name="settings_sw_recording">Enregistrament</string>
     <string name="settings_group_recording">Enregistrament</string>
     <string name="settings_recording_resume_info">Activat, la represa després d\'una pausa continua el mateix segment: una línia recta uneix el lloc de la pausa i el de la represa. Desactivat, obre un segment nou, sense línia.</string>

@@ -841,7 +841,7 @@
     <string name="recording_notice_with">Grabación en curso. %1$s</string>
     <string name="recording_resume_same_segment">Continuar el mismo segmento</string>
     <string name="settings_label_recording_smooth_elevation">Suavizar las altitudes con el modelo digital del terreno</string>
-    <string name="settings_recording_smooth_elevation_hint">Al guardar la traza, las altitudes del GPS se sustituyen por las del modelo del terreno (IGN en Francia, OpenTopography en otros lugares). Hace falta red. Sin ella, se conserva la altitud del GPS.</string>
+    <string name="settings_recording_smooth_elevation_hint">Al guardar la traza, las altitudes del GPS se sustituyen por las del modelo del terreno (IGN en Francia, Terrain Tiles en otros lugares). Hace falta red. Sin ella, se conserva la altitud del GPS.</string>
     <string name="settings_sw_recording">Grabación</string>
     <string name="settings_group_recording">Grabación</string>
     <string name="settings_recording_resume_info">Activado, la reanudación tras una pausa continúa el mismo segmento: una línea recta une el lugar de la pausa con el de la reanudación. Desactivado, abre un segmento nuevo, sin línea.</string>

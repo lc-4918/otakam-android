@@ -22,25 +22,20 @@ class ElevationFillerTest {
 
     private val services = ElevationServices()
 
-    /** Un modele de terrain plat a 1234 m sur toute la Terre : la grille la plus courte qui reponde partout. */
-    private val flatWorld = """
-        ncols 2
-        nrows 2
-        xllcorner -180.0
-        yllcorner -90.0
-        cellsize 180.0
-        NODATA_value -32768
-        1234 1234
-        1234 1234
-    """.trimIndent()
+    /** Une tuile factice, et un modele de terrain plat a 1234 m a la place de son image. */
+    private val worldTile = "tile"
+    private val flatWorld: (ByteArray) -> TerrainTiles.Heights? =
+        { TerrainTiles.Heights(FloatArray(TerrainTiles.TILE_SIZE * TerrainTiles.TILE_SIZE) { 1234f }) }
+
+    private suspend fun fill(points: List<PointFeature>, lines: List<List<TrackPoint>>, fake: Fake) =
+        ElevationFiller.fill(points, lines, services, fake.fetcher, flatWorld)
 
     /** Reponses jouees selon l'URL demandee, et journal des appels. */
     private class Fake(val reply: (String) -> ElevationResponse) {
         val calls = ArrayList<String>()
         val fetcher: ElevationFetcher = { url -> calls.add(url); reply(url) }
         fun ign() = calls.count { "geopf" in it || "elevation.json" in it }
-        fun grids() = calls.count { "globaldem" in it }
-        fun points() = calls.count { "v1/elevation" in it }
+        fun tiles() = calls.count { "terrarium" in it }
     }
 
     private fun ok(body: String) = ElevationResponse(200, body)
@@ -58,9 +53,9 @@ class ElevationFillerTest {
     @Test fun `une trace francaise se complete par l'IGN, sans toucher au service mondial`() = runTest {
         val fake = Fake { url -> ok(ignBody(countPoints(url), 1500.0)) }
         val track = line(6.0 to 45.0, 6.001 to 45.001, 6.002 to 45.002)
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(track), fake)
         assertEquals(1, fake.ign())
-        assertEquals(0, fake.grids() + fake.points())
+        assertEquals(0, fake.tiles())
         assertEquals(listOf(1500.0, 1500.0, 1500.0), out.lines[0].map { it.ele })
     }
 
@@ -69,7 +64,7 @@ class ElevationFillerTest {
         val track = listOf(
             TrackPoint(6.0, 45.0, 900.0), TrackPoint(6.001, 45.001), TrackPoint(6.002, 45.002, 910.0),
         )
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(track), fake)
         assertEquals(1, countPoints(fake.calls[0]))
         assertEquals(listOf(900.0, 1500.0, 910.0), out.lines[0].map { it.ele })
     }
@@ -77,7 +72,7 @@ class ElevationFillerTest {
     @Test fun `une trace deja complete ne declenche aucune requete`() = runTest {
         val fake = Fake { error("aucune requete attendue") }
         val track = line(6.0 to 45.0, 6.001 to 45.001, ele = 900.0)
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(track), fake)
         assertEquals(0, fake.calls.size)
         assertEquals(listOf(900.0, 900.0), out.lines[0].map { it.ele })
     }
@@ -86,24 +81,24 @@ class ElevationFillerTest {
     @Test fun `les points partent par paquets de deux cents`() = runTest {
         val fake = Fake { url -> ok(ignBody(countPoints(url), 1500.0)) }
         val track = (0 until 450).map { TrackPoint(6.0 + it * 1e-4, 45.0) }
-        ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        fill(emptyList(), listOf(track), fake)
         assertEquals(3, fake.ign())
         assertEquals(listOf(200, 200, 50), fake.calls.map { countPoints(it) })
     }
 
     /**
-     * Le cout de l'IGN suit le nombre de points, celui des grilles la surface : passe douze mille points,
-     * une trace dense revient moins cher en grilles qu'en paquets de deux cents. On y perd la finesse du
+     * Le cout de l'IGN suit le nombre de points, celui des tuiles la surface : passe douze mille points,
+     * une trace dense revient moins cher en tuiles qu'en paquets de deux cents. On y perd la finesse du
      * modele francais, pas le profil.
      */
-    @Test fun `une trace tres dense passe par les grilles plutot que par trois cents paquets`() = runTest {
+    @Test fun `une trace tres dense passe par les tuiles plutot que par trois cents paquets`() = runTest {
         val fake = Fake { url ->
-            if ("globaldem" in url) ok(flatWorld) else ok(ignBody(countPoints(url), 1500.0))
+            if ("terrarium" in url) ok(worldTile) else ok(ignBody(countPoints(url), 1500.0))
         }
         val track = (0 until 12_001).map { TrackPoint(6.0 + it * 1e-7, 45.0) }
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(track), fake)
         assertEquals(0, fake.ign())
-        assertEquals(1, fake.grids())
+        assertEquals(1, fake.tiles())
         assertTrue(out.lines[0].all { it.ele == 1234.0 })
     }
 
@@ -126,13 +121,13 @@ class ElevationFillerTest {
 
     // ---------- Le partage France / monde ----------
 
-    @Test fun `hors couverture IGN, la trace passe par une grille du modele mondial`() = runTest {
+    @Test fun `hors couverture IGN, la trace passe par une tuile du modele mondial`() = runTest {
         val fake = Fake { url ->
-            if ("globaldem" in url) ok(flatWorld) else ok(ignBody(countPoints(url), -99999.0))
+            if ("terrarium" in url) ok(worldTile) else ok(ignBody(countPoints(url), -99999.0))
         }
         val track = line(8.0 to 46.5, 8.001 to 46.501, 8.002 to 46.502)
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
-        assertEquals(1, fake.grids())
+        val out = fill(emptyList(), listOf(track), fake)
+        assertEquals(1, fake.tiles())
         assertEquals(listOf(1234.0, 1234.0, 1234.0), out.lines[0].map { it.ele })
     }
 
@@ -141,10 +136,10 @@ class ElevationFillerTest {
      *  lui couterait cinq requetes pour rien. */
     @Test fun `une trace entierement etrangere ne coute qu'un seul appel a l'IGN`() = runTest {
         val fake = Fake { url ->
-            if ("globaldem" in url) ok(flatWorld) else ok(ignBody(countPoints(url), -99999.0))
+            if ("terrarium" in url) ok(worldTile) else ok(ignBody(countPoints(url), -99999.0))
         }
         val track = (0 until 500).map { TrackPoint(8.0 + it * 1e-5, 46.5) }
-        ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        fill(emptyList(), listOf(track), fake)
         assertEquals(1, fake.ign())
     }
 
@@ -153,8 +148,7 @@ class ElevationFillerTest {
         var first = true
         val fake = Fake { url ->
             when {
-                "v1/elevation" in url -> ok("""{"Status": "Success", "Elevation": 1234.0}""")
-                "globaldem" in url -> ok(flatWorld)
+                "terrarium" in url -> ok(worldTile)
                 else -> {
                     // Premier paquet : le premier point est servi, le second non.
                     first = false
@@ -163,9 +157,9 @@ class ElevationFillerTest {
             }
         }
         val track = line(6.0 to 45.0, 8.0 to 46.5)
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(track), fake)
         assertTrue("l'IGN a ete interroge une fois", fake.ign() == 1 && !first)
-        assertEquals(1, fake.grids() + fake.points())
+        assertEquals(1, fake.tiles())
         assertEquals(listOf(1500.0, 1234.0), out.lines[0].map { it.ele })
     }
 
@@ -175,23 +169,23 @@ class ElevationFillerTest {
      *  l'absence d'altitude qu'elle avait, et n'affiche pas de profil du tout. */
     @Test fun `une trace dont un point manque reste sans altitude`() = runTest {
         val fake = Fake { url ->
-            if ("globaldem" in url) ElevationResponse(500, null)
+            if ("terrarium" in url) ElevationResponse(500, null)
             else ok("""{"elevations": [1500.0, 1510.0, -99999.0]}""")
         }
         val track = line(6.0 to 45.0, 6.001 to 45.001, 6.002 to 45.002)
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(track), fake)
         assertEquals(listOf(null, null, null), out.lines[0].map { it.ele })
     }
 
     /** Les traces sont independantes entre elles : celle qui est servie garde son altitude. */
     @Test fun `une trace incomplete n'entraine pas les autres`() = runTest {
         val fake = Fake { url ->
-            if ("globaldem" in url) ElevationResponse(500, null)
+            if ("terrarium" in url) ElevationResponse(500, null)
             else ok("""{"elevations": [1500.0, 1510.0, -99999.0]}""")
         }
         val bonne = line(6.0 to 45.0, 6.001 to 45.001)
         val mauvaise = line(6.002 to 45.002)
-        val out = ElevationFiller.fill(emptyList(), listOf(bonne, mauvaise), services, fake.fetcher)
+        val out = fill(emptyList(), listOf(bonne, mauvaise), fake)
         assertEquals(listOf(1500.0, 1510.0), out.lines[0].map { it.ele })
         assertEquals(listOf(null), out.lines[1].map { it.ele })
     }
@@ -201,7 +195,7 @@ class ElevationFillerTest {
     @Test fun `un waypoint recoit son altitude en propriete`() = runTest {
         val fake = Fake { url -> ok(ignBody(countPoints(url), 1512.34)) }
         val wpt = PointFeature("p0", 6.0, 45.0, linkedMapOf("name" to PropValue.Text("Refuge")))
-        val out = ElevationFiller.fill(listOf(wpt), emptyList(), services, fake.fetcher)
+        val out = fill(listOf(wpt), emptyList(), fake)
         assertEquals(PropValue.Text("1512.3"), out.points[0].props[ElevationFiller.ELE_PROP])
         // Les proprietes du fichier restent en place, et dans leur ordre.
         assertEquals(listOf("name", "ele"), out.points[0].props.keys.toList())
@@ -211,39 +205,33 @@ class ElevationFillerTest {
     @Test fun `un waypoint deja pourvu garde son altitude`() = runTest {
         val fake = Fake { error("aucune requete attendue") }
         val wpt = PointFeature("p0", 6.0, 45.0, linkedMapOf("ele" to PropValue.Text("902.0")))
-        val out = ElevationFiller.fill(listOf(wpt), emptyList(), services, fake.fetcher)
+        val out = fill(listOf(wpt), emptyList(), fake)
         assertEquals(0, fake.calls.size)
         assertEquals(PropValue.Text("902.0"), out.points[0].props["ele"])
     }
 
-    /** Un point isole passe par l'API du point : une grille pour une seule altitude serait mille fois trop
-     *  lourde. Un groupe, lui, tient dans une seule grille. */
-    @Test fun `un waypoint etranger isole passe par l'API du point`() = runTest {
-        val fake = Fake { url ->
-            when {
-                "v1/elevation" in url -> ok("""{"Status": "Success", "Elevation": 1600.5}""")
-                "globaldem" in url -> ok(flatWorld)
-                else -> ok(ignBody(countPoints(url), -99999.0))
-            }
-        }
-        val wpt = PointFeature("p0", 8.0, 46.5)
-        val out = ElevationFiller.fill(listOf(wpt), emptyList(), services, fake.fetcher)
-        assertEquals(1, fake.points())
-        assertEquals(0, fake.grids())
-        assertEquals(PropValue.Text("1600.5"), out.points[0].props[ElevationFiller.ELE_PROP])
+    @Test fun `un waypoint etranger isole ne coute qu'une tuile`() = runTest {
+        val fake = Fake { url -> if ("terrarium" in url) ok(worldTile) else ok(ignBody(countPoints(url), -99999.0)) }
+        val out = fill(listOf(PointFeature("p0", 8.0, 46.5)), emptyList(), fake)
+        assertEquals(1, fake.tiles())
+        assertEquals(PropValue.Text("1234.0"), out.points[0].props[ElevationFiller.ELE_PROP])
+    }
+
+    /** Une page d'erreur servie avec un statut 200 ne doit pas passer pour une altitude. */
+    @Test fun `une tuile illisible laisse la trace sans altitude`() = runTest {
+        val fake = Fake { url -> if ("terrarium" in url) ok(worldTile) else ok(ignBody(countPoints(url), -99999.0)) }
+        val out = ElevationFiller.fill(emptyList(), listOf(line(8.0 to 46.5)), services, fake.fetcher) { null }
+        assertNull(out.lines[0][0].ele)
     }
 
     /** Un waypoint sans altitude n'empeche pas les autres d'en recevoir une : contrairement aux points
      *  d'une trace, ils ne forment pas un profil. */
     @Test fun `un waypoint sans donnee laisse les autres se completer`() = runTest {
         val fake = Fake { url ->
-            if ("globaldem" in url || "v1/elevation" in url) ElevationResponse(404, null)
+            if ("terrarium" in url) ElevationResponse(404, null)
             else ok("""{"elevations": [1500.0, -99999.0]}""")
         }
-        val out = ElevationFiller.fill(
-            listOf(PointFeature("p0", 6.0, 45.0), PointFeature("p1", 8.0, 46.5)),
-            emptyList(), services, fake.fetcher,
-        )
+        val out = fill(listOf(PointFeature("p0", 6.0, 45.0), PointFeature("p1", 8.0, 46.5)), emptyList(), fake)
         assertEquals(PropValue.Text("1500.0"), out.points[0].props[ElevationFiller.ELE_PROP])
         assertNull(out.points[1].props[ElevationFiller.ELE_PROP])
     }
@@ -255,48 +243,21 @@ class ElevationFillerTest {
     @Test fun `sans reseau, la couche s'importe telle quelle apres un seul essai`() = runTest {
         val fake = Fake { ElevationResponse(0, null) }
         val track = (0 until 500).map { TrackPoint(6.0 + it * 1e-5, 45.0) }
-        val out = ElevationFiller.fill(
-            listOf(PointFeature("p0", 6.0, 45.0)), listOf(track), services, fake.fetcher,
-        )
+        val out = fill(listOf(PointFeature("p0", 6.0, 45.0)), listOf(track), fake)
         assertEquals(1, fake.calls.size)
         assertTrue(out.lines[0].all { it.ele == null })
         assertNull(out.points[0].props[ElevationFiller.ELE_PROP])
     }
 
-    // ---------- Decoupage en emprises ----------
+    // ---------- Traces longues ----------
 
-    @Test fun `les points voisins tiennent dans une seule emprise`() {
-        val pts = (0 until 100).map { LonLat(6.0 + it * 1e-4, 45.0) }
-        assertEquals(listOf(0 until 100), ElevationFiller.chunks(pts, 0.05))
-    }
-
-    @Test fun `une trace qui s'eloigne ouvre une emprise de plus`() {
-        val pts = listOf(LonLat(6.0, 45.0), LonLat(6.02, 45.0), LonLat(6.2, 45.0), LonLat(6.21, 45.0))
-        assertEquals(listOf(0 until 2, 2 until 4), ElevationFiller.chunks(pts, 0.05))
-    }
-
-    @Test fun `l'eloignement se mesure aussi en latitude`() {
-        val pts = listOf(LonLat(6.0, 45.0), LonLat(6.0, 45.9))
-        assertEquals(listOf(0 until 1, 1 until 2), ElevationFiller.chunks(pts, 0.05))
-    }
-
-    @Test fun `une liste vide ne donne aucune emprise`() {
-        assertEquals(emptyList<IntRange>(), ElevationFiller.chunks(emptyList(), 0.05))
-    }
-
-    /**
-     * Au-dela de ce que le decoupage grossier sait couvrir, on renonce AVANT la premiere requete : une
-     * trace de mille kilometres epuiserait le quota de la cle pour un profil que la regle du tout ou rien
-     * refuserait au bout.
-     */
-    @Test fun `une trace trop longue pour le monde ne coute aucune requete de grille`() = runTest {
-        val fake = Fake { url ->
-            if ("globaldem" in url) ok(flatWorld) else ok(ignBody(countPoints(url), -99999.0))
-        }
-        // Dix degres de longitude, soit bien plus que ce que couvrent 24 emprises de 0,15 degre.
-        val track = (0 until 200).map { TrackPoint(8.0 + it * 0.05, 46.5) }
-        val out = ElevationFiller.fill(emptyList(), listOf(track), services, fake.fetcher)
-        assertEquals(0, fake.grids())
+    /** Au-dela de ce que le zoom le plus large sait couvrir, on renonce AVANT la premiere requete. */
+    @Test fun `une trace trop longue pour le monde ne coute aucune tuile`() = runTest {
+        val fake = Fake { url -> if ("terrarium" in url) ok(worldTile) else ok(ignBody(countPoints(url), -99999.0)) }
+        // Trente degres de longitude : environ 170 tuiles au zoom 11.
+        val track = (0 until 600).map { TrackPoint(8.0 + it * 0.05, 46.5) }
+        val out = fill(emptyList(), listOf(track), fake)
+        assertEquals(0, fake.tiles())
         assertTrue(out.lines[0].all { it.ele == null })
     }
 }

@@ -841,7 +841,7 @@
     <string name="recording_notice_with">Aufzeichnung läuft. %1$s</string>
     <string name="recording_resume_same_segment">Im selben Segment fortfahren</string>
     <string name="settings_label_recording_smooth_elevation">Höhen am digitalen Geländemodell glätten</string>
-    <string name="settings_recording_smooth_elevation_hint">Beim Speichern des Tracks werden die GPS-Höhen durch die des Geländemodells ersetzt (IGN in Frankreich, sonst OpenTopography). Dafür ist ein Netz nötig. Ohne Netz bleibt die GPS-Höhe erhalten.</string>
+    <string name="settings_recording_smooth_elevation_hint">Beim Speichern des Tracks werden die GPS-Höhen durch die des Geländemodells ersetzt (IGN in Frankreich, sonst Terrain Tiles). Dafür ist ein Netz nötig. Ohne Netz bleibt die GPS-Höhe erhalten.</string>
     <string name="settings_sw_recording">Aufzeichnung</string>
     <string name="settings_group_recording">Aufzeichnung</string>
     <string name="settings_recording_resume_info">Eingeschaltet setzt das Fortsetzen nach einer Pause dasselbe Segment fort: Eine gerade Linie verbindet den Ort der Pause mit dem der Fortsetzung. Ausgeschaltet beginnt ein neues Segment, ohne Linie.</string>

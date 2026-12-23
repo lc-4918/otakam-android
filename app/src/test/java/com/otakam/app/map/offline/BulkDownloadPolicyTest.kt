@@ -47,8 +47,22 @@ class BulkDownloadPolicyTest {
         }
     }
 
+    /** La carte belge n'est plus livree, mais une ancienne liste de cartes peut la ramener. */
+    @Test fun `the retired Belgian map stays out of bulk download when restored`() {
+        assertTrue(seeded.none { it.id == "be" })
+        val restored = seeded.first { it.id == "at" }
+            .copy(id = "be", urlTemplate = "https://cartoweb.wmts.ngi.be/1.0.0/topo/default/3857/{z}/{y}/{x}.png")
+        assertTrue(BulkDownloadPolicy.forbids(restored))
+    }
+
+    /** Le style d'OpenFreeMap ne se range pas en tuiles, mais ses tuiles servent toujours a l'envoi vers la montre. */
+    @Test fun `the watch keeps its OpenFreeMap source`() {
+        assertTrue(WatchTileSource.supports(com.otakam.app.watch.vector.WatchOsmSource.provider("Otakam")))
+    }
+
     @Test fun `the other shipped maps keep their offline download`() {
         val refused = seeded.filter { BulkDownloadPolicy.forbids(it) }.map { it.id }.toSet()
-        assertEquals(setOf("osm", "otakam", "pl", "af3v", Providers.SENTINEL2_ID, CommunityBasemap.PROVIDER_ID), refused)
+        assertEquals(setOf("osm", "otakam", "pl", "af3v", "way_mtb", "way_cycle", "hu", "sk", "freemap_outdoor", "no", "ch",
+            "openfreemap", Providers.SENTINEL2_ID, CommunityBasemap.PROVIDER_ID), refused)
     }
 }

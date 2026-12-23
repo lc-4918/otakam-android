@@ -76,7 +76,7 @@ dans les réglages, sans qu'il faille ressaisir leur URL.
 | Overlays | Waymarked Trails VTT et Cycle, AF3V voies cyclables | non |
 | Relief | DEM terrarium | oui (listé ; son ombrage, lui, est éteint) |
 | Pays | France (Plan IGN, photos aériennes IGN), Espagne (IGN MTN) | oui |
-| Pays | Hongrie, Slovaquie, Autriche, Norvège, Belgique, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
+| Pays | Hongrie, Slovaquie, Autriche, Norvège, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
 
 Aucun ne demande de clé. Mapbox Outdoors, les trois fonds Google, le Scan 25, la Finlande et le Royaume-Uni ont
 été retirés le 14/12/2026 (migration 97 vers 98) : clé liée à un compte personnel, ou service qui ne l'autorise
@@ -126,8 +126,9 @@ pas à encombrer la liste des fonds pour être visible dans celui-ci.
 - **Zone téléchargée** : délimiter une emprise sur la carte et choisir une plage de zoom produit un
   MBTiles écrit par l'application, qui devient un fond local comme un autre. Le téléchargement vaut pour
   tous les types, WMS compris, sauf pour les services qui le refusent (`BulkDownloadPolicy`) : OpenStreetMap,
-  Sentinel-2 d'EOX, le géoportail polonais, dont les conditions excluent la collecte automatique d'images, et
-  l'AF3V, qui ne publie aucune licence. L'envoi à la montre suit la même règle.
+  Sentinel-2 d'EOX, la Pologne, l'AF3V, Waymarked Trails, la Hongrie, Freemap, la Norvège, la Suisse et
+  OpenFreeMap. Les raisons, source par source, sont dans
+  [droits-des-donnees.md](roadmap/play-store/droits-des-donnees.md). L'envoi à la montre suit la même règle.
 - Un fond local sert de fond ou de surcouche selon qu'il est opaque ou transparent, comme un fond distant.
 
 ## Légendes

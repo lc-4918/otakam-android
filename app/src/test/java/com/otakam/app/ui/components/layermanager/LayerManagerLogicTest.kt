@@ -169,7 +169,7 @@ class LayerManagerLogicTest {
         val codes = catalogItems(CatalogTab.ONLINE, OnlineScope.COUNTRY, shuffled, emptyList())
             .map { com.otakam.app.map.flagCodeFor((it as LayerItem.Provider).provider) }
         // La France a trois cartes, qui se suivent : Plan IGN, photos aeriennes et l'AF3V.
-        assertEquals(listOf("fr", "fr", "fr", "es", "be", "ch"), codes.take(6))
+        assertEquals(listOf("fr", "fr", "fr", "es", "ch", "de"), codes.take(6))
         assertEquals(CountryPageOrder.filter { it in codes }, codes.distinct())
     }
 

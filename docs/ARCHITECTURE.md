@@ -49,7 +49,7 @@ publics tiers et n'expose aucune interface réseau.
    capteur GPS ------>  |   (un seul processus,     | <-- Valhalla / BRouter   (itinéraires)
                         |    une seule Activity)    | <-- Photon               (géocodage)
    stockage local <---> |                           | <-- DATAtourisme / Overpass (POI)
-   (Room + fichiers)    |                           | <-- IGN / OpenTopography (altitudes)
+   (Room + fichiers)    |                           | <-- IGN / Terrain Tiles (altitudes)
                         +---------------------------+ <-- GitHub Releases      (mises à jour)
 ```
 
@@ -499,7 +499,7 @@ cas nominal, jamais comme une exception.
 | **Index de lieux** (carrés BRouter) | Recherche de lieux et adresse d'un point, sans réseau | non (`BrouterSegments.DEFAULT_GEOCODE_URL`) | Carré sans index : Photon seul, comme avant |
 | **DATAtourisme** | Points d'intérêt (France) | oui | Liste vide, cache pris en relais |
 | **Overpass** | Points d'intérêt (monde, et restauration en France) | oui | `null` distinct d'une liste vide, frein de 60 s |
-| **IGN** / **OpenTopography** | Altitudes manquantes à l'import | oui | Trace importée sans altitude |
+| **IGN** / **Terrain Tiles** | Altitudes manquantes à l'import | oui | Trace importée sans altitude |
 | **GitHub Releases** | Mises à jour | non | Vérification silencieuse ; aucun message |
 
 ### 8.1 La leçon d'Overpass

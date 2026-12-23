@@ -139,9 +139,8 @@ object Providers {
                 //"https://opencache.statkart.no/gatekeeper/gk/gk.open_gmaps?layers=toporaster3&zoom={z}&x={x}&y={y}",
                 "https://cache.kartverket.no/v1/wmts/1.0.0/toporaster/default/webmercator/{z}/{y}/{x}.png",
                 maxZoom = 17, enabled = false, attribution = Attributions.NORWAY, sortOrder = n()),
-            ProviderEntity("be", "Topo", "Pays", "XYZ",
-                "https://cartoweb.wmts.ngi.be/1.0.0/topo/default/3857/{z}/{y}/{x}.png", maxZoom = 18,
-                enabled = false, attribution = Attributions.BELGIUM, sortOrder = n()),
+            // Belgique (CartoWeb.be de l'IGN belge) retiree le 2026-12-23 : CC BY-NC, une redevance annuelle est due
+            // pour soutenir une activite commerciale (cf. migration 111 -> 112).
             // Suede (Topowebb de Lantmateriet) retiree le 2026-11-29 : cache public mort (404), service ouvert
             // derriere un compte et ferme le 2026-12-31, seule suite payante (cf. migration 85 -> 86).
             ProviderEntity("hr", "TK25", "Pays", "WMS",

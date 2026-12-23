@@ -1907,7 +1907,7 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
         assertEquals("1:42|1:36", scalar(db,
             "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
-        assertEquals(listOf(108 to 109, 109 to 110, 110 to 111), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
+        assertEquals(listOf(109 to 110, 110 to 111, 111 to 112), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
         db.close()
     }
 
@@ -1928,6 +1928,50 @@ class MigrationsTest {
         assertTrue(attribution("cz") in listOf("null", ""))
         assertEquals("null", attribution("importee"))
         shipped.filter { it.id !in listOf("osm", "cz") }.forEach { assertEquals(it.id, it.attribution, attribution(it.id)) }
+        db.close()
+    }
+
+    private fun belgiumV111(name: String, builtin: Int, defaultBasemapId: String): SQLiteDatabase = freshDb(name).also { db ->
+        db.execSQL("CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL, builtin INTEGER NOT NULL)")
+        db.execSQL("INSERT INTO providers VALUES ('otakam', 1), ('be', $builtin), ('af3v', 1)")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
+        db.execSQL("INSERT INTO composites VALUES (1, 'otakam', 'af3v'), (2, 'be', 'af3v')")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (1, '$defaultBasemapId')")
+        repeat(2) { MigrationSql.RETIRE_BELGIUM.forEach(db::execSQL) }
+    }
+
+    private fun belgiumState(db: SQLiteDatabase): String =
+        listOf("SELECT group_concat(id) FROM (SELECT id FROM providers ORDER BY id)",
+            "SELECT group_concat(id) FROM composites", "SELECT defaultBasemapId FROM settings")
+            .joinToString("|") { query -> scalar(db, query) { it.getString(0) } }.also { db.close() }
+
+    @Test fun `111 vers 112 retires the shipped Belgian map and what used it`() {
+        assertEquals("af3v,otakam|1|otakam", belgiumState(belgiumV111("m111112a", 1, "be")))
+        assertEquals("af3v,otakam|1|otakam", belgiumState(belgiumV111("m111112b", 1, "composite_2")))
+        assertEquals("af3v,otakam|1|composite_1", belgiumState(belgiumV111("m111112c", 1, "composite_1")))
+    }
+
+    @Test fun `111 vers 112 keeps a Belgian map added by hand`() {
+        assertEquals("af3v,be,otakam|1,2|be", belgiumState(belgiumV111("m111112d", 0, "be")))
+    }
+
+    /** Seules les mentions ecrites par la migration precedente changent, pas celles de l'utilisateur. */
+    @Test fun `111 vers 112 completes the shipped attributions only`() {
+        val db = freshDb("m111112e")
+        db.execSQL("CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL, attribution TEXT, builtin INTEGER NOT NULL)")
+        db.execSQL("""INSERT INTO providers VALUES ('no', '<a href="https://www.kartverket.no/">©Kartverket</a>', 1),
+            ('at', 'Datenquelle: <a href="https://basemap.at/">basemap.at</a>', 1),
+            ('ign_es', '© Instituto Geográfico Nacional, CC BY 4.0 <a href="https://www.ign.es/">ign.es</a>', 1),
+            ('ch', 'Ma mention', 1), ('cz', '<a href="https://x">x</a>', 0)""")
+        repeat(2) { MigrationSql.REFRESH_ATTRIBUTIONS.forEach(db::execSQL) }
+        fun attribution(id: String) = scalar(db, "SELECT attribution FROM providers WHERE id = '$id'") { it.getString(0) }
+        listOf("no", "at", "ign_es").forEach { id ->
+            assertEquals(com.otakam.app.data.seed.Providers.attributionOf(id), attribution(id))
+            assertTrue(id, "creativecommons.org/licenses/by/4.0" in attribution(id))
+        }
+        assertEquals("Ma mention", attribution("ch"))
+        assertEquals("""<a href="https://x">x</a>""", attribution("cz"))
         db.close()
     }
 

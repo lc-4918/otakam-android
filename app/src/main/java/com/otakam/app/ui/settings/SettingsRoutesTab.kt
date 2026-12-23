@@ -75,7 +75,6 @@ import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.SurfacePref
 import com.otakam.app.domain.model.WayPref
 import com.otakam.app.elevation.IgnElevation
-import com.otakam.app.elevation.OpenTopo
 import com.otakam.app.geocode.Photon
 import com.otakam.app.poi.Overpass
 import com.otakam.app.routing.Router

@@ -74,19 +74,30 @@ object VectorThumbnails {
         }
     }
 
-    private suspend fun snapshot(context: Context, provider: ProviderEntity): Bitmap? =
+    private suspend fun snapshot(context: Context, provider: ProviderEntity): Bitmap? {
+        val (latitude, longitude) = BasemapPreview.spot(provider)
+        return render(context, styleUrl(provider), latitude, longitude, cameraZoom(BasemapPreview.PreviewZoom), SizeDp,
+            context.resources.displayMetrics.density)
+    }
+
+    /**
+     * Le style [styleUrl] dessine en carre de [sizeDp] pixels logiques, centre sur le point demande, avec la mention de
+     * ses sources. Null si le style ne se dessine pas. A appeler sur le thread principal, qu'exige MapLibre.
+     */
+    internal suspend fun render(
+        context: Context, styleUrl: String, latitude: Double, longitude: Double, zoom: Double, sizeDp: Int, pixelRatio: Float,
+    ): Bitmap? =
         suspendCancellableCoroutine { continuation ->
             val snapshotter = runCatching {
                 MapLibre.getInstance(context)
-                val (latitude, longitude) = BasemapPreview.spot(provider)
-                val options = MapSnapshotter.Options(SizeDp, SizeDp)
-                    .withStyleBuilder(Style.Builder().fromUri(styleUrl(provider)))
+                val options = MapSnapshotter.Options(sizeDp, sizeDp)
+                    .withStyleBuilder(Style.Builder().fromUri(styleUrl))
                     .withCameraPosition(
                         CameraPosition.Builder().target(LatLng(latitude, longitude))
-                            .zoom(cameraZoom(BasemapPreview.PreviewZoom)).build(),
+                            .zoom(zoom).build(),
                     )
                     .withLogo(false)
-                    .withPixelRatio(context.resources.displayMetrics.density)
+                    .withPixelRatio(pixelRatio)
                 MapSnapshotter(context, options)
             }.getOrNull()
             // Sans moteur MapLibre (tests JVM) ou sur une erreur de construction : pas d'image.

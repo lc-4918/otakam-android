@@ -7,7 +7,6 @@ import com.otakam.app.map.offline.TileHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
-import kotlin.math.max
 import kotlin.math.min
 
 /** Ou chercher les altitudes. Un champ vide vaut le defaut de son client : l'application n'ecrit pas les
@@ -15,16 +14,18 @@ import kotlin.math.min
 data class ElevationServices(
     val ignUrl: String = "",
     val worldUrl: String = "",
-    val worldKey: String = "",
 ) {
     val ign: String get() = ignUrl.ifBlank { IgnElevation.DEFAULT_URL }
-    val world: String get() = worldUrl.ifBlank { OpenTopo.DEFAULT_URL }
-    val key: String get() = worldKey.ifBlank { OpenTopo.DEFAULT_KEY }
+    val world: String get() = worldUrl.ifBlank { TerrainTiles.DEFAULT_URL }
 }
 
 /** Reponse d'un service, reduite a ce dont le calcul a besoin. [status] vaut 0 quand la requete n'a pas
  *  abouti du tout - pas de reseau, delai depasse -, ce qui ne se traite pas comme un refus du service. */
-class ElevationResponse(val status: Int, val body: String?)
+class ElevationResponse(val status: Int, val bytes: ByteArray?) {
+    constructor(status: Int, text: String) : this(status, text.toByteArray())
+
+    val body: String? get() = bytes?.toString(Charsets.UTF_8)
+}
 
 /** De quoi interroger un service. Un parametre plutot qu'un appel direct a [TileHttp] : c'est le seul
  *  point par lequel le remplissage touche au reseau, et le detourner permet de le verifier sans. */
@@ -35,8 +36,8 @@ typealias ElevationFetcher = suspend (String) -> ElevationResponse
  *
  * Un fichier sans Z - releve depuis un fond de carte, trace dessine a la main, export d'un outil qui n'en
  * garde pas - donne une trace sans profil altimetrique et des waypoints sans altitude. On va donc chercher
- * le Z la ou il existe : a l'IGN sur la France (cf. [IgnElevation]), a OpenTopography ailleurs (cf.
- * [OpenTopo]). Aucune frontiere n'est codee ici : on demande d'abord a l'IGN, qui dit lui-meme ou il ne
+ * le Z la ou il existe : a l'IGN sur la France (cf. [IgnElevation]), dans les tuiles de relief ailleurs (cf.
+ * [TerrainTiles]). Aucune frontiere n'est codee ici : on demande d'abord a l'IGN, qui dit lui-meme ou il ne
  * sait pas.
  *
  * **Une trace se complete entierement ou pas du tout.** Un profil dont il manque quelques points n'est pas
@@ -54,34 +55,12 @@ object ElevationFiller {
     const val ELE_PROP = "ele"
 
     /**
-     * Cote maximal d'une emprise telechargee d'un coup, en degres, et nombre d'emprises qu'on s'autorise.
-     *
-     * 0,05 degre fait environ 5,5 km, soit une grille de 60 x 60 cellules au pas de 90 m - une soixantaine
-     * de kilo-octets. Vingt-quatre secteurs couvrent une trace de 130 km, pour 1,5 Mo au total.
-     *
-     * Au-dela, les secteurs passent a 0,15 degre : neuf fois la surface, donc neuf fois le poids par
-     * secteur (environ 550 ko), pour couvrir jusqu'a 400 km. C'est le decoupage qui s'elargit, non le
-     * modele qui se degrade - il n'y en a qu'un (cf. [OpenTopo.DEM]).
-     *
-     * Une trace qui deborde encore de ce second decoupage n'est PAS completee a moitie : on renonce avant
-     * la premiere requete, plutot que d'epuiser le quota de la cle pour un profil qui serait refuse au bout
-     * (cf. la regle du tout ou rien).
-     */
-    private const val FINE_SIDE_DEG = 0.05
-    private const val COARSE_SIDE_DEG = 0.15
-    private const val MAX_CHUNKS = 24
-
-    /** Cote minimal demande au service de grille : il refuse en dessous de 250 m environ, on vise plus
-     *  large pour ne pas se cogner a sa borne. */
-    private const val MIN_BBOX_METERS = 400.0
-
-    /**
      * Paquets qu'on s'autorise a envoyer a l'IGN, soit douze mille points.
      *
      * Le service ne rend que les points demandes : son cout suit donc le NOMBRE DE POINTS, la ou celui des
-     * grilles mondiales suit la SURFACE couverte. Au-dela de ce plafond, une trace tres dense coute moins
-     * cher en grilles qu'en paquets - et la passe mondiale s'en charge, au prix d'un modele a 90 m la ou
-     * l'IGN est au metre. On y perd en finesse, non en profil.
+     * tuiles mondiales suit la SURFACE couverte. Au-dela de ce plafond, une trace tres dense coute moins
+     * cher en tuiles qu'en paquets - et la passe mondiale s'en charge, au prix d'un modele a 30 m environ la
+     * ou l'IGN est au metre. On y perd en finesse, non en profil.
      */
     private const val MAX_IGN_BATCHES = 60
 
@@ -93,7 +72,7 @@ object ElevationFiller {
     val httpFetcher: ElevationFetcher = { url ->
         withContext(Dispatchers.IO) {
             val r = TileHttp.fetch(url)
-            ElevationResponse(r.status, r.body?.toString(Charsets.UTF_8))
+            ElevationResponse(r.status, r.body)
         }
     }
 
@@ -110,10 +89,10 @@ object ElevationFiller {
         lines: List<List<TrackPoint>>,
         services: ElevationServices,
         fetch: ElevationFetcher = httpFetcher,
+        decodeTile: (ByteArray) -> TerrainTiles.Heights? = TerrainTiles::decode,
     ): Filled {
         // Les trous, dans un seul tableau : les waypoints d'abord, puis les points de trace dans l'ordre
-        // des traces. Cet ordre compte pour le decoupage en emprises, qui suppose que deux points voisins
-        // dans la liste le sont aussi sur le terrain.
+        // des traces.
         val wptHoles = ArrayList<Int>()
         val lineHoles = ArrayList<IntArray>()
         val coords = ArrayList<LonLat>()
@@ -130,7 +109,7 @@ object ElevationFiller {
         val z = arrayOfNulls<Double>(coords.size)
         // La passe mondiale ne s'ouvre que si le reseau a repondu a la premiere : sans lui, elle ne ferait
         // qu'aligner les memes echecs.
-        if (!francePass(coords, z, services, fetch)) worldPass(coords, z, services, fetch)
+        if (!francePass(coords, z, services, fetch)) worldPass(coords, z, services, fetch, decodeTile)
         if (z.all { it == null }) return Filled(points, lines)
 
         return Filled(
@@ -178,68 +157,26 @@ object ElevationFiller {
     }
 
     /**
-     * Passe mondiale : OpenTopography, sur les seuls points que l'IGN n'a pas servis. Rend vrai si le
-     * reseau a manque en cours de route.
+     * Passe mondiale : les tuiles de relief, pour les seuls points que l'IGN n'a pas servis (cf. [TerrainTiles]). Une
+     * requete par tuile, quel que soit le nombre de points qu'elle porte. Une tuile refusee ou illisible laisse ses
+     * points sans altitude. S'arrete si le reseau manque en cours de route.
      *
-     * Un point isole passe par l'API du point, un groupe par une emprise de modele : la premiere coute une
-     * requete par point, la seconde une requete par secteur. La bascule se fait donc sur la taille du
-     * groupe, et non sur la nature de ce qu'on complete - un waypoint perdu au milieu d'une trace
-     * etrangere profite de l'emprise que la trace telecharge deja.
+     * Une trace qui demande trop de tuiles n'est PAS completee a moitie : on renonce avant la premiere requete,
+     * pour un profil que la regle du tout ou rien refuserait au bout.
      */
     private suspend fun worldPass(
         coords: List<LonLat>, z: Array<Double?>, services: ElevationServices, fetch: ElevationFetcher,
-    ): Boolean {
-        val rest = z.indices.filter { z[it] == null }
-        if (rest.isEmpty()) return false
-        val pts = rest.map { coords[it] }
-        // Un seul modele, deux tailles de secteur : c'est le DECOUPAGE qui s'elargit pour une longue trace,
-        // pas le modele qui se degrade. Il n'y a donc rien a choisir ici en dehors du nombre de requetes.
-        var plan = chunks(pts, FINE_SIDE_DEG)
-        if (plan.size > MAX_CHUNKS) plan = chunks(pts, COARSE_SIDE_DEG)
-        if (plan.size > MAX_CHUNKS) return false
-        val dem = OpenTopo.DEM
-        for (c in plan) {
-            val part = pts.subList(c.first, c.last + 1)
-            val found: List<Double?> = if (part.size == 1) {
-                val r = fetch(OpenTopo.pointUrl(services.world, services.key, part[0], dem))
-                if (r.status == 0) return true
-                listOf(r.body?.let { OpenTopo.parsePoint(it) })
-            } else {
-                val box = Bbox.of(part)!!.padded(MIN_BBOX_METERS, dem.cellDeg)
-                val r = fetch(OpenTopo.gridUrl(services.world, services.key, box, dem))
-                if (r.status == 0) return true
-                val grid = r.body?.let { AsciiGrid.parse(it) }
-                part.map { p -> grid?.sample(p.lon, p.lat) }
-            }
-            for (k in found.indices) z[rest[c.first + k]] = found[k]
+        decodeTile: (ByteArray) -> TerrainTiles.Heights?,
+    ) {
+        val missing = z.indices.filter { z[it] == null }
+        val points = missing.map { coords[it] }
+        val plan = TerrainTiles.plan(points) ?: return
+        for ((tile, ranks) in plan) {
+            val response = fetch(TerrainTiles.url(services.world, tile))
+            if (response.status == 0) return
+            val heights = response.bytes?.let(decodeTile) ?: continue
+            for (rank in ranks) z[missing[rank]] = TerrainTiles.elevationAt(points[rank], tile, heights)
         }
-        return false
-    }
-
-    /**
-     * Decoupage d'une suite de points en groupes dont l'emprise reste sous [maxSideDeg] de cote.
-     *
-     * Glouton, dans l'ordre donne : les points d'une trace se suivent sur le terrain, un groupe se ferme
-     * donc quand la trace est sortie du secteur, et non parce qu'un point lointain aurait ete range la par
-     * hasard. Des waypoints eparpilles donnent, eux, autant de groupes que de secteurs habites.
-     */
-    fun chunks(points: List<LonLat>, maxSideDeg: Double): List<IntRange> {
-        val out = ArrayList<IntRange>()
-        if (points.isEmpty()) return out
-        var start = 0
-        var w = points[0].lon; var e = w; var s = points[0].lat; var n = s
-        for (i in 1 until points.size) {
-            val p = points[i]
-            if (Bbox.sideWith(w, s, e, n, p) > maxSideDeg) {
-                out.add(start until i)
-                start = i
-                w = p.lon; e = p.lon; s = p.lat; n = p.lat
-            } else {
-                w = min(w, p.lon); e = max(e, p.lon); s = min(s, p.lat); n = max(n, p.lat)
-            }
-        }
-        out.add(start until points.size)
-        return out
     }
 
     /** Les waypoints, chacun complete pour son compte. */

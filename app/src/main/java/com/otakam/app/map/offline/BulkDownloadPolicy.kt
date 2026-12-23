@@ -20,6 +20,16 @@ import com.otakam.app.map.CommunityBasemap
  * L'AF3V non plus, tant qu'elle n'a pas donne son accord : aucune licence n'est publiee, ses mentions legales
  * reservent les droits et son service annonce des conditions inconnues (lus le 2026-12-23).
  *
+ * Lus le 2026-12-23 aussi (docs/roadmap/play-store/droits-des-donnees.md) :
+ * - Waymarked Trails deconseille le telechargement en masse, et reserve ses tuiles aux applications non commerciales ;
+ * - turistautak.hu (Hongrie) limite tout ce qui n'est pas sa base de donnees a l'usage prive ;
+ * - Freemap Slovakia demande qu'on la contacte avant un usage important de ses tuiles ;
+ * - la Norvege soumet la copie de ses niveaux 12 et plus a un accord particulier ;
+ * - la Suisse renvoie l'usage hors ligne a son service de fichiers et exclut l'aspiration de ses tuiles ;
+ * - la Belgique interdit les robots de sauvegarde (carte retiree, mais encore possible en carte ajoutee) ;
+ * - OpenFreeMap limite chaque telechargement a 3 000 tuiles et 50 Mo, et sa carte est un style vectoriel que ce
+ *   telechargement ne sait pas ranger. L'envoi a la montre, qui lit ses tuiles une a une, n'est pas concerne.
+ *
  * Le fond Otakam non plus : son hors ligne vient en zones chiffrees, decoupees par le serveur dans ses archives
  * (TL-16), et non tuile par tuile.
  *
@@ -29,6 +39,8 @@ object BulkDownloadPolicy {
     /** Les services qui refusent, reconnus a leur adresse : une carte ajoutee a la main suit la meme regle. */
     private val FORBIDDEN_SERVICES = listOf(
         "tile.openstreetmap.org", "tiles.maps.eox.at", "geoportal.gov.pl", "sig.af3v.org",
+        "waymarkedtrails.org", "turistautak.hu", "freemap.sk", "kartverket.no", "geo.admin.ch", "ngi.be",
+        "tiles.openfreemap.org/styles",
     )
 
     fun forbids(provider: ProviderEntity): Boolean =

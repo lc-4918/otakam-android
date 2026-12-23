@@ -1001,6 +1001,36 @@ internal object MigrationSql {
         }
     }
 
+    /**
+     * 111 -> 112 : la carte de l'IGN belge s'en va (Luc, 2026-12-23), sa licence CC BY-NC demandant une redevance a
+     * une application qui vend un premium. Meme regle que [FREE_BASEMAP_AND_SATELLITE] : un composite qui l'utilise
+     * disparait avec elle, une carte par defaut retiree devient Otakam, une carte ajoutee a la main (builtin = 0)
+     * reste. Rejouee, elle ne change rien.
+     */
+    val RETIRE_BELGIUM: List<String> = run {
+        val retired = "SELECT id FROM providers WHERE id = 'be' AND builtin = 1"
+        listOf(
+            "UPDATE settings SET defaultBasemapId = '${OtakamBasemap.PROVIDER_ID}' WHERE defaultBasemapId IN ($retired) " +
+                "OR defaultBasemapId IN (SELECT 'composite_' || id FROM composites " + // cf. compositeBasemapId
+                "WHERE backgroundProviderId IN ($retired) OR foregroundProviderId IN ($retired))",
+            "DELETE FROM composites WHERE backgroundProviderId IN ($retired) OR foregroundProviderId IN ($retired)",
+            "DELETE FROM providers WHERE id = 'be' AND builtin = 1",
+        )
+    }
+
+    /**
+     * 111 -> 112 : les mentions que la relecture des licences a completees (licence citee, formulation imposee). Seule
+     * une mention de notre forme, qui commence par un lien ou par "Datenquelle", est remplacee : un texte ecrit a la
+     * main reste, comme une carte ajoutee a la main.
+     */
+    val REFRESH_ATTRIBUTIONS: List<String> = Providers.defaults()
+        .filter { it.id in setOf("freemap_outdoor", "sk", "way_mtb", "way_cycle", "at", "no", "hr", "ch", "de", "si", "cz", "ign_es") }
+        .map { provider ->
+            "UPDATE providers SET attribution = '${provider.attribution!!.replace("'", "''")}' WHERE id = '${provider.id}' " +
+                "AND builtin = 1 AND (attribution LIKE '<a href=%' OR attribution LIKE 'Datenquelle: <a href=%' " +
+                "OR attribution LIKE '© Instituto Geográfico Nacional, CC BY 4.0 <a href=%')"
+        }
+
     val INSERT_AF3V = """
         INSERT OR IGNORE INTO providers
           (id, name, groupName, type, urlTemplate, apiKey, subdomains, minZoom, maxZoom,
@@ -1022,7 +1052,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 111
+internal const val DB_VERSION = 112
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1787,7 +1817,14 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108, MIGRATION_108_109, MIGRATION_109_110, MIGRATION_110_111)
+        /** La carte belge retiree et les mentions completees : cf. [MigrationSql.RETIRE_BELGIUM] et [MigrationSql.REFRESH_ATTRIBUTIONS]. */
+        internal val MIGRATION_111_112 = object : Migration(111, 112) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                (MigrationSql.RETIRE_BELGIUM + MigrationSql.REFRESH_ATTRIBUTIONS).forEach { db.execSQL(it) }
+            }
+        }
+
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108, MIGRATION_108_109, MIGRATION_109_110, MIGRATION_110_111, MIGRATION_111_112)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

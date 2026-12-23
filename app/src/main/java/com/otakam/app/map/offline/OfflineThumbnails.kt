@@ -1,6 +1,5 @@
 package com.otakam.app.map.offline
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -10,8 +9,10 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.VectorThumbnails
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
@@ -20,15 +21,14 @@ import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.tan
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.scale
 import kotlin.math.pow
 
 /**
  * Génère les deux miniatures d'une couche MBTiles (SPEC offline_map.md section 6) :
- *  1. "Localisation globale" : vue simple à l'échelle du pays sur un fond permissif fixe (Carto
- *     Positron), rectangle rouge opaque. On n'utilise PAS le fond source ici : s'il s'agit d'OSM (ou
- *     d'un service à politique stricte), il renvoie des tuiles "access blocked" ; Carto sert un fond
- *     clair sans clé, adapté à un usage léger de localisation.
+ *  1. "Localisation globale" : vue simple à l'échelle du pays sur un fond permissif fixe (le style clair
+ *     Positron d'OpenFreeMap), rectangle rouge opaque. On n'utilise PAS le fond source ici : il peut refuser
+ *     cet usage. OpenFreeMap est gratuit sans clé, usage commercial compris, et sa mention est dessinée sur
+ *     l'image. Il remplace Carto, qui demande une clé depuis septembre 2026.
  *  2. "Aperçu détail" : tuiles du fond source autour de la zone (~20 % de marge), rectangle rouge
  *     semi-transparent + échelle graphique.
  * Les fichiers sont nommés d'après le .mbtiles et rendus à une résolution suffisante pour la vue
@@ -37,11 +37,12 @@ import kotlin.math.pow
  */
 object OfflineThumbnails {
     private const val TILE = 256
-    private const val LOC_ZOOM = 6            // vue "pays" (quelques centaines de km)
-    private const val LOC_RADIUS = 2          // grille (2*r+1)^2 de tuiles autour du centre
+    internal const val LOCATOR_ZOOM = 5.0       // zoom MapLibre : vue "pays" (quelques centaines de km)
+    internal const val LOCATOR_SIZE_DP = 640
+    internal const val LOCATOR_PIXEL_RATIO = 2f
     private const val MAX_OUT = 1280          // largeur max de sortie (px) - nette en vue agrandie
-    // Fond fixe et permissif (sans clé) pour la localisation globale - évite les blocages d'OSM & co.
-    private const val LOCATOR_URL = "https://basemaps.cartocdn.com/light_all/%d/%d/%d.png"
+    internal const val LOCATOR_STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
+    private const val LOCATOR_TIMEOUT_MS = 15_000L
     private val RED = Color.rgb(0xD3, 0x2F, 0x2F)
 
     private fun dir(ctx: Context): File = File(ctx.filesDir, "offline_thumbs").apply { mkdirs() }
@@ -167,31 +168,43 @@ object OfflineThumbnails {
         // Un fichier du meme nom a pu etre supprime puis retelecharge : ses miniatures ne valent plus.
         viewFile(ctx, mbtilesFileName).delete()
         previewFile(ctx, mbtilesFileName).delete()
-        runCatching { renderLocation(bbox)?.let { save(it, locFile) } }
+        runCatching { renderLocation(ctx, bbox)?.let { save(it, locFile) } }
         runCatching { renderDetail(provider, bbox, minZoom, maxZoom)?.let { save(it, detailFile) } }
         Unit
     }
 
     // ---- Miniature 1 : localisation globale (fond permissif fixe, vue large) ----
-    @SuppressLint("DefaultLocale")
-    private fun renderLocation(bbox: Bbox): Bitmap? {
-        val z = LOC_ZOOM
-        val n = 1 shl z
-        val world = (TILE * n).toDouble()
-        val cx = floor(pxX((bbox.west + bbox.east) / 2, world) / TILE).toInt()
-        val cy = floor(pxY((bbox.south + bbox.north) / 2, world) / TILE).toInt()
-        val xMin = cx - LOC_RADIUS; val xMax = cx + LOC_RADIUS
-        val yMin = (cy - LOC_RADIUS).coerceAtLeast(0); val yMax = (cy + LOC_RADIUS).coerceAtMost(n - 1)
-        val stitched = stitch(z, xMin, xMax, yMin, yMax) { x, y ->
-            TileHttp.get(String.format(LOCATOR_URL, z, ((x % n) + n) % n, y))
+    private suspend fun renderLocation(ctx: Context, bbox: Bbox): Bitmap? {
+        val (latitude, longitude) = locatorCenter(bbox)
+        val map = withContext(Dispatchers.Main) {
+            withTimeoutOrNull(LOCATOR_TIMEOUT_MS) {
+                VectorThumbnails.render(ctx, LOCATOR_STYLE_URL, latitude, longitude, LOCATOR_ZOOM, LOCATOR_SIZE_DP, LOCATOR_PIXEL_RATIO)
+            }
         } ?: return null
-        val originX = xMin * TILE.toDouble(); val originY = yMin * TILE.toDouble()
-        // Rectangle rouge opaque, avec une taille minimale visible (la zone est minuscule à ce zoom).
-        val rect = bboxRect(bbox, world, originX, originY, minSizePx = 14f)
-        val canvas = Canvas(stitched)
+        // L'image rendue par MapLibre n'est pas toujours modifiable : le rectangle se dessine sur une copie.
+        val image = map.copy(Bitmap.Config.ARGB_8888, true) ?: return null
+        val rect = locatorRect(bbox, image.width)
+        val canvas = Canvas(image)
         canvas.drawRect(rect, Paint().apply { color = Color.argb(160, 0xD3, 0x2F, 0x2F); style = Paint.Style.FILL })
         canvas.drawRect(rect, Paint().apply { color = RED; style = Paint.Style.STROKE; strokeWidth = 3f; isAntiAlias = true })
-        return capWidth(stitched, MAX_OUT)
+        return image
+    }
+
+    /** Le centre de la zone (latitude, longitude), pris en Mercator : c'est la que la vue de localisation se centre. */
+    internal fun locatorCenter(bbox: Bbox): Pair<Double, Double> {
+        val middleRow = (pxY(bbox.south, 1.0) + pxY(bbox.north, 1.0)) / 2
+        val latitude = Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(PI * (1 - 2 * middleRow))))
+        return latitude to (bbox.west + bbox.east) / 2
+    }
+
+    /** Le rectangle de la zone sur la vue de localisation, large de [imageWidth] pixels, avec une taille minimale visible. */
+    internal fun locatorRect(bbox: Bbox, imageWidth: Int): RectF {
+        // MapLibre compte en tuiles de 512 pixels logiques.
+        val world = 512.0 * 2.0.pow(LOCATOR_ZOOM) * imageWidth / LOCATOR_SIZE_DP
+        val (latitude, longitude) = locatorCenter(bbox)
+        val originX = pxX(longitude, world) - imageWidth / 2.0
+        val originY = pxY(latitude, world) - imageWidth / 2.0
+        return bboxRect(bbox, world, originX, originY, minSizePx = 14f)
     }
 
     // ---- Miniature 2 : aperçu détail (fond source + échelle) ----
@@ -277,13 +290,6 @@ object OfflineThumbnails {
         if (r - l < minSizePx) { val c = (l + r) / 2; l = c - minSizePx / 2; r = c + minSizePx / 2 }
         if (b - t < minSizePx) { val c = (t + b) / 2; t = c - minSizePx / 2; b = c + minSizePx / 2 }
         return RectF(l, t, r, b)
-    }
-
-    /** Réduit à [maxWidth] si nécessaire, sinon renvoie l'image native (pas d'agrandissement). */
-    private fun capWidth(src: Bitmap, maxWidth: Int): Bitmap {
-        if (src.width <= maxWidth) return src
-        val h = (maxWidth.toDouble() * src.height / src.width).toInt().coerceAtLeast(1)
-        return src.scale(maxWidth, h)
     }
 
     /** Mètres/pixel sur l'image de sortie (après mise à l'échelle de la mosaïque). */
