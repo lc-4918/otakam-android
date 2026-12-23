@@ -7,8 +7,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.otakam.app.update.UpdateDone
-import com.otakam.app.update.UpdateInstaller
+import com.otakam.app.update.AppUpdates
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,7 +40,7 @@ class MainActivity : ComponentActivity() {
         // la boite, l'ecran lui demandera son dossier des qu'il sera compose.
         if (!accountReturn && !isAccountReturn(intent)) ImportInbox.offer(ImportInbox.urisOf(intent))
         answerOffTrackAlert(intent)
-        resumeUpdateIfAsked(intent)
+        AppUpdates.resumeInstallIfAsked(this, intent)
         // Pas apres une rotation : l'intention est la meme, et les reglages se rouvriraient d'eux-memes.
         if (savedInstanceState == null) openZonesIfAsked(intent)
         (application as OtakamApp).checkZoneUpdates()
@@ -69,11 +68,11 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStart() {
         super.onStart()
-        UpdateInstaller.appVisible = true
+        AppUpdates.setAppVisible(true)
     }
 
     override fun onStop() {
-        UpdateInstaller.appVisible = false
+        AppUpdates.setAppVisible(false)
         super.onStop()
     }
 
@@ -94,11 +93,6 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
-    /** "Installer" dans la notification "mise a jour telechargee" : le telechargement fini passe a l'installation. */
-    private fun resumeUpdateIfAsked(intent: Intent?) {
-        if (intent?.action == UpdateDone.ACTION_INSTALL_UPDATE) UpdateInstaller.resumeInstall(this)
-    }
-
     /** La notification "zone a mettre a jour" : l'ecran principal ouvre les zones d'itineraire. */
     private fun openZonesIfAsked(intent: Intent?) {
         if (intent?.action == ZoneUpdateCheck.ACTION_OPEN_ZONES) ZoneUpdateNotice.requestOpenZones()
@@ -109,7 +103,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         if (!takeAccountReturn(intent)) ImportInbox.offer(ImportInbox.urisOf(intent))
         answerOffTrackAlert(intent)
-        resumeUpdateIfAsked(intent)
+        AppUpdates.resumeInstallIfAsked(this, intent)
         openZonesIfAsked(intent)
     }
 

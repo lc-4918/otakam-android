@@ -70,7 +70,7 @@ pas des choix.
 | # | Contrainte | Conséquence architecturale |
 |---|---|---|
 | C1 | **Hors ligne d'abord.** L'usage cible est le terrain, sans réseau. | Tout ce qui peut être précalculé l'est ; tout ce qui peut être caché localement l'est. Aucune fonction ne doit échouer faute de réseau : elle dégrade. |
-| C2 | **Aucun store.** Distribution par GitHub Releases. | L'application porte son propre mécanisme de mise à jour, et donc `REQUEST_INSTALL_PACKAGES`. |
+| C2 | **Deux canaux** : GitHub Releases aujourd'hui, le Play Store ensuite. | Deux variantes, `github` et `play`. Seule la première porte son propre mécanisme de mise à jour, et donc `REQUEST_INSTALL_PACKAGES` : Google l'interdit à une application de son store. |
 | C3 | **minSdk 24** (Android 7.0). | Chaque usage d'API récente doit prévoir le chemin ancien. Pas de `Modifier.blur` avant Android 12, pas d'installation par application avant Android 8. |
 | C4 | **Un seul développeur**, pas de revue de code. | Les zones où une faute est *invisible* sont testées en priorité : migrations, contrat CI/application, règles de partage des sources. |
 | C5 | **Services tiers publics, à quota.** | Le nombre de requêtes est une préoccupation d'architecture, pas d'optimisation. Les règles qui le décident vivent dans du code pur et testé. |
@@ -592,7 +592,7 @@ Surface d'attaque réduite : aucune interface entrante, aucune authentification,
 
 Deux points d'attention connus :
 
-- `REQUEST_INSTALL_PACKAGES` (C2) : l'application installe ses propres mises à jour. Le manifeste est
+- `REQUEST_INSTALL_PACKAGES` (C2), variante `github` seulement : l'application installe ses propres mises à jour. Le manifeste est
   servi par GitHub Releases en HTTPS, et l'APK est signé par la clé de la CI. Une compromission du dépôt
   compromettrait la chaîne.
 - Aucune clé d'API n'est dans l'application. Celle de DATAtourisme est sur le serveur Otakam, dont le relais
@@ -1023,7 +1023,7 @@ Ce que l'architecture actuelle accueille sans réécriture, et ce qu'elle refuse
 | Un troisième écran | AD-1. La superposition ne tient plus, un vrai composant de navigation devient justifié. |
 | Enregistrement de trace en direct | `LocationHub` est prêt (c'est écrit dans son en-tête), mais l'écriture périodique demande une stratégie de persistance qui n'existe pas. |
 | Synchronisation entre appareils | Toute la section 6 : un modèle sans identifiant stable ni horodatage de modification. |
-| Publication sur un store | AD-2 tient, mais C2 tombe, D5 devient bloquant, et `REQUEST_INSTALL_PACKAGES` doit disparaître. |
+| Publication sur un store | AD-2 tient, D5 devient bloquant. `REQUEST_INSTALL_PACKAGES` n'est déjà plus dans la variante `play`. |
 | Modularisation Gradle | AD-3 devient intenable : un graphe multi-module demande une injection explicite. |
 
 ## Recherche de lieux hors ligne

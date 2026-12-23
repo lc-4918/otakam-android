@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ce que la variante github ajoute au manifeste commun : sa mise a jour, sans store. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Mise a jour hors store : l'app telecharge l'APK publie par sa propre CI et lance l'installateur
+         systeme (cf. update/UpdateManager). Permission refusee par le Play Store, d'ou sa place
+         dans la seule variante github. L'utilisateur garde le dernier mot : Android
+         exige en plus son autorisation explicite, par application, depuis la version 8. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- Rapports de la session d'installation d'une mise a jour (cf. update/UpdateInstaller). -->
+        <receiver
+            android:name=".update.UpdateInstallReceiver"
+            android:exported="false" />
+        <!-- Fin du telechargement d'une mise a jour, application fermee comprise (cf. update/UpdateInstaller). Exporte
+             parce que c'est le systeme qui l'envoie ; l'action est protegee, une autre appli ne peut pas l'emettre. -->
+        <receiver
+            android:name=".update.UpdateDownloadReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+        <!-- Annonce la fin d'une mise a jour par une notification (cf. update/UpdateDone). -->
+        <receiver
+            android:name=".update.UpdateDoneReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

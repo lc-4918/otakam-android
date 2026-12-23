@@ -368,21 +368,6 @@ class SettingsRedesignUiTest {
 
     // ---------- Onglet Systeme ----------
 
-    /** Les mises a jour se choisissent dans un select : Auto ou Manuel, et non plus deux puces. */
-    @Test fun `les mises a jour se choisissent dans un select`() {
-        open(premium = false) { it.copy(updateCheckMode = "auto") }
-        tab(R.string.settings_tab_general)
-        val manual = app.getString(R.string.update_mode_manual)
-        // Deux noeuds portent "Mises a jour" : le titre du groupe, puis la ligne a select.
-        val row = compose.onAllNodesWithText(app.getString(R.string.settings_label_updates), substring = true)[1]
-        row.performScrollTo()
-        compose.onAllNodesWithText(manual).assertCountEquals(0)
-        row.performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(manual).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(manual).performClick()
-        compose.waitUntil(5_000) { settings().updateCheckMode == "manual" }
-    }
-
     @Test fun `le systeme regroupe l'affichage et les interactions, sans titre du menu lateral`() {
         // En aplat : l'opacite n'a sa ligne que dans ce style (le relief, par defaut, la masque).
         open(premium = true) { it.copy(mapButtonStyle = "flat") }
@@ -398,7 +383,7 @@ class SettingsRedesignUiTest {
         assertFalse("plus de groupe Application", present(R.string.settings_group_application))
     }
 
-    @Test fun `le cache se deplie, les mises a jour ont leur groupe et la reinitialisation sa carte`() {
+    @Test fun `le cache se deplie et la reinitialisation a sa carte`() {
         open(premium = false) { it }
         tab(R.string.settings_tab_general)
         val cache = app.getString(R.string.settings_section_cache)
@@ -407,8 +392,6 @@ class SettingsRedesignUiTest {
         compose.onNodeWithText(cache).performClick()
         compose.waitUntil(5_000) { present(R.string.settings_clear_map_cache) }
         compose.onNodeWithText(app.getString(R.string.action_reset_all_settings)).performScrollTo()
-        assertTrue(compose.onAllNodesWithText(app.getString(R.string.settings_label_updates))
-            .fetchSemanticsNodes().size >= 1)
     }
 
     @Test fun `la taille des boutons de la carte se regle dans une bulle`() {

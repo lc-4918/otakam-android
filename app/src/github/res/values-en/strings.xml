@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_mode_auto">Automatic</string>
+    <string name="update_mode_manual">Manual</string>
+    <string name="update_action_check">Check for updates</string>
+    <string name="update_none_available">No update available.</string>
+    <string name="update_check_failed">Check failed. Please check your connection.</string>
+    <string name="update_unsupported_debug">Updates do not apply to a development build.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_text">Version %1$s is available (released on %2$s).\n\nInstall it now?</string>
+    <string name="update_available_text_changelog">Version %1$s is available (released on %2$s).\n\n%3$s\n\nInstall it now?</string>
+    <string name="update_action_install">Install</string>
+    <string name="update_unknown_sources_title">Permission required</string>
+    <string name="update_unknown_sources_text">Android must ask you to allow Otakam to install apps. Open the setting, grant the permission, then start the update again.</string>
+    <string name="update_download_title">Otakam update</string>
+    <string name="update_download_desc">Downloading version %1$s</string>
+    <string name="update_state_downloading">Downloading the update…</string>
+    <string name="update_state_installing">Installing…</string>
+    <string name="update_state_waiting_user">Confirm the installation in Android\'s window.</string>
+    <string name="update_install_failed">The installation failed.</string>
+    <string name="update_install_hint">If a Play Protect window opens, answer it right away: after a delay, Android leaves the installation hanging. Cancel frees it.</string>
+    <string name="update_state_retrying">Installation stuck, trying again…</string>
+    <string name="update_install_stalled">Android did not finish the installation. Try again later, or turn off Play Protect app scanning in the Play Store.</string>
+    <string name="update_install_closes">The app will close to install itself. Reopen it afterwards.</string>
+    <string name="update_done_title">Otakam: update complete</string>
+    <string name="update_installing_title">Installing the update</string>
+    <string name="update_installing_text">Otakam closes to install. Wait for the update complete notification before opening it again.</string>
+    <string name="update_done_open">Open</string>
+    <string name="update_done_channel">Updates</string>
+    <string name="update_downloaded_title">Otakam: update downloaded</string>
+    <string name="update_done_install">Install</string>
+    <string name="settings_label_updates">Updates</string>
+</resources>

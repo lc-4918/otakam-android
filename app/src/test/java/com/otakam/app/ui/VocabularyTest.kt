@@ -40,9 +40,13 @@ class VocabularyTest {
     /** Allemand : le vouvoiement ne se distingue de "sie" qu'apres un imperatif. */
     private val germanFormalAddress = Regex("""\p{L}+en Sie\b|\b(Ihnen|Ihre[mnrs]?|Ihr)\b (?!Deckkraft)|\bSie (sind|haben|müssen|möchten)\b""")
 
-    private fun textsOf(language: String): List<Pair<String, String>> {
+    /** Les textes communs et ceux de la mise a jour, propres a la variante github. */
+    private fun textsOf(language: String): List<Pair<String, String>> =
+        listOf("main", "github").flatMap { textsOf(it, language) }
+
+    private fun textsOf(sourceSet: String, language: String): List<Pair<String, String>> {
         val folder = if (language.isEmpty()) "values" else "values-$language"
-        val file = File("src/main/res/$folder/strings.xml")
+        val file = File("src/$sourceSet/res/$folder/strings.xml")
         assertTrue("ressources introuvables : ${file.absolutePath}", file.exists())
         val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
         return (0 until root.childNodes.length).mapNotNull { root.childNodes.item(it) as? Element }.flatMap { element ->

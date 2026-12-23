@@ -52,9 +52,10 @@ l'est, tout ce qui peut être stocké localement l'est. Une fonctionnalité qui 
 dégrader proprement, pas échouer - et si elle ne peut pas s'en passer du tout, comme la recherche
 d'adresse, elle reste optionnelle et éteinte par défaut.
 
-**Aucun store.** La distribution passe par GitHub Releases. Il n'y a donc personne pour prévenir
-l'utilisateur qu'une version existe : l'app doit s'en charger elle-même. Cela justifie la permission
-`REQUEST_INSTALL_PACKAGES`, qui vaudrait un refus sur le Play Store.
+**Deux canaux de distribution.** GitHub Releases aujourd'hui : il n'y a personne pour prévenir l'utilisateur
+qu'une version existe, l'app s'en charge elle-même, d'où la permission `REQUEST_INSTALL_PACKAGES`. Elle
+vaudrait un refus sur le Play Store : la variante `play` n'a ni cette permission, ni le code qui s'en sert
+(cf. [`WORKFLOW.md`](WORKFLOW.md), section 1).
 
 **minSdk 24** (Android 7.0). Plusieurs API confortables ne sont pas disponibles : l'autorisation
 d'installer par application n'existe que depuis Android 8, `Modifier.blur` depuis Android 12. Chaque

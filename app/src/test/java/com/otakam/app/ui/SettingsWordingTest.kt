@@ -14,9 +14,9 @@ import java.io.File
 class SettingsWordingTest {
 
     @Test fun `french resources no longer say reglages`() {
-        val strings = File("src/main/res/values/strings.xml")
-        assertTrue("ressources introuvables depuis ${File(".").absolutePath}", strings.exists())
-        val offending = strings.readLines().filter { Regex("[Rr][ée]glages").containsMatchIn(it) }
+        val strings = listOf("main", "github").map { File("src/$it/res/values/strings.xml") }
+        assertTrue("ressources introuvables depuis ${File(".").absolutePath}", strings.all { it.exists() })
+        val offending = strings.flatMap { it.readLines() }.filter { Regex("[Rr][ée]glages").containsMatchIn(it) }
         assertTrue("encore present : $offending", offending.isEmpty())
     }
 }

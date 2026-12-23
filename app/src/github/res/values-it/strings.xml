@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_mode_auto">Automatico</string>
+    <string name="update_mode_manual">Manuale</string>
+    <string name="update_action_check">Cerca aggiornamenti</string>
+    <string name="update_none_available">Nessun aggiornamento disponibile.</string>
+    <string name="update_check_failed">Controllo non riuscito. Verifica la connessione.</string>
+    <string name="update_unsupported_debug">Gli aggiornamenti non si applicano a una versione di sviluppo.</string>
+    <string name="update_available_title">Aggiornamento disponibile</string>
+    <string name="update_available_text">La versione %1$s è disponibile (pubblicata il %2$s).\n\nInstallarla ora?</string>
+    <string name="update_available_text_changelog">La versione %1$s è disponibile (pubblicata il %2$s).\n\n%3$s\n\nInstallarla ora?</string>
+    <string name="update_action_install">Installa</string>
+    <string name="update_unknown_sources_title">Autorizzazione necessaria</string>
+    <string name="update_unknown_sources_text">Android deve chiederti di autorizzare Otakam a installare applicazioni. Apri l\'impostazione, concedi l\'autorizzazione, poi riavvia l\'aggiornamento.</string>
+    <string name="update_download_title">Aggiornamento di Otakam</string>
+    <string name="update_download_desc">Download della versione %1$s</string>
+    <string name="update_state_downloading">Download dell\'aggiornamento…</string>
+    <string name="update_state_installing">Installazione in corso…</string>
+    <string name="update_state_waiting_user">Conferma l\'installazione nella finestra di Android.</string>
+    <string name="update_install_failed">L\'installazione non è riuscita.</string>
+    <string name="update_install_hint">Se si apre una finestra di Play Protect, rispondi subito: trascorso un certo tempo Android lascia l\'installazione in sospeso. Annulla la libera.</string>
+    <string name="update_state_retrying">Installazione bloccata, nuovo tentativo…</string>
+    <string name="update_install_stalled">Android non ha completato l\'installazione. Riprova più tardi o disattiva la scansione delle app di Play Protect nel Play Store.</string>
+    <string name="update_install_closes">L\'app si chiuderà per installarsi. Riaprila dopo.</string>
+    <string name="update_done_title">Otakam: aggiornamento completato</string>
+    <string name="update_installing_title">Installazione dell\'aggiornamento in corso</string>
+    <string name="update_installing_text">Otakam si chiude per installarsi. Attendi la notifica di aggiornamento completato prima di riaprirlo.</string>
+    <string name="update_done_open">Apri</string>
+    <string name="update_done_channel">Aggiornamenti</string>
+    <string name="update_downloaded_title">Otakam: aggiornamento scaricato</string>
+    <string name="update_done_install">Installa</string>
+    <string name="settings_label_updates">Aggiornamenti</string>
+</resources>

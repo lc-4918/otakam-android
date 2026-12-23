@@ -21,8 +21,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | site deploye le 2026-12-23, calcul de l'Europe a verifier |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
-| 9 | [La variante Play Store](session-9-variante-play.md) | 8 | **la prochaine** |
-| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | a faire |
+| 9 | [La variante Play Store](session-9-variante-play.md) | 8 | faite le 2026-12-23 |
+| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | **la prochaine** |
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | a faire |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | a faire |
 | 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | a faire |
@@ -97,6 +97,22 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 - 2026-12-23 : photos citees par un GPX retrouvees dans un dossier choisi, pas une a une (Luc). READ_EXTERNAL_STORAGE retiree
   aussi (Luc).
+
+- 2026-12-23 : dans la variante play, le groupe "Mises a jour" des reglages disparait, sans lien vers la fiche (Luc).
+
+## Restes de la session 9
+
+- Regles de Google relues le 2026-12-23 : une application du store ne se met a jour que par lui, et la mise a jour integree n'est pas
+  un usage permis de REQUEST_INSTALL_PACKAGES.
+- Ecrans premium relus, rien a changer : aucun prix, aucun lien vers un paiement, aucune promesse d'achat. Google accepte une
+  application ou l'abonnement ne s'achete pas, et meme la phrase "allez sur notre site pour passer au Premium", sans lien cliquable.
+  A relire avec TL-33.
+- Controle : la tache Gradle checkPlayPermissions lit le manifeste fusionne de play en release. Elle passe a chaque push dans la CI et
+  avant tout APK ou App Bundle de play.
+- Les taches portent maintenant le nom de la variante : assembleGithubDebug, testGithubDebugUnitTest, bundlePlayRelease. Une tache
+  sans variante (assembleDebug, lint) compile les deux a la fois et peut manquer de memoire.
+- L'aide decrit encore la seule mise a jour de la version GitHub, a completer a la session 16.
+- Rien d'installe sur le telephone. La variante play s'installe a la place de la version de dev, avec les memes donnees.
 
 ## Restes de la session 8
 
@@ -199,7 +215,9 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 - Testeurs : https://support.google.com/googleplay/android-developer/answer/14151465
 - Photos (relue a la session 8) : https://support.google.com/googleplay/android-developer/answer/14115180
 - Services et plein ecran : https://support.google.com/googleplay/android-developer/answer/13392821
-- Paiements : https://support.google.com/googleplay/android-developer/answer/10281818
+- Paiements (relue a la session 9) : https://support.google.com/googleplay/android-developer/answer/10281818
+- Mise a jour hors du store : https://support.google.com/googleplay/android-developer/answer/9888379
+- REQUEST_INSTALL_PACKAGES : https://support.google.com/googleplay/android-developer/answer/12085295
 - Signature : https://support.google.com/googleplay/android-developer/answer/9842756
 - Suppression de compte : https://support.google.com/googleplay/android-developer/answer/13327111
 - Attribution OSM : https://osmfoundation.org/wiki/Licence/Attribution_Guidelines

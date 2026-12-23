@@ -289,7 +289,7 @@ data class SettingsEntity(
     val bubbleOpacityPct: Int = 100,
     // Vérification des mises à jour : "auto" au démarrage, ou "manual" (bouton dans les réglages).
     // Sans effet en build debug, qui a son propre applicationId et ne peut pas se remplacer par une
-    // release signée d'une autre clé (cf. UpdateManager.isSupported).
+    // release signée d'une autre clé (cf. src/github, UpdateManager.isSupported). Sans effet dans la variante du Play Store.
     val updateCheckMode: String = "auto",
     // N'est plus ecrit : le drapeau du jeu de demonstration vit desormais a part (cf. DemoPrefs), cette
     // ligne se reecrivant en entier a partir de copies qui le perdaient. Encore LU, pour les bases d'avant

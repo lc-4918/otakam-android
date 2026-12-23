@@ -19,6 +19,9 @@ directement l'APK depuis la page Releases du dépôt, sans passer par le Play St
 Le manifeste ferme la boucle : l'app installée le lit au démarrage et propose elle-même
 la mise à jour (voir [section 6](#6-mises-à-jour-automatiques)).
 
+L'application a deux variantes. Tout ce document décrit `github`, la seule publiée pour l'instant. `play`, pour
+le Play Store, ne contient pas la mise à jour intégrée : ses fichiers s'appellent `otakam-play-...`.
+
 ## 2. Workflow Build Debug
 
 **Déclenchement :** tout `git push` sur une branche (`refs/heads/**`).
@@ -26,8 +29,10 @@ la mise à jour (voir [section 6](#6-mises-à-jour-automatiques)).
 **Ce qu'il fait :**
 1. Checkout du code.
 2. Setup JDK 17 (Temurin).
-3. `./gradlew :app:assembleDebug`.
+3. `./gradlew :app:assembleGithubDebug`.
 4. Upload de l'APK généré comme **artifact** de l'exécution.
+5. `./gradlew :app:checkPlayPermissions` : le manifeste fusionné de la variante du Play Store ne doit
+   porter ni `REQUEST_INSTALL_PACKAGES`, ni lecture des photos ou du stockage, ni récepteur de mise à jour.
 
 **Où trouver l'APK :** onglet **Actions** du dépôt -> sélectionner l'exécution du workflow
 correspondant au commit -> section **Artifacts** en bas de page -> télécharger
@@ -54,7 +59,7 @@ release officielle. L'APK debug n'est pas signé avec la clé de release.
 1. Checkout du code au commit correspondant au tag.
 2. Setup JDK 17.
 3. Décodage du keystore base64 vers un fichier temporaire (jamais écrit dans le dépôt).
-4. `./gradlew :app:assembleRelease`, signé via les variables d'environnement
+4. `./gradlew :app:assembleGithubRelease`, signé via les variables d'environnement
    `KEYSTORE_PATH` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD`
    (voir la config `signingConfigs` dans `app/build.gradle.kts`).
 5. Suppression du keystore temporaire.

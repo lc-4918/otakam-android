@@ -15,9 +15,11 @@ chiffre qu'elle affiche.
 ## Comment lancer les tests
 
 ```bash
-./gradlew :app:testDebugUnitTest      # tests unitaires (JVM + Robolectric), aucun appareil requis
+./gradlew :app:testGithubDebugUnitTest      # tests unitaires (JVM + Robolectric), aucun appareil requis
+./gradlew :app:testPlayDebugUnitTest --tests '*PlayVariantTest' --tests '*NoUpdatesGroupUiTest'   # ce que la variante play n'a pas
+./gradlew :app:checkPlayPermissions   # permissions du manifeste fusionné publié sur le Play Store
 ./gradlew :app:jacocoTestReport       # couverture réelle -> app/build/reports/jacoco/html/index.html
-./gradlew :app:connectedDebugAndroidTest   # instrumentation et e2e (appareil ou émulateur requis)
+./gradlew :app:connectedGithubDebugAndroidTest   # instrumentation et e2e (appareil ou émulateur requis)
 ```
 
 ## Ce que couvre chaque niveau
@@ -739,6 +741,8 @@ fonction celui qui héberge ses propres services et se trouve en wifi sans sorti
 exactement le cas que l'auto-hébergement sert à couvrir.
 
 ### `update` - mises à jour
+
+Dans `src/testGithub` : la variante `play` ne contient pas ce code, `PlayVariantTest` (`src/testPlay`) le vérifie.
 
 | Fichier | Tests | Ce qui est verrouillé |
 |---|---|---|

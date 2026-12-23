@@ -2,11 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Mise a jour hors store : l'app telecharge l'APK publie par sa propre CI et lance l'installateur
-         systeme (cf. update/UpdateManager). Permission sensible, sans objet ici puisque la distribution
-         se fait par GitHub Releases et non par un store. L'utilisateur garde le dernier mot : Android
-         exige en plus son autorisation explicite, par application, depuis la version 8. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -83,27 +78,6 @@
             sans que l'application soit visible, et Android 14 refuse le demarrage sans lui. Non exporte :
             personne d'autre que l'application n'a a l'allumer.
         -->
-        <!-- Rapports de la session d'installation d'une mise a jour (cf. update/UpdateInstaller). -->
-        <receiver
-            android:name=".update.UpdateInstallReceiver"
-            android:exported="false" />
-        <!-- Fin du telechargement d'une mise a jour, application fermee comprise (cf. update/UpdateInstaller). Exporte
-             parce que c'est le systeme qui l'envoie ; l'action est protegee, une autre appli ne peut pas l'emettre. -->
-        <receiver
-            android:name=".update.UpdateDownloadReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
-            </intent-filter>
-        </receiver>
-        <!-- Annonce la fin d'une mise a jour par une notification (cf. update/UpdateDone). -->
-        <receiver
-            android:name=".update.UpdateDoneReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
         <service
             android:name=".location.LocationService"
             android:exported="false"

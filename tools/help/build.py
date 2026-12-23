@@ -17,7 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs/help"
-RESOURCES = ROOT / "app/src/main/res"
+# Les textes communs, puis ceux de la mise a jour, propres a la variante github.
+RESOURCES = [ROOT / "app/src/main/res", ROOT / "app/src/github/res"]
 RESOURCE_FOLDERS = {"fr": "values", "en": "values-en", "es": "values-es", "de": "values-de", "it": "values-it"}
 LANGUAGE_NAMES = {"fr": "Français", "en": "English", "es": "Español", "de": "Deutsch", "it": "Italiano"}
 CHAPTERS = [
@@ -35,7 +36,7 @@ class SourceError(Exception):
 
 def read_labels(language):
     labels = {}
-    for file in sorted((RESOURCES / RESOURCE_FOLDERS[language]).glob("*.xml")):
+    for file in [file for folder in RESOURCES for file in sorted((folder / RESOURCE_FOLDERS[language]).glob("*.xml"))]:
         for element in ElementTree.parse(file).getroot().iter("string"):
             text = "".join(element.itertext()).replace("\\'", "'").replace('\\"', '"').replace("\\n", " ")
             labels[element.get("name")] = text.replace("%%", "%")

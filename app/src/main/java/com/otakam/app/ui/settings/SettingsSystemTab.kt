@@ -293,9 +293,8 @@ import com.otakam.app.ui.tour.tourTarget
         }
     }
 
-    // Les mises a jour, un groupe a elles : c'est l'application qui se renouvelle, rien d'autre.
-    GroupTitle(stringResource(R.string.settings_label_updates))
-    SettingsCard { UpdatesRow(cur, vm) }
+    // Vide dans la variante du Play Store.
+    UpdatesGroup(cur, vm)
 
     /*
      * Reinitialiser, hors de tout groupe : une carte seule au bas de l'onglet. Elle ne touche pas a un

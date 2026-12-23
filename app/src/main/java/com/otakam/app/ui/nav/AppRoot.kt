@@ -35,10 +35,7 @@ import com.otakam.app.ui.tour.GuidedTourPrefs
 import com.otakam.app.ui.tour.GuidedTourState
 import com.otakam.app.ui.tour.LocalGuidedTour
 import com.otakam.app.ui.tour.TourPlace
-import com.otakam.app.update.ReleaseInfo
-import com.otakam.app.update.UpdateCheck
-import com.otakam.app.update.UpdateFlow
-import com.otakam.app.update.UpdateManager
+import com.otakam.app.update.AppUpdates
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
@@ -122,16 +119,6 @@ fun AppRoot(
         if (showsOnboarding) finishOnboarding()
     })
 
-    // Verification au demarrage, une seule fois par lancement : la cle du remember ne depend de rien, donc
-    // ni un aller-retour dans les reglages ni une rotation ne la relancent. Silencieuse par nature : ni
-    // erreur reseau ni "aucune mise a jour" ne sont montrees ici, contrairement au bouton des reglages.
-    var pending by remember { mutableStateOf<ReleaseInfo?>(null) }
-    var done by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(autoCheckUpdates) {
-        if (!autoCheckUpdates || done || !UpdateManager.isSupported) return@LaunchedEffect
-        done = true
-        (UpdateManager.check() as? UpdateCheck.Available)?.let { pending = it.release }
-    }
     // L'accueil d'abord : une version plus recente s'annonce ensuite, sur la carte.
-    UpdateFlow(release = pending.takeUnless { showsOnboarding }, onDone = { pending = null })
+    AppUpdates.StartupCheck(enabled = autoCheckUpdates, postponed = showsOnboarding)
 }

@@ -52,7 +52,8 @@ app/src/main/java/com/otakam/app/
 ├─ map/                         BasemapIcons, CompositeBasemaps, StyleBuilder (style MapLibre),
 │                              AmbientCache (taille du cache de tuiles)
 │  └─ offline/                  TileMath, TileUrl, TileHttp, OfflineTileDownloader, OfflineThumbnails
-├─ update/                      UpdateManager (manifeste + installateur), UpdateDialog
+├─ update/                      AppUpdates, seul point connu du code commun. Dans src/github : UpdateManager
+│                              (manifeste + installateur), UpdateDialog. Dans src/play : sans effet
 └─ ui/
    ├─ components/                MapLibreView, Avatar, ImageViewer, CompactTextField
    ├─ profile/                   ElevationProfile (Canvas), SlopeLegend, SlopeRamp
@@ -91,12 +92,20 @@ vues dynamiques, décisions), [`SPEC.md`](SPEC.md) pour la spécification foncti
 ## 4. Build & Run
 
 ```bash
-./gradlew :app:assembleDebug      # build l'APK debug
-./gradlew :app:installDebug       # build + installe sur device/émulateur connecté
+./gradlew :app:assembleGithubDebug  # build l'APK debug
+./gradlew :app:installGithubDebug   # build + installe sur device/émulateur connecté
+./gradlew :app:installPlayDebug     # la variante du Play Store, à la place de l'autre
 ```
 
+Deux variantes : `github` (celle de tous les jours) et `play`, sans mise à jour intégrée. Le code commun est
+dans `src/main`, ce qui diffère dans `src/github` et `src/play`, les tests dans `src/testGithub` et
+`src/testPlay`. Même `applicationId` : l'une remplace l'autre sur l'appareil.
+
+Une tâche sans nom de variante (`assembleDebug`, `lint`...) construit les deux, et deux compilations Kotlin à la
+fois dépassent la mémoire du démon. Toujours nommer la variante.
+
 ```bash
-./gradlew :app:installBench      # build de MESURE : non débogable, compilé comme le release
+./gradlew :app:installGithubBench      # build de MESURE : non débogable, compilé comme le release
 ```
 
 Le type `bench` existe pour une seule raison : **mesurer une lenteur en debug induit en erreur d'un
@@ -128,7 +137,8 @@ demandé serait exactement ce qu'on reproche à d'autres.
 ## 5. Tests
 
 ```bash
-./gradlew :app:testDebugUnitTest  # tests unitaires JVM (JUnit 4)
+./gradlew :app:testGithubDebugUnitTest  # tests unitaires JVM (JUnit 4)
+./gradlew :app:testPlayDebugUnitTest --tests '*PlayVariantTest' --tests '*NoUpdatesGroupUiTest'  # la variante play
 ```
 
 Les tests unitaires vivent dans `app/src/test/java/com/otakam/app/` :
@@ -171,7 +181,7 @@ vrai SQLite.
 1. **Fork** du dépôt, puis clone de votre fork.
 2. Créer une **branche** dédiée (`git checkout -b feature/ma-fonctionnalite`).
 3. Commits atomiques, messages clairs décrivant le *pourquoi*.
-4. Vérifier que `./gradlew :app:assembleDebug` et les tests passent localement.
+4. Vérifier que `./gradlew :app:assembleGithubDebug` et les tests passent localement.
 5. Ouvrir une **Pull Request** vers `main` sur `lc-4918/otakam-android`.
 6. Revue de code, puis merge.
 

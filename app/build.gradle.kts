@@ -1,3 +1,5 @@
+import com.android.build.api.artifact.SingleArtifact
+
 plugins {
     alias(libs.plugins.android.application)
     jacoco
@@ -95,6 +97,23 @@ android {
         language { enableSplit = false }
     }
 
+    /*
+     * Deux canaux de distribution, une seule application : meme applicationId, meme base, memes ecrans.
+     *
+     * `github` se met a jour elle-meme depuis les releases du depot, ce que Google interdit a une application
+     * de son store. Tout ce qui y sert - paquet update/, permission d'installer, recepteurs, textes - vit
+     * donc dans src/github, et `play` ne le contient pas du tout. Le code commun ne connait que
+     * update/AppUpdates, que chaque variante fournit.
+     */
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+        }
+        create("play") { dimension = "store" }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -124,7 +143,7 @@ android {
             // permet d'installer le build de dev à côté de la version officielle sans que
             // l'un ne bloque l'autre avec un conflit de signature (INSTALL_FAILED_UPDATE_INCOMPATIBLE).
             // Les captures de l'aide (cf. tools/help) prennent une application a part, sans toucher a la
-            // version de dev et a ses donnees : ./gradlew assembleDebug assembleDebugAndroidTest -PhelpCapture
+            // version de dev et a ses donnees : ./gradlew assembleGithubDebug assembleGithubDebugAndroidTest -PhelpCapture
             applicationIdSuffix = if (project.hasProperty("helpCapture")) ".help" else ".debug"
             versionNameSuffix = "-debug"
         }
@@ -159,11 +178,48 @@ android {
     }
 }
 
+/**
+ * Le manifeste fusionne de la variante du Play Store, bibliotheques comprises : une dependance peut apporter
+ * une permission que personne n'a ecrite. Celles-ci valent un refus de Google a une application de cartes.
+ */
+abstract class CheckPlayManifestTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    init {
+        group = "verification"
+        description = "Refuse les permissions interdites dans le manifeste du Play Store"
+    }
+
+    @TaskAction
+    fun check() {
+        val manifest = mergedManifest.get().asFile.readText()
+        val forbidden = listOf("REQUEST_INSTALL_PACKAGES", "READ_MEDIA_", "EXTERNAL_STORAGE", "com.otakam.app.update.")
+        val found = forbidden.filter { it in manifest }
+        check("com.otakam.app" in manifest) { "Manifeste fusionne illisible : ${mergedManifest.get().asFile}" }
+        check(found.isEmpty()) { "Interdit dans la variante du Play Store : ${found.joinToString()}" }
+    }
+}
+
 // Noms de fichier APK explicites (au lieu de app-release.apk / app-debug.apk) : c'est le nom
 // que voit l'utilisateur en téléchargeant l'APK depuis la page GitHub Releases (§WORKFLOW.md §5).
 androidComponents {
+    // Le build de mesure se fait sur la variante installee, pas en double.
+    beforeVariants(selector().withBuildType("bench").withFlavor("store" to "play")) { it.enable = false }
+    onVariants(selector().withBuildType("release").withFlavor("store" to "play")) { variant ->
+        val checkManifest = tasks.register<CheckPlayManifestTask>("checkPlayPermissions") {
+            mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        }
+        // Rien ne sort pour le Play Store sans ce controle.
+        tasks.configureEach {
+            if (name == "assemblePlayRelease" || name == "bundlePlayRelease") dependsOn(checkManifest)
+        }
+    }
     onVariants { variant ->
-        val base = if (variant.buildType == "release") "otakam-$gitVersion" else "otakam-debug-$gitVersion"
+        // Les noms de la variante github sont ceux que publie la CI et que lisent les versions installees.
+        val prefix = if (variant.flavorName == "play") "otakam-play" else "otakam"
+        val base = if (variant.buildType == "release") "$prefix-$gitVersion" else "$prefix-debug-$gitVersion"
         variant.outputs.forEach { output ->
             val impl = output as com.android.build.api.variant.impl.VariantOutputImpl
             // Une sortie par architecture depuis les splits : sans le suffixe, les cinq s'ecriraient dans
@@ -255,13 +311,13 @@ dependencies {
 jacoco { toolVersion = libs.versions.jacoco.get() }
 
 tasks.register<JacocoReport>("jacocoTestReport") {
-    dependsOn("testDebugUnitTest")
+    dependsOn("testGithubDebugUnitTest")
     group = "verification"
     description = "Rapport de couverture des tests unitaires"
     reports { html.required.set(true); xml.required.set(true) }
     // Code genere et plomberie sans logique : les compter fausserait le chiffre vers le bas
     // sans rien dire de la qualite des tests.
-    val filtered = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
+    val filtered = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/githubDebug")) {
         exclude(
             "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
             "**/*_Impl*.*", "**/*Database_Impl*.*",          // Room genere
@@ -270,8 +326,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         )
     }
     classDirectories.setFrom(filtered)
-    sourceDirectories.setFrom(files("src/main/java"))
-    executionData.setFrom(fileTree(layout.buildDirectory) { include("**/testDebugUnitTest.exec") })
+    sourceDirectories.setFrom(files("src/main/java", "src/github/java"))
+    executionData.setFrom(fileTree(layout.buildDirectory) { include("**/testGithubDebugUnitTest.exec") })
 }
 
 // Robolectric charge les classes par son propre chargeur, sans emplacement source : sans cette option,

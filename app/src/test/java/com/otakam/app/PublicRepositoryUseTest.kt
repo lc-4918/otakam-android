@@ -13,12 +13,14 @@ import java.io.File
 class PublicRepositoryUseTest {
 
     @Test fun `seule la mise a jour de l'application lit le depot GitHub`() {
-        val sourceDirectory = listOf("src/main", "app/src/main").map(::File).first { it.isDirectory }
-        val filesNamingTheRepository = sourceDirectory.walkTopDown()
+        val sourceDirectories = listOf("src/main", "src/github", "src/play").map(::File)
+        assertTrue(sourceDirectories.all { it.isDirectory })
+        val filesNamingTheRepository = sourceDirectories.flatMap { it.walkTopDown() }
             .filter { it.isFile && it.extension in setOf("kt", "xml", "json") }
             .filter { "lc-4918/" in it.readText() }
-            .map { it.name }.toList()
-        assertEquals(listOf("UpdateManager.kt"), filesNamingTheRepository)
+            .map { it.path }
+        // Dans src/github seulement : la variante du Play Store ne lit rien sur GitHub.
+        assertEquals(listOf("src/github/java/com/otakam/app/update/UpdateManager.kt"), filesNamingTheRepository)
     }
 
     @Test fun `l'index de lieux se lit sur le serveur d'Otakam`() {

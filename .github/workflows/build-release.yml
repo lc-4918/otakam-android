@@ -31,13 +31,17 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleGithubDebug
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: otakam-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/github/debug/*.apk
+
+      # Le manifeste fusionne de la variante du Play Store, sans les permissions que Google refuse.
+      - name: Check Play Store manifest
+        run: ./gradlew :app:checkPlayPermissions
 
   release:
     name: Build & publish signed release APK
@@ -73,7 +77,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease
+        run: ./gradlew :app:assembleGithubRelease
 
       - name: Clean up keystore
         if: always()
@@ -100,10 +104,10 @@ jobs:
           # Chaque fichier annonce doit exister, sinon l'app telechargerait une URL morte. L'universel
           # d'abord : c'est lui que designe apkUrl, donc celui que prennent les versions deja installees,
           # qui ne savent pas choisir leur architecture.
-          test -f "app/build/outputs/apk/release/otakam-${TAG}.apk"
+          test -f "app/build/outputs/apk/github/release/otakam-${TAG}.apk"
           APK_URLS='{}'
           for ABI in arm64-v8a armeabi-v7a x86 x86_64; do
-            test -f "app/build/outputs/apk/release/otakam-${TAG}-${ABI}.apk"
+            test -f "app/build/outputs/apk/github/release/otakam-${TAG}-${ABI}.apk"
             APK_URLS=$(jq -n --argjson m "$APK_URLS" --arg k "$ABI" \
                              --arg v "${BASE}/otakam-${TAG}-${ABI}.apk" '$m + {($k): $v}')
           done
@@ -140,6 +144,6 @@ jobs:
           # Tunturo installees le lisent dans la DERNIERE release : joint a chacune, il amene les retardataires
           # jusqu'a la v0.50.0, et jamais vers l'APK d'Otakam, qu'elles ne sauraient pas installer.
           files: |
-            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/github/release/*.apk
             ${{ runner.temp }}/otakam-release.json
             .github/tunturo-release.json

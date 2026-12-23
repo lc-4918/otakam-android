@@ -2,7 +2,8 @@
 
 Attend : session(s) 9.
 
-`bundleRelease` compile deja (36 Mo, non signe, bibliotheques 64 bits alignees sur 16 Ko, verifie le 2026-12-23).
+`bundleRelease` compile deja (36 Mo, non signe, bibliotheques 64 bits alignees sur 16 Ko, verifie le 2026-12-23). Depuis la
+session 9, la tache est `bundlePlayRelease`.
 
 ## Questions a Luc
 

@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.transformLatest
 import com.otakam.app.premium.PremiumStatus
 import org.maplibre.android.module.http.HttpRequestUtil
 import com.otakam.app.ui.onboarding.OnboardingPrefs
-import com.otakam.app.update.UpdateManager
+import com.otakam.app.update.AppUpdates
 import com.otakam.app.watch.WatchExportService
 import com.otakam.app.watch.WatchExportSession
 import kotlinx.coroutines.CoroutineScope
@@ -273,12 +273,7 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
             repository.ensureSeed()  // providers + réglages au 1er lancement
             runCatching { repository.downloadMissingFlags() }
         }
-        // Ménage des APK de mise à jour : DownloadManager les dépose dans le dossier privé de
-        // l'application et rien ne les en retirait, si bien qu'il en restait un par mise à jour -
-        // 176 Mo relevés sur un téléphone, presque trois fois le poids de l'application. Au démarrage
-        // et non après l'installation : à ce moment-là l'installateur système lit encore le fichier, et
-        // l'application est de toute façon remplacée puis relancée (cf. UpdateManager.sweepDownloads).
-        scope.launch { UpdateManager.sweepDownloads(this@OtakamApp) }
+        scope.launch { AppUpdates.sweepDownloads(this@OtakamApp) }
         // Le compte relu au lancement : pseudonyme ou adresse changes sur le site, session expiree.
         scope.launch { runCatching { accountSession.refresh() } }
         // Les declencheurs de la synchronisation des parcours : connexion, demarrage, modifications.
