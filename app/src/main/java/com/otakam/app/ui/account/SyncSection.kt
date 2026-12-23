@@ -3,8 +3,10 @@ package com.otakam.app.ui.account
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -16,7 +18,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -35,6 +39,7 @@ import com.otakam.app.ui.settings.SetRow
 import com.otakam.app.ui.settings.SettingsSwitch
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
@@ -93,10 +98,30 @@ fun ColumnScopeMarker.SyncRows(coordinator: SyncCoordinator) {
         SettingsSwitch(state.wifiOnly) { coordinator.setWifiOnly(it) }
     }
     RowDivider()
+    SyncNowRow(state.running) { scope.launch { coordinator.runNow() } }
+}
+
+/** Un passage sans rien a envoyer dure environ 0,2 s : sans ce minimum, le spinner ne ferait que clignoter. */
+internal const val SYNC_SPINNER_MIN_MS = 800L
+
+/** "Synchroniser maintenant" ; pendant un passage, la ligne le dit, tourne au bout et ne se touche plus. */
+@Composable
+internal fun ColumnScopeMarker.SyncNowRow(syncing: Boolean, onSync: () -> Unit) {
+    var running by remember { mutableStateOf(syncing) }
+    val latestSyncing by rememberUpdatedState(syncing)
+    LaunchedEffect(Unit) {
+        // La fin du passage n'est lue qu'une fois le minimum ecoule.
+        snapshotFlow { latestSyncing }.collect { nowSyncing ->
+            running = nowSyncing
+            if (nowSyncing) delay(SYNC_SPINNER_MIN_MS)
+        }
+    }
     SetRow(
-        stringResource(if (state.running) R.string.sync_running else R.string.sync_now),
-        onClick = if (state.running) null else ({ scope.launch { coordinator.runNow() } }),
-    )
+        stringResource(if (running) R.string.sync_running else R.string.sync_now),
+        onClick = if (running) null else onSync,
+    ) {
+        if (running) CircularProgressIndicator(Modifier.size(18.dp).testTag("sync_spinner"), strokeWidth = 2.dp)
+    }
 }
 
 /**

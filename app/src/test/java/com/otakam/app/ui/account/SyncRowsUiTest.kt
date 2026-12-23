@@ -3,9 +3,16 @@ package com.otakam.app.ui.account
 import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
 import com.otakam.app.data.sync.SyncStore
@@ -16,6 +23,7 @@ import com.otakam.app.ui.routes.TestOtakamApp
 import com.otakam.app.ui.settings.SettingsCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +58,36 @@ class SyncRowsUiTest {
         compose.onNodeWithText(app.getString(R.string.profile_sync)).performClick()
         compose.waitForIdle()
         assertEquals(PremiumFeature.SYNC, gate.offered)
+    }
+
+    @Test fun `a running sync spins at the end of its row`() {
+        var running by mutableStateOf(false)
+        var requests = 0
+        compose.setContent {
+            MaterialTheme { SettingsCard { SyncNowRow(running) { requests++ } } }
+        }
+        compose.onNodeWithTag("sync_spinner").assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.sync_now)).performClick()
+        compose.runOnIdle { assertEquals(1, requests) }
+
+        // Un passage tres court : le spinner reste le temps minimum (l'attente ne passe pas avec waitForIdle).
+        compose.runOnIdle { running = true }
+        compose.onNodeWithTag("sync_spinner").assertExists()
+        compose.runOnIdle { running = false }
+        compose.waitForIdle()
+        val label = compose.onNodeWithText(app.getString(R.string.sync_running)).getUnclippedBoundsInRoot()
+        val spinner = compose.onNodeWithTag("sync_spinner").getUnclippedBoundsInRoot()
+        val root = compose.onRoot().getUnclippedBoundsInRoot()
+        assertTrue("le spinner suit le libelle", spinner.left >= label.right)
+        assertTrue("le spinner est au bord droit", root.right - spinner.right < 40.dp)
+        // Un passage a la fois : la ligne ne repond plus tant qu'il tourne.
+        compose.onNodeWithText(app.getString(R.string.sync_running)).performClick()
+        assertEquals(1, requests)
+
+        compose.mainClock.advanceTimeBy(SYNC_SPINNER_MIN_MS)
+        compose.waitForIdle()
+        compose.onNodeWithTag("sync_spinner").assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.sync_now)).assertExists()
     }
 
     @Test fun `sync has no trial`() {
