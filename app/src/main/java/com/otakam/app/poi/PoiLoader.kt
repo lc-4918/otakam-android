@@ -2,6 +2,7 @@ package com.otakam.app.poi
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -37,6 +38,12 @@ class PoiLoader(
      * en trois secondes, et insister est ce qui le fait refuser plus durement. Une minute.
      */
     private val retryAfterFailMs: Long = 60_000L,
+    /**
+     * Duree au-dela de laquelle la recherche d'une vue s'arrete : ce qui attendait est compte en echec, et ce
+     * qui est en vol ne fait plus attendre. Quarante cellules, deux a la fois, sur des serveurs qui se taisent,
+     * tenaient sinon le rond du bouton en marche plus d'une demi-heure.
+     */
+    private val searchBudgetMs: Long = 60_000L,
     /** Au-dela de ce nombre d'unites en memoire, on oublie celles qu'on ne regarde plus. */
     private val keepUnits: Int = 400,
 ) {
@@ -74,6 +81,11 @@ class PoiLoader(
     private val enVol = HashSet<PoiUnit>()
     private var voulues: List<PoiUnit> = emptyList()
     private var demande: Job? = null
+    /** La minuterie de la recherche en cours (cf. [searchBudgetMs]), et le fait qu'elle ait expire. */
+    private var budgetTimer: Job? = null
+    private var budgetSpent = false
+    /** Requetes echouees d'affilee, par source : a [MUTE_AFTER_FAILURES], la source est tenue pour muette. */
+    private val consecutiveFailures = HashMap<PoiSource, Int>()
 
     /**
      * Les unites a montrer, dans l'ordre ou les charger : la plus proche du centre de l'ecran d'abord.
@@ -85,8 +97,9 @@ class PoiLoader(
         demande?.cancel()
         demande = scope.launch {
             val aLire = verrou.withLock {
-                voulues = units
                 val voulu = units.toHashSet()
+                if (voulu != voulues.toHashSet()) startBudget()
+                voulues = units
                 enAttente.retainAll(voulu)
                 oublier(voulu)
                 publier()
@@ -106,6 +119,8 @@ class PoiLoader(
                     u !in connues && u !in enVol && u !in enAttente &&
                         echecs[u]?.let { t - it >= retryAfterFailMs } != false
                 }
+                // Meme vue, mais des echecs reposes a retenter : c'est une nouvelle recherche.
+                if (reste.isNotEmpty() && budgetSpent) startBudget()
                 enAttente.addAll(reste)
                 publier()
                 PoiCells.jobs(reste).forEach { job -> scope.launch { lancer(job) } }
@@ -133,6 +148,7 @@ class PoiLoader(
         demande?.cancel()
         scope.launch {
             verrou.withLock {
+                budgetTimer?.cancel()
                 voulues = emptyList()
                 connues.clear(); perimees.clear(); echecs.clear(); enAttente.clear()
                 publier()
@@ -164,9 +180,37 @@ class PoiLoader(
                         echecs.remove(u)
                     }
                 }
+                val failures = if (r.failed) (consecutiveFailures[job.source] ?: 0) + 1 else 0
+                consecutiveFailures[job.source] = failures
+                // Chaque echec a deja fait le tour des serveurs de secours : envoyer les cellules suivantes au
+                // meme mur ne ferait que prolonger l'attente.
+                if (failures >= MUTE_AFTER_FAILURES) giveUpWaiting { it.source == job.source }
                 publier()
             }
         }
+    }
+
+    /** Sous verrou. Une nouvelle recherche commence : elle a [searchBudgetMs] devant elle. */
+    private fun startBudget() {
+        budgetTimer?.cancel()
+        budgetSpent = false
+        consecutiveFailures.clear()
+        budgetTimer = scope.launch {
+            delay(searchBudgetMs)
+            verrou.withLock {
+                budgetSpent = true
+                giveUpWaiting { true }
+                publier()
+            }
+        }
+    }
+
+    /** Sous verrou. Ce qui n'est pas encore parti compte comme un echec, et se redemandera apres le repos. */
+    private fun giveUpWaiting(concerned: (PoiUnit) -> Boolean) {
+        val abandoned = enAttente.filter(concerned)
+        val time = now()
+        abandoned.forEach { echecs[it] = time }
+        enAttente.removeAll(abandoned.toSet())
     }
 
     /** Oublie les unites les plus anciennes qu'on ne regarde plus, au-dela de [keepUnits]. */
@@ -191,10 +235,16 @@ class PoiLoader(
         }
         _state.value = Snapshot(
             pois = lieux.distinctBy { it.uuid },
-            pending = voulues.any { it in enAttente || it in enVol },
+            pending = !budgetSpent && voulues.any { it in enAttente || it in enVol },
             fromCache = cache,
             missing = manque,
             answered = voulues.any { it in connues },
         )
+    }
+
+    private companion object {
+        /** Deux et non un : la premiere cellule est celle du centre, souvent la plus lourde, et peut echouer
+         *  seule. Deux requetes partent ensemble, le constat ne prend donc pas plus de temps. */
+        const val MUTE_AFTER_FAILURES = 2
     }
 }

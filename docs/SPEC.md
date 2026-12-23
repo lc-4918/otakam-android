@@ -764,7 +764,9 @@ ne connaît qu'à travers les hôtels qui servent à manger, et qui vient donc d
 de la carte sans explication, pendant que l'hébergement, servi par l'autre source, restait là. Les instances
 publiques sont donc essayées dans l'ordre openstreetmap.fr, private.coffee, overpass-api.de, mail.ru. Une
 instance en échec passe après les autres pendant 5 minutes, et n'est attendue que 20 secondes s'il en reste une
-derrière. Pendant la recherche, seul le rond du bouton tourne. La carte dit quand aucune n'a répondu.
+derrière. Pendant la recherche, seul le rond du bouton
+tourne, une minute au plus par vue : une cellule n'a que 30 secondes pour faire le tour des instances, et deux
+échecs d'affilée arrêtent la recherche. La carte dit quand aucune n'a répondu.
 
 **Le couloir des traces, et l'itinéraire avec elles.** Un réglage - *Distance maximale à une trace*, 5 km par
 défaut, sans limite tout à droite - écarte

@@ -276,4 +276,11 @@ class OverpassTest {
     @Test fun `une reponse illisible ne rend pas d'attributs`() {
         assertNull(Overpass.parseWayTags("pas du json", listOf("highway")))
     }
+
+    @Test fun `le budget raccourcit les delais puis arrete la cascade`() {
+        assertEquals(20_000, Overpass.withinBudget(20_000, remainingMs = null))
+        assertEquals(20_000, Overpass.withinBudget(20_000, remainingMs = 30_000L))
+        assertEquals(10_000, Overpass.withinBudget(20_000, remainingMs = 10_000L))
+        assertEquals(null, Overpass.withinBudget(20_000, remainingMs = 500L))
+    }
 }

@@ -60,7 +60,10 @@ class PoiRepository(private val dao: PoiDao) {
         val categories = PoiSources.categories(job.source, job.groups)
         val box = job.cell.bbox
         val (lieux, echec) = when (job.source) {
-            PoiSource.OSM -> Overpass.fetch(osmBase, box, categories).let { it.pois to it.failed }
+            // Sur la carte, quelqu'un attend. Un telechargement de zone, lui, a tout son temps.
+            PoiSource.OSM -> Overpass.fetch(
+                osmBase, box, categories, budgetMs = if (pinned) null else Overpass.MAP_BUDGET_MS,
+            ).let { it.pois to it.failed }
             PoiSource.DATATOURISME -> datatourisme(box, categories).let { it.pois to it.echec }
         }
         if (echec) return PoiFetch(emptyMap(), failed = true)

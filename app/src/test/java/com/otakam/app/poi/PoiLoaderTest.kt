@@ -5,7 +5,8 @@ import com.otakam.app.domain.model.PoiGroup
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,7 +67,7 @@ class PoiLoaderTest {
         val s = Service()
         val l = chargeur(s, cache = { us -> PoiLookup(us.associateWith { listOf(lieu(it.cell, "c")) }, emptyMap()) })
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(s.demandes.isEmpty())
         assertEquals(1, l.state.value.pois.size)
         assertFalse(l.state.value.pending)
@@ -76,7 +77,7 @@ class PoiLoaderTest {
         val s = Service()
         val l = chargeur(s)
         l.want(listOf(food(a), food(b)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(2, s.demandes.size)
         assertEquals(2, l.state.value.pois.size)
         assertFalse(l.state.value.pending)
@@ -87,7 +88,7 @@ class PoiLoaderTest {
         val s = Service()
         val l = chargeur(s)
         l.want(listOf(food(a), practical(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(1, s.demandes.size)
         assertEquals(setOf(PoiGroup.FOOD, PoiGroup.PRACTICAL), s.demandes.single().groups)
         assertEquals(2, l.state.value.pois.size)
@@ -98,7 +99,7 @@ class PoiLoaderTest {
         val s = Service()
         val l = chargeur(s, parallele = 1)
         l.want(listOf(food(c), food(a), food(b)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(listOf(c, a, b), s.demandes.map { it.cell })
     }
 
@@ -110,15 +111,15 @@ class PoiLoaderTest {
         val s = Service().apply { bloquer = true }
         val l = chargeur(s, parallele = 1)
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         l.want(listOf(food(b)))
-        advanceUntilIdle()
+        runCurrent()
         s.bloquer = false
         s.enCours.getValue(a).complete(PoiFetch(mapOf(PoiGroup.FOOD to listOf(lieu(a, "1"))), failed = false))
-        advanceUntilIdle()
+        runCurrent()
         val avant = s.demandes.size
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals("rien de redemande", avant, s.demandes.size)
         assertEquals(listOf("osm:node/1"), l.state.value.pois.map { it.uuid })
     }
@@ -128,13 +129,13 @@ class PoiLoaderTest {
         val s = Service().apply { bloquer = true }
         val l = chargeur(s, parallele = 1)
         l.want(listOf(food(a), food(b)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(listOf(a), s.demandes.map { it.cell })
         l.want(listOf(food(c)))
-        advanceUntilIdle()
+        runCurrent()
         s.bloquer = false
         s.enCours.getValue(a).complete(PoiFetch(mapOf(PoiGroup.FOOD to emptyList()), failed = false))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals("b n'est jamais parti", listOf(a, c), s.demandes.map { it.cell })
     }
 
@@ -143,9 +144,9 @@ class PoiLoaderTest {
         val s = Service()
         val l = chargeur(s)
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         l.want(listOf(food(b)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(1, l.state.value.pois.size)
         assertTrue(l.state.value.pois.single().uuid.contains(b.key))
     }
@@ -155,7 +156,7 @@ class PoiLoaderTest {
         val s = Service().apply { echouer = true }
         val l = chargeur(s)
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(l.state.value.missing)
         assertFalse(l.state.value.fromCache)
         assertFalse(l.state.value.pending)
@@ -169,10 +170,10 @@ class PoiLoaderTest {
                 units.filter { it.cell != a }.associateWith { emptyList() })
         })
         loader.want(listOf(food(b)))
-        advanceUntilIdle()
+        runCurrent()
         assertFalse(loader.state.value.answered)
         loader.want(listOf(food(a), food(b)))
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(loader.state.value.missing)
         assertTrue(loader.state.value.answered)
     }
@@ -182,7 +183,7 @@ class PoiLoaderTest {
         val s = Service().apply { echouer = true }
         val l = chargeur(s, cache = { us -> PoiLookup(emptyMap(), us.associateWith { listOf(lieu(it.cell, "vieux")) }) })
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(l.state.value.fromCache)
         assertFalse(l.state.value.missing)
         assertEquals(1, l.state.value.pois.size)
@@ -196,14 +197,14 @@ class PoiLoaderTest {
         val s = Service().apply { echouer = true }
         val l = chargeur(s)
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         horloge = 1_000L
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals("pas de nouvel essai tout de suite", 1, s.demandes.size)
         s.echouer = false
         l.retryFailed()
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(2, s.demandes.size)
         assertFalse(l.state.value.missing)
         assertEquals(1, l.state.value.pois.size)
@@ -213,10 +214,10 @@ class PoiLoaderTest {
         val s = Service().apply { echouer = true }
         val l = chargeur(s)
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         horloge = 61_000L
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(2, s.demandes.size)
     }
 
@@ -225,10 +226,54 @@ class PoiLoaderTest {
         val s = Service().apply { bloquer = true }
         val l = chargeur(s)
         l.want(listOf(food(a)))
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(l.state.value.pending)
         s.enCours.getValue(a).complete(PoiFetch(mapOf(PoiGroup.FOOD to emptyList()), failed = false))
-        advanceUntilIdle()
+        runCurrent()
         assertFalse(l.state.value.pending)
+    }
+
+    /** Le rond du bouton ne tourne pas sans fin : passe le delai, ce qui attendait est abandonne. */
+    @Test fun `la recherche s'arrete au bout de son delai`() = runTest {
+        val service = Service().apply { bloquer = true }
+        val loader = chargeur(service, parallele = 1)
+        loader.want(listOf(food(a), food(b)))
+        runCurrent()
+        advanceTimeBy(59_000)
+        assertTrue(loader.state.value.pending)
+        advanceTimeBy(2_000)
+        assertFalse(loader.state.value.pending)
+        assertTrue(loader.state.value.missing)
+
+        // Ce qui etait en vol se montre quand meme en arrivant, et la cellule abandonnee ne part pas.
+        service.enCours.getValue(a).complete(PoiFetch(mapOf(PoiGroup.FOOD to listOf(lieu(a, "1"))), failed = false))
+        runCurrent()
+        assertEquals(listOf("osm:node/1"), loader.state.value.pois.map { it.uuid })
+        assertEquals(listOf(a), service.demandes.map { it.cell })
+    }
+
+    /** Changer de vue relance une recherche entiere, avec son propre delai. */
+    @Test fun `une nouvelle vue a droit a son delai`() = runTest {
+        val service = Service().apply { bloquer = true }
+        val loader = chargeur(service)
+        loader.want(listOf(food(a)))
+        advanceTimeBy(50_000)
+        loader.want(listOf(food(b)))
+        advanceTimeBy(50_000)
+        assertTrue(loader.state.value.pending)
+        advanceTimeBy(11_000)
+        assertFalse(loader.state.value.pending)
+        service.enCours.values.forEach { it.complete(PoiFetch(emptyMap(), failed = true)) }
+    }
+
+    /** Deux echecs d'affilee : la source est muette, les cellules suivantes ne partent pas au meme mur. */
+    @Test fun `une source muette n'est pas redemandee cellule apres cellule`() = runTest {
+        val service = Service().apply { echouer = true }
+        val loader = chargeur(service, parallele = 1)
+        loader.want((0 until 40).map { food(PoiCell(it, 20)) })
+        runCurrent()
+        assertEquals(2, service.demandes.size)
+        assertFalse(loader.state.value.pending)
+        assertTrue(loader.state.value.missing)
     }
 }

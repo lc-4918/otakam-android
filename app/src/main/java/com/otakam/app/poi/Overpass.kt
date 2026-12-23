@@ -101,6 +101,15 @@ object Overpass {
      */
     private const val READ_TIMEOUT_WITH_FALLBACK_MS = 20_000
 
+    /**
+     * Duree donnee a la cascade ENTIERE pour une cellule de la carte. Quatre instances muettes coutaient sinon
+     * pres de deux minutes, pendant lesquelles le rond du bouton tournait pour rien.
+     */
+    internal const val MAP_BUDGET_MS = 30_000
+
+    /** Sous ce reste, une instance n'aurait pas le temps de repondre : on ne l'essaie pas. */
+    private const val MIN_ATTEMPT_MS = 2_000
+
     /** Duree pendant laquelle une instance qui n'a pas repondu passe apres les autres (cf. [cascade]). */
     internal const val FAILURE_REST_MS = 5 * 60_000L
 
@@ -127,6 +136,13 @@ object Overpass {
     /** Le delai de lecture d'une instance, selon qu'il en reste une a essayer apres elle ou non. */
     internal fun readTimeoutMs(isLast: Boolean): Int =
         if (isLast) READ_TIMEOUT_MS else READ_TIMEOUT_WITH_FALLBACK_MS
+
+    /** Le delai [timeoutMs] ramene a ce qui reste du budget, ou null s'il n'en reste pas assez pour essayer. */
+    internal fun withinBudget(timeoutMs: Int, remainingMs: Long?): Int? = when {
+        remainingMs == null -> timeoutMs
+        remainingMs < MIN_ATTEMPT_MS -> null
+        else -> minOf(timeoutMs.toLong(), remainingMs).toInt()
+    }
 
     private fun monotonicMs(): Long = System.nanoTime() / 1_000_000
 
@@ -240,12 +256,16 @@ object Overpass {
         return healthy + failing
     }
 
-    /** Charge les points d'intérêt d'une emprise - une cellule de la grille. */
-    suspend fun fetch(base: String, box: Bbox, categories: Set<PoiCategory>): Fetched =
+    /**
+     * Charge les points d'intérêt d'une emprise - une cellule de la grille.
+     *
+     * [budgetMs] borne la cascade entiere (cf. [MAP_BUDGET_MS]) ; null laisse a chaque instance tout son delai.
+     */
+    suspend fun fetch(base: String, box: Bbox, categories: Set<PoiCategory>, budgetMs: Int? = null): Fetched =
         withContext(Dispatchers.IO) {
             // Rien a demander n'est pas un echec : c'est une reponse vide, et une reponse vide est une reponse.
             val ql = query(box, categories) ?: return@withContext Fetched(emptyList(), failed = false)
-            val texte = ask(base, ql)
+            val texte = ask(base, ql, budgetMs)
                 // Aucune instance n'a repondu. La zone peut etre reellement vide, mais on n'en sait rien,
                 // et la cellule ne doit pas etre retenue comme chargee.
                 ?: return@withContext Fetched(emptyList(), failed = true)
@@ -304,8 +324,9 @@ object Overpass {
      * Une tentative par instance, sans pause : un refus d'une instance ne dit rien de la suivante, et
      * attendre avant de s'adresser ailleurs ne ferait que retarder la carte.
      */
-    private suspend fun ask(base: String, ql: String): String? {
+    private suspend fun ask(base: String, ql: String, budgetMs: Int? = null): String? {
         val corps = ("data=" + URLEncoder.encode(ql, "UTF-8")).toByteArray(Charsets.UTF_8)
+        val deadline = budgetMs?.let { monotonicMs() + it }
         val targets = cascade(base, resting = resting(failureTimes, monotonicMs()))
         for ((index, cible) in targets.withIndex()) {
             /*
@@ -314,12 +335,15 @@ object Overpass {
              * lecture leve, et la requete s'arrete pour de bon.
              */
             coroutineContext.ensureActive()
+            val remaining = deadline?.let { it - monotonicMs() }
+            val connectTimeout = withinBudget(CONNECT_TIMEOUT_MS, remaining) ?: return null
+            val readTimeout = withinBudget(readTimeoutMs(isLast = index == targets.lastIndex), remaining) ?: return null
             val resp = runInterruptible {
                 TileHttp.post(
                     cible, corps,
                     contentType = "application/x-www-form-urlencoded; charset=utf-8",
-                    connectTimeoutMs = CONNECT_TIMEOUT_MS,
-                    readTimeoutMs = readTimeoutMs(isLast = index == targets.lastIndex),
+                    connectTimeoutMs = connectTimeout,
+                    readTimeoutMs = readTimeout,
                 )
             }
             // Une lecture interrompue par l'annulation n'est pas une panne de l'instance.
