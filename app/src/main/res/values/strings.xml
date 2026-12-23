@@ -683,7 +683,7 @@
     <string name="planner_reset_confirm_title">Réinitialiser l\'itinéraire ?</string>
     <string name="planner_reset_confirm_text">Les étapes et l\'itinéraire calculé seront effacés.</string>
     <string name="action_download_map">Télécharger la carte</string>
-    <string name="offline_unavailable">Cette carte ne se télécharge pas : choisissez une carte en ligne (ni hybride, ni MBTiles, ni OpenStreetMap).</string>
+    <string name="offline_unavailable">Cette carte ne se télécharge pas. Choisissez une autre carte en ligne.</string>
     <string name="dash_speed">Vitesse</string>
     <string name="dash_distance">Distance</string>
     <string name="dash_duration">Durée</string>
@@ -728,7 +728,7 @@
     <string name="settings_map_cache_hint">Les tuiles vues une fois sont gardées pour un affichage plus rapide, dans la limite réglée. Les effacer les fera retélécharger. Les cartes hors ligne ne sont pas touchées.</string>
     <string name="settings_vertical_scale_absolute">Mètres par centimètre</string>
     <string name="settings_label_vertical_scale_value">Échelle</string>
-    <string name="offline_unavailable_named">La carte « %1$s » n\'autorise pas le téléchargement. Choisissez une carte en ligne : ni hybride, ni MBTiles, ni OpenStreetMap.</string>
+    <string name="offline_unavailable_named">La carte « %1$s » ne se télécharge pas. Choisissez une autre carte en ligne.</string>
     <string name="offline_download_area_info">Télécharge une ZONE RECTANGULAIRE de la carte actuellement affichée, que vous cadrez à l\'écran. Certaines cartes ne l\'autorisent pas : les cartes hybrides, les fichiers MBTiles déjà sur le téléphone, et OpenStreetMap, dont les conditions d\'usage interdisent le téléchargement en masse.</string>
     <string name="about_title">À propos</string>
     <string name="help_title">Aide</string>

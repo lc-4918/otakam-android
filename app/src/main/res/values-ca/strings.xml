@@ -681,7 +681,7 @@
     <string name="planner_reset_confirm_title">Vols restablir l\'itinerari?</string>
     <string name="planner_reset_confirm_text">S\'esborraran les etapes i l\'itinerari calculat.</string>
     <string name="action_download_map">Baixa el mapa</string>
-    <string name="offline_unavailable">Aquest mapa no es pot baixar: tria un mapa en línia (ni híbrid, ni MBTiles, ni OpenStreetMap).</string>
+    <string name="offline_unavailable">Aquest mapa no es pot baixar. Tria un altre mapa en línia.</string>
     <string name="dash_speed">Velocitat</string>
     <string name="dash_distance">Distància</string>
     <string name="dash_duration">Durada</string>
@@ -726,7 +726,7 @@
     <string name="settings_map_cache_hint">Les tessel·les vistes un cop es guarden per mostrar-les més ràpid, dins del límit configurat. Esborrar-les farà que es tornin a descarregar. Els mapes fora de línia no es toquen.</string>
     <string name="settings_vertical_scale_absolute">Metres per centímetre</string>
     <string name="settings_label_vertical_scale_value">Escala</string>
-    <string name="offline_unavailable_named">El mapa «%1$s» no permet la descàrrega. Tria un mapa en línia: ni híbrid, ni MBTiles, ni OpenStreetMap.</string>
+    <string name="offline_unavailable_named">El mapa «%1$s» no es pot baixar. Tria un altre mapa en línia.</string>
     <string name="offline_download_area_info">Descarrega una ZONA RECTANGULAR del mapa mostrat actualment, que enquadres a la pantalla. Alguns mapes no ho permeten: els híbrids, els fitxers MBTiles ja al telèfon i OpenStreetMap, les condicions d\'ús del qual prohibeixen la descàrrega massiva.</string>
     <string name="about_title">Quant a</string>
     <string name="help_title">Ajuda</string>

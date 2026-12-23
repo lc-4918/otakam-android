@@ -125,7 +125,9 @@ pas à encombrer la liste des fonds pour être visible dans celui-ci.
   fichier, et l'URI `content://` du sélecteur Android n'en est pas un.
 - **Zone téléchargée** : délimiter une emprise sur la carte et choisir une plage de zoom produit un
   MBTiles écrit par l'application, qui devient un fond local comme un autre. Le téléchargement vaut pour
-  tous les types, WMS compris.
+  tous les types, WMS compris, sauf pour les services qui le refusent (`BulkDownloadPolicy`) : OpenStreetMap,
+  Sentinel-2 d'EOX, le géoportail polonais, dont les conditions excluent la collecte automatique d'images, et
+  l'AF3V, qui ne publie aucune licence. L'envoi à la montre suit la même règle.
 - Un fond local sert de fond ou de surcouche selon qu'il est opaque ou transparent, comme un fond distant.
 
 ## Légendes

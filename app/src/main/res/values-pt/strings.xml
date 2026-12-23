@@ -681,7 +681,7 @@
     <string name="planner_reset_confirm_title">Repor o itinerário?</string>
     <string name="planner_reset_confirm_text">As etapas e o itinerário calculado serão apagados.</string>
     <string name="action_download_map">Transferir o mapa</string>
-    <string name="offline_unavailable">Este mapa não pode ser transferido: escolha um mapa online (nem híbrido, nem MBTiles, nem OpenStreetMap).</string>
+    <string name="offline_unavailable">Este mapa não pode ser transferido. Escolha outro mapa online.</string>
     <string name="dash_speed">Velocidade</string>
     <string name="dash_distance">Distância</string>
     <string name="dash_duration">Duração</string>
@@ -726,7 +726,7 @@
     <string name="settings_map_cache_hint">Os mosaicos vistos uma vez são guardados para uma apresentação mais rápida, dentro do limite definido. Limpá-los fará com que sejam transferidos de novo. Os mapas offline não são afetados.</string>
     <string name="settings_vertical_scale_absolute">Metros por centímetro</string>
     <string name="settings_label_vertical_scale_value">Escala</string>
-    <string name="offline_unavailable_named">O mapa «%1$s» não permite a transferência. Escolha um mapa online: nem híbrido, nem MBTiles, nem OpenStreetMap.</string>
+    <string name="offline_unavailable_named">O mapa «%1$s» não pode ser transferido. Escolha outro mapa online.</string>
     <string name="offline_download_area_info">Transfere uma ÁREA RETANGULAR do mapa atualmente apresentado, que enquadra no ecrã. Alguns mapas não o permitem: os híbridos, os ficheiros MBTiles já no telemóvel e o OpenStreetMap, cujas condições de utilização proíbem a transferência em massa.</string>
     <string name="about_title">Acerca de</string>
     <string name="help_title">Ajuda</string>

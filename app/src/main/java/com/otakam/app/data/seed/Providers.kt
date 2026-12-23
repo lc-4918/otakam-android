@@ -48,6 +48,9 @@ object Providers {
     /** La mention de la carte livree [id], ou null si l'application ne la livre pas. */
     fun attributionOf(id: String): String? = defaults().firstOrNull { it.id == id }?.attribution
 
+    /** La legende de la carte livree [id], ou null si elle n'en a pas ou si l'application ne la livre pas. */
+    fun legendAssetOf(id: String): String? = defaults().firstOrNull { it.id == id }?.legendAsset
+
     fun defaults(): List<ProviderEntity> {
         var o = 0
         fun n() = o++

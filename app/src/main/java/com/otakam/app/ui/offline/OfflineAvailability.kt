@@ -11,8 +11,7 @@ import com.otakam.app.map.offline.BulkDownloadPolicy
  *
  * Seulement un fond EN LIGNE standard : ni composite, ni MBTiles - deja sur le telephone -, ni relief. Le fond
  * Otakam, pendant le droit seulement : ses zones sont chiffrees et lisibles jusqu'a la fin du droit. Ni
- * OpenStreetMap (tile.openstreetmap.org), dont la politique d'usage interdit le telechargement en masse et
- * renvoie des tuiles "access blocked".
+ * les services qui refusent le telechargement en masse (cf. [BulkDownloadPolicy]).
  *
  * Partagee par les deux entrees du telechargement : la zone, depuis les reglages, et la trace, depuis son
  * menu dans le menu lateral.

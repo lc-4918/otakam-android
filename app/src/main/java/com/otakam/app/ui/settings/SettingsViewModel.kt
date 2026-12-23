@@ -284,6 +284,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 enabled = e.enabled, builtin = e.builtin,
                 sortOrder = existing?.sortOrder ?: nextSort++, folderId = existing?.folderId,
                 countryCode = FlagStore.normalize(e.countryCode) ?: existing?.countryCode,
+                legendAsset = importedLegendAsset(e, existing),
                 checkedOrder = if (becomesChecked(existing?.enabled, e.enabled)) nextChecked++ else existing?.checkedOrder ?: 0,
             )
         }
@@ -305,3 +306,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 internal fun importedAttribution(entry: ProviderExportEntry, existing: ProviderEntity?): String? =
     entry.attribution?.ifBlank { null } ?: existing?.attribution?.ifBlank { null }
         ?: if (entry.builtin) Providers.attributionOf(entry.id) else null
+
+/**
+ * La legende d'une carte importee, que le fichier ne porte pas : celle deja en place, sinon celle de la carte livree.
+ * Sans quoi restaurer une liste de cartes effacait la legende des voies cyclables de l'AF3V.
+ */
+internal fun importedLegendAsset(entry: ProviderExportEntry, existing: ProviderEntity?): String? =
+    existing?.legendAsset ?: if (entry.builtin) Providers.legendAssetOf(entry.id) else null

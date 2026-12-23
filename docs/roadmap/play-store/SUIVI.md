@@ -13,8 +13,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 |---|---|---|---|
 | 0 | Creer le sous-projet | - | faite le 2026-12-23 |
 | 1 | [L'attribution sur la carte](session-1-attribution-carte.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
-| 2 | [AF3V, Pologne et courriels](session-2-af3v-pologne-courriels.md) | - | **la prochaine** |
-| 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | a faire |
+| 2 | [AF3V, Pologne et courriels](session-2-af3v-pologne-courriels.md) | - | faite le 2026-12-23, courriels a envoyer par Luc |
+| 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | **la prochaine** |
 | 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | a faire |
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | a faire |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | a faire |
@@ -57,8 +57,8 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 | A qui | Sujet | Envoye | Reponse |
 |---|---|---|---|
-| AF3V | couche, hors ligne, traces du site | - | - |
-| OpenStreetMap France | serveur Overpass | - | - |
+| AF3V (info@af3v.org) | couche, hors ligne, traces du site | courriel pret, a envoyer | - |
+| OpenStreetMap France (formulaire de openstreetmap.fr/contact) | serveur Overpass | message pret, a envoyer | - |
 | FFRandonnee | traces GR | 2026-12-15 | - |
 
 ## Decisions
@@ -70,6 +70,18 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : mention depliee 5 secondes au lancement seulement, pas au changement de carte (Luc). OpenStreetMap
   n'accepte pas un repli automatique plus court. Un doigt pose sur la carte la replie aussitot.
 - 2026-12-23 : migration 110 -> 111, les mentions vides des cartes livrees sont remplies chez tout le monde (Luc).
+- 2026-12-23 : hors ligne et envoi a la montre refuses pour l'AF3V et le geoportail polonais, reconnus a leur adresse.
+- 2026-12-23 : sans accord de l'AF3V a la sortie, sa carte et l'hybride Otakam + Af3v sont retires (Luc). Une ancienne liste
+  de cartes restauree doit pouvoir reafficher la carte (Luc). A faire a la session 14.
+- 2026-12-23 : les traces de l'AF3V restent en ligne sur le site en attendant sa reponse (Luc). Le courriel le dit.
+
+## Restes de la session 2
+
+- Une liste de cartes sauvegardee ne contient pas les hybrides : apres le retrait, l'hybride Otakam + Af3v se recompose a la main.
+- Les zones deja telechargees de ces deux cartes restent sur les telephones.
+- Conditions lues le 2026-12-23. Pologne : service gratuit, seule la collecte automatique d'images est exclue, publication
+  permise en citant la source. AF3V : droits reserves, service "conditions unknown".
+- overpass.openstreetmap.fr : page d'accueil muette en 40 s, aucune condition d'usage trouvee.
 
 ## Restes de la session 1
 
@@ -94,3 +106,4 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - Overpass : https://wiki.openstreetmap.org/wiki/Overpass_API et https://overpass.private.coffee/
 - DATAtourisme : https://www.datatourisme.fr/conditions-de-reutilisation/ et https://api.datatourisme.fr/
 - AF3V : https://www.af3v.org/mentions-legales/
+- Pologne : https://www.geoportal.gov.pl/regulamin/ et le GetCapabilities de mapy.geoportal.gov.pl (TOPO)

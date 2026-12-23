@@ -681,7 +681,7 @@
     <string name="planner_reset_confirm_title">¿Restablecer la ruta?</string>
     <string name="planner_reset_confirm_text">Se borrarán las etapas y la ruta calculada.</string>
     <string name="action_download_map">Descargar el mapa</string>
-    <string name="offline_unavailable">Este mapa no se puede descargar: elige un mapa en línea (ni híbrido, ni MBTiles, ni OpenStreetMap).</string>
+    <string name="offline_unavailable">Este mapa no se puede descargar. Elige otro mapa en línea.</string>
     <string name="dash_speed">Velocidad</string>
     <string name="dash_distance">Distancia</string>
     <string name="dash_duration">Duración</string>
@@ -726,7 +726,7 @@
     <string name="settings_map_cache_hint">Las teselas vistas una vez se guardan para mostrarlas más rápido, dentro del límite configurado. Borrarlas hará que se descarguen de nuevo. Los mapas sin conexión no se ven afectados.</string>
     <string name="settings_vertical_scale_absolute">Metros por centímetro</string>
     <string name="settings_label_vertical_scale_value">Escala</string>
-    <string name="offline_unavailable_named">El mapa «%1$s» no permite la descarga. Elige un mapa en línea: ni híbrido, ni MBTiles, ni OpenStreetMap.</string>
+    <string name="offline_unavailable_named">El mapa «%1$s» no se puede descargar. Elige otro mapa en línea.</string>
     <string name="offline_download_area_info">Descarga una ZONA RECTANGULAR del mapa mostrado actualmente, que encuadras en la pantalla. Algunos mapas no lo permiten: los híbridos, los archivos MBTiles ya en el teléfono y OpenStreetMap, cuyas condiciones de uso prohíben la descarga masiva.</string>
     <string name="about_title">Acerca de</string>
     <string name="help_title">Ayuda</string>

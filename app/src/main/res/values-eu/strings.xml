@@ -681,7 +681,7 @@
     <string name="planner_reset_confirm_title">Ibilbidea berrezarri?</string>
     <string name="planner_reset_confirm_text">Etapak eta kalkulatutako ibilbidea ezabatuko dira.</string>
     <string name="action_download_map">Deskargatu mapa</string>
-    <string name="offline_unavailable">Mapa hau ezin da deskargatu: aukeratu lineako mapa bat (ez hibridoa, ez MBTiles, ez OpenStreetMap).</string>
+    <string name="offline_unavailable">Mapa hau ezin da deskargatu. Aukeratu lineako beste mapa bat.</string>
     <string name="dash_speed">Abiadura</string>
     <string name="dash_distance">Distantzia</string>
     <string name="dash_duration">Iraupena</string>
@@ -726,7 +726,7 @@
     <string name="settings_map_cache_hint">Behin ikusitako lauzak azkarrago erakusteko gordetzen dira, ezarritako mugaren barruan. Ezabatzeak berriro deskargatzea eragingo du. Lineaz kanpoko mapak ez dira ukitzen.</string>
     <string name="settings_vertical_scale_absolute">Zentimetroko metroak</string>
     <string name="settings_label_vertical_scale_value">Eskala</string>
-    <string name="offline_unavailable_named">«%1$s» mapak ez du deskargatzea baimentzen. Aukeratu lineako mapa bat: ez hibridoa, ez MBTiles, ez OpenStreetMap.</string>
+    <string name="offline_unavailable_named">«%1$s» mapa ezin da deskargatu. Aukeratu lineako beste mapa bat.</string>
     <string name="offline_download_area_info">Une honetan ikusgai dagoen maparen AREA LAUKIZUZENA deskargatzen du, pantailan enkoadratzen duzuna. Mapa batzuek ez dute baimentzen: mapa hibridoek, telefonoan dauden MBTiles fitxategiek eta OpenStreetMap-ek, zeinen erabilera-baldintzek masiboki deskargatzea debekatzen duten.</string>
     <string name="about_title">Honi buruz</string>
     <string name="help_title">Laguntza</string>

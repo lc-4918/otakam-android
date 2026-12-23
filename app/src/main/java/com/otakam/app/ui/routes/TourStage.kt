@@ -174,11 +174,15 @@ internal fun TourStageEffects(
             tour.quit()
             return@LaunchedEffect
         }
-        tour.prepare(
-            running,
-            if (running == GuidedTour.ROUTE_PLANNER) RoutePlannerTourScript(defaultProfile, route) else SceneTourScript(running.steps),
-            track,
-        )
+        // Sur le fil principal, ou l'effet est deja sur un telephone. Le banc de test de Compose, lui, le reprend sur le
+        // fil du chargement : l'annonce de ce changement se perdait parfois en pleine composition, et la bulle ne venait pas.
+        withContext(Dispatchers.Main.immediate) {
+            tour.prepare(
+                running,
+                if (running == GuidedTour.ROUTE_PLANNER) RoutePlannerTourScript(defaultProfile, route) else SceneTourScript(running.steps),
+                track,
+            )
+        }
     }
 
     val scene = tour.scene

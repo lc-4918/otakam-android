@@ -681,7 +681,7 @@
     <string name="planner_reset_confirm_title">Reset the route?</string>
     <string name="planner_reset_confirm_text">The stops and the computed route will be cleared.</string>
     <string name="action_download_map">Download the map</string>
-    <string name="offline_unavailable">This map cannot be downloaded: choose an online map (not a hybrid map, MBTiles or OpenStreetMap).</string>
+    <string name="offline_unavailable">This map cannot be downloaded. Choose another online map.</string>
     <string name="dash_speed">Speed</string>
     <string name="dash_distance">Distance</string>
     <string name="dash_duration">Time</string>
@@ -726,7 +726,7 @@
     <string name="settings_map_cache_hint">Tiles seen once are kept for faster display, within the configured limit. Clearing them makes them download again. Offline maps are not affected.</string>
     <string name="settings_vertical_scale_absolute">Meters per centimeter</string>
     <string name="settings_label_vertical_scale_value">Scale</string>
-    <string name="offline_unavailable_named">The map \u0022%1$s\u0022 does not allow downloading. Choose an online map: neither hybrid map, nor MBTiles, nor OpenStreetMap.</string>
+    <string name="offline_unavailable_named">The map \u0022%1$s\u0022 cannot be downloaded. Choose another online map.</string>
     <string name="offline_download_area_info">Downloads a RECTANGULAR AREA of the map currently displayed, which you frame on the screen. Some maps do not allow it: hybrid maps, MBTiles files already on the phone, and OpenStreetMap, whose usage policy forbids bulk downloading.</string>
     <string name="about_title">About</string>
     <string name="help_title">Help</string>
