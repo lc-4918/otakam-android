@@ -2,13 +2,15 @@
 
 Le profil, les surfaces, les waypoints et la mesure d'une distance.
 
-## Lire le profil {#profile}
+## Voir le profil {#profile}
 
 Touchez une trace sur la carte. Son panneau s'ouvre en bas de l'écran avec la distance, le dénivelé et le profil.
 
 - Glissez le doigt sur le profil : un repère se déplace sur la carte, avec la distance, l'altitude et la pente à cet endroit.
 - Tirez la poignée du panneau vers le haut ou vers le bas pour en voir plus ou moins.
 - Touchez une autre trace pour changer de profil.
+
+Les statistiques de la trace et celles du point sous le doigt sont personnalisables : choisissez celles à afficher parmi la distance, le dénivelé, la durée, l'altitude ou la pente. En [mode expert](settings#expert), ouvrez {{settings_title}}, onglet {{settings_tab_map}}, partie [{{settings_group_elevation_profile}}](settings#profile-settings).
 
 ![Le panneau d'une trace](track-profile)
 ![Un point du profil](track-cursor)

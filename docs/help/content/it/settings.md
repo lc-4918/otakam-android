@@ -22,7 +22,7 @@ Aggiunge impostazioni nelle schede. Attiva {{settings_sw_expert_mode}} in cima a
 | Impostazione | Effetto |
 | {{settings_sw_planner}} | Mostra il pulsante. La freccia apre la disciplina predefinita, le [regioni offline](planner#offline) e il colore secondo la pendenza. |
 | {{settings_sw_recording}} | Mostra il pulsante di [registrazione](outing#record). |
-| {{settings_sw_track_follow}} | Mostra il pulsante. La freccia apre la scelta dei dati e della loro dimensione. |
+| {{settings_sw_track_follow}} | Mostra il pulsante. La freccia apre la [scelta delle statistiche](settings#dashboard-fields). |
 | {{settings_sw_geocoding}} | Mostra la lente. |
 | {{settings_sw_measure}} | Mostra il pulsante di misura. |
 | {{settings_sw_auto_center_button}} | Mostra il pulsante che tiene la tua posizione al centro. Se è nascosto, la mappa non si centra più da sola. |
@@ -30,6 +30,18 @@ Aggiunge impostazioni nelle schede. Attiva {{settings_sw_expert_mode}} in cima a
 | {{settings_section_off_track}} | L'[allarme](outing#alert), la sua distanza, il suono e la vibrazione. |
 | {{settings_sw_poi}} | Mostra il pulsante. La freccia regola la distanza dalle tracce. |
 | {{settings_sw_track_edit}} | Mostra il pulsante di [modifica](editing). |
+
+## Scheda Mappa, cruscotto {#dashboard-fields}
+
+Scegli le statistiche del [cruscotto](outing#dashboard). Tocca la freccia accanto a {{settings_sw_track_follow}}. L'interruttore mostra o nasconde una statistica, e il numero accanto regola la dimensione delle sue cifre.
+
+| Impostazione | Effetto |
+| {{dash_set_speed}}, {{dash_set_distance}}, {{dash_set_duration}}, {{dash_set_ascent}}, {{dash_set_descent}} | Statistiche dell'uscita, dall'ultimo azzeramento. |
+| {{follow_remaining}}, {{dash_set_eta}}, {{follow_ascent_remaining}}, {{follow_descent_remaining}} | Appaiono quando segui una traccia. |
+| {{dash_set_trip_profile}} | Il profilo dell'uscita, sotto i contatori. |
+| {{dash_set_track_profile}} | Il profilo della traccia, con il tuo punto sopra. |
+
+![Scegliere le statistiche del cruscotto](settings-dashboard)
 
 ## Scheda Mappa, seguito {#map-tab-expert expert}
 
@@ -43,13 +55,21 @@ Aggiunge impostazioni nelle schede. Attiva {{settings_sw_expert_mode}} in cima a
 | {{settings_sw_planner_step_numbers}} | Mostra A, 1, 2, B davanti alle tappe. |
 | {{settings_sw_poi_osm}} | Aggiunge in Francia i luoghi di OpenStreetMap. |
 | {{settings_section_bubbles}} | La dimensione del testo, la posizione e l'opacità dei fumetti. |
-| {{settings_section_title_line_info}} | I dati mostrati sopra il profilo. |
-| {{settings_label_current_point}} | I dati mostrati sotto il dito. |
+
+![Le impostazioni aggiuntive](settings-expert-map)
+
+## Scheda Mappa, profilo altimetrico {#profile-settings expert}
+
+Scegli le statistiche da mostrare quando [guardi il profilo](tracks#profile) di una traccia. Queste impostazioni sono in fondo alla scheda {{settings_tab_map}}. Tocca una riga per aprirla, poi attiva o disattiva ogni dato.
+
+| Impostazione | Effetto |
+| {{settings_section_title_line_info}} | I dati dell'intera traccia, sopra il profilo: distanza, salita, discesa, durata, quote minima e massima. |
+| {{settings_label_current_point}} | I dati del punto sotto il dito: distanza, quota, pendenza, tempo. |
 | {{settings_section_font_sizes}} | La dimensione dei testi del profilo. |
 | {{settings_label_smoothing}} | Attenua le piccole variazioni di quota. |
 | {{settings_label_vertical_scale}} | Un'altezza automatica o la stessa scala per tutte le tracce. |
 
-![Le impostazioni aggiuntive](settings-expert-map)
+![Scegliere le statistiche del profilo](settings-profile)
 
 ## Scheda Sistema {#system-tab}
 

@@ -209,6 +209,17 @@ class HelpCaptureTest {
         pilot.tap(text(R.string.action_menu)); pilot.tap("#drawer_settings"); pilot.settle(1_200)
     }
 
+    /** Amene [target] en haut de la liste des reglages. Un geste lent, pour que la liste ne file pas. */
+    private fun bringToTop(target: String) {
+        val list = pilot.boundsOf("#settings_list")
+        val distance = pilot.boundsOf(target).top - list.top - 40
+        if (distance > 40) {
+            val from = list.bottom - 200
+            pilot.drag(list.left + 30, from, list.left + 30, maxOf(from - distance, list.top + 60), 1_500)
+        }
+        pilot.settle(1_500)
+    }
+
     private fun openLayers(add: Boolean = false, settings: SettingsEntity.() -> SettingsEntity = { this }) {
         open(settings = settings)
         pilot.tap(text(R.string.content_desc_basemap_control)); pilot.settle(3_000)
@@ -231,6 +242,15 @@ class HelpCaptureTest {
     private fun muteTrackAlerts() = app.getSystemService(NotificationManager::class.java)
         .createNotificationChannel(NotificationChannel("ecart-trace", "help", NotificationManager.IMPORTANCE_LOW))
 
+    /** Une taille connue, dans les cinq langues : "3,9 Mo", "3.9 MB". */
+    private val estimatedSize = Regex("""\d\s?(Mo|MB|Go|GB)\b""")
+
+    /** Attend la reponse d'un service en ligne : une image prise avant montrerait un chargement. */
+    private fun awaitText(expected: Regex) {
+        repeat(40) { if (expected.containsMatchIn(pilot.describe())) return; pilot.settle(1_000) }
+        error("texte jamais affiche : $expected")
+    }
+
     /** Calcule un itineraire entre deux lieux, le panneau restant ouvert. */
     private fun openRoute() {
         open(45.87, 6.16, 11.0)
@@ -244,13 +264,18 @@ class HelpCaptureTest {
     private val scenes: Map<String, () -> Unit> = mapOf(
         "map" to {
             open { copy(mapFollowPosition = true) }
+            pilot.settle(8_000)
             shootAndDescribe("map-buttons", text(R.string.action_menu), text(R.string.content_desc_geocode_search),
                 text(R.string.poi_layer_title), text(R.string.measure_title), text(R.string.edit_toolbar),
                 text(R.string.content_desc_basemap_control), text(R.string.action_follow_position_off),
                 text(R.string.content_desc_dashboard), text(R.string.recording_action_record), text(R.string.planner_title))
         },
         "onboarding" to {
-            open(onboarding = true)
+            // Les boutons eteints, comme les trouve un nouvel utilisateur.
+            open(onboarding = true) {
+                copy(geocodingEnabled = false, offTrackAlertEnabled = false, poiEnabled = false, trackMeasureEnabled = false,
+                    trackEditEnabled = false)
+            }
             pilot.shot("onboarding-account")
             pilot.tap("#onboarding_skip"); pilot.settle(1_500)
             pilot.shot("onboarding-buttons")
@@ -285,7 +310,10 @@ class HelpCaptureTest {
         },
         "library-stats" to {
             openTrackMenu("tour-du-lac")
-            pilot.tap(text(R.string.action_folder_stats)); pilot.settle(5_000); pilot.shot("library-track-stats")
+            pilot.tap(text(R.string.action_folder_stats)); pilot.settle(2_000)
+            // La recherche des voies passe par un service en ligne.
+            repeat(40) { if (pilot.shown(text(R.string.stats_ways_analyzing))) pilot.settle(1_000) }
+            pilot.settle(1_000); pilot.shot("library-track-stats")
         },
         "library-move" to {
             openTrackMenu("tour-du-lac")
@@ -424,7 +452,7 @@ class HelpCaptureTest {
         "layers" to {
             openLayers()
             pilot.shot("layers", "#layer_header_relief", "#layer_header_add", "#layer_header_view_toggle", "#layer_header_close")
-            pilot.tap("#layer_header_add"); pilot.settle(4_000)
+            pilot.tap("#layer_header_add"); pilot.settle(12_000)
             pilot.shot("layers-online")
             pilot.tap("#layer_scope_country"); pilot.settle(3_000); shootAndDescribe("layers-country")
             pilot.tap("#layer_tab_offline"); pilot.settle(1_500); shootAndDescribe("layers-offline")
@@ -451,17 +479,18 @@ class HelpCaptureTest {
             pilot.tap("#layer_tab_offline"); pilot.settle(1_000)
             pilot.tap("#layer_action_download"); pilot.settle(1_500); shootAndDescribe("offline-area")
             pilot.tap(text(R.string.action_next)); pilot.settle(2_000)
-            pilot.typeInto(0, "Duingt"); pilot.settle(2_000); shootAndDescribe("offline-config")
+            pilot.typeInto(0, "Duingt"); pilot.settle(2_000); awaitText(estimatedSize); shootAndDescribe("offline-config")
         },
         "offline-track" to {
             openTrackMenu("tour-du-lac")
-            pilot.tap(text(R.string.action_download_map)); pilot.settle(5_000); shootAndDescribe("offline-track")
+            pilot.tap(text(R.string.action_download_map)); pilot.settle(5_000); awaitText(estimatedSize); shootAndDescribe("offline-track")
         },
         "search" to {
             // Sans les boutons qui repoussent le champ sous le clavier.
             open { copy(poiEnabled = false, trackMeasureEnabled = false, trackEditEnabled = false) }
             pilot.tap(text(R.string.content_desc_geocode_search)); pilot.settle(800)
-            pilot.typeInto(0, "Talloires"); pilot.settle(3_500); shootAndDescribe("places-search")
+            pilot.typeInto(0, "Talloires"); pilot.settle(2_000); awaitText(Regex("74290")); pilot.settle(1_000)
+            shootAndDescribe("places-search")
             pilot.tapStarting("Talloires"); pilot.settle(3_500); shootAndDescribe("places-result")
         },
         "longpress" to {
@@ -530,6 +559,24 @@ class HelpCaptureTest {
             openSettings()
             pilot.shot("settings-map")
             pilot.tap(text(R.string.settings_tab_general)); pilot.shot("settings-system")
+        },
+        // Les deux listes de chiffres du profil, ouvertes l'une sous l'autre en bas de l'onglet Carte.
+        "settings-profile" to {
+            openSettings { copy(expertMode = true) }
+            listOf(R.string.settings_section_title_line_info, R.string.settings_label_current_point).forEach { section ->
+                pilot.scrollTo(text(section), "#settings_list")
+                pilot.tap(text(section)); pilot.settle(1_000)
+            }
+            bringToTop(text(R.string.settings_group_elevation_profile))
+            shootAndDescribe("settings-profile")
+        },
+        "settings-dashboard" to {
+            openSettings()
+            val dashboard = text(R.string.settings_sw_track_follow)
+            pilot.scrollTo("#accordion_chevron_$dashboard", "#settings_list")
+            pilot.tap("#accordion_chevron_$dashboard"); pilot.settle(1_000)
+            bringToTop("#accordion_chevron_$dashboard")
+            shootAndDescribe("settings-dashboard")
         },
         "settings-expert" to {
             openSettings { copy(expertMode = true) }

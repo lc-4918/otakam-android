@@ -13,6 +13,7 @@ La page suivante montre les boutons masqués au départ. Allumez ceux qui vous s
 La dernière page propose des visites guidées. {{onboarding_open_map}} la ferme.
 
 ![La page du compte](onboarding-account)
+![Les boutons à allumer](onboarding-buttons)
 ![Le choix d'une visite](onboarding-tours)
 
 ## Les boutons de la carte {#buttons}

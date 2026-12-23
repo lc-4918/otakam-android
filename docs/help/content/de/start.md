@@ -13,6 +13,7 @@ Die nächste Seite zeigt die Schaltflächen, die am Anfang ausgeblendet sind. Sc
 Die letzte Seite bietet Rundgänge an. {{onboarding_open_map}} schließt sie.
 
 ![Die Seite zum Konto](onboarding-account)
+![Die Schaltflächen zum Einschalten](onboarding-buttons)
 ![Einen Rundgang auswählen](onboarding-tours)
 
 ## Die Schaltflächen der Karte {#buttons}

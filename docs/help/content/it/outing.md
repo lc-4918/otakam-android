@@ -21,7 +21,7 @@ Tocca il pulsante {{content_desc_dashboard}}. Se non è sulla mappa, attivalo in
 
 Mostra la velocità, la distanza, la durata e il dislivello dell'uscita. Scorrilo verso l'alto o verso il basso per vedere di più o di meno. {{dash_reset}} azzera i contatori.
 
-Per scegliere i dati e la loro dimensione, tocca la freccia accanto a {{settings_sw_track_follow}} nella scheda {{settings_tab_map}}.
+Le statistiche mostrate si possono personalizzare: scegli quelle che vuoi vedere e la dimensione di ognuna. Apri {{settings_title}}, scheda {{settings_tab_map}}, e tocca la freccia accanto a [{{settings_sw_track_follow}}](settings#dashboard-fields).
 
 ![Il cruscotto](outing-dashboard)
 

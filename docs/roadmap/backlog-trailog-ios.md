@@ -12,7 +12,7 @@ Analyse du code Trailog (app/src/main/java/fr/lc4918/trailog) : environ 43 000 l
 
 ### TI-1 Se procurer un environnement macOS
 - Xcode est necessaire pour compiler et publier. Options : Mac mini, Mac d'occasion, Mac en location a distance. Choix argumente (cout, delai, usage a long terme).
-- Modele payant (maquette du 08/12/2026) : Mac mini M6 16/256 Go a 1 049 EUR retenu dans le calcul, etale sur 4 ans (262,25 EUR par an, soit 49 abonnes).
+- Modele payant (maquette du 08/12/2026) : Mac mini M6 16/256 Go a 1 049 EUR retenu dans le calcul, paye en entier la 1re annee (209 abonnes).
 - Depend de : rien.
 
 ### TI-2 Compte Apple Developer

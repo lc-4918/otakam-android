@@ -22,7 +22,7 @@ Añade ajustes en las pestañas. Activa {{settings_sw_expert_mode}} en la parte 
 | Ajuste | Efecto |
 | {{settings_sw_planner}} | Muestra el botón. La flecha abre la disciplina por defecto, las [regiones sin conexión](planner#offline) y el color según la pendiente. |
 | {{settings_sw_recording}} | Muestra el botón de [grabación](outing#record). |
-| {{settings_sw_track_follow}} | Muestra el botón. La flecha abre la elección de los datos y su tamaño. |
+| {{settings_sw_track_follow}} | Muestra el botón. La flecha abre la [elección de las estadísticas](settings#dashboard-fields). |
 | {{settings_sw_geocoding}} | Muestra la lupa. |
 | {{settings_sw_measure}} | Muestra el botón de medida. |
 | {{settings_sw_auto_center_button}} | Muestra el botón que mantiene tu posición en el centro. Oculto, el mapa ya no se centra solo. |
@@ -30,6 +30,18 @@ Añade ajustes en las pestañas. Activa {{settings_sw_expert_mode}} en la parte 
 | {{settings_section_off_track}} | La [alerta](outing#alert), su distancia, su sonido y su vibración. |
 | {{settings_sw_poi}} | Muestra el botón. La flecha ajusta la distancia a las trazas. |
 | {{settings_sw_track_edit}} | Muestra el botón de [edición](editing). |
+
+## Pestaña Mapa, panel de datos {#dashboard-fields}
+
+Elige las estadísticas del [panel de datos](outing#dashboard). Toca la flecha junto a {{settings_sw_track_follow}}. El interruptor muestra u oculta una estadística, y el número de al lado ajusta el tamaño de sus cifras.
+
+| Ajuste | Efecto |
+| {{dash_set_speed}}, {{dash_set_distance}}, {{dash_set_duration}}, {{dash_set_ascent}}, {{dash_set_descent}} | Estadísticas de la salida, desde la última puesta a cero. |
+| {{follow_remaining}}, {{dash_set_eta}}, {{follow_ascent_remaining}}, {{follow_descent_remaining}} | Aparecen cuando sigues una traza. |
+| {{dash_set_trip_profile}} | El perfil de la salida, debajo de los contadores. |
+| {{dash_set_track_profile}} | El perfil de la traza, con tu lugar en él. |
+
+![Elegir las estadísticas del panel de datos](settings-dashboard)
 
 ## Pestaña Mapa, continuación {#map-tab-expert expert}
 
@@ -43,13 +55,21 @@ Añade ajustes en las pestañas. Activa {{settings_sw_expert_mode}} en la parte 
 | {{settings_sw_planner_step_numbers}} | Muestra A, 1, 2, B delante de las etapas. |
 | {{settings_sw_poi_osm}} | Añade en Francia los lugares de OpenStreetMap. |
 | {{settings_section_bubbles}} | El tamaño del texto, la posición y la opacidad de los globos. |
-| {{settings_section_title_line_info}} | Los datos que aparecen encima del perfil. |
-| {{settings_label_current_point}} | Los datos que aparecen bajo el dedo. |
+
+![Los ajustes adicionales](settings-expert-map)
+
+## Pestaña Mapa, perfil altimétrico {#profile-settings expert}
+
+Elige las estadísticas que aparecen al [ver el perfil](tracks#profile) de una traza. Estos ajustes están al final de la pestaña {{settings_tab_map}}. Toca una línea para abrirla y activa o desactiva cada dato.
+
+| Ajuste | Efecto |
+| {{settings_section_title_line_info}} | Los datos de toda la traza, encima del perfil: distancia, subida, bajada, duración, altitudes mínima y máxima. |
+| {{settings_label_current_point}} | Los datos del punto bajo el dedo: distancia, altitud, pendiente, tiempo. |
 | {{settings_section_font_sizes}} | El tamaño de los textos del perfil. |
 | {{settings_label_smoothing}} | Suaviza las pequeñas variaciones de altitud. |
 | {{settings_label_vertical_scale}} | Una altura automática o la misma escala para todas las trazas. |
 
-![Los ajustes adicionales](settings-expert-map)
+![Elegir las estadísticas del perfil](settings-profile)
 
 ## Pestaña Sistema {#system-tab}
 

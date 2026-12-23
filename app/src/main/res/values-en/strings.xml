@@ -456,7 +456,7 @@
     <string name="map_button_style_relief">Raised</string>
     <string name="settings_group_application">Application</string>
     <string name="settings_section_profile_calc">Profile computation</string>
-    <string name="settings_section_personalisation">Personalisation</string>
+    <string name="settings_section_personalisation">Personalization</string>
     <string name="settings_section_tap_tolerance">Tap tolerance</string>
     <string name="settings_section_side_menu_open">Opening the side menu</string>
     <string name="settings_providers_subtitle">URLs, API keys, zoom levels</string>
@@ -1293,9 +1293,9 @@
     <string name="tour_record_finish_text">A name is suggested. Details lets you choose the activity and the folder. Continue goes back to the map without losing anything, the bin deletes the track.</string>
     <string name="tour_record_find_title">Find your track</string>
     <string name="tour_record_find_text">The recorded track joins the library, like this example track. You can view its profile, export it or follow it again.</string>
-    <string name="tour_perso_title">Customising the app</string>
+    <string name="tour_perso_title">Customizing the app</string>
     <string name="tour_perso_summary">Map buttons and useful settings</string>
-    <string name="tour_perso_end">You know how to customise the app</string>
+    <string name="tour_perso_end">You know how to customize the app</string>
     <string name="tour_perso_left_title">The buttons on the left</string>
     <string name="tour_perso_left_text">From top to bottom: the menu, place search, points of interest, measuring on a track and track editing.</string>
     <string name="tour_perso_left_hint">The tour shows them all, even those you have hidden</string>
@@ -1303,9 +1303,9 @@
     <string name="tour_perso_layers_text">It opens the list of your maps, to switch or add one.</string>
     <string name="tour_perso_bottom_title">The buttons for your outing</string>
     <string name="tour_perso_bottom_text">Within reach of your thumb: the dashboard, track recording and route planning. A recenter button joins them when the GPS is on.</string>
-    <string name="tour_perso_ask_title">Customise now?</string>
+    <string name="tour_perso_ask_title">Customize now?</string>
     <string name="tour_perso_ask_text">You now know the map buttons. You can choose which ones to show and set up the app, or go back to the map.</string>
-    <string name="tour_perso_ask_continue">Customise</string>
+    <string name="tour_perso_ask_continue">Customize</string>
     <string name="tour_perso_ask_exit">Back to the map</string>
     <string name="tour_perso_access_title">Opening the menu and the maps</string>
     <string name="tour_perso_access_text">The side menu and the list of maps open with a button, by swiping from the edge of the screen, or both ways. The menu comes from the left, the maps from the right.</string>

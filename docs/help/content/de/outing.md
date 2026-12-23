@@ -21,7 +21,7 @@ Tippe auf die Schaltfläche {{content_desc_dashboard}}. Ist sie nicht auf der Ka
 
 Es zeigt Geschwindigkeit, Entfernung, Dauer und Höhenmeter der Tour. Ziehe es nach oben oder unten, um mehr oder weniger zu sehen. {{dash_reset}} setzt die Zähler auf null.
 
-Um die Werte und ihre Größe zu wählen, tippe im Tab {{settings_tab_map}} auf den Pfeil neben {{settings_sw_track_follow}}.
+Die angezeigten Werte kannst du anpassen: Wähle aus, welche du sehen willst und wie groß jeder ist. Öffne {{settings_title}}, Tab {{settings_tab_map}}, und tippe auf den Pfeil neben [{{settings_sw_track_follow}}](settings#dashboard-fields).
 
 ![Das Dashboard](outing-dashboard)
 

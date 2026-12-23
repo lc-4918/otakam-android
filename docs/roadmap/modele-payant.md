@@ -5,7 +5,7 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V, copie dan
 **Decisions de Luc (08/12/2026, toujours valables)**
 - Android et iOS gratuites pour l'essentiel, avec un abonnement vendu dans l'app. Remplace "iOS payante au telechargement".
 - Aucune fonctionnalite payante sur le site.
-- Mac mini etale sur 4 ans.
+- Pas d'etalement (Luc, 23/12/2026) : chaque depense compte en entier l'annee ou elle est payee, le Mac mini la 1re.
 - Fond de plan sur une zone reduite pour commencer : France metropolitaine avec une bande frontaliere (Alpes suisses et italiennes, Pyrenees espagnoles). Publie le 14/12/2026 (TM-23) : 4,6 Go, plus les courbes de niveau de l'Europe (16 Go).
 
 **Decisions de Luc (14/12/2026, nuit), qui remplacent l'essai de 7 jours et l'option Scan 25**
@@ -45,18 +45,31 @@ Maquette (privee) : https://claude.ai/artifact/Y5VvkeDBepbv7ytaiDSz3V, copie dan
 - Part d'utilisateurs qui s'abonnent : 2 %, hypothese prudente a mesurer apres la sortie. Sans essai, l'ancien calcul de 3,2 % (40 % lancaient l'essai, 8 % s'abonnaient ensuite) ne tient plus. Ce qui pousse a s'abonner est desormais la synchro et le hors ligne au-dela de 4 Go.
 - Il reste par abonne et par an : 5,43 EUR a l'annee, 4,05 EUR au mois, 5,02 EUR en moyenne.
 
-**Depenses par an (abonnes pour rembourser chacune, a 5,02 EUR nets)**
+**Echeancier des depenses (abonnes pour rembourser chacune, a 5,02 EUR nets)**
+
+Chaque annee :
 - VPS-3 OVH : 149,76 EUR (30)
-- Domaines otacam.com, otakam.com et otacam.fr : 36,37 EUR (8)
-- Google Play, 25 dollars une fois : 6,25 EUR (2)
 - Compte Apple : 99 EUR (20)
 - Compte marchand Garmin : 100 EUR (20)
 - Micro-entreprise et domiciliation : 60 EUR (12)
-- Mac mini M6, 1 049 EUR : 262,25 EUR (53)
-- Total : 713,63 EUR (143). Sans le Mac ni Apple : 352,38 EUR (71).
+
+La 1re annee seulement :
+- Google Play, 25 dollars : 25 EUR (5)
+- Mac mini M6 : 1 049 EUR (209)
+
+Les domaines, selon la facture OVH du 12/12/2026 (73,37 EUR TTC, reductions deduites) :
+- otacam.com et otakam.com : 27,34 EUR chacun pour 2 ans, puis 17,15 EUR par an des la 3e annee.
+- otacam.fr : 18,69 EUR pour 3 ans (la 1re offerte), puis 9,35 EUR par an des la 4e annee.
+- Renouvellement suppose au prix normal de la facture. Trois boites mail offertes jusqu'au 11/12/2027, 12,96 EUR par an ensuite si l'offre s'arrete, non comptees.
+
+| | 1re annee | 2e annee | 3e annee | 4e et 5e annees |
+|---|---|---|---|---|
+| A payer | 1 556,13 EUR (310) | 408,76 EUR (82) | 443,06 EUR (89) | 452,41 EUR (91) |
+| Sans le Mac ni Apple | 408,13 EUR (82) | 309,76 EUR (62) | 344,06 EUR (69) | 353,41 EUR (71) |
 
 **Seuils, sans vente de montre**
-- Equilibre : 143 abonnes. 1 000 EUR de benefice par an : 342 abonnes, environ 17 100 utilisateurs a 2 %.
+- 1re annee : equilibre a 310 abonnes, 1 000 EUR de benefice a 510, environ 25 500 utilisateurs a 2 %.
+- Annees suivantes : equilibre entre 82 et 91 abonnes, 1 000 EUR de benefice entre 281 et 290, au plus 14 500 utilisateurs a 2 %.
 
 **Bareme IGN (decision 2021-295, validite en 2026 a confirmer), garde pour memoire**
 - Sans objet depuis le 14/12/2026 : le Scan 25 est retire de l'app.

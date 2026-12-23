@@ -22,7 +22,7 @@ Er fügt den Tabs weitere Einstellungen hinzu. Schalte {{settings_sw_expert_mode
 | Einstellung | Wirkung |
 | {{settings_sw_planner}} | Zeigt die Schaltfläche. Der Pfeil öffnet die Standarddisziplin, die [Offline-Regionen](planner#offline) und das Einfärben nach Steigung. |
 | {{settings_sw_recording}} | Zeigt die Schaltfläche für die [Aufzeichnung](outing#record). |
-| {{settings_sw_track_follow}} | Zeigt die Schaltfläche. Der Pfeil öffnet die Auswahl der Werte und ihrer Größe. |
+| {{settings_sw_track_follow}} | Zeigt die Schaltfläche. Der Pfeil öffnet die [Auswahl der Werte](settings#dashboard-fields). |
 | {{settings_sw_geocoding}} | Zeigt die Lupe. |
 | {{settings_sw_measure}} | Zeigt die Schaltfläche zum Messen. |
 | {{settings_sw_auto_center_button}} | Zeigt die Schaltfläche, die deine Position in der Mitte hält. Ist sie ausgeblendet, zentriert sich die Karte nicht mehr von selbst. |
@@ -30,6 +30,18 @@ Er fügt den Tabs weitere Einstellungen hinzu. Schalte {{settings_sw_expert_mode
 | {{settings_section_off_track}} | Der [Alarm](outing#alert), sein Abstand, Ton und Vibration. |
 | {{settings_sw_poi}} | Zeigt die Schaltfläche. Der Pfeil regelt den Abstand zu den Tracks. |
 | {{settings_sw_track_edit}} | Zeigt die Schaltfläche zum [Bearbeiten](editing). |
+
+## Tab Karte, Dashboard {#dashboard-fields}
+
+Wähle die Werte des [Dashboards](outing#dashboard). Tippe auf den Pfeil neben {{settings_sw_track_follow}}. Der Schalter blendet einen Wert ein oder aus, und die Zahl daneben regelt die Größe seiner Ziffern.
+
+| Einstellung | Wirkung |
+| {{dash_set_speed}}, {{dash_set_distance}}, {{dash_set_duration}}, {{dash_set_ascent}}, {{dash_set_descent}} | Werte der Tour seit dem letzten Zurücksetzen. |
+| {{follow_remaining}}, {{dash_set_eta}}, {{follow_ascent_remaining}}, {{follow_descent_remaining}} | Erscheinen, wenn du einem Track folgst. |
+| {{dash_set_trip_profile}} | Das Profil der Tour unter den Zählern. |
+| {{dash_set_track_profile}} | Das Profil des Tracks mit deinem Platz darauf. |
+
+![Die Werte des Dashboards auswählen](settings-dashboard)
 
 ## Tab Karte, Fortsetzung {#map-tab-expert expert}
 
@@ -43,13 +55,21 @@ Er fügt den Tabs weitere Einstellungen hinzu. Schalte {{settings_sw_expert_mode
 | {{settings_sw_planner_step_numbers}} | Zeigt A, 1, 2, B vor den Zwischenzielen. |
 | {{settings_sw_poi_osm}} | Ergänzt in Frankreich die Orte von OpenStreetMap. |
 | {{settings_section_bubbles}} | Textgröße, Position und Deckkraft der Sprechblasen. |
-| {{settings_section_title_line_info}} | Die Werte über dem Profil. |
-| {{settings_label_current_point}} | Die Werte unter dem Finger. |
+
+![Die zusätzlichen Einstellungen](settings-expert-map)
+
+## Tab Karte, Höhenprofil {#profile-settings expert}
+
+Wähle die Werte aus, die erscheinen, wenn du [das Profil eines Tracks ansiehst](tracks#profile). Diese Einstellungen stehen ganz unten im Tab {{settings_tab_map}}. Tippe auf eine Zeile, um sie zu öffnen, und schalte dann jeden Wert ein oder aus.
+
+| Einstellung | Wirkung |
+| {{settings_section_title_line_info}} | Die Werte des ganzen Tracks über dem Profil: Entfernung, Anstieg, Abstieg, Dauer, kleinste und größte Höhe. |
+| {{settings_label_current_point}} | Die Werte des Punkts unter dem Finger: Entfernung, Höhe, Steigung, Zeit. |
 | {{settings_section_font_sizes}} | Die Textgröße im Profil. |
 | {{settings_label_smoothing}} | Glättet kleine Höhenschwankungen. |
 | {{settings_label_vertical_scale}} | Automatische Höhe oder derselbe Maßstab für alle Tracks. |
 
-![Die zusätzlichen Einstellungen](settings-expert-map)
+![Die Werte des Profils auswählen](settings-profile)
 
 ## Tab System {#system-tab}
 

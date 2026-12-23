@@ -15,5 +15,5 @@ internal fun helpUrl(language: String): String {
         "ca", "eu" -> "es"
         else -> "en"
     }
-    return "https://otakam.com/help/$written/"
+    return "https://otakam.com/help/android/$written/"
 }

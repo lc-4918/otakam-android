@@ -36,12 +36,12 @@ Les dependances ci-dessous sont provisoires. Les ids TM-x servent de references 
 
 ### TM-4 Choisir un nom de domaine disponible en .com et .fr
 - Disponibilite verifiee, marque verifiee, coherence avec le nouveau nom de Trailog ; domaines reserves.
-- Modele payant (maquette du 08/12/2026) : cout des domaines .com et .fr : environ 26,50 EUR TTC par an au renouvellement.
+- Modele payant (maquette du 08/12/2026) : cout des domaines .com et .fr : 26,50 EUR TTC par an au renouvellement (17,15 + 9,35), et 17,15 EUR pour le second .com.
 - Depend de : choix du nom de Trailog (backlog Trailog).
 
 ### TM-5 Acheter et configurer un VPS
 - Offre choisie selon : ~20 Go de PMTiles, trafic, sauvegarde. Serveur securise, DNS pointe.
-- Modele payant (maquette du 08/12/2026) : offre retenue pour le calcul, VPS-3 OVH a 12,48 EUR TTC par mois (149,76 EUR par an).
+- Modele payant (maquette du 08/12/2026) : offre retenue pour le calcul, VPS-3 OVH a 149,76 EUR TTC par an, paye a l'annee.
 - Decision de Luc (08/12/2026) : commencer par une zone reduite (TM-8), et pouvoir agrandir la zone des l'achat du VPS.
 - A l'achat : verifier dans la commande qu'un disque additionnel est propose, avec son prix, et ne pas prendre une Local Zone (OVH n'y propose pas cette option). Un seul disque additionnel par VPS, sa taille peut etre augmentee ensuite.
 - Autre voie : passer au modele superieur. Donnees gardees, environ 10 minutes de coupure, partition a etendre si besoin, retour en arriere impossible. Le stockage seul ne s'augmente pas. Effet d'un engagement de 12 mois a verifier a la commande.

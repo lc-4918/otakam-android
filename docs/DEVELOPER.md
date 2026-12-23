@@ -261,9 +261,21 @@ Deux points à connaître avant de toucher au versionnement ou aux mises à jour
 
 ### L'aide en ligne
 
-Le menu du logo, dans les paramètres, ouvre `https://otakam.com/help/<langue>/` (cf. `HelpLink.kt`). L'aide existe en
+Le menu du logo, dans les paramètres, ouvre `https://otakam.com/help/android/<langue>/` (cf. `HelpLink.kt`). L'aide existe en
 français, anglais, espagnol, allemand et italien.
 
+- **Adresses** : une aide par application, chacune dans son dossier du VPS et publiée par son dépôt. L'application
+  d'abord, la langue ensuite : une publication ne remplace que son dossier, et chaque aide a ses propres langues.
+
+| Aide | Adresse | Dossier sur le VPS | Dépôt |
+|---|---|---|---|
+| Application Android | `/help/android/<langue>/` | `data/help/android/` | otakam-android |
+| Site | `/help/web/<langue>/` | `data/help/web/` | otakam-web |
+| Application de montre | `/help/watch/<langue>/` | `data/help/watch/` | otakam-watch |
+| Application iOS | `/help/ios/<langue>/` | `data/help/ios/` | à créer |
+
+  `/help/` mène à l'aide Android tant qu'elle est seule. Il deviendra une page de choix, et `/help/<langue>/` lui est
+  réservé. Une adresse publiée ne change plus : les versions installées de l'application l'ouvrent.
 - **Textes** : `docs/help/content/<langue>/<chapitre>.md`. Un nom de bouton s'écrit `{{identifiant}}` et vient des
   traductions de l'application. Les cinq langues ont la même structure, la fabrication le vérifie, ainsi que les liens,
   les images et les caractères interdits.

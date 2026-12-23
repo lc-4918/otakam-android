@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rentabilité d&#39;Otakam</title>
-<meta name="claude:search" content="Tableau de bord des dépenses et de la rentabilité d'Otakam, en français. On règle les prix, la part d'utilisateurs qui s'abonnent, les ventes et les dépenses, et la page donne le nombre d'abonnés et d'utilisateurs nécessaire pour rembourser chaque dépense ou atteindre un bénéfice annuel. Simulateur de seuil de rentabilité et de modèle freemium, palette vert mousse.">
+<meta name="claude:search" content="Tableau de bord des dépenses et de la rentabilité d'Otakam, en français. On règle les prix, la part d'utilisateurs qui s'abonnent, les ventes et les dépenses, et la page donne le nombre d'abonnés et d'utilisateurs nécessaire pour rembourser chaque dépense ou atteindre un bénéfice annuel, et l'échéancier de ce qui est à payer chaque année. Simulateur de seuil de rentabilité et de modèle freemium, palette vert mousse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE travail, outil de décision
@@ -9,7 +9,7 @@
    PICTURE la courbe du bénéfice selon le nombre d'abonnés, à côté des variateurs
    COLOUR palette Mousse du guide de style
    TYPE Outfit
-   LAYOUT bandeau résultat, courbe et variateurs, seuils, dépenses, fonctionnalités, points à régler */
+   LAYOUT bandeau résultat, courbe et variateurs, échéancier, seuils, dépenses, fonctionnalités, points à régler */
 :root{color-scheme:light dark;--bg:light-dark(#fafaee,#12140d);--card:light-dark(#fff,#1f2019);--ink:light-dark(#2b380a,#e3edc4);--mute:light-dark(#5a6147,#c3caaa);--line:light-dark(#c6c8b8,#45483c);--main:light-dark(#536525,#b9cf83);--onmain:light-dark(#fff,#273500);--soft:light-dark(#dfe6c5,#2f361f);--band:light-dark(#536525,#2c390b);--neg:light-dark(#ba1a1a,#ffb4ab)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -74,26 +74,29 @@ a{color:var(--main)}
 <dl class="kpis">
 <div><dt>Abonnés pour l'équilibre</dt><dd id="k-even"></dd></div>
 <div><dt>Utilisateurs au total pour l'objectif</dt><dd id="k-users"></dd></div>
-<div><dt>Dépenses par an</dt><dd id="k-cost"></dd></div>
+<div><dt id="k-cost-label"></dt><dd id="k-cost"></dd></div>
 <div><dt>Il te reste par abonné et par an</dt><dd id="k-net"></dd></div></dl></header>
 
 <main>
 <section class="band" id="rentabilite">
-<div class="work"><div class="figwrap"><h2>Bénéfice par an selon le nombre d'abonnés</h2><p class="mute" id="current"></p>
+<div class="work"><div class="figwrap"><h2 id="chart-title"></h2><p class="mute" id="current"></p>
 <div class="fig"><svg id="chart" role="img" aria-label="Courbe du bénéfice annuel selon le nombre d'abonnés. Les seuils sont repris en texte et dans le tableau."></svg><div class="tip" id="tip" hidden></div></div></div>
-<div><div class="presets" id="presets"><button data-p="full">Complet</button><button data-p="noios">Avant iOS</button><button data-p="first">Tout payé en 1 an</button></div>
-<div id="main-controls"></div><details><summary>Commissions, TVA, cotisations, étalement</summary><div id="more-controls"></div></details>
+<div><div class="presets" id="years" role="group" aria-label="Année calculée"></div><div class="presets" id="presets"><button data-p="full">Complet</button><button data-p="noios">Avant iOS</button></div>
+<div id="main-controls"></div><details><summary>Commissions, TVA, cotisations</summary><div id="more-controls"></div></details>
 <button id="reset">Tout remettre au départ</button></div></div>
 </section>
 
-<section class="band tint"><h2>Combien d'abonnés remboursent chaque dépense</h2>
-<p>Chaque barre prend la dépense seule. Le cumul additionne les lignes de haut en bas. Le Mac est en dernier : la ligne juste au-dessus donne donc le total sans lui. Sur téléphone, fais glisser le tableau vers la gauche pour voir toutes les colonnes.</p>
-<div class="scroll"><table><thead><tr><th>Dépense</th><th class="n">Par an</th><th class="barcell">Abonnés, dépense seule</th><th class="n">Abonnés,<br>cumul</th><th class="n">Utilisateurs<br>au total, seule</th><th class="n">Ou ventes<br>de montre</th></tr></thead><tbody id="thresholds"></tbody></table></div>
+<section class="band exp" id="echeancier"><h2>Ce que tu paies chaque année</h2>
+<p>Chaque dépense est comptée en entier l'année où elle est payée. Un achat unique est payé la 1re année, une dépense annuelle revient tous les ans. Les domaines sont déjà payés pour 2 ou 3 ans, leur renouvellement revient ensuite chaque année.</p>
+<div class="scroll"><table><thead><tr id="schedule-head"></tr></thead><tbody id="schedule"></tbody></table></div></section>
+
+<section class="band tint"><h2 id="thresholds-title"></h2>
+<p>Seules les dépenses payées cette année-là sont comptées. Chaque barre prend la dépense seule. Le cumul additionne les lignes de haut en bas. La 1re année, le Mac est en dernier : la ligne juste au-dessus donne donc le total sans lui. Sur téléphone, fais glisser le tableau vers la gauche pour voir toutes les colonnes.</p>
+<div class="scroll"><table><thead><tr><th>Dépense</th><th class="n">Payé dans l'année</th><th class="barcell">Abonnés, dépense seule</th><th class="n">Abonnés,<br>cumul</th><th class="n">Utilisateurs<br>au total, seule</th><th class="n">Ou ventes<br>de montre</th></tr></thead><tbody id="thresholds"></tbody></table></div>
 <p class="note" style="margin-top:12px">Utilisateurs au total = abonnés divisés par la part des utilisateurs qui s'abonnent. Ce tableau ne déduit pas les ventes de montre réglées plus haut. La dernière colonne indique combien de ventes de l'app montre rembourseraient la dépense sans aucun abonné.</p></section>
 
 <section class="band exp" id="depenses"><h2>Les dépenses</h2><p>Décoche une ligne ou change son montant : toute la page se recalcule.</p>
-<table class="stack"><thead><tr><th>Dépense</th><th>Montant TTC</th><th class="n">Par an</th><th>D'où vient le chiffre</th></tr></thead><tbody id="expenses"></tbody></table>
-<p style="margin-top:16px" id="upfront"></p></section>
+<table class="stack"><thead><tr><th>Dépense</th><th>Montant TTC</th><th>D'où vient le chiffre</th></tr></thead><tbody id="expenses"></tbody></table></section>
 
 <section class="band tint"><h2>Ce qui est payant</h2><p>Le principe : on paie ce qui coûte en serveur au-delà d'un usage courant. Ce qui tourne sur le téléphone reste gratuit, et rien n'est payant sur le site.</p><p>Le fond Otakam est gratuit dans l'app, sans essai ni compte, et c'est le fond par défaut. Sans abonnement, les cartes téléchargées sont limitées à 4 Go au total : zones du fond Otakam et cartes téléchargées d'un fond en ligne. Les MBTiles importés ne comptent pas. Ce qui est déjà téléchargé reste, seul un nouveau téléchargement est refusé.</p><p>Les formules : un abonnement à l'année ou au mois, sans essai, qui lève la limite de 4 Go et ouvre la synchronisation. Quand il prend fin, la synchro s'arrête, rien n'est effacé, et la limite revient pour les nouveaux téléchargements. L'app montre se vend à part chez Garmin, en achat unique sans essai : Garmin Pay ne propose qu'un remboursement sous 48 heures.</p><p>Plus d'option Scan 25 : le Scan 25 et les autres fonds à clé personnelle (Mapbox, Google, Finlande, Grande-Bretagne) sont retirés de l'app. Le satellite (Sentinel-2 d'EOX, couche 2016) est en affichage seul, les photos aériennes de l'IGN se téléchargent.</p>
 <table class="stack"><thead><tr><th>Fonctionnalité</th><th>Ce qu'elle te coûte</th><th>Proposition</th></tr></thead><tbody id="features"></tbody></table></section>
@@ -116,8 +119,13 @@ a{color:var(--main)}
 {
 const $=id=>document.getElementById(id), KEY='otakam-rentabilite-3';
 const EXPENSES=[
- ['vps','VPS-3 OVH',12.48,'month',1,'Acheté le 13/12/2026 : 10,40 € HT par mois'],
- ['domains','Domaines otacam.com, otakam.com et otacam.fr',36.37,'year',1,'Achetés le 12/12/2026 chez OVH : 2 x 14,29 + 7,79 € au renouvellement, supposés HT. Moins cher la première année'],
+ // Pas la cle 'vps' d'avant : le navigateur y garde le montant par mois, qui serait relu comme un montant par an.
+ ['vpsyear','VPS-3 OVH',149.76,'year',1,'Acheté le 13/12/2026, payé à l\'année : 124,80 € HT'],
+ // 'plan' : un premier paiement pour plusieurs annees, puis un renouvellement par an a partir de l'annee [from].
+ ['otacamcom','Domaine otacam.com',27.34,'plan',1,'Payé jusqu\'au 12/12/2028 : 8,49 € la 1re année (réduit), 14,29 € la 2e, HT. Renouvellement supposé à 14,29 € HT',{renew:17.15,from:3}],
+ ['otakamcom','Domaine otakam.com',27.34,'plan',1,'Payé jusqu\'au 12/12/2028 : 8,49 € la 1re année (réduit), 14,29 € la 2e, HT. Renouvellement supposé à 14,29 € HT',{renew:17.15,from:3}],
+ ['otacamfr','Domaine otacam.fr',18.69,'plan',1,'Payé jusqu\'au 12/12/2029 : 1re année offerte, puis 2 x 7,79 € HT. Renouvellement supposé à 7,79 € HT',{renew:9.35,from:4}],
+ ['mail','Trois boîtes mail Zimbra chez OVH',0,'plan',0,'Offertes jusqu\'au 11/12/2027, puis 3 x 3,60 € HT par an si tu les gardes et si l\'offre s\'arrête. À cocher dans ce cas',{renew:12.96,from:2}],
  ['google','Compte Google Play',25,'once',1,'25 $, payé une seule fois'],
  ['apple','Compte Apple Developer',99,'year',1,'99 $ par an, prix en euros à confirmer'],
  ['garmin','Compte marchand Garmin',100,'year',1,'100 $ par an, page officielle de Garmin'],
@@ -125,14 +133,15 @@ const EXPENSES=[
  ['biggervps','Supplément pour un VPS plus grand',0,'month',0,'En option, montant à saisir'],
  ['brand','Dépôt de marque',0,'once',0,'En option, montant à saisir'],
  ['mac','Mac mini M6, 16 / 256 Go',1049,'once',1,'Modèle de base, prix relevé le 8 décembre 2026']];
-const PERIOD={month:'€ par mois',year:'€ par an',once:'€ une fois'};
+const PERIOD={month:'€ par mois',year:'€ par an',once:'€ une fois',plan:'€ la 1re année'};
 const CONTROLS=[
  ['price','Prix de l\'abonnement annuel',0,40,.01,9.99,'€',0],['subscribeRate','Utilisateurs qui s\'abonnent',.5,20,.1,2,'%',0],
- ['subscribers','Abonnés à simuler',0,2000,5,150,'',0],['goal','Bénéfice visé par an',0,10000,100,1000,'€',0],
+ ['subscribers','Abonnés à simuler',0,2000,5,150,'',0],['goal','Bénéfice visé dans l\'année',0,10000,100,1000,'€',0],
  ['monthlyPrice','Prix de l\'abonnement mensuel',0,5,.01,1.49,'€',0],['monthlyShare','Abonnés qui paient au mois',0,100,5,30,'%',0],['monthlyMonths','Mois payés par an, pour un abonné au mois',1,12,1,5,'',0],
  ['watchPrice','Prix de l\'app montre',0,20,.01,4.99,'€',0],['watchSales','Ventes de montre par an',0,1000,5,0,'',0],
  ['commission','Commission Google et Apple',0,30,1,15,'%',1],['watchCommission','Commission Garmin (hypothèse)',0,30,1,15,'%',1],
- ['vat','TVA',0,27,.5,20,'%',1],['charges','Cotisations et impôt',0,50,.1,23.2,'%',1],['years','Étalement des achats uniques',1,6,1,4,'ans',1]];
+ ['vat','TVA',0,27,.5,20,'%',1],['charges','Cotisations et impôt',0,50,.1,23.2,'%',1]];
+const YEARS=5, ORDINALS=['1re','2e','3e','4e','5e'];
 const FEATURES=[
  ['Synchronisation du compte entre l\'app et le site','VPS, sauvegardes, photos (2 Go par compte), support, RGPD','Abonnement, sans essai',1],
  ['Cartes hors ligne au-delà de 4 Go au total','Disque et trafic du VPS pour les zones Otakam','Abonnement',1],
@@ -145,21 +154,25 @@ const FEATURES=[
  ['Index de lieux et de photos','Faible : fichiers statiques','Gratuit',0],
  ['Import, suivi, alerte, enregistrement, calcul d\'itinéraire, fonds libres','Rien aujourd\'hui','Gratuit',0],
  ['Site : consultation, planificateur, compte','VPS','Gratuit',0]];
-const defaults=()=>({c:Object.fromEntries(CONTROLS.map(c=>[c[0],c[5]])),e:Object.fromEntries(EXPENSES.map(e=>[e[0],{amount:e[2],on:!!e[4]}]))});
+const defaults=()=>({year:1,c:Object.fromEntries(CONTROLS.map(c=>[c[0],c[5]])),e:Object.fromEntries(EXPENSES.map(e=>[e[0],{amount:e[2],on:!!e[4],...(e[6]&&{renew:e[6].renew})}]))});
 let state=defaults();
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){for(const k in state.c)if(Number.isFinite(saved.c?.[k]))state.c[k]=saved.c[k];for(const k in state.e)if(Number.isFinite(saved.e?.[k]?.amount))state.e[k]={amount:saved.e[k].amount,on:!!saved.e[k].on}}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved){if(Number.isInteger(saved.year)&&saved.year>=1&&saved.year<=YEARS)state.year=saved.year;for(const k in state.c)if(Number.isFinite(saved.c?.[k]))state.c[k]=saved.c[k];for(const k in state.e)if(Number.isFinite(saved.e?.[k]?.amount)){Object.assign(state.e[k],{amount:saved.e[k].amount,on:!!saved.e[k].on});if('renew' in state.e[k]&&Number.isFinite(saved.e[k].renew))state.e[k].renew=saved.e[k].renew}}}catch{}
 const fmt=(v,d=0)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const euro=(v,d=0)=>fmt(v,d)+' €', count=v=>Number.isFinite(v)?fmt(v):'impossible';
 const needed=(amount,net)=>amount<=1e-9?0:net<=0?Infinity:Math.ceil(amount/net-1e-9);
-const yearly=e=>{const {amount,on}=state.e[e[0]];return on?amount*(e[3]=='month'?12:e[3]=='once'?1/state.c.years:1):0};
+// Ce qui sort l'annee [year] : un achat unique en entier la 1re, un domaine selon ses echeances, le reste tous les ans.
+const paid=(e,year)=>{const {amount,on,renew}=state.e[e[0]];if(!on)return 0;if(e[3]=='plan')return year==1?amount:year>=e[6].from?renew:0;return e[3]=='once'&&year>1?0:amount*(e[3]=='month'?12:1)};
+const totalOf=year=>EXPENSES.reduce((s,e)=>s+paid(e,year),0), yearly=e=>paid(e,state.year);
 function compute(){const c=state.c,keep=(p,com)=>p/(1+c.vat/100)*(1-com/100)*(1-c.charges/100);
- const annualNet=keep(c.price,c.commission),monthlyNet=keep(c.monthlyPrice,c.commission)*c.monthlyMonths,net=(1-c.monthlyShare/100)*annualNet+c.monthlyShare/100*monthlyNet,watchNet=keep(c.watchPrice,c.watchCommission),cost=EXPENSES.reduce((s,e)=>s+yearly(e),0),watch=watchNet*c.watchSales;
+ const annualNet=keep(c.price,c.commission),monthlyNet=keep(c.monthlyPrice,c.commission)*c.monthlyMonths,net=(1-c.monthlyShare/100)*annualNet+c.monthlyShare/100*monthlyNet,watchNet=keep(c.watchPrice,c.watchCommission),cost=totalOf(state.year),watch=watchNet*c.watchSales;
  return{net,annualNet,monthlyNet,watchNet,cost,watch,even:needed(cost-watch,net),target:needed(cost+c.goal-watch,net),rate:c.subscribeRate/100,users:n=>n>0&&Number.isFinite(n)?Math.ceil(n/(c.subscribeRate/100)-1e-9):n,profit:n=>n*net+watch-cost}}
 const control=([id,label,min,max,step])=>`<div class="ctl"><label for="c-${id}">${label}</label><output id="o-${id}" for="c-${id}"></output><input type="range" id="c-${id}" min="${min}" max="${max}" step="${step}"></div>`;
 $('main-controls').innerHTML=CONTROLS.filter(c=>!c[7]).map(control).join('');$('more-controls').innerHTML=CONTROLS.filter(c=>c[7]).map(control).join('');
-$('expenses').innerHTML=EXPENSES.map(([id,name,,period,,note])=>`<tr id="r-${id}"><th><label><input type="checkbox" id="on-${id}">${name}</label></th><td><input type="number" id="a-${id}" min="0" step="0.01" aria-label="Montant : ${name}"> <span style="white-space:nowrap">${PERIOD[period]}</span></td><td class="n" data-l="Par an" id="y-${id}"></td><td class="note">${note}</td></tr>`).join('');
+$('expenses').innerHTML=EXPENSES.map(([id,name,,period,,note,plan])=>`<tr id="r-${id}"><th><label><input type="checkbox" id="on-${id}">${name}</label></th><td><input type="number" id="a-${id}" min="0" step="0.01" aria-label="Montant : ${name}"> <span style="white-space:nowrap">${PERIOD[period]}</span>${plan?`<br><input type="number" id="n-${id}" min="0" step="0.01" aria-label="Renouvellement : ${name}"> <span style="white-space:nowrap">€ par an dès la ${ORDINALS[plan.from-1]}</span>`:''}</td><td class="note">${note}</td></tr>`).join('');
 $('features').innerHTML=FEATURES.map(f=>`<tr><th>${f[0]}</th><td data-l="Coût">${f[1]}</td><td><span class="tag ${f[3]?'pay':''}">${f[2]}</span></td></tr>`).join('');
-function syncInputs(){for(const c of CONTROLS)$('c-'+c[0]).value=state.c[c[0]];for(const e of EXPENSES){$('a-'+e[0]).value=state.e[e[0]].amount;$('on-'+e[0]).checked=state.e[e[0]].on}}
+$('schedule-head').innerHTML='<th>Dépense</th>'+ORDINALS.map(o=>`<th class="n">${o} année</th>`).join('');
+$('years').innerHTML=ORDINALS.map((o,i)=>`<button data-y="${i+1}">${o} année</button>`).join('');
+function syncInputs(){for(const c of CONTROLS)$('c-'+c[0]).value=state.c[c[0]];for(const e of EXPENSES){$('a-'+e[0]).value=state.e[e[0]].amount;if(e[6])$('n-'+e[0]).value=state.e[e[0]].renew;$('on-'+e[0]).checked=state.e[e[0]].on}}
 let scale=null;
 function draw(hover){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const m=compute(),c=state.c,L=62,R=14,T=26,B=46;
  const finite=[m.even,m.target].filter(Number.isFinite),nice=v=>{const p=10**Math.floor(Math.log10(v));return[1,2,2.5,5,10].find(k=>k*p>=v)*p};
@@ -178,24 +191,30 @@ function draw(hover){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||
  if(hover!=null)g+=`<line x1="${X(hover)}" x2="${X(hover)}" y1="${T}" y2="${H-B}" stroke="var(--ink)"/>`+dot(hover,5,'var(--ink)');
  s.innerHTML=g;const tip=$('tip');tip.hidden=hover==null;
  if(hover!=null){tip.textContent=`${fmt(hover)} abonnés : ${euro(m.profit(hover))}`;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X(hover)-tip.offsetWidth/2))+'px'}}
-function render(){const m=compute(),c=state.c;
- $('headline').textContent=!Number.isFinite(m.target)?'Avec ces réglages, l\'objectif est hors d\'atteinte':m.target==0?(c.goal?`Les ventes de montre suffisent pour ${euro(c.goal)} de bénéfice par an`:'Les dépenses sont couvertes sans abonné'):c.goal?`Il faut ${fmt(m.target)} abonnés pour gagner ${euro(c.goal)} par an`:`Il faut ${fmt(m.target)} abonnés pour couvrir les dépenses`;
+function renderSchedule(m,c){
+ const years=ORDINALS.map((_,i)=>i+1),cells=f=>years.map(y=>`<td class="n">${f(y)}</td>`).join('');let sum=0;
+ const rows=EXPENSES.filter(e=>years.some(y=>paid(e,y)>0)).map(e=>`<tr><th>${e[1]}</th>${cells(y=>paid(e,y)?euro(paid(e,y),2):'-')}</tr>`).join('');
+ $('schedule').innerHTML=rows+`<tr class="sum"><th>À payer dans l'année</th>${cells(y=>euro(totalOf(y),2))}</tr><tr><th>Payé depuis le début</th>${cells(y=>euro(sum+=totalOf(y),2))}</tr>`
+ +`<tr><th>Abonnés pour couvrir l'année</th>${cells(y=>count(needed(totalOf(y)-m.watch,m.net)))}</tr><tr><th>Abonnés pour ${euro(c.goal)} de bénéfice</th>${cells(y=>count(needed(totalOf(y)+c.goal-m.watch,m.net)))}</tr>`}
+function render(){const m=compute(),c=state.c,when=`la ${ORDINALS[state.year-1]} année`;
+ $('headline').textContent=!Number.isFinite(m.target)?'Avec ces réglages, l\'objectif est hors d\'atteinte':m.target==0?(c.goal?`Les ventes de montre suffisent pour ${euro(c.goal)} de bénéfice ${when}`:'Les dépenses sont couvertes sans abonné'):c.goal?`Il faut ${fmt(m.target)} abonnés pour gagner ${euro(c.goal)} ${when}`:`Il faut ${fmt(m.target)} abonnés pour couvrir les dépenses de ${when}`;
+ $('k-cost-label').textContent=`Dépenses de ${when}`;$('chart-title').textContent=`Bénéfice de ${when} selon le nombre d'abonnés`;$('thresholds-title').textContent=`Combien d'abonnés remboursent chaque dépense de ${when}`;
  $('k-even').textContent=count(m.even);$('k-users').textContent=count(m.users(m.target));$('k-cost').textContent=euro(m.cost);$('k-net').textContent=euro(m.net,2);
- const now=m.profit(c.subscribers);$('current').textContent=`Avec ${fmt(c.subscribers)} abonnés (rond évidé) et ${fmt(c.watchSales)} ventes de montre : ${now<0?'perte':'bénéfice'} de ${euro(Math.abs(now))} par an. Pour l'objectif : ${count(m.users(m.target))} utilisateurs au total.`;
+ const now=m.profit(c.subscribers);$('current').textContent=`Avec ${fmt(c.subscribers)} abonnés (rond évidé) et ${fmt(c.watchSales)} ventes de montre : ${now<0?'perte':'bénéfice'} de ${euro(Math.abs(now))} ${when}. Pour l'objectif : ${count(m.users(m.target))} utilisateurs au total.`;
  for(const k of CONTROLS){const v=c[k[0]],d=k[4]==.01?2:k[4]<1?1:0;$('o-'+k[0]).textContent=fmt(v,d)+(k[6]?' '+k[6]:'')}
  const active=EXPENSES.filter(e=>yearly(e)>0),biggest=Math.max(1,...active.map(yearly));let total=0;
  $('thresholds').innerHTML=(active.map(e=>{const y=yearly(e),n=needed(y,m.net);total+=y;return`<tr><th>${e[1]}</th><td class="n">${euro(y,2)}</td><td><div class="bar"><span><i style="width:${y/biggest*100}%"></i></span><b>${count(n)}</b></div></td><td class="n">${count(needed(total,m.net))}</td><td class="n">${count(m.users(n))}</td><td class="n">${count(needed(y,m.watchNet))}</td></tr>`}).join('')||'<tr><td colspan="6">Aucune dépense cochée.</td></tr>')
  +`<tr class="sum"><th>Toutes les dépenses</th><td class="n">${euro(m.cost,2)}</td><td><div class="bar"><span></span><b>${count(needed(m.cost,m.net))}</b></div></td><td class="n">${count(needed(m.cost,m.net))}</td><td class="n">${count(m.users(needed(m.cost,m.net)))}</td><td class="n">${count(needed(m.cost,m.watchNet))}</td></tr>`;
- for(const e of EXPENSES){$('y-'+e[0]).textContent=euro(yearly(e),2);$('r-'+e[0]).classList.toggle('off',!state.e[e[0]].on)}
- const first=EXPENSES.reduce((s,e)=>s+(state.e[e[0]].on?state.e[e[0]].amount*(e[3]=='month'?12:1):0),0);
- $('upfront').textContent=`Total : ${euro(m.cost,2)} par an, achats uniques étalés sur ${c.years} an${c.years>1?'s':''}. À sortir réellement la première année : ${euro(first,2)}.`;
+ renderSchedule(m,c);for(const e of EXPENSES){$('r-'+e[0]).classList.toggle('off',!state.e[e[0]].on)}
  $('formula').textContent=`Ce qui te reste par abonné à l'année : ${euro(c.price,2)} / ${fmt(1+c.vat/100,3)} (TVA) x ${fmt(1-c.commission/100,2)} (après commission) x ${fmt(1-c.charges/100,3)} (après cotisations et impôt) = ${euro(m.annualNet,2)}. Par abonné au mois : ${euro(m.monthlyNet,2)} pour ${fmt(c.monthlyMonths)} mois payés dans l'année. En moyenne, avec ${fmt(c.monthlyShare)} % d'abonnés au mois : ${euro(m.net,2)} par abonné et par an. Pour une vente de l'app montre : ${euro(m.watchNet,2)}. Utilisateurs nécessaires : abonnés / ${fmt(m.rate*100,1)} % des utilisateurs qui s'abonnent. Chaque seuil est arrondi à l'abonné supérieur.`;
- const ios=state.e.mac.on||state.e.apple.on,preset=c.years==1&&ios?'first':c.years==4?(ios?(state.e.mac.on&&state.e.apple.on?'full':''):'noios'):'';
+ const preset=state.e.mac.on&&state.e.apple.on?'full':!state.e.mac.on&&!state.e.apple.on?'noios':'';
+ for(const b of $('years').children)b.setAttribute('aria-pressed',+b.dataset.y==state.year);
  for(const b of $('presets').children)b.setAttribute('aria-pressed',b.dataset.p==preset);
  draw();try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 for(const c of CONTROLS)$('c-'+c[0]).addEventListener('input',ev=>{state.c[c[0]]=+ev.target.value;render()});
-for(const e of EXPENSES){$('a-'+e[0]).addEventListener('input',ev=>{state.e[e[0]].amount=Math.max(0,+ev.target.value||0);render()});$('on-'+e[0]).addEventListener('change',ev=>{state.e[e[0]].on=ev.target.checked;render()})}
-$('presets').addEventListener('click',ev=>{const p=ev.target.dataset.p;if(!p)return;state.e.mac.on=state.e.apple.on=p!='noios';state.c.years=p=='first'?1:4;syncInputs();render()});
+for(const e of EXPENSES){if(e[6])$('n-'+e[0]).addEventListener('input',ev=>{state.e[e[0]].renew=Math.max(0,+ev.target.value||0);render()});$('a-'+e[0]).addEventListener('input',ev=>{state.e[e[0]].amount=Math.max(0,+ev.target.value||0);render()});$('on-'+e[0]).addEventListener('change',ev=>{state.e[e[0]].on=ev.target.checked;render()})}
+$('presets').addEventListener('click',ev=>{const p=ev.target.dataset.p;if(!p)return;state.e.mac.on=state.e.apple.on=p!='noios';syncInputs();render()});
+$('years').addEventListener('click',ev=>{const y=+ev.target.dataset.y;if(!y)return;state.year=y;render()});
 $('reset').addEventListener('click',()=>{state=defaults();syncInputs();render()});
 $('chart').addEventListener('pointermove',ev=>{if(!scale)return;const x=ev.clientX-$('chart').getBoundingClientRect().left;draw(Math.round(Math.max(0,Math.min(1,(x-scale.L)/(scale.W-scale.L-scale.R)))*scale.xMax))});
 $('chart').addEventListener('pointerleave',()=>draw());

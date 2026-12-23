@@ -22,7 +22,7 @@ Il ajoute des réglages dans les onglets. Allumez {{settings_sw_expert_mode}} en
 | Réglage | Effet |
 | {{settings_sw_planner}} | Affiche le bouton. La flèche ouvre la discipline par défaut, les [régions hors ligne](planner#offline) et la coloration selon la pente. |
 | {{settings_sw_recording}} | Affiche le bouton d'[enregistrement](outing#record). |
-| {{settings_sw_track_follow}} | Affiche le bouton. La flèche ouvre le choix des chiffres et leur taille. |
+| {{settings_sw_track_follow}} | Affiche le bouton. La flèche ouvre le [choix des statistiques](settings#dashboard-fields). |
 | {{settings_sw_geocoding}} | Affiche la loupe. |
 | {{settings_sw_measure}} | Affiche le bouton de mesure. |
 | {{settings_sw_auto_center_button}} | Affiche le bouton qui garde votre position au centre. Masqué, la carte ne se centre plus seule. |
@@ -30,6 +30,18 @@ Il ajoute des réglages dans les onglets. Allumez {{settings_sw_expert_mode}} en
 | {{settings_section_off_track}} | L'[alerte](outing#alert), sa distance, son son et sa vibration. |
 | {{settings_sw_poi}} | Affiche le bouton. La flèche règle la distance aux traces. |
 | {{settings_sw_track_edit}} | Affiche le bouton de [retouche](editing). |
+
+## Onglet Carte, tableau de bord {#dashboard-fields}
+
+Choisissez les statistiques du [tableau de bord](outing#dashboard). Touchez la flèche à côté de {{settings_sw_track_follow}}. L'interrupteur affiche ou masque une statistique, et le nombre à côté règle la taille de ses chiffres.
+
+| Réglage | Effet |
+| {{dash_set_speed}}, {{dash_set_distance}}, {{dash_set_duration}}, {{dash_set_ascent}}, {{dash_set_descent}} | Statistiques de la sortie, depuis la dernière remise à zéro. |
+| {{follow_remaining}}, {{dash_set_eta}}, {{follow_ascent_remaining}}, {{follow_descent_remaining}} | Affichés quand vous suivez une trace. |
+| {{dash_set_trip_profile}} | Le profil de la sortie, sous les compteurs. |
+| {{dash_set_track_profile}} | Le profil de la trace, avec votre place dessus. |
+
+![Le choix des statistiques du tableau de bord](settings-dashboard)
 
 ## Onglet Carte, suite {#map-tab-expert expert}
 
@@ -43,13 +55,21 @@ Il ajoute des réglages dans les onglets. Allumez {{settings_sw_expert_mode}} en
 | {{settings_sw_planner_step_numbers}} | Affiche A, 1, 2, B devant les étapes. |
 | {{settings_sw_poi_osm}} | Ajoute en France les lieux d'OpenStreetMap. |
 | {{settings_section_bubbles}} | La taille du texte, la position et l'opacité des infobulles. |
-| {{settings_section_title_line_info}} | Les chiffres affichés au-dessus du profil. |
-| {{settings_label_current_point}} | Les chiffres affichés sous le doigt. |
+
+![Les réglages en plus](settings-expert-map)
+
+## Onglet Carte, profil altimétrique {#profile-settings expert}
+
+Choisissez les statistiques à afficher quand vous [regardez le profil](tracks#profile) d'une trace. Ces réglages sont en bas de l'onglet {{settings_tab_map}}. Touchez une ligne pour l'ouvrir, puis allumez ou éteignez chaque statistique.
+
+| Réglage | Effet |
+| {{settings_section_title_line_info}} | Celles de la trace entière, au-dessus du profil : distance, montée, descente, durée, altitudes minimale et maximale. |
+| {{settings_label_current_point}} | Celles du point sous le doigt : distance, altitude, pente, temps. |
 | {{settings_section_font_sizes}} | La taille des textes du profil. |
 | {{settings_label_smoothing}} | Adoucit les petites variations d'altitude. |
 | {{settings_label_vertical_scale}} | Une hauteur automatique, ou la même échelle pour toutes les traces. |
 
-![Les réglages en plus](settings-expert-map)
+![Le choix des statistiques du profil](settings-profile)
 
 ## Onglet Système {#system-tab}
 

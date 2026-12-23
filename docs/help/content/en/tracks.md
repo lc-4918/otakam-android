@@ -10,6 +10,8 @@ Tap a track on the map. Its panel opens at the bottom of the screen with the dis
 - Drag the handle of the panel up or down to see more or less of it.
 - Tap another track to change profile.
 
+You choose the figures of the panel and those of the point under your finger one by one: distance, climb, duration, elevation, slope. In [expert mode](settings#expert), open {{settings_title}}, {{settings_tab_map}} tab, [{{settings_group_elevation_profile}}](settings#profile-settings) section.
+
 ![The panel of a track](track-profile)
 ![A point of the profile](track-cursor)
 

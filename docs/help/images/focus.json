@@ -1,9 +1,9 @@
 {
- "onboarding-account": [0.16, 1], "onboarding-tours": [0, 0.7], "help-menu": [0, 0.42], "tours-list": [0, 0.72], "tours-step": [0.58, 1],
+ "onboarding-account": [0.16, 1], "onboarding-buttons": [0.18, 1], "onboarding-tours": [0, 0.7], "help-menu": [0, 0.42], "tours-list": [0, 0.72], "tours-step": [0.58, 1],
  "track-slope": [0, 0.65], "library-import": [0.2, 0.8], "library-track-menu": [0, 0.82], "library-move": [0.24, 0.74],
  "library-folder-menu": [0, 0.88], "library-folder-stats": [0.13, 0.87], "library-search": [0, 0.5], "library-color": [0.22, 0.78],
  "library-export": [0.14, 0.86], "track-profile": [0.35, 1], "track-cursor": [0.35, 1], "track-zoom": [0.4, 1], "track-details": [0.45, 1],
- "library-track-stats": [0, 0.72], "waypoint-bubble": [0.36, 0.76], "waypoint-editor": [0.07, 0.93], "measure-start": [0.28, 1],
+ "library-track-stats": [0, 1], "waypoint-bubble": [0.36, 0.76], "waypoint-editor": [0.07, 0.93], "measure-start": [0.28, 1],
  "measure-result": [0.35, 1], "edit-tools": [0.4, 1], "edit-cut": [0.44, 1], "edit-join": [0.38, 1], "planner-suggestions": [0.52, 1],
  "planner-route": [0.475, 1], "planner-follow": [0.25, 1], "planner-join": [0.3, 1], "planner-discipline": [0.455, 1],
  "planner-details": [0.455, 1], "planner-menu": [0.455, 1], "planner-offline": [0, 0.6], "outing-position": [0.35, 1],

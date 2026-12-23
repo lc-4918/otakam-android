@@ -22,7 +22,7 @@ It adds settings to the tabs. Turn on {{settings_sw_expert_mode}} at the top of 
 | Setting | What it does |
 | {{settings_sw_planner}} | Shows the button. The arrow opens the default activity, the [offline regions](planner#offline) and coloring by slope. |
 | {{settings_sw_recording}} | Shows the [recording](outing#record) button. |
-| {{settings_sw_track_follow}} | Shows the button. The arrow opens the choice of figures and their size. |
+| {{settings_sw_track_follow}} | Shows the button. The arrow opens the [choice of statistics](settings#dashboard-fields). |
 | {{settings_sw_geocoding}} | Shows the magnifying glass. |
 | {{settings_sw_measure}} | Shows the measuring button. |
 | {{settings_sw_auto_center_button}} | Shows the button that keeps your position in the center. When it is hidden, the map no longer centers by itself. |
@@ -30,6 +30,18 @@ It adds settings to the tabs. Turn on {{settings_sw_expert_mode}} at the top of 
 | {{settings_section_off_track}} | The [alert](outing#alert), its distance, sound and vibration. |
 | {{settings_sw_poi}} | Shows the button. The arrow sets the distance from the tracks. |
 | {{settings_sw_track_edit}} | Shows the [editing](editing) button. |
+
+## Map tab, dashboard {#dashboard-fields}
+
+Choose the statistics of the [dashboard](outing#dashboard). Tap the arrow next to {{settings_sw_track_follow}}. The switch shows or hides a statistic, and the number next to it sets the size of its figures.
+
+| Setting | What it does |
+| {{dash_set_speed}}, {{dash_set_distance}}, {{dash_set_duration}}, {{dash_set_ascent}}, {{dash_set_descent}} | Statistics of the outing, since the last reset. |
+| {{follow_remaining}}, {{dash_set_eta}}, {{follow_ascent_remaining}}, {{follow_descent_remaining}} | Shown when you follow a track. |
+| {{dash_set_trip_profile}} | The profile of the outing, below the counters. |
+| {{dash_set_track_profile}} | The profile of the track, with your place on it. |
+
+![Choosing the statistics of the dashboard](settings-dashboard)
 
 ## Map tab, continued {#map-tab-expert expert}
 
@@ -43,13 +55,21 @@ It adds settings to the tabs. Turn on {{settings_sw_expert_mode}} at the top of 
 | {{settings_sw_planner_step_numbers}} | Shows A, 1, 2, B in front of the stops. |
 | {{settings_sw_poi_osm}} | Adds OpenStreetMap places in France. |
 | {{settings_section_bubbles}} | The text size, position and opacity of the bubbles. |
-| {{settings_section_title_line_info}} | The figures shown above the profile. |
-| {{settings_label_current_point}} | The figures shown under your finger. |
+
+![The extra settings](settings-expert-map)
+
+## Map tab, elevation profile {#profile-settings expert}
+
+Choose the statistics to show when you [view the profile](tracks#profile) of a track. These settings are at the bottom of the {{settings_tab_map}} tab. Tap a line to open it, then turn each figure on or off.
+
+| Setting | What it does |
+| {{settings_section_title_line_info}} | The figures of the whole track, above the profile: distance, climb, descent, duration, lowest and highest elevation. |
+| {{settings_label_current_point}} | The figures of the point under your finger: distance, elevation, slope, time. |
 | {{settings_section_font_sizes}} | The size of the text on the profile. |
 | {{settings_label_smoothing}} | Smooths out small changes in elevation. |
 | {{settings_label_vertical_scale}} | An automatic height, or the same scale for all the tracks. |
 
-![The extra settings](settings-expert-map)
+![Choosing the statistics of the profile](settings-profile)
 
 ## System tab {#system-tab}
 

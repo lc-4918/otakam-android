@@ -9,14 +9,14 @@ import org.junit.Test
 class HelpLinkTest {
 
     @Test fun `une langue de l'aide s'ouvre telle quelle`() {
-        HelpLanguages.forEach { assertEquals("https://otakam.com/help/$it/", helpUrl(it)) }
+        HelpLanguages.forEach { assertEquals("https://otakam.com/help/android/$it/", helpUrl(it)) }
     }
 
     @Test fun `une langue sans aide ouvre une langue proche ou l'anglais`() {
-        assertEquals("https://otakam.com/help/es/", helpUrl("ca"))
-        assertEquals("https://otakam.com/help/es/", helpUrl("eu"))
-        assertEquals("https://otakam.com/help/en/", helpUrl("pt"))
-        assertEquals("https://otakam.com/help/en/", helpUrl("ja"))
+        assertEquals("https://otakam.com/help/android/es/", helpUrl("ca"))
+        assertEquals("https://otakam.com/help/android/es/", helpUrl("eu"))
+        assertEquals("https://otakam.com/help/android/en/", helpUrl("pt"))
+        assertEquals("https://otakam.com/help/android/en/", helpUrl("ja"))
     }
 
     @Test fun `chaque langue de l'application mene a une aide ecrite`() {

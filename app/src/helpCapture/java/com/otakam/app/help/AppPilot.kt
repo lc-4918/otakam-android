@@ -243,13 +243,21 @@ class AppPilot(private val instrumentation: Instrumentation, private val outputD
 
     // ---------- photographier ----------
 
+    /** Un message ou un appel affiche par une autre application ne doit jamais finir sur une image publique. */
+    private fun requireOwnScreen() {
+        val focused = shell("dumpsys window").lineSequence().firstOrNull { "mFocusedApp=" in it }.orEmpty()
+        check("com.otakam.app.help/" in focused) { "une autre application est au premier plan" }
+    }
+
     /**
      * La capture [name]. [marks] : les elements que le texte de l'aide numerote, dans l'ordre ; leur place est
      * ecrite a cote de l'image, en fraction de l'ecran.
      */
     fun shot(name: String, vararg marks: String) {
         settle(500)
+        requireOwnScreen()
         val bitmap = automation.takeScreenshot() ?: error("capture impossible : $name")
+        requireOwnScreen()
         val positions = JSONArray()
         marks.forEach { mark ->
             val bounds = boundsOf(mark)

@@ -13,6 +13,7 @@ The next page shows the buttons that are hidden at first. Turn on the ones you w
 The last page offers guided tours. {{onboarding_open_map}} closes it.
 
 ![The account page](onboarding-account)
+![The buttons to turn on](onboarding-buttons)
 ![Choosing a tour](onboarding-tours)
 
 ## The map buttons {#buttons}

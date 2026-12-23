@@ -21,7 +21,7 @@ Toca el botón {{content_desc_dashboard}}. Si no está en el mapa, actívalo en 
 
 Muestra la velocidad, la distancia, la duración y el desnivel de la salida. Deslízalo hacia arriba o hacia abajo para ver más o menos. {{dash_reset}} pone los contadores a cero.
 
-Para elegir los datos y su tamaño, toca la flecha junto a {{settings_sw_track_follow}} en la pestaña {{settings_tab_map}}.
+Las estadísticas que aparecen se pueden personalizar: elige las que quieres ver y el tamaño de cada una. Abre {{settings_title}}, pestaña {{settings_tab_map}}, y toca la flecha junto a [{{settings_sw_track_follow}}](settings#dashboard-fields).
 
 ![El panel de datos](outing-dashboard)
 

@@ -21,7 +21,7 @@ Touchez le bouton {{content_desc_dashboard}}. S'il n'est pas sur la carte, allum
 
 Il montre la vitesse, la distance, la durée et le dénivelé de la sortie. Glissez-le vers le haut ou vers le bas pour en voir plus ou moins. {{dash_reset}} remet les compteurs à zéro.
 
-Pour choisir les chiffres et leur taille, touchez la flèche à côté de {{settings_sw_track_follow}} dans l'onglet {{settings_tab_map}}.
+Les statistiques affichées sont personnalisables : choisissez celles que vous voulez voir et la taille de chacune. Ouvrez {{settings_title}}, onglet {{settings_tab_map}}, et touchez la flèche à côté de [{{settings_sw_track_follow}}](settings#dashboard-fields).
 
 ![Le tableau de bord](outing-dashboard)
 

@@ -1224,7 +1224,7 @@
     <string name="tour_track_touch_title">Toucher la trace</string>
     <string name="tour_track_touch_text">Une trace se consulte directement sur la carte. Celle-ci est un exemple, elle disparaîtra à la fin de la visite.</string>
     <string name="tour_track_touch_hint">Touchez la trace</string>
-    <string name="tour_track_profile_title">Lire le profil</string>
+    <string name="tour_track_profile_title">Voir le profil</string>
     <string name="tour_track_profile_text">Glissez le doigt sur le profil : un repère se déplace sur la carte, avec la distance, l\'altitude et la pente.</string>
     <string name="tour_track_profile_hint">Glissez le doigt sur le profil</string>
     <string name="tour_track_details_title">Aller plus loin</string>

@@ -809,7 +809,7 @@ sans se transformer en erreur.
 Les paramètres ont deux onglets, **Carte** et **Système**, et un troisième, **Profil**, une fois connecté (section
 19). Le **logo Otakam**, en haut à droite, ouvre un menu : Visites guidées, Aide, Bug ou suggestion, À propos.
 
-- L'**aide** est en ligne, sur `https://otakam.com/help/`, en cinq langues.
+- L'**aide** est en ligne, sur `https://otakam.com/help/android/`, en cinq langues.
 - **Bug ou suggestion** envoie un titre, une description et jusqu'à 4 captures, sans compte. Le message devient une
   issue publique du dépôt GitHub. Un bug joint les réglages, moins ceux qui sont personnels.
 

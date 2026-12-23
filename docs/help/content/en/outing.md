@@ -21,7 +21,7 @@ Tap the {{content_desc_dashboard}} button. If it is not on the map, turn it on i
 
 It shows the speed, distance, time and climb of the outing. Drag it up or down to see more or less of it. {{dash_reset}} sets the counters back to zero.
 
-To choose the figures and their size, tap the arrow next to {{settings_sw_track_follow}} in the {{settings_tab_map}} tab.
+You can customize the statistics shown: choose the ones you want to see and the size of each one. Open {{settings_title}}, {{settings_tab_map}} tab, and tap the arrow next to [{{settings_sw_track_follow}}](settings#dashboard-fields).
 
 ![The dashboard](outing-dashboard)
 

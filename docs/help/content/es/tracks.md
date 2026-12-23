@@ -10,6 +10,8 @@ Toca una traza en el mapa. Su panel se abre en la parte inferior de la pantalla 
 - Tira del asa del panel hacia arriba o hacia abajo para ver más o menos.
 - Toca otra traza para cambiar de perfil.
 
+Los datos del panel y los del punto bajo el dedo se eligen uno a uno: distancia, desnivel, duración, altitud, pendiente. En [modo experto](settings#expert), abre {{settings_title}}, pestaña {{settings_tab_map}}, apartado [{{settings_group_elevation_profile}}](settings#profile-settings).
+
 ![El panel de una traza](track-profile)
 ![Un punto del perfil](track-cursor)
 

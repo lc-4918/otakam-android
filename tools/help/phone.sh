@@ -13,11 +13,16 @@ demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/d
 
 case "${1:-}" in
   prepare)
+    adb wait-for-usb-device
     mkdir -p "$(dirname "$STATE")"
     if [ ! -f "$STATE" ]; then
       for key in "${KEYS[@]}"; do echo "$key $(adb shell settings get $key | tr -d '\r')"; done > "$STATE.new"
       echo "location $(adb shell cmd location is-location-enabled | tr -d '\r')" >> "$STATE.new"
       echo "wifi $(adb shell settings get global wifi_on | tr -d '\r')" >> "$STATE.new"
+      # Liaison coupee en route : une valeur vide ne permettrait pas de remettre le telephone comme il etait.
+      if grep -qE '^(location|wifi|(global|system) [a-z_]+) *$' "$STATE.new"; then
+        rm "$STATE.new"; echo "reglages illisibles, telephone mal relie : rien n'est change" >&2; exit 1
+      fi
       mv "$STATE.new" "$STATE"
     fi
     adb shell settings put global stay_on_while_plugged_in 7

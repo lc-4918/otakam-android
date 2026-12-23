@@ -28,7 +28,7 @@ class VocabularyTest {
 
     private val discardedWords = mapOf(
         "" to """\bparcours\b|\btrajets?\b|\bcouches?\b|\bfonds? (de|otakam|hors)\b|^à pied$""",
-        "en" to """\bbasemaps?\b|\blayers?\b|\btrekking\b|^on foot$|colour|\bcentre|recentre|metres\b""",
+        "en" to """\bbasemaps?\b|\blayers?\b|\btrekking\b|^on foot$|colour|\bcentre|recentre|metres\b|customis|personalis|organis|recognis|synchronis""",
         "de" to """\bspur(en)?\b|sehenswürdig|points of interest|kartengrundlage|hintergrundkarte|basiskarte|\bebenen?\b|\betappen?\b|^zu fuß$""",
         "es" to """\btracks?\b|itinerarios?\b|\brecorridos?\b|\bmapas? base\b|\bcapas?\b|punto intermedio|\busted\b|\btoque (un|el|la|aquí|otr[oa])\b|trekking|^a pie$""",
         "it" to """\bpercors[oi]\b|mapp[ae] di base|\btragitti\b|\blivell[oi]\b(?! di zoom)|trekking|^a piedi$""",

@@ -13,6 +13,7 @@ La página siguiente muestra los botones ocultos al principio. Activa los que va
 La última página propone visitas guiadas. {{onboarding_open_map}} la cierra.
 
 ![La página de la cuenta](onboarding-account)
+![Los botones que activar](onboarding-buttons)
 ![Elegir una visita](onboarding-tours)
 
 ## Los botones del mapa {#buttons}

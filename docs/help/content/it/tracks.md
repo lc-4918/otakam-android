@@ -10,6 +10,8 @@ Tocca una traccia sulla mappa. Il suo pannello si apre in basso con la distanza,
 - Tira la maniglia del pannello verso l'alto o verso il basso per vedere di più o di meno.
 - Tocca un'altra traccia per cambiare profilo.
 
+I dati del pannello e quelli del punto sotto il dito si scelgono uno per uno: distanza, dislivello, durata, quota, pendenza. In [modalità esperto](settings#expert), apri {{settings_title}}, scheda {{settings_tab_map}}, sezione [{{settings_group_elevation_profile}}](settings#profile-settings).
+
 ![Il pannello di una traccia](track-profile)
 ![Un punto del profilo](track-cursor)
 

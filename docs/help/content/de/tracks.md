@@ -10,6 +10,8 @@ Tippe auf der Karte auf einen Track. Unten öffnet sich ein Fenster mit Länge, 
 - Ziehe den Griff des Fensters nach oben oder unten, um mehr oder weniger zu sehen.
 - Tippe auf einen anderen Track, um das Profil zu wechseln.
 
+Die Werte im Fenster und die des Punkts unter dem Finger wählst du einzeln aus: Entfernung, Höhenmeter, Dauer, Höhe, Steigung. Öffne im [Expertenmodus](settings#expert) {{settings_title}}, Tab {{settings_tab_map}}, Bereich [{{settings_group_elevation_profile}}](settings#profile-settings).
+
 ![Das Fenster eines Tracks](track-profile)
 ![Ein Punkt des Profils](track-cursor)
 

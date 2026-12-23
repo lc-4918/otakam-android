@@ -21,7 +21,7 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | faite le 2026-12-22 |
 | 6 bis | [La relecture de Luc](session-6bis-relecture-de-luc.md) | faite le 2026-12-22 |
 | 6 ter | [Les photos](session-6ter-photos.md) | faite le 2026-12-22 |
-| 7 | [L'aide finale](session-7-aide-finale.md) | commencee le 2026-12-22 : textes relus, SPEC et controles faits. **La prochaine** : restent les captures (telephone), la mise en ligne et la version |
+| 7 | [L'aide finale](session-7-aide-finale.md) | commencee le 2026-12-22 : textes relus, SPEC et controles faits. captures faites le 2026-12-23. **La prochaine** : restent la mise en ligne et la version |
 
 Point de depart : commits d09fb21, 619a3b6 et 52afd96 (application), 338045d (site), pousses le 2026-12-22, sans tag.
 Rien n'est deploye.
@@ -119,8 +119,21 @@ Le telephone ne sert qu'en session 7, sauf essai demande par Luc.
 - 2026-12-22, session 6 bis : les puces Monde / Pays sont partout `LayerChip`.
 - 2026-12-22, session 6 ter : la vallee pour les visites guidees, fenetre et accueil ensemble, le lac turquoise pour la
   tete de l'onglet Profil, voile a 44 (choix de Luc sur maquette).
+- 2026-12-23, session 7 : ce qui se personnalise se dit dans l'aide, demande de Luc. La demarche, pour chaque cas :
+  1. Trouver dans le code ou se fait le choix, et s'il demande le mode expert.
+  2. Dans le chapitre de la fonction, dire en une phrase que c'est personnalisable, avec un lien vers Parametres.
+  3. Dans `settings.md`, une partie a part : l'explication, le tableau, une capture, un lien de retour.
+  4. Une scene `settings-*` dans `HelpCaptureTest.kt`, son cadrage dans `focus.json`, les cinq langues.
+  Fait pour le profil (`#profile-settings`, mode expert) et le tableau de bord (`#dashboard-fields`, tous les modes).
+  "Lire le profil" devient "Voir le profil", en francais seulement (choix de Luc), aide et visite guidee.
+- 2026-12-23, session 7 : quatre aides a venir (Android, site, montre, iOS). Adresses `/help/<application>/<langue>/`, avec
+  `android`, `web`, `watch` et `ios` (noms valides par Luc), un dossier du VPS chacune (cf. `docs/DEVELOPER.md`).
 
 ## Captures a refaire en session 7
+
+Fait le 2026-12-23 : 74 images dans chacune des cinq langues, regardees une par une ou sur planche. La prise d'image
+refuse desormais l'ecran d'une autre application (un SMS recu pendant la serie s'etait retrouve sur une capture, effacee
+avant tout commit), et attend la reponse des services en ligne. Le tableau garde la trace des raisons.
 
 Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu'elle change vraiment.
 
@@ -155,6 +168,7 @@ Noms des scenes de `HelpCaptureTest.kt`. Chaque session ajoute ici les scenes qu
 | layers-new-online | Puces Monde / Pays | 6 bis |
 | onboarding-tours, tours-list | Photo de la vallee | 6 ter |
 | account-profile, account-profile-free | Photo du lac turquoise | 6 ter |
+| settings-profile, settings-dashboard | **Nouvelles** : le choix des statistiques du profil et du tableau de bord | 7 |
 | onboarding-buttons | **Nouvelle** : la page des boutons. La scene existe, l'image reste a ajouter dans `start.md` (cinq langues) et `focus.json` | 6 |
 | Toutes celles qui montrent un profil ou la legende des pentes | Police et marge des axes | 4 |
 

@@ -13,6 +13,7 @@ La pagina successiva mostra i pulsanti nascosti all'inizio. Attiva quelli che ti
 L'ultima pagina propone delle visite guidate. {{onboarding_open_map}} la chiude.
 
 ![La pagina dell'account](onboarding-account)
+![I pulsanti da attivare](onboarding-buttons)
 ![La scelta di una visita](onboarding-tours)
 
 ## I pulsanti della mappa {#buttons}
