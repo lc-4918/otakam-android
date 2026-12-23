@@ -22,24 +22,21 @@ la mise à jour (voir [section 6](#6-mises-à-jour-automatiques)).
 L'application a deux variantes. Tout ce document décrit `github`, la seule publiée pour l'instant. `play`, pour
 le Play Store, ne contient pas la mise à jour intégrée : ses fichiers s'appellent `otakam-play-...`.
 
-## 2. Workflow Build Debug
+## 2. Vérification à chaque push
 
-**Déclenchement :** tout `git push` sur une branche (`refs/heads/**`).
+**Déclenchement :** tout `git push` sur une branche (`refs/heads/**`), sauf s'il ne touche que `docs/`, `tools/` ou des
+fichiers `.md`. Un nouveau push annule la vérification encore en cours du précédent.
 
 **Ce qu'il fait :**
-1. Checkout du code.
-2. Setup JDK 17 (Temurin).
-3. `./gradlew :app:assembleGithubDebug`.
-4. Upload de l'APK généré comme **artifact** de l'exécution.
-5. `./gradlew :app:checkPlayPermissions` : le manifeste fusionné de la variante du Play Store ne doit
-   porter ni `REQUEST_INSTALL_PACKAGES`, ni lecture des photos ou du stockage, ni récepteur de mise à jour.
+1. Checkout du code, setup JDK 17 (Temurin).
+2. `./gradlew :app:compileGithubDebugKotlin`.
+3. `./gradlew :app:compilePlayReleaseKotlin :app:checkPlayPermissions` : la variante du Play Store compile, et son
+   manifeste fusionné ne porte ni `REQUEST_INSTALL_PACKAGES`, ni lecture des photos ou du stockage, ni récepteur de
+   mise à jour.
 
-**Où trouver l'APK :** onglet **Actions** du dépôt -> sélectionner l'exécution du workflow
-correspondant au commit -> section **Artifacts** en bas de page -> télécharger
-`otakam-debug-<sha>.zip` (contient l'APK).
-
-**Utilité :** tester rapidement les dernières modifications sur un appareil, sans créer de
-release officielle. L'APK debug n'est pas signé avec la clé de release.
+**Aucun APK n'est gardé** : à 193 Mo l'un, trois suffiraient à remplir le stockage gratuit d'un dépôt privé (500 Mo).
+L'APK debug se construit sur le PC (`./gradlew :app:assembleGithubDebug`). Les tests et lint ne tournent pas en CI : les
+lancer avant de pousser.
 
 ## 3. Workflow Release
 
@@ -88,6 +85,21 @@ Les noms sont fixés par le bloc `androidComponents` de `app/build.gradle.kts`. 
 reconstruit pour composer les URL de téléchargement et **vérifie que chaque fichier existe** avant de
 publier le manifeste : sans ce garde-fou, une divergence de nommage publierait une URL morte que
 l'app tenterait de télécharger.
+
+### L'App Bundle du Play Store
+
+Le même tag lance un second job, **Build signed Play Store bundle**, indépendant du premier :
+
+1. `tools/play-store/version_code.sh` calcule le `versionCode` et refuse un tag qui ne dépasse pas les précédents, ou
+   dont Y ou Z dépasse 99. Le manifeste de mise à jour prend le même numéro au même script.
+2. `./gradlew :app:bundlePlayRelease`, signé avec la **clé d'envoi** (secrets `PLAY_UPLOAD_KEYSTORE` et
+   `PLAY_UPLOAD_PASSWORD`). Sans ces secrets, ce job échoue et la release GitHub sort quand même.
+3. `tools/play-store/check_bundle.sh` contrôle l'application, le `versionCode` et la signature.
+4. L'App Bundle devient l'artefact `otakam-play-vX.Y.Z`, gardé 14 jours. Il n'est pas joint à la release. Tant que le
+   dépôt est public, toute personne connectée à GitHub peut le télécharger.
+
+Création de la clé, remise à Google et essai local : [PLAY_STORE_KEYS.md](PLAY_STORE_KEYS.md).
+Tests des scripts : `tools/play-store/test_play_store.sh`.
 
 ## 4. Comment créer une Release
 
@@ -214,7 +226,7 @@ TL-18 abandonné). Le test `ReleaseInfoTest` vérifie que l'app et la CI utilise
 - **Versioning** : respecter le format `vMAJOR.MINOR.PATCH` (Semantic Versioning).
 - **Changelog** : les notes générées automatiquement listent les commits ; garder des
   messages de commit clairs facilite leur lecture.
-- **Tester avant de tagger** : s'assurer que le build debug (déclenché à chaque push) passe
+- **Tester avant de tagger** : s'assurer que la vérification déclenchée à chaque push passe
   avant de créer un tag de release.
 - **Secrets** : ne jamais committer de keystore, mot de passe ou clé privée dans le dépôt ;
   toujours passer par les secrets GitHub Actions.

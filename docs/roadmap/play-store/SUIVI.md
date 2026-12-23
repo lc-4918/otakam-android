@@ -18,12 +18,12 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | faite le 2026-12-23, donnees du site a regenerer |
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | codee le 2026-12-23, cle a installer et relais a deployer |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | faite le 2026-12-23 |
-| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | site deploye le 2026-12-23, calcul de l'Europe a verifier |
+| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | faite le 2026-12-23, calcul de l'Europe verifie |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | faite le 2026-12-23 |
-| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | **la prochaine** |
-| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | a faire |
+| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | codee le 2026-12-23, cle d'envoi a creer par Luc |
+| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | **la prochaine** |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | a faire |
 | 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | a faire |
 | 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | a faire |
@@ -100,6 +100,23 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 - 2026-12-23 : dans la variante play, le groupe "Mises a jour" des reglages disparait, sans lien vers la fiche (Luc).
 
+- 2026-12-23 : cle d'envoi separee, creee et gardee par Luc. La CI ne garde plus d'APK debug (Luc).
+- 2026-12-23 : se placer au plus pres de la fin, Play Store seul et depot prive (Luc). D'ou un job a part pour l'App Bundle, en
+  artefact simple garde 14 jours, qui restera seul apres la session 17. D'ici la, un compte GitHub suffit pour le telecharger.
+
+## Restes de la session 10
+
+- Luc : lancer tools/play-store/create_upload_key.sh, sauvegarder la cle. Avant cela, le job de l'App Bundle echoue a chaque tag,
+  sans empecher la release GitHub.
+- Luc : retrouver le fichier .jks de la cle actuelle et son mot de passe, controler l'empreinte (docs/PLAY_STORE_KEYS.md, partie 2).
+  GitHub ne rend pas un secret : sans ce fichier, pas de remise a Google, donc pas de mise a jour par-dessus la version GitHub.
+- Repete sur le PC avec des cles jetables : signature par Gradle, controles, APK tires de l'App Bundle (26 a 27 Mo a telecharger),
+  chiffrement par PEPK. Jamais vu tourner dans la CI : a regarder au prochain tag.
+- Rien d'installe. L'essai sur telephone demande la cle de l'application, sinon Android refuse. Prevu a la session 14.
+- Depot prive, conditions relues le 2026-12-23 : 500 Mo d'artefacts et 12 dollars de calcul par mois, soit environ 2 000 minutes.
+  Une verification dure environ 3 minutes. Les APK debug deja gardes (193 Mo l'un, 90 jours) sont a effacer avant la session 17.
+- Google propose d'office une cle qu'il cree : la refuser a la premiere version, voir docs/PLAY_STORE_KEYS.md, partie 3.
+
 ## Restes de la session 9
 
 - Regles de Google relues le 2026-12-23 : une application du store ne se met a jour que par lui, et la mise a jour integree n'est pas
@@ -140,14 +157,10 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 ## Restes de la session 6 bis
 
-- Site deploye (61b0f44) et tache mensuelle installee le 2026-12-23. Premier calcul de l'Europe lance le meme jour a 11 h 57, fin
-  estimee vers 14 h 15.
-- A VERIFIER AVANT TOUT TAG : /opt/otakam/runner/done/app-osm-poi-20261223 doit contenir 0 (journal dans runner/logs), puis
-  https://otakam.com/api/v1/poi/openstreetmap?cell=134_525 (Berlin) et cell=14_436 (Toulouse) doivent rendre des lieux, et
-  cell=900_100 un 404. Tant que ce n'est pas fait, le serveur repond 503 et l'application passe par les serveurs publics.
+- Site deploye (61b0f44) et tache mensuelle installee le 2026-12-23.
+- Calcul de l'Europe verifie le 2026-12-23 : code 0, 1 h 47, 363 Mo sur le disque, 55 extraits, 4 525 617 lieux, 197 021 cellules.
+  Berlin (134_525) et Toulouse (14_436) rendent des lieux, 900_100 un 404. Plus rien ici ne retient un tag.
 - Verifie le 2026-12-23 sur une cellule du Luxembourg : les memes 1 360 lieux que l'instance de VK, noeuds, chemins et relations.
-- L'Europe entiere n'a pas encore ete calculee. Suisse mesuree sur le PC : 81 s et 3,5 Mo sur le disque pour 0,55 Go d'extrait, soit
-  environ 1 h 30 et 0,25 Go pour l'Europe. A relever au premier passage sur le VPS.
 - Une etiquette ajoutee a PoiCategory.kt doit l'etre aussi dans categories.json du site, et l'etape 46 relancee avant le tag. Un
   test de chaque depot le rappelle.
 - Une instance Overpass choisie a la main n'est pas remplacee par le serveur Otakam.
