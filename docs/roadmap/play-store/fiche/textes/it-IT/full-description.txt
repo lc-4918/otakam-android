@@ -1,0 +1,39 @@
+Otakam è una mappa per le tue uscite a piedi e in bici. Importa le tue tracce GPS, calcola un itinerario, seguilo sul terreno e registra la tua uscita, anche senza rete.
+
+PREPARARE UN'USCITA
+- Importa le tue tracce GPX, KML, KMZ o GeoJSON e ordinale in cartelle.
+- Calcola un itinerario a piedi, in bici da corsa, ibrida, gravel o mountain bike, con tutte le tappe che ti servono.
+- Consulta il profilo altimetrico, il dislivello, le superfici e i tipi di strade.
+- Cerca un paese, un indirizzo o una cima.
+
+PARTIRE SENZA RETE
+- Scarica la mappa di una zona o lungo una traccia, fino a 4 GB in tutto.
+- Scarica i dati di una regione per calcolare un itinerario senza Internet.
+- Importa le tue mappe in formato MBTiles.
+
+DURANTE L'USCITA
+- Segui una traccia: distanza, dislivello e tempo rimanenti, posizione sul profilo.
+- Ricevi un avviso se ti allontani dalla traccia, anche a schermo spento.
+- Registra la tua uscita, con pausa e ripresa.
+
+DOPO L'USCITA
+- Taglia, unisci o inverti una traccia.
+- Aggiungi waypoint con testo, link e foto.
+- Esporta in GPX o GeoJSON e condividi.
+
+MAPPE A SCELTA
+La mappa Otakam è disegnata per le escursioni a piedi e in bici, con curve di livello e rilievo. Puoi anche scegliere OpenStreetMap o le mappe nazionali di diversi paesi d'Europa, aggiungere una tua mappa online o sovrapporre due mappe.
+
+ACCOUNT E PREMIUM
+L'app si usa senza account e senza pubblicità. Un account Premium aggiunge i punti di interesse (acqua, campeggi, ristoranti), le tue tracce sul telefono e su otakam.com, la pubblicazione delle tracce e le mappe offline senza limite sul totale. Tutte le altre funzioni sono aperte a tutti.
+
+BUONO A SAPERSI
+- La posizione viene letta in background solo mentre segui o registri una traccia, un'azione che avvii tu. Una notifica lo segnala.
+- L'uso prolungato del GPS può ridurre l'autonomia della batteria.
+- Otakam non dà istruzioni vocali.
+- Una mappa può contenere errori. Fidati del terreno e della segnaletica.
+
+Aiuto in italiano: https://otakam.com/help/android/it/
+Contatto: contact@otakam.com
+
+Dati cartografici: © OpenStreetMap contributors.

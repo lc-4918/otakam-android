@@ -1,0 +1,40 @@
+{
+  "slogan": "Maps and GPS tracks, offline",
+  "screenshots": [
+    {
+      "capture": "track-profile",
+      "title": "Your tracks and their profile",
+      "alt": "Map around Talloires with a track and its elevation profile"
+    },
+    {
+      "capture": "outing-follow",
+      "title": "Follow your track in the field",
+      "alt": "Track around Lake Annecy being followed, with speed and distance left"
+    },
+    {
+      "capture": "planner-route",
+      "title": "Plan a route on foot or by bike",
+      "alt": "Bike route planned between Annecy and Talloires"
+    },
+    {
+      "capture": "map-relief",
+      "title": "See the relief at a glance",
+      "alt": "Map of Lake Annecy with relief shading"
+    },
+    {
+      "capture": "library",
+      "title": "Your tracks, organized in folders",
+      "alt": "Track library organized in folders"
+    },
+    {
+      "capture": "recording-bubble",
+      "title": "Record your outing",
+      "alt": "Outing being recorded, with Pause and Finish buttons"
+    },
+    {
+      "capture": "offline-track",
+      "title": "Take the map offline",
+      "alt": "Downloading the map along a track"
+    }
+  ]
+}

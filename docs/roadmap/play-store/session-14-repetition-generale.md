@@ -20,7 +20,10 @@ Dernier controle avant l'attente de la micro-entreprise.
 4. Reprendre les reponses de Waymarked Trails et de turistautak.hu. Sans accord ecrit, retirer `way_mtb`, `way_cycle` et `hu` avec
    migration, sur le modele de `RETIRE_BELGIUM` (Luc, 2026-12-23).
 5. Relire les restes de `droits-des-donnees.md`, dont l'ecran des licences.
-6. Corriger ce qui reste.
+6. Traces publiees par d'autres : Google demande aussi de pouvoir bloquer un utilisateur depuis l'application. Trancher avec Luc :
+   masquer les traces d'un auteur, ou ne pas livrer la carte "Otakam traces" dans la variante play.
+7. Fiche du store : `tools/play-store/store_listing.py --check`, et captures encore fideles a l'application.
+8. Corriger ce qui reste.
 
 ## Fini quand
 

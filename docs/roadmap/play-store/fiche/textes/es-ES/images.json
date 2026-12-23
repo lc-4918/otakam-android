@@ -1,0 +1,40 @@
+{
+  "slogan": "Mapas y trazas GPS, sin conexión",
+  "screenshots": [
+    {
+      "capture": "track-profile",
+      "title": "Tus trazas y su perfil",
+      "alt": "Mapa de los alrededores de Talloires con una traza y su perfil de altitud"
+    },
+    {
+      "capture": "outing-follow",
+      "title": "Sigue tu traza sobre el terreno",
+      "alt": "Traza del lago de Annecy en seguimiento, con velocidad y distancia restante"
+    },
+    {
+      "capture": "planner-route",
+      "title": "Calcula una ruta a pie o en bicicleta",
+      "alt": "Ruta en bicicleta calculada entre Annecy y Talloires"
+    },
+    {
+      "capture": "map-relief",
+      "title": "El relieve de un vistazo",
+      "alt": "Mapa del lago de Annecy con el sombreado del relieve"
+    },
+    {
+      "capture": "library",
+      "title": "Tus trazas ordenadas en carpetas",
+      "alt": "Biblioteca de trazas ordenadas en carpetas"
+    },
+    {
+      "capture": "recording-bubble",
+      "title": "Graba tu salida",
+      "alt": "Grabación de una salida en curso, con los botones de pausa y fin"
+    },
+    {
+      "capture": "offline-track",
+      "title": "Llévate el mapa sin conexión",
+      "alt": "Descarga del mapa a lo largo de una traza"
+    }
+  ]
+}

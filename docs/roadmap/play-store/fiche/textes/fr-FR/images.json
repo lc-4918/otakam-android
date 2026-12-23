@@ -1,0 +1,40 @@
+{
+  "slogan": "Cartes et traces GPS, hors ligne",
+  "screenshots": [
+    {
+      "capture": "track-profile",
+      "title": "Vos traces et leur profil",
+      "alt": "Carte autour de Talloires avec une trace et son profil altimétrique"
+    },
+    {
+      "capture": "outing-follow",
+      "title": "Suivez votre trace sur le terrain",
+      "alt": "Trace du tour du lac d'Annecy suivie, avec vitesse et distance restante"
+    },
+    {
+      "capture": "planner-route",
+      "title": "Calculez un itinéraire à pied ou à vélo",
+      "alt": "Itinéraire à vélo calculé entre Annecy et Talloires"
+    },
+    {
+      "capture": "map-relief",
+      "title": "Le relief en un coup d'œil",
+      "alt": "Carte du lac d'Annecy avec l'ombrage du relief"
+    },
+    {
+      "capture": "library",
+      "title": "Vos traces rangées dans des dossiers",
+      "alt": "Bibliothèque de traces rangées par dossiers"
+    },
+    {
+      "capture": "recording-bubble",
+      "title": "Enregistrez votre sortie",
+      "alt": "Enregistrement d'une sortie en cours, boutons Pause et Terminer"
+    },
+    {
+      "capture": "offline-track",
+      "title": "Emportez la carte sans réseau",
+      "alt": "Téléchargement de la carte le long d'une trace"
+    }
+  ]
+}

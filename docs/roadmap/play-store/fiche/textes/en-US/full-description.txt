@@ -1,0 +1,40 @@
+Otakam is a map for your outings on foot and by bike. Import your GPS tracks, plan a route, follow it in the field and record your outing, even without a network.
+
+PREPARE AN OUTING
+- Import your GPX, KML, KMZ or GeoJSON tracks and organize them in folders.
+- Plan a route on foot or by road, hybrid, gravel or mountain bike, with as many stops as you need.
+- Read the elevation profile, the climbing, the surfaces and the way types.
+- Search for a village, an address or a summit.
+
+LEAVE WITHOUT A NETWORK
+- Download the map of an area or along a track, up to 4 GB in total.
+- Download the data of a region to plan a route without Internet.
+- Import your own maps as MBTiles files.
+
+DURING THE OUTING
+- Follow a track: distance, climbing and time left, position on the profile.
+- Get an alert if you move away from the track, even with the screen off.
+- Record your outing, with pause and resume.
+
+AFTER THE OUTING
+- Cut, join or reverse a track.
+- Add waypoints with text, a link and photos.
+- Export to GPX or GeoJSON and share.
+
+A CHOICE OF MAPS
+The Otakam map is drawn for hiking and cycling, with contour lines and relief. You can also choose OpenStreetMap or the national maps of several European countries, add your own online map, or put one map over another.
+
+ACCOUNT AND PREMIUM
+The app works without an account and without ads. A Premium account adds points of interest (water, campsites, restaurants), your tracks on your phone and on otakam.com, track publishing, and offline maps with no limit on the total. All the other features are open to everyone.
+
+GOOD TO KNOW
+- Your location is read in the background only while you follow or record a track, which you start yourself. A notification tells you so.
+- Prolonged use of GPS can reduce battery life.
+- Otakam does not give voice instructions.
+- A map can contain errors. Trust the terrain and the signs.
+- Points of interest, and place names searched offline, cover Europe.
+
+Help in English: https://otakam.com/help/android/en/
+Contact: contact@otakam.com
+
+Map data: © OpenStreetMap contributors.

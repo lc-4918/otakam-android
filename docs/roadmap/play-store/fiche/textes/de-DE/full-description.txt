@@ -1,0 +1,39 @@
+Otakam ist eine Karte für deine Touren zu Fuß und mit dem Rad. Importiere deine GPS-Tracks, berechne eine Route, folge ihr im Gelände und zeichne deine Tour auf, auch ohne Netz.
+
+EINE TOUR VORBEREITEN
+- Importiere deine Tracks als GPX, KML, KMZ oder GeoJSON und ordne sie in Ordnern.
+- Berechne eine Route zu Fuß, mit dem Rennrad, Trekkingrad, Gravelbike oder Mountainbike, mit beliebig vielen Zwischenzielen.
+- Sieh dir Höhenprofil, Höhenmeter, Oberflächen und Wegtypen an.
+- Suche ein Dorf, eine Adresse oder einen Gipfel.
+
+OHNE NETZ UNTERWEGS
+- Lade die Karte eines Gebiets oder entlang eines Tracks herunter, insgesamt bis zu 4 GB.
+- Lade die Daten einer Region herunter, um eine Route ohne Internet zu berechnen.
+- Importiere eigene Karten als MBTiles-Datei.
+
+UNTERWEGS
+- Folge einem Track: verbleibende Strecke, Höhenmeter und Zeit, Position im Profil.
+- Lass dich warnen, wenn du dich vom Track entfernst, auch bei ausgeschaltetem Bildschirm.
+- Zeichne deine Tour auf, mit Pause und Fortsetzen.
+
+NACH DER TOUR
+- Teile und verbinde Tracks oder kehre ihre Richtung um.
+- Füge Wegpunkte mit Text, Link und Fotos hinzu.
+- Exportiere als GPX oder GeoJSON und teile.
+
+KARTEN ZUR AUSWAHL
+Die Otakam-Karte ist zum Wandern und Radfahren gezeichnet, mit Höhenlinien und Relief. Du kannst auch OpenStreetMap oder die amtlichen Karten mehrerer Länder Europas wählen, eine eigene Online-Karte hinzufügen oder zwei Karten übereinanderlegen.
+
+KONTO UND PREMIUM
+Die App funktioniert ohne Konto und ohne Werbung. Ein Premium-Konto ergänzt nützliche Orte (Wasser, Campingplätze, Restaurants), deine Tracks auf dem Telefon und auf otakam.com, das Veröffentlichen von Tracks und Offline-Karten ohne Grenze für die Gesamtgröße. Alle anderen Funktionen stehen allen offen.
+
+GUT ZU WISSEN
+- Dein Standort wird im Hintergrund nur gelesen, während du einem Track folgst oder einen Track aufzeichnest. Beides startest du selbst, und eine Benachrichtigung zeigt es an.
+- Lange GPS-Nutzung kann die Akkulaufzeit verkürzen.
+- Otakam gibt keine Sprachanweisungen.
+- Eine Karte kann Fehler enthalten. Verlass dich auf das Gelände und die Beschilderung.
+
+Hilfe auf Deutsch: https://otakam.com/help/android/de/
+Kontakt: contact@otakam.com
+
+Kartendaten: © OpenStreetMap contributors.

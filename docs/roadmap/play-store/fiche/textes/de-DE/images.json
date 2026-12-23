@@ -1,0 +1,40 @@
+{
+  "slogan": "Karten und GPS-Tracks, offline",
+  "screenshots": [
+    {
+      "capture": "track-profile",
+      "title": "Deine Tracks und ihr Profil",
+      "alt": "Karte um Talloires mit einem Track und seinem Höhenprofil"
+    },
+    {
+      "capture": "outing-follow",
+      "title": "Folge deinem Track im Gelände",
+      "alt": "Verfolgter Track um den See von Annecy mit Tempo und Reststrecke"
+    },
+    {
+      "capture": "planner-route",
+      "title": "Berechne Routen zu Fuß oder mit dem Rad",
+      "alt": "Berechnete Radroute zwischen Annecy und Talloires"
+    },
+    {
+      "capture": "map-relief",
+      "title": "Das Relief auf einen Blick",
+      "alt": "Karte des Sees von Annecy mit Schattierung des Reliefs"
+    },
+    {
+      "capture": "library",
+      "title": "Deine Tracks, in Ordnern sortiert",
+      "alt": "Bibliothek mit Tracks in Ordnern"
+    },
+    {
+      "capture": "recording-bubble",
+      "title": "Zeichne deine Tour auf",
+      "alt": "Laufende Aufzeichnung einer Tour mit Pause und Beenden"
+    },
+    {
+      "capture": "offline-track",
+      "title": "Nimm die Karte offline mit",
+      "alt": "Herunterladen der Karte entlang eines Tracks"
+    }
+  ]
+}

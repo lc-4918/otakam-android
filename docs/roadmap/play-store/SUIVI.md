@@ -25,8 +25,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | codee le 2026-12-23, cle d'envoi a creer par Luc |
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | faite le 2026-12-23 |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | codee le 2026-12-23, videos a tourner et a envoyer sur YouTube |
-| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | **la prochaine** |
-| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | a faire |
+| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | faite le 2026-12-23, compte des examinateurs a creer par Luc |
+| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | **la prochaine** |
 | 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | a faire |
 | 16 | [Le test interne et la production](session-16-test-interne-et-production.md) | 14, 15 | a faire |
 | 17 | [La bascule et la fermeture de GitHub](session-17-fermeture-de-github.md) | 16, application active sur le Play Store | a faire |
@@ -111,6 +111,18 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : une boite explique l'usage de la position avant la demande d'Android (Luc). Sans accord, elle ne revient que d'un geste.
 - 2026-12-23 : l'envoi a la montre est absent de la variante play jusqu'a la publication de l'application de la montre (Luc).
 - 2026-12-23 : videos des declarations sur YouTube, non repertoriees, envoyees par Luc. Telephone de Luc autorise pour le tournage.
+
+- 2026-12-23 : fiche en cinq langues (celles de l'aide), diffusion en Europe, slogan "Cartes et traces GPS, hors ligne", captures sur fond
+  vert avec un titre court (Luc).
+
+## Restes de la session 13
+
+- Tout ce qui se colle dans la console : [fiche/console.md](fiche/console.md).
+- Luc : creer le compte des examinateurs, relire les textes francais. Faire relire si possible en, es, de et it.
+- Contenu publie par les utilisateurs : Google demande de pouvoir signaler une trace ET bloquer un utilisateur, depuis
+  l'application. "Signaler" existe sur la fiche d'une trace, bloquer un auteur n'existe pas. A trancher a la session 14, avant l'envoi.
+- Les captures datent de la v0.57.0, avant le bouton "i" des mentions. Elles restent justes, a refaire si l'ecran change davantage.
+- Pas de captures de tablette. Google en demande au moins quatre pour mettre une application en avant sur tablette.
 
 ## Restes de la session 12
 
@@ -256,6 +268,7 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 
 ## Sources lues le 2026-12-23
 
+- Fiche, images, categorie, acces (session 13) : liste en tete de [fiche/console.md](fiche/console.md)
 - Compte : https://support.google.com/googleplay/android-developer/answer/13628312
 - Testeurs : https://support.google.com/googleplay/android-developer/answer/14151465
 - Photos (relue a la session 8) : https://support.google.com/googleplay/android-developer/answer/14115180

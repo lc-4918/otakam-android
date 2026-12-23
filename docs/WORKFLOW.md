@@ -101,6 +101,9 @@ Le même tag lance un second job, **Build signed Play Store bundle**, indépenda
 Création de la clé, remise à Google et essai local : [PLAY_STORE_KEYS.md](PLAY_STORE_KEYS.md).
 Tests des scripts : `tools/play-store/test_play_store.sh`.
 
+Images et textes de la fiche : `tools/play-store/store_listing.py`, tests `python3 -m unittest discover tools/play-store`
+(voir `docs/roadmap/play-store/fiche/console.md`).
+
 ## 4. Comment créer une Release
 
 1. Préparer le code : commits finaux mergés sur `main`, testés.
