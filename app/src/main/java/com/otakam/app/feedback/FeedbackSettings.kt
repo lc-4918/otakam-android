@@ -17,7 +17,7 @@ object FeedbackSettings {
     /** Un reglage personnel ajoute a [SettingsEntity] doit rejoindre cette liste (cf. FeedbackSettingsTest). */
     val PersonalFields = setOf(
         "lastLat", "lastLon", "plannerHistory", "customTitle", "avatarSource", "mbtilesDir", "importDir",
-        "offTrackAlertSoundUri", "elevationWorldKey",
+        "offTrackAlertSoundUri", "elevationWorldKey", "hiddenAuthors",
     )
 
     private val json = Json { encodeDefaults = true }

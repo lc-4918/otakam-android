@@ -77,3 +77,5 @@ The {{community_map_name}} map shows the tracks published by others. It is free.
 3. {{community_add}} keeps a copy. {{community_open_page}} opens its page.
 
 {{community_report}} tells the team if a track is wrong, dangerous or should not be public. You need to be signed in.
+
+{{community_hide_author}} removes all their tracks from the map, without an account. To see them again, open the settings, {{settings_tab_general}} tab, then {{settings_hidden_authors}}.

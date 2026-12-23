@@ -249,7 +249,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
      *  Providers.defaults() donc ne sont jamais touchés par la boucle ci-dessous. */
     fun resetAllSettings() = viewModelScope.launch {
         val ctx = getApplication<Application>()
-        repo.settings.upsert(SettingsEntity())
+        // Les auteurs masques restent : un bloque ne revient que si on le demande (cf. HiddenAuthors).
+        repo.settings.upsert(SettingsEntity(hiddenAuthors = repo.settings.get()?.hiddenAuthors.orEmpty()))
         LocalePrefs.set(ctx, "fr")
         ThemePrefs.set(ctx, SettingsEntity().theme)
         val seedEnabled = Providers.defaults().associate { it.id to it.enabled }

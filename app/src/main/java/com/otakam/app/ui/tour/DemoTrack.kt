@@ -120,7 +120,7 @@ internal object DemoMaps {
 
     /** Une carte hybride faite de deux cartes livrees : une couche transparente sur un fond a tuiles image. */
     fun hybrid(providers: List<ProviderEntity>, name: String): CompositeEntity {
-        val foreground = providers.firstOrNull { it.id == "af3v" } ?: providers.firstOrNull { it.transparent }
+        val foreground = providers.firstOrNull { it.transparent }
         val background = providers.firstOrNull { it.id == "osm" }
             ?: providers.firstOrNull { !it.transparent && it.type != "DEM" }
         return CompositeEntity(

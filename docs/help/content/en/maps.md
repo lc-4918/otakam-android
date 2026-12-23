@@ -42,7 +42,7 @@ Tap the name of a map, marked with a small i, to see its details.
 
 A hybrid map places one map over another. For example, marked trails over an aerial photo.
 
-The {{layer_tab_composite}} tab has two ready-made ones: the Otakam map with the Af3v cycle routes, and the Otakam map with the {{community_map_name}} map. The first one is already in your list. Tap the picture of the second one to add it.
+The {{layer_tab_composite}} tab has a ready-made one: the Otakam map with the {{community_map_name}} map. Tap its picture to add it to your list.
 
 To create your own:
 

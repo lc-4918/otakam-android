@@ -1,5 +1,8 @@
 package com.otakam.app.ui.components.layermanager
 
+import androidx.compose.ui.platform.LocalContext
+import com.otakam.app.data.publication.HiddenAuthors
+import com.otakam.app.OtakamApp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -78,11 +81,13 @@ internal fun expandedMapPlan(item: LayerItem, providers: List<ProviderEntity>): 
  */
 @Composable
 internal fun MapExpandedDialog(plan: ExpandedMapPlan, mbtilesDir: File, onDismiss: () -> Unit) {
+    val app = LocalContext.current.applicationContext as? OtakamApp
     val style by produceState<StyleBuilder.Result?>(null, plan, mbtilesDir) {
         value = runCatching {
             StyleBuilder.build(
                 plan.base, listOfNotNull(plan.overlay), plan.dem, mbtilesDir,
                 overlayOpacities = plan.overlay?.let { mapOf(it.id to plan.overlayOpacity) } ?: emptyMap(),
+                hiddenAuthors = HiddenAuthors.parse(app?.repository?.settings?.get()?.hiddenAuthors.orEmpty()),
             )
         }.getOrNull()
     }

@@ -519,6 +519,8 @@ data class SettingsEntity(
     // Le bouton de centrage automatique sur la carte. Masque, il n'y a pas de centrage automatique, quel que
     // soit mapFollowPosition (cf. autoCenters).
     val autoCenterButtonShown: Boolean = true,
+    // Les auteurs dont les traces ne s'affichent plus sur la carte Communaute, un par ligne (cf. HiddenAuthors).
+    val hiddenAuthors: String = "",
 )
 
 /** Les valeurs de [SettingsEntity.basemapControlMode]. */

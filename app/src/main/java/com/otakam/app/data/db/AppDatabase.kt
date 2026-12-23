@@ -925,7 +925,7 @@ internal object MigrationSql {
             """.trimIndent()
         listOf(
             // Le composite livre, reconnu a ses deux couches : il garde sa place et l'AF3V, sur Otakam.
-            "UPDATE composites SET name = '${Composites.DEFAULT_NAME}' " +
+            "UPDATE composites SET name = 'Otakam + Af3v' " +
                 "WHERE backgroundProviderId = 'mapbox_outdoors' AND foregroundProviderId = 'af3v' " +
                 "AND name = 'Mapbox Outdoors + Af3v'",
             "UPDATE composites SET backgroundProviderId = '$otakam' " +
@@ -1022,14 +1022,26 @@ internal object MigrationSql {
      * disparait avec elle, une carte par defaut retiree devient Otakam, une carte ajoutee a la main (builtin = 0)
      * reste. Rejouee, elle ne change rien.
      */
-    val RETIRE_BELGIUM: List<String> = run {
-        val retired = "SELECT id FROM providers WHERE id = 'be' AND builtin = 1"
-        listOf(
+    val RETIRE_BELGIUM: List<String> = retireShippedMaps("be")
+
+    /**
+     * 113 -> 114 : l'AF3V, Waymarked Trails et Turistautak s'en vont, faute d'accord ecrit (Luc, 2026-12-23). Meme regle
+     * que [RETIRE_BELGIUM]. Une ancienne liste de cartes restauree peut les remettre (cf. Providers.retired).
+     */
+    val RETIRE_UNLICENSED_MAPS: List<String> = retireShippedMaps("af3v", "way_mtb", "way_cycle", "hu")
+
+    /** 113 -> 114 : les auteurs masques de la carte Communaute (cf. HiddenAuthors) : aucun. */
+    const val ADD_HIDDEN_AUTHORS = "ALTER TABLE settings ADD COLUMN hiddenAuthors TEXT NOT NULL DEFAULT ''"
+
+    private fun retireShippedMaps(vararg ids: String): List<String> {
+        val shipped = "id IN (${ids.joinToString { "'$it'" }}) AND builtin = 1"
+        val retired = "SELECT id FROM providers WHERE $shipped"
+        return listOf(
             "UPDATE settings SET defaultBasemapId = '${OtakamBasemap.PROVIDER_ID}' WHERE defaultBasemapId IN ($retired) " +
                 "OR defaultBasemapId IN (SELECT 'composite_' || id FROM composites " + // cf. compositeBasemapId
                 "WHERE backgroundProviderId IN ($retired) OR foregroundProviderId IN ($retired))",
             "DELETE FROM composites WHERE backgroundProviderId IN ($retired) OR foregroundProviderId IN ($retired)",
-            "DELETE FROM providers WHERE id = 'be' AND builtin = 1",
+            "DELETE FROM providers WHERE $shipped",
         )
     }
 
@@ -1067,7 +1079,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 113
+internal const val DB_VERSION = 114
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1846,7 +1858,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108, MIGRATION_108_109, MIGRATION_109_110, MIGRATION_110_111, MIGRATION_111_112, MIGRATION_112_113)
+        /** Quatre cartes retirees et les auteurs masques : cf. [MigrationSql.RETIRE_UNLICENSED_MAPS]. */
+        internal val MIGRATION_113_114 = object : Migration(113, 114) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MigrationSql.RETIRE_UNLICENSED_MAPS.forEach { db.execSQL(it) }
+                db.execSQL(MigrationSql.ADD_HIDDEN_AUTHORS)
+            }
+        }
+
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108, MIGRATION_108_109, MIGRATION_109_110, MIGRATION_110_111, MIGRATION_111_112, MIGRATION_112_113, MIGRATION_113_114)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

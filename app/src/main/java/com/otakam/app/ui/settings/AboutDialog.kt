@@ -9,6 +9,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -30,6 +34,11 @@ import com.otakam.app.ui.theme.secondaryButtonColors
  */
 @Composable
 fun AboutDialog(onFeedback: () -> Unit, onPrivacy: () -> Unit, onDismiss: () -> Unit) {
+    var licensesShown by remember { mutableStateOf(false) }
+    if (licensesShown) {
+        LicensesDialog(onDismiss = { licensesShown = false })
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(brandedText(stringResource(R.string.app_name))) },
@@ -48,6 +57,11 @@ fun AboutDialog(onFeedback: () -> Unit, onPrivacy: () -> Unit, onDismiss: () -> 
                     onClick = onPrivacy, colors = secondaryButtonColors(), border = secondaryButtonBorder(),
                     modifier = Modifier.testTag("about_privacy"),
                 ) { Text(stringResource(R.string.about_privacy)) }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = { licensesShown = true }, colors = secondaryButtonColors(), border = secondaryButtonBorder(),
+                    modifier = Modifier.testTag("about_licenses"),
+                ) { Text(stringResource(R.string.about_licenses)) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },

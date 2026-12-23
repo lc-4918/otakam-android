@@ -77,3 +77,5 @@ Die Karte {{community_map_name}} zeigt die Tracks, die andere veröffentlicht ha
 3. {{community_add}} speichert eine Kopie. {{community_open_page}} öffnet seine Seite.
 
 {{community_report}} informiert das Team, wenn ein Track falsch oder gefährlich ist oder nicht öffentlich sein sollte. Dafür musst du angemeldet sein.
+
+{{community_hide_author}} entfernt alle seine Tracks von der Karte, ohne Konto. Um sie wieder zu sehen, öffne die Einstellungen, Tab {{settings_tab_general}}, dann {{settings_hidden_authors}}.

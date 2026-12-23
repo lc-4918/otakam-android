@@ -142,7 +142,7 @@ itself whether a newer version exists and offers to install it.
 - **Taking a map offline**: draw an area, or pick a track for its corridor, set the zoom range, and the tiles go into a layer.
 - **Basemaps**: manage tile providers (URL, API key) and create composite basemaps in the settings.
 - **Local offline basemaps**: import an `.mbtiles` file to use without a connection.
-- **Basemap legend**: some basemaps, such as the AF3V cycle routes, unfold their legend from a button on the map.
+- **Basemap legend**: a basemap that comes with a legend unfolds it from a button on the map.
 - **Searching for a place**: enable geocoding in **Settings / Map**; results mix a place's importance and its distance.
 - **Querying a point**: a long press off a marker pins the spot, gives its address and two measurements.
 - **Distance and time to a point**: those of the recommended route for the activity set in *Settings / Map*, under route planning (Photon and Valhalla, or your own instances).

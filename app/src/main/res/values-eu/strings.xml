@@ -734,6 +734,7 @@
     <string name="about_version">%1$s bertsioa</string>
     <string name="about_report_intro">Arazo bat jakinarazi edo hobekuntza bat proposatu:</string>
     <string name="about_privacy">Pribatutasun-politika</string>
+    <string name="about_licenses">Lizentziak</string>
     <string name="planner_show_details">Erakutsi xehetasunak</string>
     <string name="planner_hide_details">Ezkutatu xehetasunak</string>
     <string name="planner_details_surfaces">Gainazalak</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">Egile-eskubide bat urratzen du</string>
     <string name="community_reason_privacy">Leku pribatu bat erakusten du</string>
     <string name="community_reason_wrong">Okerra edo arriskutsua da</string>
+    <string name="community_hide_author">Ezkutatu egile hau</string>
+    <string name="community_hide_author_title">%1$s ezkutatu?</string>
+    <string name="community_hide_author_text">Bere arrastoak ez dira gehiago mapan agertuko. Berriro ikusteko, ireki ezarpenak, %1$s fitxa, eta gero %2$s.</string>
+    <string name="community_reason_author">Arazoa egilea da (ezizena, abusua)</string>
+    <string name="settings_hidden_authors">Ezkutatutako egileak</string>
+    <string name="settings_hidden_author_show">Erakutsi berriro</string>
     <string name="community_reason_other">Beste arrazoi bat</string>
     <string name="community_error_offline">Sarerik gabe, arrasto honen fitxa ez dago erabilgarri.</string>
     <string name="community_error_gone">Arrasto hau ez dago jada argitaratuta.</string>

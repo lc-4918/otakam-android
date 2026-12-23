@@ -54,12 +54,14 @@ class CommunityTrackDialogUiTest {
 
     private var added: Pair<String, String?>? = null
     private var dismissed = false
+    private var hiddenAuthor: String? = null
 
     private fun show(signedIn: Boolean) {
         compose.setContent {
             MaterialTheme {
                 CommunityTrackDialog(track, imperial = false, onDismiss = { dismissed = true },
-                    onAdd = { geoJson, profile -> added = geoJson to profile }, service = service, signedIn = signedIn)
+                    onAdd = { geoJson, profile -> added = geoJson to profile },
+                    onHideAuthor = { hiddenAuthor = it }, service = service, signedIn = signedIn)
             }
         }
         compose.waitUntil(5_000) {
@@ -95,6 +97,30 @@ class CommunityTrackDialogUiTest {
         show(signedIn = true)
         compose.onNodeWithTag("community_problem").assertTextContains("Sans réseau", substring = true)
         compose.onNodeWithTag("community_add").assertIsNotEnabled()
+    }
+
+    @Test fun `an author can be hidden without an account, after a confirmation`() {
+        show(signedIn = false)
+        compose.onNodeWithTag("community_hide_author").performClick()
+        compose.waitForIdle()
+        assertEquals(null, hiddenAuthor)
+        compose.onNodeWithTag("community_hide_author_confirm").performClick()
+        compose.waitForIdle()
+        assertEquals("alice", hiddenAuthor)
+    }
+
+    /** Le serveur ne connait que quatre motifs : l'auteur vise est nomme dans le commentaire. */
+    @Test fun `an author can be reported`() {
+        show(signedIn = true)
+        compose.onNodeWithTag("community_report").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("community_reason_AUTHOR").performClick()
+        compose.onNodeWithTag("community_report_comment").performTextInput("Pseudonyme injurieux")
+        compose.onNodeWithTag("community_report_send").performClick()
+        compose.waitUntil(5_000) { exists("community_report_sent") }
+        val sent = Json.parseToJsonElement(reports.single()).jsonObject
+        assertEquals("OTHER", sent.getValue("reason").jsonPrimitive.content)
+        assertEquals("[Auteur : alice] Pseudonyme injurieux", sent.getValue("comment").jsonPrimitive.content)
     }
 
     @Test fun `un compte connecte signale la trace avec un motif`() {

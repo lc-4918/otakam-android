@@ -55,6 +55,7 @@ import coil3.compose.AsyncImage
 import com.otakam.app.R
 import com.otakam.app.data.LocalePrefs
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.data.publication.HiddenAuthors
 import com.otakam.app.domain.model.MapButtonStyle
 import com.otakam.app.data.repo.StoragePaths
 import com.otakam.app.map.flagAssetModel
@@ -293,6 +294,10 @@ import com.otakam.app.ui.tour.tourTarget
         }
     }
 
+    HiddenAuthorsGroup(HiddenAuthors.parse(cur.hiddenAuthors)) { author ->
+        vm.save(cur.copy(hiddenAuthors = HiddenAuthors.show(cur.hiddenAuthors, author)))
+    }
+
     // Vide dans la variante du Play Store.
     UpdatesGroup(cur, vm)
 
@@ -322,6 +327,22 @@ import com.otakam.app.ui.tour.tourTarget
             },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
+    }
+}
+
+/** Les auteurs masques de la carte Communaute, chacun avec de quoi le revoir. Rien tant qu'aucun n'est masque. */
+@Composable internal fun HiddenAuthorsGroup(authors: List<String>, onShow: (String) -> Unit) {
+    if (authors.isEmpty()) return
+    GroupTitle(stringResource(R.string.settings_hidden_authors))
+    SettingsCard {
+        authors.forEachIndexed { index, author ->
+            if (index > 0) RowDivider()
+            SetRow(author) {
+                TextButton(onClick = { onShow(author) }, modifier = Modifier.testTag("show_author_$author")) {
+                    Text(stringResource(R.string.settings_hidden_author_show))
+                }
+            }
+        }
     }
 }
 

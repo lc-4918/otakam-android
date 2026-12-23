@@ -30,7 +30,7 @@ Tous voient l'adresse IP, et la version de l'application quand la lecture ne pas
 | Photon, komoot (Allemagne) | le texte cherche avec la position ou le centre de la carte, a 10 km pres ; un point touche ou les deux bouts d'un enregistrement, exacts | recherche de lieux allumee (eteinte par defaut) |
 | BRouter, brouter.de (Allemagne) | les points de l'itineraire, position comprise si on part d'elle | calcul en ligne, sans donnees telechargees |
 | Valhalla, FOSSGIS (Allemagne) | les points de l'itineraire, ou TOUS LES POINTS d'une trace | s'il est choisi pour l'itineraire. Trace : premiere ouverture de ses statistiques, sans autre demande |
-| Overpass : openstreetmap.fr, private.coffee (Autriche), VK (Russie) | la zone, ou les numeros des voies d'une trace | points d'interet quand notre serveur ne repond pas, statistiques d'une trace |
+| Overpass : private.coffee (Autriche), VK (Russie) | la zone, ou les numeros des voies d'une trace | points d'interet quand notre serveur ne repond pas, statistiques d'une trace |
 | Fournisseurs de cartes (IGN, OSM, OpenFreeMap, swisstopo...) | la zone affichee | carte choisie par l'utilisateur |
 | Wikimedia Commons, sites des lieux | la photo ouverte | photos et fiches de lieux |
 | GitHub | rien de plus que la lecture | drapeaux, mise a jour (variante github) |

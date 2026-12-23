@@ -734,6 +734,7 @@
     <string name="about_version">Versió %1$s</string>
     <string name="about_report_intro">Informa d\u0027un problema o proposa una millora:</string>
     <string name="about_privacy">Política de privacitat</string>
+    <string name="about_licenses">Llicències</string>
     <string name="planner_show_details">Mostra els detalls</string>
     <string name="planner_hide_details">Amaga els detalls</string>
     <string name="planner_details_surfaces">Superfícies</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">Vulnera un dret d\'autor</string>
     <string name="community_reason_privacy">Revela un lloc privat</string>
     <string name="community_reason_wrong">És falsa o perillosa</string>
+    <string name="community_hide_author">Amaga aquest autor</string>
+    <string name="community_hide_author_title">Vols amagar %1$s?</string>
+    <string name="community_hide_author_text">Les seves traces ja no apareixeran al mapa. Per tornar-les a veure, obre la configuració, pestanya %1$s, i després %2$s.</string>
+    <string name="community_reason_author">El problema és l\'autor (pseudònim, abús)</string>
+    <string name="settings_hidden_authors">Autors amagats</string>
+    <string name="settings_hidden_author_show">Torna a mostrar</string>
     <string name="community_reason_other">Un altre motiu</string>
     <string name="community_error_offline">Sense xarxa, la fitxa d\'aquesta traça no està disponible.</string>
     <string name="community_error_gone">Aquesta traça ja no està publicada.</string>

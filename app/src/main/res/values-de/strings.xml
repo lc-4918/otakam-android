@@ -734,6 +734,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_report_intro">Ein Problem melden oder eine Verbesserung vorschlagen:</string>
     <string name="about_privacy">Datenschutzerklärung</string>
+    <string name="about_licenses">Lizenzen</string>
     <string name="planner_show_details">Details anzeigen</string>
     <string name="planner_hide_details">Details ausblenden</string>
     <string name="planner_details_surfaces">Beläge</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">Er verletzt ein Urheberrecht</string>
     <string name="community_reason_privacy">Er zeigt einen privaten Ort</string>
     <string name="community_reason_wrong">Er ist falsch oder gefährlich</string>
+    <string name="community_hide_author">Autor ausblenden</string>
+    <string name="community_hide_author_title">%1$s ausblenden?</string>
+    <string name="community_hide_author_text">Die Tracks erscheinen nicht mehr auf der Karte. Um sie wieder zu sehen, öffne die Einstellungen, Tab %1$s, dann %2$s.</string>
+    <string name="community_reason_author">Der Autor ist das Problem (Benutzername, Missbrauch)</string>
+    <string name="settings_hidden_authors">Ausgeblendete Autoren</string>
+    <string name="settings_hidden_author_show">Wieder anzeigen</string>
     <string name="community_reason_other">Anderer Grund</string>
     <string name="community_error_offline">Ohne Netz sind die Details dieses Tracks nicht verfügbar.</string>
     <string name="community_error_gone">Dieser Track ist nicht mehr veröffentlicht.</string>

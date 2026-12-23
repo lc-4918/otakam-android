@@ -13,6 +13,7 @@ import org.junit.Test
 class BulkDownloadPolicyTest {
 
     private val seeded = Providers.defaults()
+    private val withRetired = seeded + Providers.retired()
 
     @Test fun `Sentinel-2 is shown but never downloaded in bulk`() {
         val sentinel = seeded.first { it.id == Providers.SENTINEL2_ID }
@@ -31,9 +32,9 @@ class BulkDownloadPolicyTest {
     /** Le geoportail polonais exclut la collecte automatique d'images, l'AF3V ne publie aucune licence. */
     @Test fun `Poland and AF3V are shown but never downloaded in bulk`() {
         listOf("pl", "af3v").forEach { id ->
-            val provider = seeded.first { it.id == id }
+            val provider = withRetired.first { it.id == id }
             assertTrue(id, BulkDownloadPolicy.forbids(provider))
-            assertFalse(id, offlineDownloadAvailable(id, seeded))
+            assertFalse(id, offlineDownloadAvailable(id, withRetired))
             // Meme rendue opaque, la carte ne part pas vers la montre : c'est le service qui refuse.
             assertFalse(id, WatchTileSource.supports(provider.copy(transparent = false)))
         }
@@ -42,9 +43,14 @@ class BulkDownloadPolicyTest {
     /** Une carte ajoutee a la main sur le meme service suit la meme regle, quel que soit son identifiant. */
     @Test fun `the service decides, not the identifier`() {
         listOf("pl", "af3v").forEach { id ->
-            val provider = seeded.first { it.id == id }
+            val provider = withRetired.first { it.id == id }
             assertTrue(id, BulkDownloadPolicy.forbids(provider.copy(id = "custom", builtin = false)))
         }
+    }
+
+    /** Une ancienne liste de cartes peut ramener les cartes retirees : elles restent hors du telechargement. */
+    @Test fun `the retired maps stay out of bulk download when restored`() {
+        Providers.retired().forEach { assertTrue(it.id, BulkDownloadPolicy.forbids(it)) }
     }
 
     /** La carte belge n'est plus livree, mais une ancienne liste de cartes peut la ramener. */
@@ -62,7 +68,7 @@ class BulkDownloadPolicyTest {
 
     @Test fun `the other shipped maps keep their offline download`() {
         val refused = seeded.filter { BulkDownloadPolicy.forbids(it) }.map { it.id }.toSet()
-        assertEquals(setOf("osm", "otakam", "pl", "af3v", "way_mtb", "way_cycle", "hu", "sk", "freemap_outdoor", "no", "ch",
+        assertEquals(setOf("osm", "otakam", "pl", "sk", "freemap_outdoor", "no", "ch",
             "openfreemap", Providers.SENTINEL2_ID, CommunityBasemap.PROVIDER_ID), refused)
     }
 }

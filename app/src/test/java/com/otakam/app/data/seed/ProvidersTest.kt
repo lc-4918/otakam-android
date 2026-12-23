@@ -22,7 +22,7 @@ class ProvidersTest {
     }
 
     @Test fun `maps drawn from OpenStreetMap link to its copyright page`() {
-        listOf("otakam", "osm", "openfreemap", "freemap_outdoor", "way_mtb", "way_cycle", "sk").forEach { id ->
+        listOf("otakam", "osm", "openfreemap", "freemap_outdoor", "sk").forEach { id ->
             val urls = MapAttribution.credits(all.filter { it.id == id }).flatMap(MapAttribution::segments).map { it.url }
             assertTrue(id, "https://www.openstreetmap.org/copyright" in urls)
         }
@@ -117,15 +117,25 @@ class ProvidersTest {
 
     /** Le fond AF3V inaugure le mecanisme de legende (cf. migration 18-19). */
     @Test fun `le fond af3v porte sa legende et ses trois couches`() {
-        val af3v = all.first { it.id == "af3v" }
+        val af3v = Providers.retired().first { it.id == "af3v" }
         assertEquals("legends/af3v.png", af3v.legendAsset)
         assertTrue(af3v.urlTemplate.contains("LAYERS=voie_cyclable,segment_cyclable,poi_travaux"))
         assertTrue(af3v.transparent)
         assertEquals(20, af3v.maxZoom)
     }
 
-    @Test fun `seul af3v declare une legende pour l'instant`() {
-        assertEquals(listOf("af3v"), all.filter { it.legendAsset != null }.map { it.id })
+    /** Sans accord ecrit de leur fournisseur, ces cartes ne sont plus livrees (Luc, 2026-12-23). */
+    @Test fun `the maps without a written agreement are no longer shipped`() {
+        val retiredIds = Providers.retired().map { it.id }
+        assertEquals(setOf("af3v", "way_mtb", "way_cycle", "hu"), retiredIds.toSet())
+        assertTrue(all.none { it.id in retiredIds })
+        assertTrue(all.none { provider -> listOf("af3v.org", "waymarkedtrails", "turistautak").any { it in provider.urlTemplate } })
+    }
+
+    /** Une ancienne liste de cartes restauree les remet avec leur source. */
+    @Test fun `the retired maps keep their attribution and legend`() {
+        Providers.retired().forEach { assertEquals(it.id, it.attribution, Providers.attributionOf(it.id)) }
+        assertEquals("legends/af3v.png", Providers.legendAssetOf("af3v"))
     }
 
     /** Le Basemap Control ne liste que les fonds actifs : la liste ci-dessous est ce que voit un nouvel

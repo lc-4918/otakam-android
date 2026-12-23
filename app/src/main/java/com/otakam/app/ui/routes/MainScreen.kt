@@ -994,6 +994,7 @@ fun MainScreen(
             track = track,
             imperial = imperialUnits,
             onDismiss = { communityTrack = null },
+            onHideAuthor = { author -> communityTrack = null; vm.hideAuthor(author) },
             onAdd = { geoJson, routingProfile ->
                 communityTrack = null
                 vm.savePlannedRoute(geoJson.toByteArray(), "communaute.geojson", null, routingProfile) { layerId, bounds ->

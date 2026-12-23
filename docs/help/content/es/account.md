@@ -77,3 +77,5 @@ El mapa {{community_map_name}} muestra las trazas publicadas por los demás. Es 
 3. {{community_add}} guarda una copia. {{community_open_page}} abre su página.
 
 {{community_report}} avisa al equipo si una traza es falsa, peligrosa o no debería ser pública. Hay que haber iniciado sesión.
+
+{{community_hide_author}} quita del mapa todas sus trazas, sin cuenta. Para volver a verlas, abre los ajustes, pestaña {{settings_tab_general}}, y luego {{settings_hidden_authors}}.

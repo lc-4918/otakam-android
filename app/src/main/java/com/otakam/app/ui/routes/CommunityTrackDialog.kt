@@ -2,6 +2,8 @@ package com.otakam.app.ui.routes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -51,16 +53,18 @@ import kotlinx.coroutines.launch
  * La fiche d'une trace de la Communaute : son nom, son auteur, sa discipline, sa longueur, puis, une fois le trace
  * complet recu, ses denivelees et sa description. Ajouter a ma bibliotheque en fait une couche ordinaire, copie
  * figee qui cite l'auteur et la licence (cf. CommunityTracks.libraryDocument) ; Signaler est reserve aux comptes
- * connectes.
+ * connectes. Masquer cet auteur ne demande pas de compte (cf. HiddenAuthors).
  *
  * [onAdd] recoit le GeoJSON de la couche et sa discipline (cle de RoutingProfile).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CommunityTrackDialog(
     track: CommunityTrack,
     imperial: Boolean,
     onDismiss: () -> Unit,
     onAdd: (geoJson: String, routingProfile: String?) -> Unit,
+    onHideAuthor: (author: String) -> Unit,
     service: CommunityTrackService? = null,
     signedIn: Boolean? = null,
 ) {
@@ -71,6 +75,7 @@ internal fun CommunityTrackDialog(
     var detail by remember(track.id) { mutableStateOf<CommunityTrackDetail?>(null) }
     var problem by remember(track.id) { mutableStateOf<CommunityOutcome<*>?>(null) }
     var reporting by remember(track.id) { mutableStateOf(false) }
+    var hidingAuthor by remember(track.id) { mutableStateOf(false) }
     val attribution = stringResource(R.string.community_attribution, track.author)
 
     LaunchedEffect(track.id, trackService) {
@@ -82,6 +87,11 @@ internal fun CommunityTrackDialog(
 
     if (reporting) {
         ReportCommunityTrackDialog(track, trackService, onDismiss = { reporting = false })
+        return
+    }
+
+    if (hidingAuthor) {
+        HideAuthorDialog(track.author, onConfirm = { onHideAuthor(track.author) }, onDismiss = { hidingAuthor = false })
         return
     }
 
@@ -110,7 +120,7 @@ internal fun CommunityTrackDialog(
                     Text(communityProblem(outcome), color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("community_problem"))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     publication?.pageUrl?.let { page ->
                         TextButton(onClick = { ExternalBrowser.open(context, page) }, Modifier.testTag("community_open_page")) {
                             Text(stringResource(R.string.community_open_page))
@@ -119,6 +129,11 @@ internal fun CommunityTrackDialog(
                     if (accountSignedIn) {
                         TextButton(onClick = { reporting = true }, Modifier.testTag("community_report")) {
                             Text(stringResource(R.string.community_report))
+                        }
+                    }
+                    if (track.author.isNotBlank()) {
+                        TextButton(onClick = { hidingAuthor = true }, Modifier.testTag("community_hide_author")) {
+                            Text(stringResource(R.string.community_hide_author))
                         }
                     }
                 }
@@ -139,6 +154,29 @@ internal fun CommunityTrackDialog(
         dismissButton = {
             OutlinedButton(onClick = onDismiss, colors = secondaryButtonColors(), border = secondaryButtonBorder()) {
                 Text(stringResource(R.string.action_close))
+            }
+        },
+    )
+}
+
+/** Confirmer qu'un auteur ne doit plus etre vu, en disant ou revenir en arriere. */
+@Composable
+private fun HideAuthorDialog(author: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.community_hide_author_title, author)) },
+        text = {
+            Text(stringResource(R.string.community_hide_author_text, stringResource(R.string.settings_tab_general),
+                stringResource(R.string.settings_hidden_authors)))
+        },
+        confirmButton = {
+            Button(onClick = onConfirm, modifier = Modifier.testTag("community_hide_author_confirm")) {
+                Text(stringResource(R.string.community_hide_author))
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss, colors = secondaryButtonColors(), border = secondaryButtonBorder()) {
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )
@@ -194,7 +232,7 @@ internal fun ReportCommunityTrackDialog(track: CommunityTrack, service: Communit
                     sending = true
                     problem = null
                     scope.launch {
-                        val outcome = service?.report(track.id, chosen, comment) ?: CommunityOutcome.Offline
+                        val outcome = service?.report(track, chosen, comment) ?: CommunityOutcome.Offline
                         sending = false
                         if (outcome is CommunityOutcome.Done) sent = true else problem = outcome
                     }
@@ -221,6 +259,7 @@ private fun reasonLabel(reason: String): Int = when (reason) {
     "COPYRIGHT" -> R.string.community_reason_copyright
     "PRIVACY" -> R.string.community_reason_privacy
     "WRONG" -> R.string.community_reason_wrong
+    CommunityTrackService.AUTHOR_REASON -> R.string.community_reason_author
     else -> R.string.community_reason_other
 }
 

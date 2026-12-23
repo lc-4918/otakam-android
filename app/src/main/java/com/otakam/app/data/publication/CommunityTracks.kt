@@ -115,9 +115,12 @@ class CommunityTrackService(private val api: PublicationApi, private val token: 
 
     suspend fun detail(id: String): CommunityOutcome<CommunityTrackDetail> = call { api.detail(id) }
 
-    suspend fun report(id: String, reason: String, comment: String): CommunityOutcome<Unit> {
+    /** Signale [track], ou son auteur ([AUTHOR_REASON]) : le serveur ne connait pas ce motif, le commentaire le dit. */
+    suspend fun report(track: CommunityTrack, reason: String, comment: String): CommunityOutcome<Unit> {
         val session = token() ?: return CommunityOutcome.SignedOut
-        return call { api.report(session, id, reason, comment.trim().take(MAX_REPORT_COMMENT)) }
+        val aboutAuthor = reason == AUTHOR_REASON
+        val text = if (aboutAuthor) "[Auteur : ${track.author}] ${comment.trim()}" else comment
+        return call { api.report(session, track.id, if (aboutAuthor) "OTHER" else reason, text.trim().take(MAX_REPORT_COMMENT)) }
     }
 
     private suspend fun <T> call(block: () -> T): CommunityOutcome<T> = withContext(Dispatchers.IO) {
@@ -137,6 +140,7 @@ class CommunityTrackService(private val api: PublicationApi, private val token: 
     companion object {
         /** La limite du serveur (PublicationService.MAX_COMMENT). */
         const val MAX_REPORT_COMMENT = 1000
-        val REPORT_REASONS = listOf("COPYRIGHT", "PRIVACY", "WRONG", "OTHER")
+        const val AUTHOR_REASON = "AUTHOR"
+        val REPORT_REASONS = listOf("COPYRIGHT", "PRIVACY", "WRONG", AUTHOR_REASON, "OTHER")
     }
 }

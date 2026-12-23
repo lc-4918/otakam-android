@@ -34,11 +34,43 @@ object Providers {
     const val IGN_ORTHO_ATTRIBUTION = "IGN, BD ORTHO, Licence Ouverte Etalab"
 
 
-    /** La mention de la carte livree [id], ou null si l'application ne la livre pas. */
-    fun attributionOf(id: String): String? = defaults().firstOrNull { it.id == id }?.attribution
+    /** La mention de la carte livree ou retiree [id], ou null si l'application ne la livre pas. */
+    fun attributionOf(id: String): String? = (defaults() + retired()).firstOrNull { it.id == id }?.attribution
 
-    /** La legende de la carte livree [id], ou null si elle n'en a pas ou si l'application ne la livre pas. */
-    fun legendAssetOf(id: String): String? = defaults().firstOrNull { it.id == id }?.legendAsset
+    /** La legende de la carte livree ou retiree [id], ou null si elle n'en a pas ou si l'application ne la livre pas. */
+    fun legendAssetOf(id: String): String? = (defaults() + retired()).firstOrNull { it.id == id }?.legendAsset
+
+    /**
+     * Les cartes retirees faute d'accord ecrit de leur fournisseur (Luc, 2026-12-23, cf. MigrationSql.RETIRE_UNLICENSED_MAPS).
+     * Plus rien ne les seme : une ancienne liste de cartes restauree peut les remettre, et retrouve ici leur mention
+     * et leur legende.
+     */
+    fun retired(): List<ProviderEntity> = listOf(
+            ProviderEntity("way_mtb", "Waymarked Trails VTT", "Overlays", "XYZ",
+                "https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png",
+                transparent = true, maxZoom = 18, enabled = false, attribution = Attributions.WAYMARKED_TRAILS),
+            ProviderEntity("way_cycle", "Waymarked Trails Cycle", "Overlays", "XYZ",
+                "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",
+                transparent = true, maxZoom = 18, enabled = false, attribution = Attributions.WAYMARKED_TRAILS),
+            // Trois couches en une requete : le serveur les compose et renvoie une seule image. Elles se
+            // relaient par seuil d'echelle, que QGIS deduit de BBOX et WIDTH : voie_cyclable (synthetique)
+            // ne rend qu'au-dela du 1:2 000 000, soit jusqu'au zoom 8 ; segment_cyclable (detaille) et
+            // poi_travaux prennent le relais en deca, a partir du zoom 9. Demander la seule voie_cyclable,
+            // comme le fait l'URL publique de l'AF3V, donnerait donc un fond vide des qu'on zoome.
+            // STYLES vide = style par defaut de chaque couche (WMS exige sinon autant d'entrees que LAYERS).
+            // Parmi les cartes Pays, avec le drapeau de la France (choix de Luc, 2026-12-14) : l'AF3V ne couvre que la
+            // France. Elle reste une couche transparente, rangee ici dans l'ordre des pages de cartes.
+            ProviderEntity("af3v", "Af3v Voies cyclables", "Pays", "WMS",
+                "https://sig.af3v.org/index.php/lizmap/service/?repository=rep1&project=veloroutes" +
+                    "&LAYERS=voie_cyclable,segment_cyclable,poi_travaux&STYLES=&VERSION=1.3.0" +
+                    "&EXCEPTIONS=application/vnd.ogc.se_inimage&FORMAT=image/png&DPI=96&TRANSPARENT=TRUE" +
+                    "&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
+                transparent = true, minZoom = 0, maxZoom = 20, legendAsset = "legends/af3v.png",
+                enabled = false, attribution = Attributions.AF3V),
+            ProviderEntity("hu", "Turistautak", "Pays", "XYZ",
+                "https://terkep.turistautak.hu/tiles/turistautak-domborzattal/{z}/{x}/{y}.png",
+                maxZoom = 17, enabled = false, attribution = Attributions.HUNGARY),
+    )
 
     fun defaults(): List<ProviderEntity> {
         var o = 0
@@ -69,29 +101,6 @@ object Providers {
             ProviderEntity(CommunityBasemap.PROVIDER_ID, CommunityBasemap.NAME, "Monde", "VECTOR", CommunityBasemap.TRACKS_URL,
                 attribution = CommunityBasemap.ATTRIBUTION, transparent = true, enabled = false, sortOrder = n()),
 
-            // --- Overlays (transparents) ---
-            ProviderEntity("way_mtb", "Waymarked Trails VTT", "Overlays", "XYZ",
-                "https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png",
-                transparent = true, maxZoom = 18, enabled = false, attribution = Attributions.WAYMARKED_TRAILS, sortOrder = n()),
-            ProviderEntity("way_cycle", "Waymarked Trails Cycle", "Overlays", "XYZ",
-                "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",
-                transparent = true, maxZoom = 18, enabled = false, attribution = Attributions.WAYMARKED_TRAILS, sortOrder = n()),
-            // Trois couches en une requete : le serveur les compose et renvoie une seule image. Elles se
-            // relaient par seuil d'echelle, que QGIS deduit de BBOX et WIDTH : voie_cyclable (synthetique)
-            // ne rend qu'au-dela du 1:2 000 000, soit jusqu'au zoom 8 ; segment_cyclable (detaille) et
-            // poi_travaux prennent le relais en deca, a partir du zoom 9. Demander la seule voie_cyclable,
-            // comme le fait l'URL publique de l'AF3V, donnerait donc un fond vide des qu'on zoome.
-            // STYLES vide = style par defaut de chaque couche (WMS exige sinon autant d'entrees que LAYERS).
-            // Parmi les cartes Pays, avec le drapeau de la France (choix de Luc, 2026-12-14) : l'AF3V ne couvre que la
-            // France. Elle reste une couche transparente, rangee ici dans l'ordre des pages de cartes.
-            ProviderEntity("af3v", "Af3v Voies cyclables", "Pays", "WMS",
-                "https://sig.af3v.org/index.php/lizmap/service/?repository=rep1&project=veloroutes" +
-                    "&LAYERS=voie_cyclable,segment_cyclable,poi_travaux&STYLES=&VERSION=1.3.0" +
-                    "&EXCEPTIONS=application/vnd.ogc.se_inimage&FORMAT=image/png&DPI=96&TRANSPARENT=TRUE" +
-                    "&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
-                transparent = true, minZoom = 0, maxZoom = 20, legendAsset = "legends/af3v.png",
-                enabled = false, attribution = Attributions.AF3V, sortOrder = n()),
-
             // --- Relief (DEM -> hillshade) ---
             // Coche, contrairement aux autres fonds decoches : son "enabled" ne dit que sa presence dans le
             // gestionnaire, l'ombrage lui-meme s'allume d'un tap (cf. SettingsEntity.hillshadeOn). Decoche,
@@ -116,9 +125,6 @@ object Providers {
             ProviderEntity("ign_es", "MTN Raster", "Pays", "WMS",
                 "https://www.ign.es/wms-inspire/mapa-raster?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=mtn_rasterizado&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
                 maxZoom = 20, attribution = Attributions.SPAIN, sortOrder = n()),
-            ProviderEntity("hu", "Turistautak", "Pays", "XYZ",
-                "https://terkep.turistautak.hu/tiles/turistautak-domborzattal/{z}/{x}/{y}.png",
-                maxZoom = 17, enabled = false, attribution = Attributions.HUNGARY, sortOrder = n()),
             ProviderEntity("sk", "Freemap", "Pays", "XYZ",
                 "https://tiles.freemap.sk/T/{z}/{x}/{y}.png", maxZoom = 20, enabled = false, attribution = Attributions.FREEMAP, sortOrder = n()),
             ProviderEntity("at", "geolandbasemap", "Pays", "XYZ",

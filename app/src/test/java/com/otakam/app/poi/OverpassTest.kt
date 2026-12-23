@@ -90,11 +90,11 @@ class OverpassTest {
 
     // ---------- Les instances ----------
 
-    /** L'instance par defaut est celle d'OSM France, puis les secours : l'ancienne n'est plus joignable. */
+    /** private.coffee, puis VK : les seules dont les conditions lues permettent un usage commercial. */
     @Test fun `l'instance par defaut passe en tete, les secours ensuite`() {
         val c = Overpass.cascade("", derniere = null)
         assertEquals(Overpass.DEFAULT_URL, c.first())
-        assertTrue(c.size > 1)
+        assertEquals(listOf("overpass.private.coffee", "maps.vk.com"), c.map { it.substringAfter("://").substringBefore('/') })
         assertEquals(c.size, c.toSet().size)
     }
 
@@ -114,6 +114,14 @@ class OverpassTest {
             assertEquals(address, Overpass.cascade("", derniere = null), instances)
             assertTrue(address, instances.none { "overpass-api.de" in it })
         }
+    }
+
+    /** Sans condition d'usage publiee, OSM France n'est plus interrogee (Luc, 2026-12-23), meme nommee par un reglage. */
+    @Test fun `the OpenStreetMap France instance is never queried`() {
+        val retired = "https://overpass.openstreetmap.fr/api/interpreter"
+        val instances = Overpass.cascade(retired, derniere = retired)
+        assertEquals(Overpass.cascade("", derniere = null), instances)
+        assertTrue(instances.none { "openstreetmap.fr" in it })
     }
 
     /** Un nom qui ressemble a l'instance exclue reste un choix, et se respecte. */

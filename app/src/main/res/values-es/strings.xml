@@ -734,6 +734,7 @@
     <string name="about_version">Versión %1$s</string>
     <string name="about_report_intro">Informar de un problema o proponer una mejora:</string>
     <string name="about_privacy">Política de privacidad</string>
+    <string name="about_licenses">Licencias</string>
     <string name="planner_show_details">Mostrar los detalles</string>
     <string name="planner_hide_details">Ocultar los detalles</string>
     <string name="planner_details_surfaces">Superficies</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">Vulnera un derecho de autor</string>
     <string name="community_reason_privacy">Revela un lugar privado</string>
     <string name="community_reason_wrong">Es falsa o peligrosa</string>
+    <string name="community_hide_author">Ocultar a este autor</string>
+    <string name="community_hide_author_title">¿Ocultar a %1$s?</string>
+    <string name="community_hide_author_text">Sus trazas ya no aparecerán en el mapa. Para volver a verlas, abre los ajustes, pestaña %1$s, y luego %2$s.</string>
+    <string name="community_reason_author">El problema es el autor (seudónimo, abuso)</string>
+    <string name="settings_hidden_authors">Autores ocultos</string>
+    <string name="settings_hidden_author_show">Volver a mostrar</string>
     <string name="community_reason_other">Otro motivo</string>
     <string name="community_error_offline">Sin conexión, la ficha de esta traza no está disponible.</string>
     <string name="community_error_gone">Esta traza ya no está publicada.</string>

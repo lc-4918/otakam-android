@@ -28,10 +28,16 @@ class ImportedAttributionTest {
         assertNull(importedAttribution(entry("inconnue", null), null))
     }
 
+    /** Retiree de l'application, la carte revient avec sa source. */
+    @Test fun `restoring a retired map keeps its source`() {
+        assertEquals(Providers.retired().first { it.id == "af3v" }.attribution, importedAttribution(entry("af3v", null), null))
+        assertNotNull(importedAttribution(entry("hu", null), null))
+    }
+
     /** Une ancienne liste de cartes restauree remet la carte de l'AF3V avec sa legende. */
     @Test fun `restoring a list of maps keeps the legend`() {
-        val shipped = Providers.defaults().first { it.id == "af3v" }
-        assertEquals("legends/af3v.png", importedLegendAsset(entry("af3v", null), shipped))
+        val installed = Providers.retired().first { it.id == "af3v" }
+        assertEquals("legends/af3v.png", importedLegendAsset(entry("af3v", null), installed))
         assertEquals("legends/af3v.png", importedLegendAsset(entry("af3v", null), null))
         assertNull(importedLegendAsset(entry("af3v", null, builtin = false), null))
         assertNull(importedLegendAsset(entry("osm", null), existing))

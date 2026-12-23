@@ -11,7 +11,8 @@ import org.junit.Test
 /** Emprises des fonds nationaux. Une faute ici ne casse rien a la compilation : elle envoie la carte
  *  au mauvais endroit, ou l'y laisse alors qu'il n'y a rien a voir. */
 class CoverageBoundsTest {
-    private val pays = Providers.defaults().filter { it.groupName == "Pays" }
+    /** Les cartes retirees comprises : une ancienne liste restauree peut les remettre. */
+    private val pays = (Providers.defaults() + Providers.retired()).filter { it.groupName == "Pays" }
 
     @Test fun `chaque fond national declare son emprise`() {
         pays.forEach { assertTrue("${it.id} (${it.name}) sans emprise", CoverageBounds.of(it) != null) }

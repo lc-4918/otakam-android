@@ -734,6 +734,7 @@
     <string name="about_version">Versione %1$s</string>
     <string name="about_report_intro">Segnalare un problema o proporre un miglioramento:</string>
     <string name="about_privacy">Informativa sulla privacy</string>
+    <string name="about_licenses">Licenze</string>
     <string name="planner_show_details">Mostra i dettagli</string>
     <string name="planner_hide_details">Nascondi i dettagli</string>
     <string name="planner_details_surfaces">Superfici</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">Viola un diritto d\'autore</string>
     <string name="community_reason_privacy">Rivela un luogo privato</string>
     <string name="community_reason_wrong">È sbagliata o pericolosa</string>
+    <string name="community_hide_author">Nascondi questo autore</string>
+    <string name="community_hide_author_title">Nascondere %1$s?</string>
+    <string name="community_hide_author_text">Le sue tracce non appariranno più sulla mappa. Per rivederle, apri le impostazioni, scheda %1$s, poi %2$s.</string>
+    <string name="community_reason_author">Il problema è l\'autore (pseudonimo, abuso)</string>
+    <string name="settings_hidden_authors">Autori nascosti</string>
+    <string name="settings_hidden_author_show">Mostra di nuovo</string>
     <string name="community_reason_other">Altro motivo</string>
     <string name="community_error_offline">Senza rete, la scheda di questa traccia non è disponibile.</string>
     <string name="community_error_gone">Questa traccia non è più pubblicata.</string>

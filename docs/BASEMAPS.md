@@ -73,10 +73,13 @@ dans les réglages, sans qu'il faille ressaisir leur URL.
 |---|---|---|
 | Monde | Otakam (défaut, gratuit), OpenStreetMap, Satellite (Sentinel-2 cloudless d'EOX, 2016, CC BY 4.0, affichage seul) | oui |
 | Monde | OpenFreeMap Liberty, Freemap Outdoor | non |
-| Overlays | Waymarked Trails VTT et Cycle, AF3V voies cyclables | non |
+| Monde | Otakam traces, transparente | non |
 | Relief | DEM terrarium | oui (listé ; son ombrage, lui, est éteint) |
 | Pays | France (Plan IGN, photos aériennes IGN), Espagne (IGN MTN) | oui |
-| Pays | Hongrie, Slovaquie, Autriche, Norvège, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
+| Pays | Slovaquie, Autriche, Norvège, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
+
+L'AF3V, Waymarked Trails (VTT et Cycle) et la carte hongroise ont été retirées le 23/12/2026 (migration 113 vers 114),
+faute d'accord écrit. Une ancienne liste de cartes restaurée les remet (`Providers.retired`).
 
 Aucun ne demande de clé. Mapbox Outdoors, les trois fonds Google, le Scan 25, la Finlande et le Royaume-Uni ont
 été retirés le 14/12/2026 (migration 97 vers 98) : clé liée à un compte personnel, ou service qui ne l'autorise
@@ -113,7 +116,7 @@ le fond posé dessous.
 ## Composites
 
 Un **composite** est un fond opaque plus une surcouche transparente, avec son opacité, présenté comme un
-choix de fond à part entière. Un seul est semé : les voies cyclables de l'AF3V sur le fond Otakam.
+choix de fond à part entière. Un seul est semé, décoché : les traces publiées sur le fond Otakam.
 
 Un composite affiche ses deux couches sans regarder leur interrupteur : la surcouche d'un composite n'a
 pas à encombrer la liste des fonds pour être visible dans celui-ci.
@@ -126,7 +129,7 @@ pas à encombrer la liste des fonds pour être visible dans celui-ci.
 - **Zone téléchargée** : délimiter une emprise sur la carte et choisir une plage de zoom produit un
   MBTiles écrit par l'application, qui devient un fond local comme un autre. Le téléchargement vaut pour
   tous les types, WMS compris, sauf pour les services qui le refusent (`BulkDownloadPolicy`) : OpenStreetMap,
-  Sentinel-2 d'EOX, la Pologne, l'AF3V, Waymarked Trails, la Hongrie, Freemap, la Norvège, la Suisse et
+  Sentinel-2 d'EOX, la Pologne, Freemap, les cartes retirées (AF3V, Waymarked Trails, Hongrie), la Norvège, la Suisse et
   OpenFreeMap. Les raisons, source par source, sont dans
   [droits-des-donnees.md](roadmap/play-store/droits-des-donnees.md). L'envoi à la montre suit la même règle.
 - Un fond local sert de fond ou de surcouche selon qu'il est opaque ou transparent, comme un fond distant.
@@ -134,7 +137,7 @@ pas à encombrer la liste des fonds pour être visible dans celui-ci.
 ## Légendes
 
 Un fond peut déclarer une légende (`legendAsset`), qui fait apparaître un bouton d'information sur la
-carte. Le mécanisme est générique ; l'AF3V l'inaugure.
+carte. Le mécanisme est générique. Seule l'AF3V s'en sert, quand une ancienne liste de cartes restaurée la remet.
 
 ## Le gestionnaire de fonds
 

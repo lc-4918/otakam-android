@@ -141,7 +141,7 @@ lui-même s'il existe une version plus récente et vous propose de l'installer.
 - **Emporter une carte hors-ligne** : délimitez une zone, ou choisissez une trace pour son couloir, réglez le zoom, et les tuiles vont dans une couche.
 - **Fonds de carte** : gérez les fournisseurs de tuiles (URL, clé API) et créez des fonds composites dans les réglages.
 - **Fonds hors-ligne locaux** : importez un fichier `.mbtiles` pour l'utiliser sans connexion.
-- **Légende d'un fond** : certains fonds, comme les voies cyclables AF3V, déplient leur légende depuis un bouton de la carte.
+- **Légende d'un fond** : un fond livré avec une légende la déplie depuis un bouton de la carte.
 - **Chercher un lieu** : activez le géocodage dans **Réglages / Carte** ; les résultats mêlent l'importance du lieu et sa distance.
 - **Interroger un point** : un appui long hors d'un marqueur pose une épingle, donne l'adresse et propose deux mesures.
 - **Distance et durée jusqu'au point** : celles de l'itinéraire recommandé pour la discipline réglée dans *Réglages / Carte*, sous le calcul d'itinéraire (Photon et Valhalla, ou vos instances).

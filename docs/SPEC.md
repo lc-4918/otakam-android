@@ -81,8 +81,8 @@ cartes ont été ajoutées, qu'un appui long permet de changer. Le plus mène au
 **En ligne** (Monde et Pays), **Hors ligne** et **Hybride**. Dans les deux présentations, toucher l'image ajoute
 ou retire la carte, toucher le nom, marqué d'un petit « i », ouvre ses détails.
 
-- **Hybride** : une carte posée sur une autre, avec son opacité. Deux sont livrées : Otakam avec les voies
-  cyclables de l'Af3v, cochée, et Otakam avec les traces publiées, décochée.
+- **Hybride** : une carte posée sur une autre, avec son opacité. Une est livrée, décochée :
+  Otakam avec les traces publiées.
 - **Otakam traces** : une carte transparente du Monde, qui porte les traces publiées (section 19). Son nom se
   traduit, celui enregistré en base reste « Communauté ».
 
@@ -770,8 +770,8 @@ rafale aux heures chargées, parfois plusieurs minutes durant, et il lui arrive 
 court : insister sur le même serveur ne mène alors nulle part. Le groupe *Manger* - que la base touristique
 ne connaît qu'à travers les hôtels qui servent à manger, et qui vient donc d'OpenStreetMap - disparaissait
 de la carte sans explication, pendant que l'hébergement, servi par l'autre source, restait là. Les instances
-publiques sont donc essayées dans l'ordre openstreetmap.fr, private.coffee, maps.vk.com. overpass-api.de n'est
-jamais interrogée : ses conditions excluent l'usage commercial. Une instance en échec passe après les autres
+publiques sont donc essayées dans l'ordre private.coffee, maps.vk.com. overpass-api.de et openstreetmap.fr ne sont
+jamais interrogées : la première exclut l'usage commercial, la seconde ne publie aucune condition. Une instance en échec passe après les autres
 pendant 5 minutes, et n'est attendue que 12 secondes s'il en reste une derrière. Pendant la recherche, seul le rond du bouton
 tourne, une minute au plus par vue : une cellule n'a que 30 secondes pour faire le tour des instances, et deux
 échecs d'affilée arrêtent la recherche. La carte dit quand aucune n'a répondu.
@@ -953,4 +953,7 @@ publiée **entière**, et la fenêtre avertit que le départ et l'arrivée seron
 ensuite de mettre à jour la publication ou de la retirer.
 
 Les traces publiées se voient sur la carte **Otakam traces**, gratuite. Toucher l'une d'elles ouvre sa fiche :
-l'ajouter à sa bibliothèque, ouvrir sa page du site, ou la signaler, ce qui demande un compte.
+l'ajouter à sa bibliothèque, ouvrir sa page du site, ou la signaler, ce qui demande un compte. Le signalement peut
+viser l'auteur. **Masquer cet auteur**, sans compte, retire toutes ses traces de la carte (Google l'exige pour du contenu
+publié par d'autres). L'auteur est reconnu à son pseudonyme, le choix reste sur le téléphone, et l'onglet Système des
+paramètres liste les auteurs masqués pour les réafficher. La réinitialisation des réglages ne les réaffiche pas.

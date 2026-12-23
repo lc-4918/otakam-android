@@ -46,46 +46,24 @@ import java.util.concurrent.ConcurrentHashMap
 object Overpass {
 
     /**
-     * L'instance par defaut : celle d'OpenStreetMap France, et c'est une correction.
+     * L'instance par defaut : private.coffee, dont la page permet un usage commercial.
      *
-     * L'instance historique, `overpass-api.de`, etait la seule interrogee, et elle etait devenue
-     * injoignable - depuis le telephone comme depuis un poste fixe, la liaison ne s'ouvrait meme pas. Les
-     * instances de secours prenaient le relais au bout de la cascade, et mettaient chacune de douze
-     * secondes a plus d'une minute pour une seule requete, quand elles repondaient. Le groupe "Manger"
-     * n'arrivait jamais, et hors de France - ou OSM sert tout - la couche restait vide.
-     *
-     * Mesure le meme jour, meme requete (la restauration du centre de Logrono) :
-     *
-     * | Instance | Temps |
-     * |---|---|
-     * | overpass.openstreetmap.fr | 0,6 s |
-     * | maps.mail.ru | 11,8 s |
-     * | overpass.private.coffee | 48 a 56 s |
-     * | overpass.kumi.systems | rien en 60 s |
-     * | overpass-api.de | liaison refusee |
-     *
-     * Ce tableau date d'avant le 2026-12-23. Ce jour-la, celle d'OSM France n'a repondu a aucune requete,
-     * celle de private.coffee avait perdu sa base, et celle de VK repondait en 5 a 19 s, deux fois sur trois.
-     *
-     * Aucune condition d'usage n'est publiee pour celle d'OSM France. Elle reste par defaut en attendant sa
-     * reponse, choix de Luc (docs/roadmap/play-store/SUIVI.md).
-     *
-     * L'instance francaise couvre le monde entier, et non la seule France : la meme requete sur Logrono,
-     * Madrid ou Berlin y repond en une a sept secondes pour les cellules les plus denses.
+     * Celle d'OpenStreetMap France l'etait jusqu'au 2026-12-23. Retiree par choix de Luc : aucune condition d'usage
+     * publiee, et aucune reponse aux requetes mesurees ce jour-la.
      */
-    const val DEFAULT_URL = "https://overpass.openstreetmap.fr/api/interpreter"
+    const val DEFAULT_URL = "https://overpass.private.coffee/api/interpreter"
 
     /**
-     * L'ancienne instance par defaut, **jamais interrogee** : ses conditions excluent presque tout usage
-     * commercial, et les applications qui ne font que montrer OpenStreetMap. Un reglage qui la nomme a ete
-     * ecrit quand elle etait le defaut : il suit le nouveau, repli compris. Ses machines repondent aussi
-     * sous leur propre nom (`lz4.overpass-api.de`), d'ou l'hote et non l'adresse entiere.
+     * Les anciennes instances par defaut, **jamais interrogees** : les conditions d'overpass-api.de excluent presque
+     * tout usage commercial, celle d'OpenStreetMap France n'en publie pas. Un reglage qui en nomme une a ete ecrit
+     * quand elle etait le defaut : il suit le nouveau, repli compris. Leurs machines repondent aussi sous leur propre
+     * nom (`lz4.overpass-api.de`), d'ou l'hote et non l'adresse entiere.
      */
-    private const val EXCLUDED_HOST = "overpass-api.de"
+    private val EXCLUDED_HOSTS = listOf("overpass-api.de", "overpass.openstreetmap.fr")
 
     private fun isExcluded(url: String): Boolean {
         val host = url.trim().substringAfter("://").substringBefore('/').substringBefore(':').lowercase()
-        return host == EXCLUDED_HOST || host.endsWith(".$EXCLUDED_HOST")
+        return EXCLUDED_HOSTS.any { host == it || host.endsWith(".$it") }
     }
 
     /**
@@ -96,12 +74,11 @@ object Overpass {
      * trahirait ce choix.
      *
      * N'entre ici qu'une instance dont les conditions, lues a la source, permettent un usage commercial :
-     * private.coffee l'ecrit sur sa page, VK s'ouvre a tout projet (wiki d'OpenStreetMap, 2026-12-23).
+     * VK s'ouvre a tout projet (wiki d'OpenStreetMap, 2026-12-23).
      */
     private val MIRRORS = listOf(
-        "https://overpass.private.coffee/api/interpreter",
-        // En dernier : lente. L'adresse maps.vk.com et non maps.mail.ru, la meme instance : Android 12 ne
-        // connait pas l'autorite du certificat de la seconde.
+        // Lente. L'adresse maps.vk.com et non maps.mail.ru, la meme instance : Android 12 ne connait pas
+        // l'autorite du certificat de la seconde.
         "https://maps.vk.com/osm/tools/overpass/api/interpreter",
     )
 

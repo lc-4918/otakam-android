@@ -62,6 +62,26 @@ Usage :
 Refusee : le son, la vibration et la notification prioritaire restent (LocationService.postOffTrackAlert). Seul l'ecran reste noir.
 Verifie dans le code, pas encore sur un Android 14.
 
+## 4. ACCESS_FINE_LOCATION (nouvelle, obligatoire le 2027-01-27)
+
+Annoncee le 2026-04-15, lue le 2026-12-23 : https://support.google.com/googleplay/android-developer/answer/17033915. Elle vaut pour
+toute application qui demande la position precise, quel que soit son targetSdk. Le formulaire doit s'ouvrir en decembre 2026 : ses
+questions exactes sont a lire dans la console.
+
+Cas a cocher : navigation et suivi en direct ("Navigation", "Live tracking").
+
+Pourquoi la position approximative ou le bouton de position ne suffisent pas :
+
+> Otakam follows a hiking or cycling track and records the outing. Both need continuous, precise positions for the whole outing: the
+> app draws the recorded track, measures progress along the followed track and warns the user when they are a few dozen meters away
+> from it. An approximate position is off by kilometers and cannot tell one trail from another. A one-time location button gives a
+> single position, not a track. Location is read only after the user turns it on, and never without a visible notification when the app
+> is not on screen.
+
+Le bouton de position devient obligatoire pour les usages ponctuels seulement quand l'application visera Android 17 (targetSdk 37).
+Google retire aussi la surveillance de zone (geofencing) des usages permis d'un service, le meme jour. La navigation reste admise. Ne
+jamais appeler "geofence" l'alerte d'eloignement : elle compare la position a la trace suivie, elle ne surveille pas une zone.
+
 ## Tournage
 
 Une seule video par lien, moins d'une minute, application en anglais, sans montage qui cache un geste. Ni parcours personnel, ni

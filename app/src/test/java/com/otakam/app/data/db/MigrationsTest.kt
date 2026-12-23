@@ -1755,7 +1755,7 @@ class MigrationsTest {
         assertTrue(seeded.none { !it.apiKey.isNullOrBlank() })
         assertEquals("otakam", SettingsEntity().defaultBasemapId)
         val composite = com.otakam.app.data.seed.Composites.defaults().first()
-        assertEquals("otakam" to "af3v", composite.backgroundProviderId to composite.foregroundProviderId)
+        assertEquals("otakam" to "community", composite.backgroundProviderId to composite.foregroundProviderId)
     }
 
     /** Seuls les points d'interet et la retouche, restes premium, s'eteignent. */
@@ -1907,7 +1907,7 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
         assertEquals("1:42|1:36", scalar(db,
             "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
-        assertEquals(listOf(110 to 111, 111 to 112, 112 to 113), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
+        assertEquals(listOf(111 to 112, 112 to 113, 113 to 114), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
         db.close()
     }
 
@@ -1954,6 +1954,38 @@ class MigrationsTest {
 
     @Test fun `111 vers 112 keeps a Belgian map added by hand`() {
         assertEquals("af3v,be,otakam|1,2|be", belgiumState(belgiumV111("m111112d", 0, "be")))
+    }
+
+    private fun unlicensedV113(name: String, builtin: Int, defaultBasemapId: String): SQLiteDatabase = freshDb(name).also { db ->
+        db.execSQL("CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL, builtin INTEGER NOT NULL)")
+        db.execSQL("INSERT INTO providers VALUES ('otakam', 1), ('osm', 1), ('community', 1), " +
+            "('af3v', $builtin), ('way_mtb', $builtin), ('way_cycle', $builtin), ('hu', $builtin)")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
+        db.execSQL("INSERT INTO composites VALUES (1, 'otakam', 'af3v'), (2, 'otakam', 'community'), (3, 'hu', 'community')")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (0, '$defaultBasemapId')")
+        repeat(2) { MigrationSql.RETIRE_UNLICENSED_MAPS.forEach(db::execSQL) }
+    }
+
+    @Test fun `113 vers 114 retires the maps without agreement and the composites using them`() {
+        assertEquals("community,osm,otakam|2|otakam", belgiumState(unlicensedV113("m113114a", 1, "composite_1")))
+        assertEquals("community,osm,otakam|2|otakam", belgiumState(unlicensedV113("m113114b", 1, "hu")))
+        assertEquals("community,osm,otakam|2|osm", belgiumState(unlicensedV113("m113114c", 1, "osm")))
+        assertEquals("community,osm,otakam|2|composite_2", belgiumState(unlicensedV113("m113114d", 1, "composite_2")))
+    }
+
+    @Test fun `113 vers 114 keeps the same maps added by hand`() {
+        assertEquals("af3v,community,hu,osm,otakam,way_cycle,way_mtb|1,2,3|hu",
+            belgiumState(unlicensedV113("m113114e", 0, "hu")))
+    }
+
+    @Test fun `113 vers 114 hides no author`() {
+        val db = freshDb("m113114f")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY)")
+        db.execSQL("INSERT INTO settings VALUES (0)")
+        db.execSQL(MigrationSql.ADD_HIDDEN_AUTHORS)
+        assertEquals("", scalar(db, "SELECT hiddenAuthors FROM settings") { it.getString(0) })
+        db.close()
     }
 
     /** Seules les mentions ecrites par la migration precedente changent, pas celles de l'utilisateur. */

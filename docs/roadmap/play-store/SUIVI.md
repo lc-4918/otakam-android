@@ -26,8 +26,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | faite le 2026-12-23 |
 | 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | codee le 2026-12-23, videos a tourner et a envoyer sur YouTube |
 | 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | faite le 2026-12-23, compte des examinateurs a creer par Luc |
-| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | **la prochaine** |
-| 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | a faire |
+| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | codee le 2026-12-23, essai sur telephone a faire |
+| 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | **la prochaine** |
 | 16 | [Le test interne et la production](session-16-test-interne-et-production.md) | 14, 15 | a faire |
 | 17 | [La bascule et la fermeture de GitHub](session-17-fermeture-de-github.md) | 16, application active sur le Play Store | a faire |
 
@@ -114,6 +114,29 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 - 2026-12-23 : fiche en cinq langues (celles de l'aide), diffusion en Europe, slogan "Cartes et traces GPS, hors ligne", captures sur fond
   vert avec un titre court (Luc).
+
+- 2026-12-23 : AF3V, Waymarked Trails (VTT et Cycle), Hongrie et hybride Otakam + Af3v retires (Luc), base 114. Les courriels restent a
+  envoyer : un accord ecrit permet de remettre une carte.
+- 2026-12-23 : overpass.openstreetmap.fr retire (Luc). Restent private.coffee, puis VK, apres notre serveur.
+- 2026-12-23 : un auteur se masque depuis la fiche d'une trace, sans compte, et se reaffiche dans les parametres (Luc).
+
+## Restes de la session 14
+
+- Essai sur telephone, autorise par Luc, telephone non branche : App Bundle signe de la cle actuelle, installe par-dessus la version
+  GitHub. Il faut le fichier .jks et son mot de passe, tapes par Luc. Jamais de desinstallation.
+- Pas de tag : l'accord de Luc ne couvre que le commit et le push.
+- Regles relues le 2026-12-23 : targetSdk 36 suffit (nouvelles applications et mises a jour depuis le 2026-08-31). Compte d'entreprise :
+  D-U-N-S obligatoire. Les 12 testeurs pendant 14 jours ne concernent que les comptes personnels.
+- Nouvelle declaration de la position precise, obligatoire le 2027-01-27 : texte pret dans fiche/declarations.md, partie 4.
+- Un auteur masque est reconnu a son pseudonyme, seul nom que le serveur publie. S'il en change, il reapparait. Pour l'eviter, le
+  site devrait publier un identifiant stable (PublicationService.previews), avec un deploiement.
+- Un auteur signale arrive dans l'administration du site sous "autre raison", le commentaire commence par "[Auteur : pseudonyme]".
+  Signaler demande un compte, masquer non.
+- Aide : la capture layers-hybrid montre encore l'hybride de l'AF3V, dans les cinq langues. A refaire avec un telephone
+  (tools/help/capture.sh), avant de republier l'aide avec le prochain tag.
+- Site : la page de confidentialite cite encore OpenStreetMap France, vrai tant que des versions jusqu'a v0.57.2 circulent. L'aide de
+  l'administration (admin-mobile.ts) propose encore son adresse, que l'application ignore maintenant.
+- Traductions des nouveaux textes en basque, catalan et portugais a faire relire.
 
 ## Restes de la session 13
 
@@ -273,6 +296,10 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 - Testeurs : https://support.google.com/googleplay/android-developer/answer/14151465
 - Photos (relue a la session 8) : https://support.google.com/googleplay/android-developer/answer/14115180
 - Services et plein ecran (relue a la session 12) : https://support.google.com/googleplay/android-developer/answer/13392821
+- API visee (session 14) : https://support.google.com/googleplay/android-developer/answer/11926878
+- Contenu des utilisateurs (session 14) : https://support.google.com/googleplay/android-developer/answer/9876937
+- Position precise (session 14) : https://support.google.com/googleplay/android-developer/answer/17033915
+- Echeances (session 14) : https://support.google.com/googleplay/android-developer/table/12921780
 - Paiements (relue a la session 9) : https://support.google.com/googleplay/android-developer/answer/10281818
 - Mise a jour hors du store : https://support.google.com/googleplay/android-developer/answer/9888379
 - REQUEST_INSTALL_PACKAGES : https://support.google.com/googleplay/android-developer/answer/12085295

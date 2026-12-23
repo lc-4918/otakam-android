@@ -42,7 +42,7 @@ Toca el nombre de un mapa, marcado con una pequeña i, para ver sus detalles.
 
 Un mapa híbrido coloca un mapa encima de otro. Por ejemplo, rutas señalizadas sobre una foto aérea.
 
-La pestaña {{layer_tab_composite}} ofrece dos ya preparados: el mapa Otakam con las vías ciclistas de Af3v y el mapa Otakam con el mapa {{community_map_name}}. El primero ya está en tu lista. Toca la imagen del segundo para añadirlo.
+La pestaña {{layer_tab_composite}} ofrece uno ya preparado: el mapa Otakam con el mapa {{community_map_name}}. Toca su imagen para añadirlo a tu lista.
 
 Para crear el tuyo:
 

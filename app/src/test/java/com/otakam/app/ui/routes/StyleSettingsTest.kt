@@ -50,4 +50,8 @@ class StyleSettingsTest {
     @Test fun `l'arrivee des reglages reconstruit le style`() {
         assertFalse(sameStyleSettings(null, base))
     }
+
+    @Test fun `hiding an author redraws the map`() {
+        assertFalse(sameStyleSettings(base, base.copy(hiddenAuthors = "alice")))
+    }
 }

@@ -26,15 +26,16 @@ object StyleBuilder {
         dem: ProviderEntity?,
         mbtilesDir: File,
         overlayOpacities: Map<String, Float> = emptyMap(),
+        hiddenAuthors: List<String> = emptyList(),
     ): Result {
         val sources = JSONObject()
         val layers = JSONArray()
         val styleRoot = JSONObject()
 
         layers.put(BasemapLayers.noTileBackground())
-        addLayer(sources, layers, styleRoot, base, "base", mbtilesDir, 1f, isBase = true)
+        addLayer(sources, layers, styleRoot, base, "base", mbtilesDir, 1f, isBase = true, hiddenAuthors)
         overlays.forEachIndexed { i, ov ->
-            addLayer(sources, layers, styleRoot, ov, "ov_$i", mbtilesDir, overlayOpacities[ov.id] ?: 1f, isBase = false)
+            addLayer(sources, layers, styleRoot, ov, "ov_$i", mbtilesDir, overlayOpacities[ov.id] ?: 1f, isBase = false, hiddenAuthors)
         }
 
         if (dem != null) {
@@ -56,13 +57,14 @@ object StyleBuilder {
     private suspend fun addLayer(
         sources: JSONObject, layers: JSONArray, styleRoot: JSONObject,
         p: ProviderEntity, idPrefix: String, mbtilesDir: File, opacity: Float, isBase: Boolean,
+        hiddenAuthors: List<String>,
     ) {
         if (p.type != "VECTOR") {
             sources.put(idPrefix, rasterSource(p, mbtilesDir))
             layers.put(rasterLayer(idPrefix, idPrefix, opacity))
             return
         }
-        val vectorStyle = if (p.id == CommunityBasemap.PROVIDER_ID) CommunityBasemap.style(p.urlTemplate)
+        val vectorStyle = if (p.id == CommunityBasemap.PROVIDER_ID) CommunityBasemap.style(p.urlTemplate, hiddenAuthors)
         else VectorStyleStore.style(resolve(p.urlTemplate, p.apiKey)) ?: return   // style distant inaccessible : couche ignorée silencieusement
         val vSources = vectorStyle.optJSONObject("sources") ?: JSONObject()
         val vLayers = vectorStyle.optJSONArray("layers") ?: JSONArray()

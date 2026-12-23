@@ -118,15 +118,16 @@ class CommunityTracksTest {
             else BinaryResponse(409, emptyMap(), """{"code":"already_reported"}""".toByteArray())
         }
         val api = PublicationApi("https://otakam.test", "1.0.0", server)
-        assertEquals(CommunityOutcome.SignedOut, CommunityTrackService(api) { null }.report("a1", "PRIVACY", ""))
+        val track = CommunityTrack("a1", "Boucle", null, "france", 12400, "alice")
+        assertEquals(CommunityOutcome.SignedOut, CommunityTrackService(api) { null }.report(track, "PRIVACY", ""))
         assertTrue(server.requests.isEmpty())
         val service = CommunityTrackService(api) { "session" }
-        assertEquals(CommunityOutcome.Done(Unit), service.report("a1", "PRIVACY", "  ma maison  "))
+        assertEquals(CommunityOutcome.Done(Unit), service.report(track, "PRIVACY", "  ma maison  "))
         val sent = server.requests.single()
         assertEquals("POST", sent.method)
         assertEquals("/api/v1/publications/a1/reports", sent.path)
         assertEquals("session", sent.headers["X-Auth-Token"])
         assertEquals("ma maison", Json.parseToJsonElement(sent.body!!).jsonObject.getValue("comment").jsonPrimitive.content)
-        assertEquals(CommunityOutcome.Refused("already_reported"), service.report("a1", "WRONG", ""))
+        assertEquals(CommunityOutcome.Refused("already_reported"), service.report(track, "WRONG", ""))
     }
 }

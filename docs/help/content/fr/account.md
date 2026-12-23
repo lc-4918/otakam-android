@@ -77,3 +77,5 @@ La carte {{community_map_name}} montre les traces publiées par les autres. Elle
 3. {{community_add}} en garde une copie. {{community_open_page}} ouvre sa page.
 
 {{community_report}} prévient l'équipe si une trace est fausse, dangereuse ou ne devrait pas être publique. Il faut être connecté.
+
+{{community_hide_author}} retire de la carte toutes ses traces, sans compte. Pour les revoir, ouvrez les paramètres, onglet {{settings_tab_general}}, puis {{settings_hidden_authors}}.

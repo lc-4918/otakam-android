@@ -153,8 +153,9 @@ class LayerManagerLogicTest {
         assertEquals(null, expandedMapPlan(LayerItem.Provider(relief), providers))
     }
 
-    @Test fun `l'AF3V livree est sur la page Pays, avec la France, apres les fonds de l'IGN`() {
-        val seeded = com.otakam.app.data.seed.Providers.defaults()
+    @Test fun `l'AF3V restauree est sur la page Pays, avec la France, apres les fonds de l'IGN`() {
+        val shipped = com.otakam.app.data.seed.Providers.defaults()
+        val seeded = shipped + com.otakam.app.data.seed.Providers.retired().map { it.copy(sortOrder = shipped.size) }
         val af3v = seeded.first { it.id == "af3v" }
         assertEquals("fr", com.otakam.app.map.flagCodeFor(af3v))
         assertTrue(isCountryMap(af3v))
@@ -168,8 +169,8 @@ class LayerManagerLogicTest {
         val shuffled = com.otakam.app.data.seed.Providers.defaults().shuffled(java.util.Random(7))
         val codes = catalogItems(CatalogTab.ONLINE, OnlineScope.COUNTRY, shuffled, emptyList())
             .map { com.otakam.app.map.flagCodeFor((it as LayerItem.Provider).provider) }
-        // La France a trois cartes, qui se suivent : Plan IGN, photos aeriennes et l'AF3V.
-        assertEquals(listOf("fr", "fr", "fr", "es", "ch", "de"), codes.take(6))
+        // La France a deux cartes, qui se suivent : Plan IGN et photos aeriennes.
+        assertEquals(listOf("fr", "fr", "es", "ch", "de"), codes.take(5))
         assertEquals(CountryPageOrder.filter { it in codes }, codes.distinct())
     }
 

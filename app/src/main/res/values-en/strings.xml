@@ -734,6 +734,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_report_intro">Report a problem or suggest an improvement:</string>
     <string name="about_privacy">Privacy policy</string>
+    <string name="about_licenses">Licenses</string>
     <string name="planner_show_details">Show details</string>
     <string name="planner_hide_details">Hide details</string>
     <string name="planner_details_surfaces">Surfaces</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">It infringes a copyright</string>
     <string name="community_reason_privacy">It reveals a private place</string>
     <string name="community_reason_wrong">It is wrong or dangerous</string>
+    <string name="community_hide_author">Hide this author</string>
+    <string name="community_hide_author_title">Hide %1$s?</string>
+    <string name="community_hide_author_text">Their tracks will no longer appear on the map. To see them again, open the settings, %1$s tab, then %2$s.</string>
+    <string name="community_reason_author">The author is the problem (username, abuse)</string>
+    <string name="settings_hidden_authors">Hidden authors</string>
+    <string name="settings_hidden_author_show">Show again</string>
     <string name="community_reason_other">Other reason</string>
     <string name="community_error_offline">This track\'s details are not available offline.</string>
     <string name="community_error_gone">This track is no longer published.</string>

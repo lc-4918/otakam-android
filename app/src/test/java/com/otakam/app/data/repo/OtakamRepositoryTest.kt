@@ -153,7 +153,7 @@ class OtakamRepositoryTest {
         repo.ensureSeed()
         assertTrue("aucun fond seme", db.providers().count() > 0)
         assertTrue("fond par defaut absent", db.providers().byId("osm") != null)
-        assertTrue("le fond af3v doit etre seme", db.providers().byId("af3v") != null)
+        assertTrue("une carte retiree ne se seme plus", db.providers().byId("af3v") == null)
         assertTrue("reglages absents", db.settings().get() != null)
     }
 
@@ -165,9 +165,9 @@ class OtakamRepositoryTest {
             execSQL("DELETE FROM providers")
         }
         repo.ensureSeed()
-        val hybrid = db.composites().all().first().single { it.name == com.otakam.app.data.seed.Composites.DEFAULT_NAME }
+        val hybrid = db.composites().all().first().single { it.name == com.otakam.app.data.seed.Composites.COMMUNITY_NAME }
         assertEquals("otakam", hybrid.backgroundProviderId)
-        assertEquals("af3v", hybrid.foregroundProviderId)
+        assertEquals("community", hybrid.foregroundProviderId)
         assertEquals("otakam", db.settings().get()!!.defaultBasemapId)
     }
 

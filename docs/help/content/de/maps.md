@@ -42,7 +42,7 @@ Tippe auf den Namen einer Karte, neben einem kleinen i, um ihre Details zu sehen
 
 Eine Hybridkarte legt eine Karte über eine andere. Zum Beispiel markierte Wege über ein Luftbild.
 
-Der Tab {{layer_tab_composite}} enthält zwei fertige: die Otakam-Karte mit den Radwegen der Af3v und die Otakam-Karte mit der Karte {{community_map_name}}. Die erste ist schon in deiner Liste. Tippe auf das Bild der zweiten, um sie hinzuzufügen.
+Der Tab {{layer_tab_composite}} enthält eine fertige: die Otakam-Karte mit der Karte {{community_map_name}}. Tippe auf ihr Bild, um sie deiner Liste hinzuzufügen.
 
 So erstellst du deine eigene:
 

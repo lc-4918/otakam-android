@@ -78,7 +78,7 @@ Kosovo sont a chercher aussi. Russie et Bielorussie laissees de cote, choix de C
 | Classification du contenu | voir plus bas |
 | Public vise | 16-17 ans et 18 ans et plus (proposition). Moins de 13 ans exclu : sinon, regles des applications pour enfants |
 | Securite des donnees | [securite-des-donnees.md](securite-des-donnees.md) |
-| Services au premier plan, plein ecran | [declarations.md](declarations.md) |
+| Services au premier plan, plein ecran, position precise | [declarations.md](declarations.md) |
 | Applications de sante | "Activity and Fitness" : l'application enregistre une sortie a pied ou a velo. Google ne cite pas la randonnee, c'est la lecture la plus prudente |
 | Identifiant publicitaire | Non utilise |
 | Actualites, administration publique, finance | Non |

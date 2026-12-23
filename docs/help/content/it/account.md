@@ -77,3 +77,5 @@ La mappa {{community_map_name}} mostra le tracce pubblicate dagli altri. È grat
 3. {{community_add}} ne conserva una copia. {{community_open_page}} apre la sua pagina.
 
 {{community_report}} avvisa il team se una traccia è sbagliata, pericolosa o non dovrebbe essere pubblica. Bisogna aver effettuato l'accesso.
+
+{{community_hide_author}} toglie dalla mappa tutte le sue tracce, senza account. Per rivederle, apri le impostazioni, scheda {{settings_tab_general}}, poi {{settings_hidden_authors}}.

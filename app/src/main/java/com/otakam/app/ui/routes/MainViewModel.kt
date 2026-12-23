@@ -24,6 +24,7 @@ import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.data.SettingsSnapshot
 import com.otakam.app.data.ThemePrefs
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.data.publication.HiddenAuthors
 import com.otakam.app.data.imp.EmptyLayerException
 import com.otakam.app.data.repo.OtakamRepository
 import com.otakam.app.domain.geo.TrackEdit
@@ -106,7 +107,8 @@ import kotlinx.coroutines.delay
 internal fun sameStyleSettings(a: SettingsEntity?, b: SettingsEntity?): Boolean =
     a?.defaultBasemapId == b?.defaultBasemapId &&
         a?.mbtilesDir == b?.mbtilesDir &&
-        a?.hillshadeOn == b?.hillshadeOn
+        a?.hillshadeOn == b?.hillshadeOn &&
+        a?.hiddenAuthors == b?.hiddenAuthors
 
 // FlowPreview : pour debounce, seul usage d'une API en apercu ici (la camera enregistree).
 @OptIn(kotlinx.coroutines.FlowPreview::class)
@@ -1469,6 +1471,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Ne plus montrer les traces de [author] sur la carte Communaute (cf. HiddenAuthors). */
+    fun hideAuthor(author: String) = viewModelScope.launch {
+        val s = repo.settings.get() ?: return@launch
+        repo.settings.upsert(s.copy(hiddenAuthors = HiddenAuthors.hide(s.hiddenAuthors, author)))
+    }
+
     private data class StyleInputs(
         val settings: SettingsEntity?, val providers: List<ProviderEntity>, val composites: List<CompositeEntity>,
         val otakamOpen: Boolean,
@@ -1509,13 +1517,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val overlays = if (fg != null && fg.type != "DEM") listOf(fg) else emptyList()
                 val dem = toggledDem ?: fg?.takeIf { it.type == "DEM" }
                 return StyleBuilder.build(bg, overlays, dem, repo.mbtilesDir(s),
-                    overlayOpacities = if (fg != null && fg.type != "DEM") mapOf(fg.id to composite.foregroundOpacity) else emptyMap())
+                    overlayOpacities = if (fg != null && fg.type != "DEM") mapOf(fg.id to composite.foregroundOpacity) else emptyMap(),
+                    hiddenAuthors = HiddenAuthors.parse(s.hiddenAuthors))
             }
         }
         val choisi = provs.firstOrNull { it.id == s.defaultBasemapId && it.type != "DEM" }
             ?: provs.firstOrNull { it.id == SettingsEntity().defaultBasemapId }
             ?: provs.firstOrNull { it.type != "DEM" } ?: return null
         announceKeyProblem(choisi)
-        return StyleBuilder.build(choisi, emptyList(), toggledDem, repo.mbtilesDir(s))
+        return StyleBuilder.build(choisi, emptyList(), toggledDem, repo.mbtilesDir(s),
+            hiddenAuthors = HiddenAuthors.parse(s.hiddenAuthors))
     }
 }

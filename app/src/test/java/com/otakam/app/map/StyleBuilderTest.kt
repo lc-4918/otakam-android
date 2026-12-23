@@ -124,6 +124,22 @@ class StyleBuilderTest {
         assertTrue(src.getJSONArray("tiles").getString(0).contains("{bbox-epsg-3857}"))
     }
 
+    /** Un auteur masque : ses traces ne sont ni dessinees ni touchees, seules ou au premier plan. */
+    @Test fun `the community map leaves out the hidden authors`() = runTest {
+        val community = p(CommunityBasemap.PROVIDER_ID, "VECTOR", CommunityBasemap.TRACKS_URL, opaque = false)
+        val osm = p("osm", "XYZ", "https://t/{z}/{x}/{y}.png")
+        val expected = """["!",["in",["get","author"],["literal",["alice","l'\"ami\""]]]]"""
+        val authors = listOf("alice", "l'\"ami\"")
+        listOf(StyleBuilder.build(community, emptyList(), null, dir, hiddenAuthors = authors),
+            StyleBuilder.build(osm, listOf(community), null, dir, hiddenAuthors = authors)).forEach { result ->
+            val lines = BasemapLayers.parse(result.styleJson).layers.filter { "community" in it.id }
+            assertEquals(2, lines.size)
+            lines.forEach { assertEquals(expected, it.filter) }
+        }
+        val unfiltered = BasemapLayers.parse(StyleBuilder.build(community, emptyList(), null, dir).styleJson)
+        assertTrue(unfiltered.layers.all { it.filter == null })
+    }
+
     @Test fun `le style produit est du JSON valide`() = runTest {
         val r = StyleBuilder.build(p("osm", "XYZ", "https://t/{z}/{x}/{y}.png"),
             listOf(p("a", "XYZ", "https://a/{z}/{x}/{y}.png", opaque = false)),

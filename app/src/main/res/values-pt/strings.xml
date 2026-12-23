@@ -734,6 +734,7 @@
     <string name="about_version">Versão %1$s</string>
     <string name="about_report_intro">Comunicar um problema ou propor uma melhoria:</string>
     <string name="about_privacy">Política de privacidade</string>
+    <string name="about_licenses">Licenças</string>
     <string name="planner_show_details">Mostrar os detalhes</string>
     <string name="planner_hide_details">Ocultar os detalhes</string>
     <string name="planner_details_surfaces">Superfícies</string>
@@ -1119,6 +1120,12 @@
     <string name="community_reason_copyright">Viola um direito de autor</string>
     <string name="community_reason_privacy">Revela um local privado</string>
     <string name="community_reason_wrong">Está errado ou é perigoso</string>
+    <string name="community_hide_author">Ocultar este autor</string>
+    <string name="community_hide_author_title">Ocultar %1$s?</string>
+    <string name="community_hide_author_text">Os seus trilhos deixarão de aparecer no mapa. Para voltar a vê-los, abra as definições, separador %1$s, e depois %2$s.</string>
+    <string name="community_reason_author">O problema é o autor (pseudónimo, abuso)</string>
+    <string name="settings_hidden_authors">Autores ocultos</string>
+    <string name="settings_hidden_author_show">Mostrar de novo</string>
     <string name="community_reason_other">Outro motivo</string>
     <string name="community_error_offline">Sem rede, a ficha deste trilho não está disponível.</string>
     <string name="community_error_gone">Este trilho já não está publicado.</string>

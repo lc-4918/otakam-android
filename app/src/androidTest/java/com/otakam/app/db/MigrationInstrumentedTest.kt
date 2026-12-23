@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.otakam.app.data.db.AppDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,10 +30,10 @@ class MigrationInstrumentedTest {
         }
     }
 
-    @Test fun leFondParDefautEtLeFondAf3vSontPresents() = runBlocking {
+    @Test fun leFondParDefautEstPresentSansLAf3v() = runBlocking {
         val db = AppDatabase.get(ctx)
         assertTrue("aucun fond", db.providers().count() > 0)
         assertNotNull("fond par defaut absent", db.providers().byId("osm"))
-        assertNotNull("fond af3v absent", db.providers().byId("af3v"))
+        assertNull("carte af3v encore la", db.providers().byId("af3v"))
     }
 }
