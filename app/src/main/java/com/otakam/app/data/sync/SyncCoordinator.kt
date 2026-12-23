@@ -3,7 +3,9 @@ package com.otakam.app.data.sync
 import com.otakam.app.account.AccountSession
 import com.otakam.app.account.AccountState
 import com.otakam.app.data.db.AppDatabase
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Ce que l'onglet Profil montre de la synchronisation. */
 data class SyncState(
@@ -39,6 +42,7 @@ class SyncCoordinator(
     private val store: SyncStore,
     private val session: AccountSession,
     private val scheduler: SyncScheduler,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow(readState(running = false))
@@ -77,18 +81,25 @@ class SyncCoordinator(
         }
     }
 
-    /** Un passage, tout de suite ; attend la fin d'un passage deja en cours. Null : pas connecte. */
-    suspend fun runNow(): SyncOutcome? = mutex.withLock {
-        val (token, account) = session.currentSession() ?: return null
-        mutableState.value = readState(running = true)
-        val outcome = try {
-            engine.run(token, account.id)
-        } finally {
-            mutableState.value = readState(running = false)
+    /**
+     * Un passage, tout de suite ; attend la fin d'un passage deja en cours. Null : pas connecte.
+     *
+     * Hors du thread principal quel que soit l'appelant : l'ecran l'appelle depuis ce thread, ou Android
+     * interdit le reseau (NetworkOnMainThreadException, qui n'est pas une IOException).
+     */
+    suspend fun runNow(): SyncOutcome? = withContext(io) {
+        mutex.withLock {
+            val (token, account) = session.currentSession() ?: return@withContext null
+            mutableState.value = readState(running = true)
+            val outcome = try {
+                engine.run(token, account.id)
+            } finally {
+                mutableState.value = readState(running = false)
+            }
+            // La session a expire : la deconnexion garde la bibliotheque telle quelle (cf. AccountSession.refresh).
+            if (outcome == SyncOutcome.Unauthorized) session.refresh()
+            outcome
         }
-        // La session a expire : la deconnexion garde la bibliotheque telle quelle (cf. AccountSession.refresh).
-        if (outcome == SyncOutcome.Unauthorized) session.refresh()
-        outcome
     }
 
     fun setWifiOnly(wifiOnly: Boolean) {

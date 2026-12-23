@@ -8,6 +8,7 @@ import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.repo.LibraryWrites
 import com.otakam.app.data.repo.OtakamRepository
 import com.otakam.app.domain.model.RoutingProfile
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.time.Instant
@@ -91,6 +92,10 @@ class SyncEngine(
             SyncOutcome.Done(rejected)
         } catch (_: IOException) {
             SyncOutcome.Offline
+        } catch (unreadable: SerializationException) {
+            // Pas la reponse du serveur : la page d'un portail Wi-Fi, par exemple.
+            Log.w(TAG, "reponse illisible", unreadable)
+            SyncOutcome.Failed(ERROR_UNREADABLE)
         } catch (refused: SyncRefusedException) {
             when (refused.status) {
                 401 -> SyncOutcome.Unauthorized
@@ -622,6 +627,7 @@ class SyncEngine(
         const val FIELD_DISCIPLINE = "discipline"
         const val FIELD_GEOMETRY = "geometry"
         const val ERROR_OFFLINE = "offline"
+        const val ERROR_UNREADABLE = "unreadable_response"
         private const val MAX_PUSH_ROUNDS = 2
         private const val MAX_BATCH_CHANGES = 200
         private const val MAX_BATCH_BYTES = 16L * 1024 * 1024
