@@ -884,7 +884,7 @@ pour tout le monde, connecté et premium compris, avec deux pages seulement : le
 3. **Par où commencer ?** : les visites guidées de l'essentiel, *Voir les 11 visites*, *Aller à la carte*. Une phrase y dit
    ce qu'est une visite guidée et à quoi elle sert.
 
-*Aller à la carte* enchaîne sur une mini-visite de trois étapes, qui montre où retrouver les autres : le menu, le
+À l'installation neuve seulement, *Aller à la carte* enchaîne sur une mini-visite de trois étapes, qui montre où retrouver les autres : le menu, le
 bouton des paramètres, puis le logo Otakam. Elle n'est pas dans la liste et n'a pas de fenêtre de fin.
 
 La carte ne s'ouvre qu'ensuite, et avec elle la demande de localisation. Si une visite est choisie, cette demande

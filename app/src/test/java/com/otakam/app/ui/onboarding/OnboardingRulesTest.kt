@@ -18,7 +18,7 @@ class OnboardingRulesTest {
     @Test fun `une installation neuve montre l'accueil, jusqu'a ce qu'il soit passe`() {
         OnboardingPrefs.decide(context, databaseExists = false, versionCode = 1)
         assertTrue(OnboardingPrefs.pending(context))
-        assertTrue(OnboardingPrefs.showsButtonsPage(context))
+        assertTrue(OnboardingPrefs.isFreshInstall(context))
         // Quitte en route : la base existe desormais, et l'accueil revient quand meme.
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 1)
         assertTrue(OnboardingPrefs.pending(context))
@@ -30,7 +30,7 @@ class OnboardingRulesTest {
     @Test fun `une mise a jour le montre, une fois pour cette version, sans la page des boutons`() {
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 1)
         assertTrue(OnboardingPrefs.pending(context))
-        assertFalse(OnboardingPrefs.showsButtonsPage(context))
+        assertFalse(OnboardingPrefs.isFreshInstall(context))
         OnboardingPrefs.markDone(context)
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 1)
         assertFalse(OnboardingPrefs.pending(context))
@@ -41,11 +41,11 @@ class OnboardingRulesTest {
         OnboardingPrefs.markDone(context)
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 2)
         assertTrue(OnboardingPrefs.pending(context))
-        assertFalse(OnboardingPrefs.showsButtonsPage(context))
+        assertFalse(OnboardingPrefs.isFreshInstall(context))
         // Quitte en route, puis encore une version : toujours sans les boutons.
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 3)
         assertTrue(OnboardingPrefs.pending(context))
-        assertFalse(OnboardingPrefs.showsButtonsPage(context))
+        assertFalse(OnboardingPrefs.isFreshInstall(context))
     }
 
     private fun savePendingFromOlderVersion(pending: Boolean) {
@@ -56,14 +56,14 @@ class OnboardingRulesTest {
         savePendingFromOlderVersion(false)
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 1)
         assertTrue(OnboardingPrefs.pending(context))
-        assertFalse(OnboardingPrefs.showsButtonsPage(context))
+        assertFalse(OnboardingPrefs.isFreshInstall(context))
     }
 
     @Test fun `quitte en route avant la mise a jour, il garde la page des boutons`() {
         savePendingFromOlderVersion(true)
         OnboardingPrefs.decide(context, databaseExists = true, versionCode = 1)
         assertTrue(OnboardingPrefs.pending(context))
-        assertTrue(OnboardingPrefs.showsButtonsPage(context))
+        assertTrue(OnboardingPrefs.isFreshInstall(context))
     }
 
     @Test fun `le voile est plein peu apres le debut du texte, a toute hauteur`() {

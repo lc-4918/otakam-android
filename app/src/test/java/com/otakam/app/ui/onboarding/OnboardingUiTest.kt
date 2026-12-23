@@ -174,6 +174,19 @@ class OnboardingUiTest {
         assertTrue(GuidedTourPrefs.completed(app).isEmpty())
     }
 
+    @Test fun `apres une mise a jour, la carte s'ouvre sans la mini-visite`() {
+        OnboardingPrefs.markDone(app)
+        OnboardingPrefs.decide(app, databaseExists = true, versionCode = 2)
+        openApp()
+        touch("onboarding_skip")
+        waitFor { shown("onboarding_tours") }
+        compose.onNodeWithTag("onboarding_open_map").performClick()
+        waitFor { mapShown }
+        compose.waitForIdle()
+        assertNull(tour.running)
+        assertFalse(OnboardingPrefs.pending(app))
+    }
+
     @Test fun `la mini-visite n'attend pas que la carte soit chargee`() {
         openApp()
         skipToTours()

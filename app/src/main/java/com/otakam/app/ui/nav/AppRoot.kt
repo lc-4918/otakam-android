@@ -70,6 +70,7 @@ fun AppRoot(
     val scope = rememberCoroutineScope()
     // L'accueil du premier lancement, a la place de la carte (cf. OnboardingScreen).
     var onboardingPending by remember { mutableStateOf(OnboardingPrefs.pending(context)) }
+    val freshInstall = remember { OnboardingPrefs.isFreshInstall(context) }
     // Un fichier ouvert depuis une autre application passe d'abord : l'accueil attend le lancement suivant.
     val receivedFiles by ImportInbox.pending.collectAsState()
     var onboardingPostponed by rememberSaveable { mutableStateOf(false) }
@@ -84,7 +85,7 @@ fun AppRoot(
     CompositionLocalProvider(LocalGuidedTour provides tour) { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         if (showsOnboarding) OnboardingScreen(
             session = rememberAccountSession(),
-            showsButtonsPage = remember { OnboardingPrefs.showsButtonsPage(context) },
+            showsButtonsPage = freshInstall,
             shownButtons = OptionalMapButton.shownIn(repository?.settingsFlow?.collectAsState(null)?.value ?: SettingsEntity()),
             onButtonsChosen = { shown ->
                 scope.launch {
@@ -95,8 +96,8 @@ fun AppRoot(
             completedTours = remember { GuidedTourPrefs.completed(context) },
             onChooseTour = { tour.start(it, opensMap = true); finishOnboarding() },
             onAllTours = { tour.listOpen = true },
-            // La mini-visite dit ou retrouver les autres. Ici seulement : la fenetre des reglages en vient.
-            onOpenMap = { tour.start(GuidedTour.FIND_TOURS, opensMap = true); finishOnboarding() },
+            // La mini-visite dit ou retrouver les autres. A l'installation neuve seulement (choix de Luc, 2026-12-23).
+            onOpenMap = { if (freshInstall) tour.start(GuidedTour.FIND_TOURS, opensMap = true); finishOnboarding() },
         ) else MainScreen(
             onSettings = { showSettings = true },
             onProfile = { requestedSettingsTab = SETTINGS_TAB_PROFILE; showSettings = true },
