@@ -21,10 +21,10 @@ texte ou une capture de l'aide. L'aide se publie donc a la fin.
 | 6 | [Les fenetres et le depart](session-6-fenetres-et-depart.md) | faite le 2026-12-22 |
 | 6 bis | [La relecture de Luc](session-6bis-relecture-de-luc.md) | faite le 2026-12-22 |
 | 6 ter | [Les photos](session-6ter-photos.md) | faite le 2026-12-22 |
-| 7 | [L'aide finale](session-7-aide-finale.md) | commencee le 2026-12-22 : textes relus, SPEC et controles faits. captures faites le 2026-12-23. **La prochaine** : restent la mise en ligne et la version |
+| 7 | [L'aide finale](session-7-aide-finale.md) | faite le 2026-12-23 : captures en cinq langues, aide en ligne sur https://otakam.com/help/android/, version v0.57.0 |
 
 Point de depart : commits d09fb21, 619a3b6 et 52afd96 (application), 338045d (site), pousses le 2026-12-22, sans tag.
-Rien n'est deploye.
+Le site et l'aide sont deployes depuis le 2026-12-23. Pour modifier l'aide ensuite : `tools/help/publish.sh`.
 
 ## Deroulement d'une session
 
