@@ -758,6 +758,11 @@ lève d'un doigt. Ce qui a été vu une fois est **gardé une semaine** : sans r
 couche montre les derniers points connus et l'annonce ; si elle ne connaît rien de cette zone, elle réclame
 une connexion plutôt que de laisser croire à une région sans un seul café.
 
+**Les lieux d'OpenStreetMap viennent d'abord du serveur Otakam**, préparés chaque mois pour toute l'Europe, les
+Canaries et l'outre-mer français (`OsmPoiServer`). Les instances publiques ne servent que hors de cette zone, ou si le
+serveur ne répond pas. Une cellule couverte et vide n'est pas une panne. Les attributs des voies d'une trace, eux,
+passent toujours par Overpass.
+
 **Quand l'instance publique d'OpenStreetMap refuse, une autre prend le relais.** Overpass rend des 504 en
 rafale aux heures chargées, parfois plusieurs minutes durant, et il lui arrive de refuser la liaison tout
 court : insister sur le même serveur ne mène alors nulle part. Le groupe *Manger* - que la base touristique

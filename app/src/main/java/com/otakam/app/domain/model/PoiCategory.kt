@@ -38,6 +38,10 @@ enum class PoiGroup(val key: String) {
  * `tourism=information,information=office` est un office de tourisme, quand `tourism=information` seul
  * désigne aussi bien un panneau au bord d'un chemin.
  *
+ * **Le serveur Otakam prépare ses fichiers avec les mêmes étiquettes**, prises dans `categories.json` du dépôt
+ * otakam-web. En ajouter une ici sans l'y ajouter, puis sans relancer l'étape 46, la laisserait vide sans erreur :
+ * `OsmPoiServerTest` tient la liste.
+ *
  * Une catégorie peut n'avoir aucune étiquette OSM, et c'est un choix : "hébergements insolites" ou
  * "villages de caractère" sont des jugements touristiques, qu'OSM ne porte nulle part. Mieux vaut une
  * catégorie vide hors de France qu'un marqueur qui promet autre chose que ce qu'il montre.

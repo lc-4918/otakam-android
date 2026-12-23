@@ -19,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Client **Overpass**, l'interrogateur d'OpenStreetMap, la seconde source de points d'intérêt.
  *
+ * **En secours seulement** pour les lieux : le serveur Otakam passe d'abord (cf. [OsmPoiServer]).
+ *
  * **Pourquoi une seconde source.** DATAtourisme est la base publique du tourisme *français* : hors de
  * France elle ne rend rien. En France même, elle ignore largement ce qui sert sur le terrain - mesuré
  * autour de Grenoble, à l'échelle d'un écran de carte : **zéro** point d'eau, zéro toilettes publiques,
@@ -220,6 +222,10 @@ object Overpass {
             json.parseToJsonElement(body).jsonObject["elements"]?.jsonArray.orEmpty()
                 .mapNotNull { poiOf(it.jsonObject, retenues) }
         }.getOrDefault(emptyList())
+
+    /** Le corps porte-t-il une liste de lieux, meme vide ? La page d'un wifi d'hotel repond 200 elle aussi. */
+    internal fun hasPlaceList(body: String): Boolean =
+        runCatching { json.parseToJsonElement(body).jsonObject["elements"]?.jsonArray != null }.getOrDefault(false)
 
     private fun poiOf(o: JsonObject, retenues: Set<PoiCategory>): Poi? = runCatching {
         val etiquettes = o["tags"]?.jsonObject?.mapValues { (_, v) -> v.texte().orEmpty() } ?: return null

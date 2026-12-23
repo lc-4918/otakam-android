@@ -498,7 +498,8 @@ cas nominal, jamais comme une exception.
 | **Photon** | Géocodage direct et inverse | oui | Deux tentatives, puis l'index de lieux du téléphone s'il y en a un, sinon état `Failed` affiché |
 | **Index de lieux** (carrés BRouter) | Recherche de lieux et adresse d'un point, sans réseau | non (`BrouterSegments.DEFAULT_GEOCODE_URL`) | Carré sans index : Photon seul, comme avant |
 | **DATAtourisme**, par le relais du serveur Otakam (`/api/v1/poi/datatourisme`) | Points d'intérêt (France) | non | Échec distinct d'une cellule vide, cache pris en relais |
-| **Overpass** | Points d'intérêt (monde, et restauration en France) | oui | `null` distinct d'une liste vide, frein de 60 s |
+| **Lieux OpenStreetMap** du serveur Otakam (`/api/v1/poi/openstreetmap`) | Points d'intérêt (Europe, et restauration en France) | non | Overpass prend le relais |
+| **Overpass** | Points d'intérêt hors d'Europe ou en secours, attributs des voies | oui | `null` distinct d'une liste vide, frein de 60 s |
 | **IGN** / **Terrain Tiles** | Altitudes manquantes à l'import | oui | Trace importée sans altitude |
 | **GitHub Releases** | Mises à jour | non | Vérification silencieuse ; aucun message |
 

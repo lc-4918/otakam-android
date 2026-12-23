@@ -18,8 +18,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | faite le 2026-12-23, donnees du site a regenerer |
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | codee le 2026-12-23, cle a installer et relais a deployer |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | faite le 2026-12-23 |
-| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | **la prochaine** |
-| 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | a faire |
+| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | codee le 2026-12-23, site a deployer et donnees a calculer |
+| 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | **la prochaine** |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | a faire |
@@ -91,6 +91,22 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : overpass.openstreetmap.fr reste par defaut en attendant sa reponse (Luc). Sans accord ecrit, a trancher a la
   session 14.
 - 2026-12-23 : serveur de VK garde en dernier secours (Luc). A revoir quand le VPS servira les points d'interet.
+- 2026-12-23 : le VPS sert les lieux OpenStreetMap de toute l'Europe, refaits une fois par mois (Luc). Canaries et outre-mer
+  francais ajoutes, choix de Claude : ce sont des territoires des pays couverts.
+
+## Restes de la session 6 bis
+
+- Ordre impose : deployer le site, recopier otakam-poi.cron dans /etc/cron.d, deposer une demande app-osm-poi-<date>, verifier le
+  resultat, puis seulement un tag de l'application. Sans donnees, le serveur repond 503 et l'application passe par les serveurs
+  publics, comme avant.
+- Verifie le 2026-12-23 sur une cellule du Luxembourg : les memes 1 360 lieux que l'instance de VK, noeuds, chemins et relations.
+- L'Europe entiere n'a pas encore ete calculee. Suisse mesuree sur le PC : 81 s et 3,5 Mo sur le disque pour 0,55 Go d'extrait, soit
+  environ 1 h 30 et 0,25 Go pour l'Europe. A relever au premier passage sur le VPS.
+- Une etiquette ajoutee a PoiCategory.kt doit l'etre aussi dans categories.json du site, et l'etape 46 relancee avant le tag. Un
+  test de chaque depot le rappelle.
+- Une instance Overpass choisie a la main n'est pas remplacee par le serveur Otakam.
+- Les attributs des voies d'une trace passent toujours par les serveurs publics.
+- Page de confidentialite completee dans les cinq langues, publiee avec le deploiement.
 
 ## Restes de la session 6
 

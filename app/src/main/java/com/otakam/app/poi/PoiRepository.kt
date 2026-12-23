@@ -58,11 +58,10 @@ class PoiRepository(private val dao: PoiDao) {
      */
     suspend fun fetch(job: PoiJob, osmBase: String, pinned: Boolean = false): PoiFetch {
         val categories = PoiSources.categories(job.source, job.groups)
-        val box = job.cell.bbox
         val (lieux, echec) = when (job.source) {
             // Sur la carte, quelqu'un attend. Un telechargement de zone, lui, a tout son temps.
-            PoiSource.OSM -> Overpass.fetch(
-                osmBase, box, categories, budgetMs = if (pinned) null else Overpass.MAP_BUDGET_MS,
+            PoiSource.OSM -> OsmPoiServer.fetch(
+                osmBase, job.cell, categories, budgetMs = if (pinned) null else Overpass.MAP_BUDGET_MS,
             ).let { it.pois to it.failed }
             PoiSource.DATATOURISME -> Datatourisme.catalog(job.cell, categories).let { it.pois to it.failed }
         }
