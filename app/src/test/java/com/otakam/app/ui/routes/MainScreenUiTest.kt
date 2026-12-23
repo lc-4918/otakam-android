@@ -310,6 +310,24 @@ class MainScreenUiTest {
         assertTrue(affiche(R.string.planner_title))
     }
 
+    // ---------- Les sources de la carte ----------
+
+    /** Le "i" ne depend pas de l'echelle : les licences demandent les sources meme echelle masquee. */
+    @Test fun `the map sources fold on touch and stay reachable without the scale`() {
+        reglages { it.copy(showScale = false, defaultBasemapId = "osm", hillshadeOn = false) }
+        ecran()
+        attend { present(AttributionButtonTag) }
+        val sources = "© OpenStreetMap contributors"
+        attend { texteBrut(sources) || !present(AttributionPanelTag) }
+        compose.runOnIdle { carte.onTouchBegin?.invoke() }
+        attend { !present(AttributionPanelTag) }
+        compose.onNodeWithTag(AttributionButtonTag).performClick()
+        attend { texteBrut(sources) }
+        compose.runOnIdle { carte.onTouchBegin?.invoke() }
+        attend { !present(AttributionPanelTag) }
+        assertTrue(present(AttributionButtonTag))
+    }
+
     // ---------- La carte parle a l'ecran ----------
 
     /**

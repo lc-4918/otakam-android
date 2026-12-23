@@ -1,0 +1,42 @@
+package com.otakam.app.data.seed
+
+import com.otakam.app.map.MapAttribution
+
+/**
+ * Les mentions de source des cartes livrees, dans la forme que lit [MapAttribution]. La formulation est celle que
+ * demande chaque fournisseur quand il en publie une (lues le 2026-12-23), son nom sinon.
+ */
+internal object Attributions {
+    private fun link(url: String, label: String) = "<a href=\"$url\">$label</a>"
+    private fun sources(vararg credits: String) = credits.joinToString(MapAttribution.SEPARATOR)
+
+    val OPENSTREETMAP = link("https://www.openstreetmap.org/copyright", "© OpenStreetMap contributors")
+    private val OPENMAPTILES = link("https://www.openmaptiles.org/", "© OpenMapTiles")
+    private const val CC_BY = "CC BY 4.0"
+    private const val ETALAB = "Licence Ouverte Etalab"
+
+    /** Le relief ombre. La liste des organismes, exigee par plusieurs d'entre eux, est derriere le second lien. */
+    val TERRAIN = "Relief " + link("https://registry.opendata.aws/terrain-tiles/", "Terrain Tiles") + " (" +
+        link("https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "sources") + ")"
+    private val CONTOURS = link("https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
+        "© Copernicus DEM GLO-30") + " (ESA)"
+
+    val OTAKAM = sources(OPENMAPTILES, OPENSTREETMAP, TERRAIN, CONTOURS)
+    val OPENFREEMAP = sources(link("https://openfreemap.org", "OpenFreeMap"), OPENMAPTILES, OPENSTREETMAP)
+    val FREEMAP = sources(link("https://www.freemap.sk/", "© Freemap Slovakia"), OPENSTREETMAP)
+    val WAYMARKED_TRAILS = sources(link("https://waymarkedtrails.org", "© Waymarked Trails"), OPENSTREETMAP)
+    val AF3V = link("https://www.af3v.org/", "© AF3V")
+    val PLAN_IGN = link("https://geoservices.ign.fr/planign", "IGN, Plan IGN") + ", $ETALAB"
+    val SPAIN = "© Instituto Geográfico Nacional, $CC_BY " + link("https://www.ign.es/", "ign.es")
+    val HUNGARY = link("https://turistautak.hu/", "© turistautak.hu") + ", ODbL"
+    val AUSTRIA = "Datenquelle: " + link("https://basemap.at/", "basemap.at")
+    val NORWAY = link("https://www.kartverket.no/", "©Kartverket")
+    val BELGIUM = link("https://www.ngi.be/", "© NGI - IGN")
+    val CROATIA = link("https://dgu.gov.hr/", "© Državna geodetska uprava")
+    val SWITZERLAND = link("https://www.swisstopo.admin.ch/", "©swisstopo")
+    val GERMANY = link("https://www.bkg.bund.de/", "© GeoBasis-DE / BKG") + " (${MapAttribution.YEAR_TOKEN}) $CC_BY"
+    val SLOVENIA = link("https://www.e-prostor.gov.si/",
+        "Surveying and Mapping Authority of the Republic of Slovenia") + ", DTK 50"
+    val CZECHIA = link("https://geoportal.cuzk.gov.cz/", "© ČÚZK") + ", $CC_BY"
+    val POLAND = link("https://www.geoportal.gov.pl/", "© Główny Urząd Geodezji i Kartografii")
+}

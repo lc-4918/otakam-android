@@ -1,6 +1,7 @@
 package com.otakam.app.watch.vector
 
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.data.seed.Attributions
 import com.otakam.app.map.offline.TileHttp
 import java.io.Closeable
 
@@ -34,6 +35,7 @@ class WatchVectorSource(
         fun provider(name: String) = ProviderEntity(
             id = PROVIDER_ID, name = name, groupName = "Pays", type = TYPE, urlTemplate = URL_TEMPLATE,
             minZoom = 0, maxZoom = MAX_ZOOM, builtin = true,
+            attribution = Attributions.PLAN_IGN,
         )
 
         fun isVector(provider: ProviderEntity) = provider.id == PROVIDER_ID

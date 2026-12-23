@@ -1164,7 +1164,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
                         minZoom = req.minZoom,
                         maxZoom = req.maxZoom,
                         tileSize = 256,
-                        attribution = provider.attribution,
+                        attribution = com.otakam.app.map.MapAttribution.of(provider),
                         transparent = false,
                         builtin = false,
                         sortOrder = MbtilesSortOrder,

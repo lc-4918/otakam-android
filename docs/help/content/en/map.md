@@ -10,7 +10,7 @@ Move, zoom, rotate the map and understand what it shows.
 - Tap a track, a waypoint or a point of interest to open it.
 - Press and hold anywhere to [learn about the place](places#longpress) and go there.
 
-The scale at the bottom left shows the distance on the screen.
+The scale at the bottom left shows the distance on the screen. Next to it, the **i** shows the map sources. They also appear for a few seconds when the app opens.
 
 ![Lake Annecy and three tracks](map-buttons)
 

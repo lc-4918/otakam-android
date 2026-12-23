@@ -79,7 +79,8 @@ class OfflineTileDownloader(private val provider: ProviderEntity) {
                         if (!req.continueOnError && failed.get() > 0) {
                             writer.abort()   // arrêt sur erreur : le fichier sera supprimé par le dépôt
                         } else {
-                            writer.writeMetadata(req.name, format.get() ?: "png", req.bbox, req.minZoom, req.maxZoom, provider.attribution)
+                            writer.writeMetadata(req.name, format.get() ?: "png", req.bbox, req.minZoom, req.maxZoom,
+                                com.otakam.app.map.MapAttribution.of(provider))
                             writer.close()   // valide le lot en cours puis ferme
                         }
                     } catch (t: Throwable) {

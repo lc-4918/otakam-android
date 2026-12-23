@@ -1907,7 +1907,27 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
         assertEquals("1:42|1:36", scalar(db,
             "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
-        assertEquals(listOf(108 to 109, 109 to 110), AppDatabase.ALL_MIGRATIONS.takeLast(2).map { it.startVersion to it.endVersion })
+        assertEquals(listOf(108 to 109, 109 to 110, 110 to 111), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
+        db.close()
+    }
+
+    /** Les mentions vides se remplissent comme le semis ; une mention presente et une carte ajoutee a la main restent. */
+    @Test fun `110 vers 111 fills only the empty attributions of shipped maps`() {
+        val db = freshDb("m110111")
+        db.execSQL("CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL, attribution TEXT, builtin INTEGER NOT NULL)")
+        val shipped = com.otakam.app.data.seed.Providers.defaults()
+        shipped.forEachIndexed { index, provider ->
+            db.execSQL("INSERT INTO providers VALUES ('${provider.id}', ${if (index % 2 == 0) "NULL" else "''"}, 1)")
+        }
+        db.execSQL("UPDATE providers SET attribution = 'Ma mention' WHERE id = 'osm'")
+        db.execSQL("UPDATE providers SET builtin = 0 WHERE id = 'cz'")
+        db.execSQL("INSERT INTO providers VALUES ('importee', NULL, 0)")
+        repeat(2) { MigrationSql.FILL_ATTRIBUTIONS.forEach(db::execSQL) }
+        fun attribution(id: String) = scalar(db, "SELECT COALESCE(attribution, 'null') FROM providers WHERE id = '$id'") { it.getString(0) }
+        assertEquals("Ma mention", attribution("osm"))
+        assertTrue(attribution("cz") in listOf("null", ""))
+        assertEquals("null", attribution("importee"))
+        shipped.filter { it.id !in listOf("osm", "cz") }.forEach { assertEquals(it.id, it.attribution, attribution(it.id)) }
         db.close()
     }
 

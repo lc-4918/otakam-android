@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.map.MapAttribution
 import com.otakam.app.map.offline.TileMath
 import com.otakam.app.ui.settings.ProvideSettingsPalette
 import com.otakam.app.ui.settings.SettingsSlider
@@ -195,6 +196,11 @@ private fun WatchSendSetupDialog(
                         Text(stringResource(R.string.watch_send_basemap), style = MaterialTheme.typography.bodyMedium,
                             color = palette.label)
                         BasemapSelect(providers, selectedProvider) { selectedProviderId = it.id }
+                        // Les images envoyees portent les donnees de cette carte : ses sources se citent ici. En texte
+                        // simple : des liens dans cette fenetre defilante relancent sa mise en page sans fin.
+                        val credits = remember(selectedProvider) { MapAttribution.credits(listOfNotNull(selectedProvider)) }
+                        if (credits.isNotEmpty()) Text(MapAttribution.plainText(credits), Modifier.testTag("watch_send_sources"),
+                            style = MaterialTheme.typography.bodySmall, color = palette.label)
                     }
                 }
                 if (availableDetails.size > 1) {

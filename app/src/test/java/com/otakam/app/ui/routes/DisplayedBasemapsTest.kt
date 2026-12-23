@@ -100,6 +100,26 @@ class DisplayedBasemapsTest {
                 listOf(composite(3, bg = "relief", fg = "ign"))))
     }
 
+    // ---------- Les cartes a citer ----------
+
+    @Test fun `the shaded relief is credited only while it is on`() {
+        val maps = listOf(ign, relief)
+        assertEquals(listOf(ign, relief), creditedProviders(reglages("ign").copy(hillshadeOn = true), maps, emptyList()))
+        assertEquals(listOf(ign), creditedProviders(reglages("ign").copy(hillshadeOn = false), maps, emptyList()))
+    }
+
+    @Test fun `a composite credits both layers, relief included`() {
+        val settings = reglages(compositeBasemapId(3)).copy(hillshadeOn = false)
+        assertEquals(listOf(ign, osm), creditedProviders(settings, listOf(ign, osm, relief), listOf(composite(3, "ign", "osm"))))
+        assertEquals(listOf(ign, relief), creditedProviders(settings, listOf(ign, osm, relief), listOf(composite(3, "ign", "relief"))))
+    }
+
+    /** Le meme repli que le style de la carte : le fond par defaut avant le premier de la liste. */
+    @Test fun `a missing map falls back to the default one`() {
+        val default = fond(SettingsEntity().defaultBasemapId)
+        assertEquals(listOf(default), displayedProviders(reglages("disparu"), listOf(ign, default), emptyList()))
+    }
+
     // ---------- Le composite actif ----------
 
     @Test fun `un identifiant ordinaire ne designe aucun composite`() {

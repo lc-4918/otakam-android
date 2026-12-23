@@ -1,5 +1,6 @@
 package com.otakam.app.data.seed
 
+import com.otakam.app.map.MapAttribution
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,6 +9,24 @@ import org.junit.Test
  *  sur une installation neuve, sous forme de carte grise. */
 class ProvidersTest {
     private val all = Providers.defaults()
+
+    /** Les licences demandent une mention sur la carte : aucune carte livree ne doit en manquer. */
+    @Test fun `every shipped map names its sources`() {
+        all.forEach { provider ->
+            val credits = MapAttribution.credits(listOf(provider))
+            assertTrue("${provider.id} : aucune source", credits.isNotEmpty())
+            credits.flatMap(MapAttribution::segments).forEach { segment ->
+                assertTrue("${provider.id} : balise visible dans ${segment.text}", '<' !in segment.text && '{' !in segment.text)
+            }
+        }
+    }
+
+    @Test fun `maps drawn from OpenStreetMap link to its copyright page`() {
+        listOf("otakam", "osm", "openfreemap", "freemap_outdoor", "way_mtb", "way_cycle", "sk").forEach { id ->
+            val urls = MapAttribution.credits(all.filter { it.id == id }).flatMap(MapAttribution::segments).map { it.url }
+            assertTrue(id, "https://www.openstreetmap.org/copyright" in urls)
+        }
+    }
 
     @Test fun `les identifiants sont uniques`() {
         val ids = all.map { it.id }

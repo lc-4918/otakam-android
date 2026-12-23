@@ -376,6 +376,7 @@
     <string name="basemap_control_title">Cartes</string>
     <string name="content_desc_basemap_control">Gestionnaire de cartes</string>
     <string name="content_desc_basemap_legend">Légende de la carte</string>
+    <string name="content_desc_map_sources">Sources de la carte</string>
     <string name="content_desc_profile_zoom_expand">Réduire le zoom du profil</string>
 
     <!-- Statuts / erreurs -->

@@ -10,7 +10,7 @@ Karte verschieben, zoomen, drehen und verstehen, was sie zeigt.
 - Tippe auf einen Track, einen Wegpunkt oder einen nützlichen Ort, um ihn zu öffnen.
 - Halte eine beliebige Stelle gedrückt, um [mehr über den Ort zu erfahren](places#longpress) und dorthin zu gehen.
 
-Der Maßstab unten links zeigt die Entfernung auf dem Bildschirm.
+Der Maßstab unten links zeigt die Entfernung auf dem Bildschirm. Daneben zeigt das **i** die Quellen der Karte. Sie erscheinen auch beim Öffnen der App für einige Sekunden.
 
 ![Der See von Annecy und drei Tracks](map-buttons)
 

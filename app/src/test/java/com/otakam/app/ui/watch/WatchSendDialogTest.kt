@@ -113,6 +113,12 @@ class WatchSendDialogTest {
         assertEquals("ign", sentProvider?.id)
     }
 
+    @Test fun `the sources of the chosen basemap are named`() {
+        show(listOf(scan25.copy(attribution = "IGN"), osm.copy(attribution = "<a href=\"https://osm.org/copyright\">© OSM</a>")))
+        compose.onNodeWithText("© OSM").assertExists()
+        compose.onNodeWithText("IGN").assertDoesNotExist()
+    }
+
     @Test fun `without a sendable basemap nothing can be sent`() {
         show(emptyList())
         compose.onNodeWithText("Aucune carte ne peut être envoyée", substring = true).assertExists()

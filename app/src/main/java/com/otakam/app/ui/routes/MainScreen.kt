@@ -19,7 +19,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -315,6 +318,7 @@ fun MainScreen(
     val selectedMarkerPos by vm.selectedMarkerPos.collectAsState()
     val markerLayerData by vm.markerLayerData.collectAsState()
     val activeLegends by vm.activeLegends.collectAsState()
+    val activeCredits by vm.activeCredits.collectAsState()
     // Marqueur sélectionné, dérivé des états collectés (et non lu via vm.selectedFeature(), qui lit
     // StateFlow.value sans que Compose ne s'y abonne : l'arrivée des propriétés ne déclencherait alors
     // aucune recomposition et l'infobulle resterait bloquée sur son spinner).
@@ -1369,15 +1373,24 @@ fun MainScreen(
                 //
                 // Posée AVANT les infobulles, donc dessous : une infobulle dit ce qu'on vient de demander,
                 // l'échelle est là en permanence. C'est à elle de passer derrière.
-                if (activeLayerId == null && !planner.expanded && !layerViewer.isOpen && settings.showScale) {
+                if (activeLayerId == null && !planner.expanded && !layerViewer.isOpen) {
                     // Ces barres portent déjà leur propre marge de barre de navigation, d'où le repli sur
                     // navigationBarsPadding quand il n'y en a aucune.
                     val bottomBarPx = insets.bottomBarPx
                     val base = Modifier.align(Alignment.BottomStart)
-                    ScaleBar(controller, idleTick, maxWidthPx = constraints.maxWidth * 0.40f,
-                        dark = chrome.dark,
-                        modifier = (if (bottomBarPx > 0) base.padding(bottom = with(density) { bottomBarPx.toDp() } + 8.dp)
-                            else base.padding(bottom = 8.dp).navigationBarsPadding()).padding(start = 16.dp))
+                    val sourcesMaxWidth = maxWidth - AttributionSideMargin
+                    val scaleMaxWidthPx = constraints.maxWidth * 0.40f
+                    // Les sources de la carte, que les licences demandent dans un coin : le "i" reste quand l'echelle est masquee.
+                    Column(
+                        (if (bottomBarPx > 0) base.padding(bottom = with(density) { bottomBarPx.toDp() } + 8.dp)
+                            else base.padding(bottom = 8.dp).navigationBarsPadding()).padding(start = 16.dp),
+                    ) {
+                        if (activeCredits.isNotEmpty()) MapAttributionPanel(vm.attributionState, activeCredits, sourcesMaxWidth)
+                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (settings.showScale) ScaleBar(controller, idleTick, scaleMaxWidthPx, chrome.dark)
+                            if (activeCredits.isNotEmpty()) MapAttributionButton(vm.attributionState, chrome.dark)
+                        }
+                    }
                 }
                 BasemapLegend(
                     legends = activeLegends,

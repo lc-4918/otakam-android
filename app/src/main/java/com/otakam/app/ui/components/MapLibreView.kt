@@ -212,6 +212,8 @@ class MapController {
     var onCameraIdle: (() -> Unit)? = null
     var onCameraMove: (() -> Unit)? = null
     var onUserMoveBegin: (() -> Unit)? = null
+    /** Un doigt se pose sur la carte, quel que soit le geste qui suit. */
+    var onTouchBegin: (() -> Unit)? = null
     var onStyleApplied: (() -> Unit)? = null
     // Tolerance de tap, en dp, autour du doigt. Distincte pour les marqueurs et pour les traces : les
     // marqueurs sont interroges en premier et l'emportent, une tolerance large sur eux rend une trace qui
@@ -291,6 +293,7 @@ class MapController {
     fun onMapTouch(e: MotionEvent, view: android.view.View): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                onTouchBegin?.invoke()
                 downX = e.x; downY = e.y; multiTouch = false; fastPicked = false; previewedLineKey = null
                 cancelDragStart()
                 val id = plannerBadgeAt(PointF(e.x, e.y))
@@ -2655,6 +2658,7 @@ fun MapLibreView(
             mv.getMapAsync { map ->
                 controller.attachDensity(density)
                 controller.attachContext(context)
+                // L'application affiche les mentions elle-meme, a cote de l'echelle (cf. MapAttributionPanel).
                 map.uiSettings.isAttributionEnabled = false
                 map.uiSettings.isLogoEnabled = false
                 controller.onMapReady(map)

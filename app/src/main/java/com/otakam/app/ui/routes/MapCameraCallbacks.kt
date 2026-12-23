@@ -50,6 +50,7 @@ internal fun rememberMapCameraCallbacks(
     val ticks = remember { MapTicks() }
     LaunchedEffect(controller) {
         controller.onCameraMove = { ticks.move++ }
+        controller.onTouchBegin = { vm.attributionState.collapse() }
         controller.onUserMoveBegin = {
             // Un geste rend la carte à son propriétaire : le suivi de position se tait le temps du silence
             // (cf. MapFollow). Ce rappel ne se déclenche que sur un geste humain - centerOn et fitTo ne le

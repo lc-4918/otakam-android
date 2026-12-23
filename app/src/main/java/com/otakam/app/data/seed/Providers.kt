@@ -45,16 +45,20 @@ object Providers {
     const val IGN_ORTHO_ATTRIBUTION = "IGN, BD ORTHO, Licence Ouverte Etalab"
 
 
+    /** La mention de la carte livree [id], ou null si l'application ne la livre pas. */
+    fun attributionOf(id: String): String? = defaults().firstOrNull { it.id == id }?.attribution
+
     fun defaults(): List<ProviderEntity> {
         var o = 0
         fun n() = o++
         return listOf(
             // --- Monde ---
             // Le fond d'Otakam, en tete et par defaut : gratuit pour tous (cf. basemap/BasemapAccess).
-            ProviderEntity(OtakamBasemap.PROVIDER_ID, "Otakam", "Monde", "VECTOR", OtakamBasemap.STYLE_URL, sortOrder = n()),
+            ProviderEntity(OtakamBasemap.PROVIDER_ID, "Otakam", "Monde", "VECTOR", OtakamBasemap.STYLE_URL,
+                attribution = Attributions.OTAKAM, sortOrder = n()),
             ProviderEntity("osm", "OpenStreetMap", "Monde", "XYZ",
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                maxZoom = 19, attribution = "", sortOrder = n()),
+                maxZoom = 19, attribution = Attributions.OPENSTREETMAP, sortOrder = n()),
             // L'image satellite du monde entier, nommee Satellite et rangee sous OpenStreetMap (choix de Luc), sans
             // cle : Sentinel-2 sans nuages d'EOX, 10 m par pixel. Seule la couche 2016 est libre (CC BY 4.0) pour une application, sur leurs serveurs publics et avec un trafic
             // raisonnable : 2018 et apres sont en licence non commerciale, 2017 n'est pas couvert par leur page de
@@ -65,10 +69,10 @@ object Providers {
             // OSM Cycle et Outdoors (Thunderforest) retires le 2026-11-29 : livres sans cle, ils ne
             // s'affichaient pas (cf. migration 85 -> 86).
             ProviderEntity("openfreemap", "OpenFreeMap Liberty", "Monde", "VECTOR",
-                "https://tiles.openfreemap.org/styles/liberty", enabled = false, sortOrder = n()),
+                "https://tiles.openfreemap.org/styles/liberty", enabled = false, attribution = Attributions.OPENFREEMAP, sortOrder = n()),
             // MapTiler Outdoor retire le 2026-11-29, meme raison (cf. migration 85 -> 86).
             ProviderEntity("freemap_outdoor", "Freemap Outdoor", "Monde", "XYZ",
-                "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}", enabled = false, sortOrder = n()),
+                "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}", enabled = false, attribution = Attributions.FREEMAP, sortOrder = n()),
             // Les traces publiees sur otakam.com, transparente comme l'AF3V (choix de Luc, 2026-12-22).
             ProviderEntity(CommunityBasemap.PROVIDER_ID, CommunityBasemap.NAME, "Monde", "VECTOR", CommunityBasemap.TRACKS_URL,
                 attribution = CommunityBasemap.ATTRIBUTION, transparent = true, enabled = false, sortOrder = n()),
@@ -76,10 +80,10 @@ object Providers {
             // --- Overlays (transparents) ---
             ProviderEntity("way_mtb", "Waymarked Trails VTT", "Overlays", "XYZ",
                 "https://tile.waymarkedtrails.org/mtb/{z}/{x}/{y}.png",
-                transparent = true, maxZoom = 18, enabled = false, sortOrder = n()),
+                transparent = true, maxZoom = 18, enabled = false, attribution = Attributions.WAYMARKED_TRAILS, sortOrder = n()),
             ProviderEntity("way_cycle", "Waymarked Trails Cycle", "Overlays", "XYZ",
                 "https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",
-                transparent = true, maxZoom = 18, enabled = false, sortOrder = n()),
+                transparent = true, maxZoom = 18, enabled = false, attribution = Attributions.WAYMARKED_TRAILS, sortOrder = n()),
             // Trois couches en une requete : le serveur les compose et renvoie une seule image. Elles se
             // relaient par seuil d'echelle, que QGIS deduit de BBOX et WIDTH : voie_cyclable (synthetique)
             // ne rend qu'au-dela du 1:2 000 000, soit jusqu'au zoom 8 ; segment_cyclable (detaille) et
@@ -94,7 +98,7 @@ object Providers {
                     "&EXCEPTIONS=application/vnd.ogc.se_inimage&FORMAT=image/png&DPI=96&TRANSPARENT=TRUE" +
                     "&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
                 transparent = true, minZoom = 0, maxZoom = 20, legendAsset = "legends/af3v.png",
-                enabled = false, sortOrder = n()),
+                enabled = false, attribution = Attributions.AF3V, sortOrder = n()),
 
             // --- Relief (DEM -> hillshade) ---
             // Coche, contrairement aux autres fonds decoches : son "enabled" ne dit que sa presence dans le
@@ -107,46 +111,48 @@ object Providers {
             // au-dela de tout ce que ce fichier numerote.
             ProviderEntity("dem_terrarium", "Relief (DEM)", "Relief", "DEM",
                 "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
-                tileSize = 256, maxZoom = 15, sortOrder = n()),
+                tileSize = 256, maxZoom = 15, attribution = Attributions.TERRAIN, sortOrder = n()),
 
             // --- Pays ---
             // Public et sans cle, en licence ouverte (Etalab). Le service s'arrete au zoom 19.
             ProviderEntity("plan_ign", "Plan IGN", "Pays", "WMTS",
                 "https://data.geopf.fr/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&EXCEPTIONS=text/xml&FORMAT=image/png&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}",
-                maxZoom = 19, sortOrder = n()),
+                maxZoom = 19, attribution = Attributions.PLAN_IGN, sortOrder = n()),
             // Les photographies aeriennes de l'IGN (BD ORTHO, 20 cm), publiques et sans cle, en licence ouverte.
             ProviderEntity(IGN_ORTHO_ID, "Photos aériennes IGN", "Pays", "WMTS", IGN_ORTHO_URL,
                 maxZoom = 19, attribution = IGN_ORTHO_ATTRIBUTION, sortOrder = n()),
             ProviderEntity("ign_es", "MTN Raster", "Pays", "WMS",
                 "https://www.ign.es/wms-inspire/mapa-raster?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=mtn_rasterizado&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
-                maxZoom = 20, sortOrder = n()),
+                maxZoom = 20, attribution = Attributions.SPAIN, sortOrder = n()),
             ProviderEntity("hu", "Turistautak", "Pays", "XYZ",
                 "https://terkep.turistautak.hu/tiles/turistautak-domborzattal/{z}/{x}/{y}.png",
-                maxZoom = 17, enabled = false, sortOrder = n()),
+                maxZoom = 17, enabled = false, attribution = Attributions.HUNGARY, sortOrder = n()),
             ProviderEntity("sk", "Freemap", "Pays", "XYZ",
-                "https://tiles.freemap.sk/T/{z}/{x}/{y}.png", maxZoom = 20, enabled = false, sortOrder = n()),
+                "https://tiles.freemap.sk/T/{z}/{x}/{y}.png", maxZoom = 20, enabled = false, attribution = Attributions.FREEMAP, sortOrder = n()),
             ProviderEntity("at", "geolandbasemap", "Pays", "XYZ",
                 "https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png",
-                subdomains = "1,2,3,4", maxZoom = 19, enabled = false, sortOrder = n()),
+                subdomains = "1,2,3,4", maxZoom = 19, enabled = false, attribution = Attributions.AUSTRIA, sortOrder = n()),
             ProviderEntity("no", "Toporaster", "Pays", "XYZ",
                 //"https://opencache.statkart.no/gatekeeper/gk/gk.open_gmaps?layers=toporaster3&zoom={z}&x={x}&y={y}",
                 "https://cache.kartverket.no/v1/wmts/1.0.0/toporaster/default/webmercator/{z}/{y}/{x}.png",
-                maxZoom = 17, enabled = false, sortOrder = n()),
+                maxZoom = 17, enabled = false, attribution = Attributions.NORWAY, sortOrder = n()),
             ProviderEntity("be", "Topo", "Pays", "XYZ",
-                "https://cartoweb.wmts.ngi.be/1.0.0/topo/default/3857/{z}/{y}/{x}.png", maxZoom = 18, enabled = false, sortOrder = n()),
+                "https://cartoweb.wmts.ngi.be/1.0.0/topo/default/3857/{z}/{y}/{x}.png", maxZoom = 18,
+                enabled = false, attribution = Attributions.BELGIUM, sortOrder = n()),
             // Suede (Topowebb de Lantmateriet) retiree le 2026-11-29 : cache public mort (404), service ouvert
             // derriere un compte et ferme le 2026-12-31, seule suite payante (cf. migration 85 -> 86).
             ProviderEntity("hr", "TK25", "Pays", "WMS",
                 "https://geoportal.dgu.hr/services/tk/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=TK25&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
-                maxZoom = 18, enabled = false, sortOrder = n()),
+                maxZoom = 18, enabled = false, attribution = Attributions.CROATIA, sortOrder = n()),
             ProviderEntity("ch", "Pixelkarte-farbe", "Pays", "WMTS",
-                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg", maxZoom = 20, enabled = false, sortOrder = n()),
+                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg", maxZoom = 20,
+                enabled = false, attribution = Attributions.SWITZERLAND, sortOrder = n()),
             // GLOBAL_WEBMERCATOR et non DE_EPSG_3857_ADV : la matrice ADV n'a que 14 niveaux, à des échelles
             // qui ne suivent pas la numérotation de zoom XYZ, d'où des tuiles blanches à toute autre échelle
             // que la sienne. Variante en gris disponible : de_basemapde_web_raster_grau.
             ProviderEntity("de", "Raster farbe", "Pays", "WMTS",
                 "https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png",
-                maxZoom = 19, enabled = false, sortOrder = n()),
+                maxZoom = 19, enabled = false, attribution = Attributions.GERMANY, sortOrder = n()),
             // Jeu de matrices WGS84_Pseudo-Mercator (niveaux 0 à 18) et non ETRS-TM35FIN : ce dernier est
             // en EPSG:3067, projection que MapLibre ne sait pas afficher. La clé est obligatoire, le service
             // répond 401 sans elle. Autres couches au même endroit : taustakartta (fond atténué),
@@ -157,7 +163,7 @@ object Providers {
             // de détail à donner, autant laisser MapLibre agrandir la dernière tuile.
             ProviderEntity("si", "DTK50", "Pays", "WMS",
                 "https://ipi.eprostor.gov.si/wms-si-gurs-dts/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=SI.GURS.DK:DTK50&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
-                maxZoom = 16, enabled = false, sortOrder = n()),
+                maxZoom = 16, enabled = false, attribution = Attributions.SLOVENIA, sortOrder = n()),
             // Cache de tuiles ArcGIS deja en 3857 (LOD 0 a 19, origine web mercator standard, 256 px) : rien
             // a reprojeter, contrairement aux services ZTM/ZTM25 et ZTM/ZTM50 dont le cache est en EPSG:5514
             // (S-JTSK Krovak) et qui ne sortent du 3857 que via leur facade WMS, plus lente et qui renvoie
@@ -165,7 +171,7 @@ object Providers {
             // suivant le zoom ; a zoom egal il rend exactement la meme image que ZTM50 en WMS.
             ProviderEntity("cz", "ZTM", "Pays", "XYZ",
                 "https://ags.cuzk.cz/arcgis1/rest/services/ZTM_WM/MapServer/tile/{z}/{y}/{x}",
-                maxZoom = 19, enabled = false, sortOrder = n()),
+                maxZoom = 19, enabled = false, attribution = Attributions.CZECHIA, sortOrder = n()),
             // Outdoor est le seul style topographique d'OS publie en 3857. Le style Leisure, celui qui
             // porte le Landranger 1:50 000 et l'Explorer 1:25 000, n'existe qu'en Leisure_27700 : matrice
             // British National Grid, que MapLibre ne sait pas afficher, et sans facade WMS pour reprojeter.
@@ -178,7 +184,7 @@ object Providers {
             // maxZoom 15 : au-dela le raster 1:10 000 est deja tres agrandi et n'ajoute plus rien.
             ProviderEntity("pl", "Raster", "Pays", "WMS",
                 "https://mapy.geoportal.gov.pl/wss/service/img/guest/TOPO/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=Raster&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
-                maxZoom = 15, enabled = false, sortOrder = n()),
+                maxZoom = 15, enabled = false, attribution = Attributions.POLAND, sortOrder = n()),
         )
     }
 }

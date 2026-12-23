@@ -10,7 +10,7 @@ Spostarsi, ingrandire, ruotare la mappa e capire che cosa mostra.
 - Tocca una traccia, un waypoint o un punto di interesse per aprirlo.
 - Tieni premuto un punto qualsiasi per [conoscere il luogo](places#longpress) e andarci.
 
-La scala, in basso a sinistra, indica la distanza sullo schermo.
+La scala, in basso a sinistra, indica la distanza sullo schermo. Accanto, la **i** mostra le fonti della mappa. Compaiono anche per qualche secondo all'apertura dell'app.
 
 ![Il lago di Annecy e tre tracce](map-buttons)
 

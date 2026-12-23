@@ -374,6 +374,7 @@
     <string name="basemap_control_title">Mapas</string>
     <string name="content_desc_basemap_control">Gestor de mapas</string>
     <string name="content_desc_basemap_legend">Leyenda del mapa</string>
+    <string name="content_desc_map_sources">Fuentes del mapa</string>
     <string name="content_desc_profile_zoom_expand">Reducir el zoom del perfil</string>
 
     <!-- Estado / errores -->

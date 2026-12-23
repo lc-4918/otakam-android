@@ -51,6 +51,7 @@ import com.otakam.app.poi.Overpass
 import com.otakam.app.poi.PoiRepository
 import com.otakam.app.domain.model.PoiFilters
 import com.otakam.app.map.BasemapKeyProbe
+import com.otakam.app.map.MapAttribution
 import com.otakam.app.map.StyleBuilder
 import com.otakam.app.map.offline.OfflineDownloadResult
 import com.otakam.app.map.offline.OfflineDownloadState
@@ -1430,6 +1431,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _activeLegends = MutableStateFlow<List<String>>(emptyList())
     val activeLegends: StateFlow<List<String>> = _activeLegends.asStateFlow()
 
+    /** Les sources a citer pour ce que la carte montre, relief compris (cf. [creditedProviders]). */
+    private val _activeCredits = MutableStateFlow<List<String>>(emptyList())
+    val activeCredits: StateFlow<List<String>> = _activeCredits.asStateFlow()
+    internal val attributionState = MapAttributionState()
+
     init {
         viewModelScope.launch {
             val styleRelevantSettings = settings.distinctUntilChanged(::sameStyleSettings)
@@ -1443,6 +1449,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     _mapStyle.value = s?.let { buildStyle(it, usable, comps) }
                     _activeLegends.value = s?.let { displayedProviders(it, usable, comps).mapNotNull { p -> p.legendAsset } }
                         ?: emptyList()
+                    _activeCredits.value = s?.let { MapAttribution.credits(creditedProviders(it, usable, comps)) } ?: emptyList()
                 }
         }
         // Le droit refuse par le serveur (le fond est gratuit : cela ne devrait plus arriver) : la carte revient sur
@@ -1489,8 +1496,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         //
         // Le `enabled` du fond DEM compte aussi : retiré du gestionnaire, il n'y a plus de quoi éteindre
         // l'ombrage, et le laisser sur la carte le rendrait indélogeable.
-        val demProvider = provs.firstOrNull { it.type == "DEM" }
-        val toggledDem = demProvider?.takeIf { it.enabled && s.hillshadeOn }
+        val toggledDem = toggledRelief(s, provs)
         val composite = activeComposite(s, comps)
         if (composite != null) {
             val bg = provs.firstOrNull { it.id == composite.backgroundProviderId }

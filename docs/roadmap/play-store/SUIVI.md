@@ -1,0 +1,96 @@
+# Publication sur le Play Store : suivi
+
+A lire en premier a chaque session. Ce fichier dit ou on en est, les fiches disent quoi faire.
+
+## But
+
+Tout preparer avant la creation de la micro-entreprise (debut janvier 2027), publier Otakam sur le Play Store, puis
+rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12-23.
+
+## Etat
+
+| Session | Fiche | Attend | Etat |
+|---|---|---|---|
+| 0 | Creer le sous-projet | - | faite le 2026-12-23 |
+| 1 | [L'attribution sur la carte](session-1-attribution-carte.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
+| 2 | [AF3V, Pologne et courriels](session-2-af3v-pologne-courriels.md) | - | **la prochaine** |
+| 3 | [Les droits des autres cartes](session-3-droits-des-autres-cartes.md) | - | a faire |
+| 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | a faire |
+| 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | a faire |
+| 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | a faire |
+| 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | a faire |
+| 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
+| 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
+| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | a faire |
+| 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6, 8 | a faire |
+| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | a faire |
+| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | a faire |
+| 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | a faire |
+| 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | a faire |
+| 16 | [Le test interne et la production](session-16-test-interne-et-production.md) | 14, 15 | a faire |
+| 17 | [La bascule et la fermeture de GitHub](session-17-fermeture-de-github.md) | 16, application active sur le Play Store | a faire |
+
+Les sessions 1 a 14 ne dependent pas de la micro-entreprise. Si elle est creee avant la fin, passer la session 15 devant :
+le D-U-N-S peut prendre 30 jours.
+
+## Deroulement d'une session
+
+Au debut :
+
+1. Lire ce fichier et la fiche de la session marquee "la prochaine".
+2. Verifier `git status` et `git log`. Les fichiers personnels de Luc non suivis (`docs/test-*.html`, `marque.md`,
+   `cahier_des_charges_monitoring.md`, `demande-refonte-tableau-de-bord.md`, `.claude/`) ne se touchent pas.
+3. Poser a Luc les questions de la fiche avant de coder.
+4. Relire a la source les regles de Google ou des fournisseurs citees : elles changent.
+
+A la fin :
+
+1. Un test pour chaque nouvelle logique, puis la suite complete et lint.
+2. Corriger les textes de l'aide touches, dans les cinq langues.
+3. Mettre a jour ici : etat, session suivante, decisions, reponses recues.
+4. Demander l'accord de Luc, puis commit et push sur main.
+5. Enregistrer la session (`/save-session`). Luc fait /clear, puis demande la session suivante.
+
+Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
+
+## Reponses attendues
+
+| A qui | Sujet | Envoye | Reponse |
+|---|---|---|---|
+| AF3V | couche, hors ligne, traces du site | - | - |
+| OpenStreetMap France | serveur Overpass | - | - |
+| FFRandonnee | traces GR | 2026-12-15 | - |
+
+## Decisions
+
+- 2026-12-23 : le depot GitHub sera ferme ou prive quand la publication sur le Play Store sera active (Luc).
+- 2026-12-23 : une tache par session, enregistrement a la fin de chacune (Luc).
+- 2026-12-23 : attribution sous un bouton "i" a cote de l'echelle (Luc), depliee au lancement puis repliee seule, comme
+  OpenStreetMap le demande.
+- 2026-12-23 : mention depliee 5 secondes au lancement seulement, pas au changement de carte (Luc). OpenStreetMap
+  n'accepte pas un repli automatique plus court. Un doigt pose sur la carte la replie aussitot.
+- 2026-12-23 : migration 110 -> 111, les mentions vides des cartes livrees sont remplies chez tout le monde (Luc).
+
+## Restes de la session 1
+
+- Zones .mbtiles telechargees avant cette version : leur carte d'origine n'est pas enregistree, elles restent sans mention.
+- Montre : les sources sont citees dans la fenetre d'envoi du telephone. L'ecran de la montre n'en montre aucune
+  (depot otakam-watch).
+- Pour la session 3, formulations a confirmer : Waymarked Trails (licence non trouvee), Hongrie, Croatie, Pologne (pas de
+  phrase imposee trouvee), Slovenie (la date des donnees est demandee, elle manque), Espagne (reprise de leur WMS).
+- Pour la session 3 aussi : la page de CartoWeb.be (Belgique) n'annonce la gratuite que pour un usage non commercial.
+
+## Sources lues le 2026-12-23
+
+- Compte : https://support.google.com/googleplay/android-developer/answer/13628312
+- Testeurs : https://support.google.com/googleplay/android-developer/answer/14151465
+- Photos : https://support.google.com/googleplay/android-developer/answer/14115180
+- Services et plein ecran : https://support.google.com/googleplay/android-developer/answer/13392821
+- Paiements : https://support.google.com/googleplay/android-developer/answer/10281818
+- Signature : https://support.google.com/googleplay/android-developer/answer/9842756
+- Suppression de compte : https://support.google.com/googleplay/android-developer/answer/13327111
+- Attribution OSM : https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
+- Tuiles OSM : https://operations.osmfoundation.org/policies/tiles/
+- Overpass : https://wiki.openstreetmap.org/wiki/Overpass_API et https://overpass.private.coffee/
+- DATAtourisme : https://www.datatourisme.fr/conditions-de-reutilisation/ et https://api.datatourisme.fr/
+- AF3V : https://www.af3v.org/mentions-legales/

@@ -279,7 +279,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             ProviderEntity(
                 id = e.id, name = e.name, groupName = e.groupName, type = e.type, urlTemplate = e.urlTemplate,
                 apiKey = e.apiKey, subdomains = e.subdomains, minZoom = e.minZoom, maxZoom = e.maxZoom,
-                tileSize = e.tileSize, attribution = e.attribution, transparent = e.transparent,
+                tileSize = e.tileSize, attribution = importedAttribution(e, existing),
+                transparent = e.transparent,
                 enabled = e.enabled, builtin = e.builtin,
                 sortOrder = existing?.sortOrder ?: nextSort++, folderId = existing?.folderId,
                 countryCode = FlagStore.normalize(e.countryCode) ?: existing?.countryCode,
@@ -299,3 +300,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             if (c.moveToFirst() && i >= 0) c.getString(i) else null
         }
 }
+
+/** La mention d'une carte importee : la sienne, sinon celle deja en place, sinon celle de la carte livree (un export d'avant les mentions). */
+internal fun importedAttribution(entry: ProviderExportEntry, existing: ProviderEntity?): String? =
+    entry.attribution?.ifBlank { null } ?: existing?.attribution?.ifBlank { null }
+        ?: if (entry.builtin) Providers.attributionOf(entry.id) else null

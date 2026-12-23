@@ -49,8 +49,23 @@ internal fun displayedProviders(
     }
     return listOfNotNull(
         provs.firstOrNull { it.id == s.defaultBasemapId && it.type != "DEM" }
+            ?: provs.firstOrNull { it.id == SettingsEntity().defaultBasemapId }
             ?: provs.firstOrNull { it.type != "DEM" }
     )
+}
+
+/** Le relief allume d'un appui dans le gestionnaire, s'il y est encore propose. */
+internal fun toggledRelief(s: SettingsEntity, provs: List<ProviderEntity>): ProviderEntity? =
+    provs.firstOrNull { it.type == "DEM" }?.takeIf { it.enabled && s.hillshadeOn }
+
+/** Les cartes dont il faut citer les sources : celles de [displayedProviders], et le relief pose par-dessus. */
+internal fun creditedProviders(s: SettingsEntity, provs: List<ProviderEntity>, comps: List<CompositeEntity>): List<ProviderEntity> {
+    val displayed = displayedProviders(s, provs, comps)
+    val composite = activeComposite(s, comps)?.takeIf { active -> displayed.firstOrNull()?.id == active.backgroundProviderId }
+    val compositeRelief = composite?.let { active ->
+        provs.firstOrNull { it.id == active.foregroundProviderId && it.type == "DEM" }
+    }
+    return displayed + listOfNotNull(toggledRelief(s, provs) ?: compositeRelief)
 }
 
 /**

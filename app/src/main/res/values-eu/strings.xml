@@ -374,6 +374,7 @@
     <string name="basemap_control_title">Mapak</string>
     <string name="content_desc_basemap_control">Mapen kudeatzailea</string>
     <string name="content_desc_basemap_legend">Maparen legenda</string>
+    <string name="content_desc_map_sources">Maparen iturriak</string>
     <string name="content_desc_profile_zoom_expand">Profilaren zooma txikitu</string>
 
     <!-- Egoera / erroreak -->

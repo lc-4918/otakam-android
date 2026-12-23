@@ -374,6 +374,7 @@
     <string name="basemap_control_title">Maps</string>
     <string name="content_desc_basemap_control">Map manager</string>
     <string name="content_desc_basemap_legend">Map legend</string>
+    <string name="content_desc_map_sources">Map sources</string>
     <string name="content_desc_profile_zoom_expand">Zoom out on profile</string>
 
     <!-- Status / errors -->

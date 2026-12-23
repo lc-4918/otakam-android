@@ -10,7 +10,7 @@ Se déplacer, zoomer, tourner la carte et comprendre ce qu'elle affiche.
 - Touchez une trace, un waypoint ou un point d'intérêt pour l'ouvrir.
 - Appuyez longuement n'importe où pour [connaître l'endroit](places#longpress) et vous y rendre.
 
-L'échelle, en bas à gauche, indique la distance à l'écran.
+L'échelle, en bas à gauche, indique la distance à l'écran. À côté, le **i** affiche les sources de la carte. Elles apparaissent aussi quelques secondes à l'ouverture de l'application.
 
 ![Le lac d'Annecy et trois traces](map-buttons)
 

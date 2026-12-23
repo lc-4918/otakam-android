@@ -374,6 +374,7 @@
     <string name="basemap_control_title">Karten</string>
     <string name="content_desc_basemap_control">Kartenverwaltung</string>
     <string name="content_desc_basemap_legend">Legende der Karte</string>
+    <string name="content_desc_map_sources">Quellen der Karte</string>
     <string name="content_desc_profile_zoom_expand">Profilzoom verkleinern</string>
 
     <!-- Status / Fehler -->
