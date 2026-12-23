@@ -504,6 +504,8 @@
     <string name="settings_off_track_wake_title">Encendre la pantalla</string>
     <string name="settings_off_track_wake_text">Perquè l\'alerta encengui la pantalla i aparegui sobre el bloqueig, Android exigeix un permís: \"Notificacions a pantalla completa\". Obre l\'ajust i activa\'l per a Otakam. Sense ell, l\'alerta sona però la pantalla resta apagada.</string>
     <string name="settings_off_track_wake_open">Obrir l\'ajust</string>
+    <string name="location_disclosure_title">Ús de la teva posició</string>
+    <string name="location_disclosure_text">Otakam utilitza la teva posició per situar-te al mapa, seguir una traça, enregistrar la teva sortida i avisar-te si t\'allunyes de la traça.\n\nDurant un seguiment o un enregistrament, es llegeix fins i tot amb l\'aplicació en segon pla o la pantalla apagada. Una notificació ho indica i permet aturar-ho.\n\nS\'envia a serveis en línia quan una funció la necessita, com el càlcul d\'un itinerari o l\'altitud d\'una traça. Mai per a publicitat.</string>
     <string name="location_channel_name">Seguiment de posició</string>
     <string name="location_alert_channel_name">Seguiment de posició interromput</string>
     <string name="location_off_track_channel_name">Desviament de la traça seguida</string>
@@ -646,6 +648,7 @@
     <string name="routing_zone_to_download">Per baixar</string>
     <string name="routing_zone_nothing_left">ja present</string>
     <string name="routing_download_notice_title">Baixant dades d\'itinerari</string>
+    <string name="routing_download_stop">Atura la baixada</string>
     <string name="routing_download_done_title">Dades d\'itinerari baixades</string>
     <string name="routing_download_failed_title">Baixada de dades d\'itinerari interrompuda</string>
     <string name="routing_download_channel_name">Dades d\'itinerari sense connexió</string>

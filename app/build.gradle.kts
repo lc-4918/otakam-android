@@ -195,7 +195,9 @@ abstract class CheckPlayManifestTask : DefaultTask() {
     @TaskAction
     fun check() {
         val manifest = mergedManifest.get().asFile.readText()
-        val forbidden = listOf("REQUEST_INSTALL_PACKAGES", "READ_MEDIA_", "EXTERNAL_STORAGE", "com.otakam.app.update.")
+        val forbidden = listOf("REQUEST_INSTALL_PACKAGES", "READ_MEDIA_", "EXTERNAL_STORAGE", "com.otakam.app.update.",
+            // L'envoi a la montre (cf. StoreFeatures) : un service de plus a justifier, avec sa video.
+            "WatchExportService", "BLUETOOTH")
         val found = forbidden.filter { it in manifest }
         check("com.otakam.app" in manifest) { "Manifeste fusionne illisible : ${mergedManifest.get().asFile}" }
         check(found.isEmpty()) { "Interdit dans la variante du Play Store : ${found.joinToString()}" }

@@ -506,6 +506,8 @@
     <string name="settings_off_track_wake_title">Réveiller l\'écran</string>
     <string name="settings_off_track_wake_text">Pour que l\'alerte allume l\'écran et s\'affiche par-dessus le verrouillage, Android demande une autorisation : \"Notifications plein écran\". Ouvrez le réglage et activez-la pour Otakam. Sans elle, l\'alerte sonne mais l\'écran reste éteint.</string>
     <string name="settings_off_track_wake_open">Ouvrir le réglage</string>
+    <string name="location_disclosure_title">Utilisation de votre position</string>
+    <string name="location_disclosure_text">Otakam utilise votre position pour vous situer sur la carte, suivre une trace, enregistrer votre sortie et vous alerter si vous vous éloignez de la trace.\n\nPendant un suivi ou un enregistrement, elle est lue même quand l\'application est en arrière-plan ou l\'écran éteint. Une notification le signale et permet de l\'arrêter.\n\nElle est envoyée à des services en ligne quand une fonction en a besoin, comme le calcul d\'un itinéraire ou l\'altitude d\'une trace. Jamais pour de la publicité.</string>
     <string name="location_channel_name">Suivi de position</string>
     <string name="location_alert_channel_name">Suivi de position interrompu</string>
     <string name="location_off_track_channel_name">Écart à la trace suivie</string>
@@ -648,6 +650,7 @@
     <string name="routing_zone_to_download">À télécharger</string>
     <string name="routing_zone_nothing_left">déjà présente</string>
     <string name="routing_download_notice_title">Téléchargement des données d\'itinéraire</string>
+    <string name="routing_download_stop">Arrêter le téléchargement</string>
     <string name="routing_download_done_title">Données d\'itinéraire téléchargées</string>
     <string name="routing_download_failed_title">Téléchargement des données d\'itinéraire interrompu</string>
     <string name="routing_download_channel_name">Données d\'itinéraire hors ligne</string>

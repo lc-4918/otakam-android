@@ -1244,8 +1244,9 @@ fun MainScreen(
                     },
                     // La geometrie se relit du disque, comme pour "Telecharger la carte" : le rond d'attente
                     // dit que la fenetre vient.
+                    // Absent de la variante du Play Store (cf. StoreFeatures).
                     // Seulement pour un compte qui a achete l'application de la montre (Luc, 2026-12-15).
-                    onSendToWatch = if (!premiumStatus.watchApp) null else { l ->
+                    onSendToWatch = if (!com.otakam.app.StoreFeatures.WATCH_SEND || !premiumStatus.watchApp) null else { l ->
                         scope.launch { drawerState.close() }
                         watchSendPreparing = true
                         vm.trackPointsOf(l) { pts ->

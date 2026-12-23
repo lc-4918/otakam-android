@@ -26,6 +26,15 @@ class PlayVariantTest {
         assertEquals(emptyList<String>(), declared.filter { "INSTALL_PACKAGES" in it })
     }
 
+    /** Un service de plus a justifier devant Google, avec sa video (choix de Luc, 2026-12-23). */
+    @Test fun `l'envoi a la montre n'y est ni propose ni declare`() {
+        assertEquals(false, StoreFeatures.WATCH_SEND)
+        val packageInfo = context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES)
+        assertEquals(emptyList<String>(), packageInfo.requestedPermissions.orEmpty().filter { "BLUETOOTH" in it })
+        assertEquals(emptyList<String>(), packageInfo.services.orEmpty().map { it.name }.filter { "watch" in it })
+    }
+
     @Test fun `le mecanisme de mise a jour n'y est pas compile`() {
         assertEquals("play", BuildConfig.FLAVOR)
         listOf("UpdateManager", "UpdateInstaller", "UpdateDone", "UpdateInstallReceiver").forEach { name ->

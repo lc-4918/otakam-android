@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ce que la variante github ajoute au manifeste commun : sa mise a jour, sans store. -->
+<!-- Ce que la variante github ajoute au manifeste commun : sa mise a jour, sans store, et l'envoi a la montre. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Mise a jour hors store : l'app telecharge l'APK publie par sa propre CI et lance l'installateur
@@ -8,7 +8,23 @@
          exige en plus son autorisation explicite, par application, depuis la version 8. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Etat de la montre Garmin dans la fenetre d'envoi (cf. watch/WatchLinkMonitor) : lire les appareils
+         appaires et connectes. Rien n'est ecoute ni emis, et aucune recherche n'est lancee - donc pas de
+         BLUETOOTH_SCAN. Avant Android 12, la permission ordinaire BLUETOOTH suffit. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Savoir si Garmin Connect est installe, sans en demander la liste complete. -->
+    <queries>
+        <package android:name="com.garmin.android.apps.connectmobile" />
+    </queries>
+
     <application>
+        <!-- Envoi des tuiles a la montre Garmin (cf. watch/WatchExportService) : garde ouvert le serveur
+             local qu'interroge la montre, le temps qu'on passe sur elle pour synchroniser. -->
+        <service
+            android:name=".watch.WatchExportService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <!-- Rapports de la session d'installation d'une mise a jour (cf. update/UpdateInstaller). -->
         <receiver
             android:name=".update.UpdateInstallReceiver"

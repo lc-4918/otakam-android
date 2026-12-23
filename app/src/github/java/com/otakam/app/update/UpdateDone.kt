@@ -21,7 +21,7 @@ import com.otakam.app.R
  */
 object UpdateDone {
     private const val CHANNEL_ID = "update_done"
-    private const val NOTIFICATION_ID = 4918
+    private const val NOTIFICATION_ID = 4942
 
     /**
      * Pas en debug - une installation par adb ne mérite pas d'annonce, et le paquet debug n'est jamais mis a
@@ -39,7 +39,7 @@ object UpdateDone {
 
     /** Action de l'intention de la notification "mise a jour telechargee" : l'activite lance l'installation. */
     const val ACTION_INSTALL_UPDATE = "com.otakam.app.update.INSTALL_DOWNLOAD"
-    private const val DOWNLOADED_ID = 4919
+    private const val DOWNLOADED_ID = 4943
 
     /** "Otakam : mise a jour telechargee", et dessous le bouton qui lance l'installation : meme forme que [show]. */
     fun showDownloaded(context: Context) {
@@ -69,7 +69,7 @@ object UpdateDone {
 
     fun cancelDownloaded(context: Context) = NotificationManagerCompat.from(context.applicationContext).cancel(DOWNLOADED_ID)
 
-    /** Identifiant propre : 4918 a 4931 sont deja pris par d'autres notifications de l'application. */
+    /** Identifiant propre a cette notification (cf. NotificationIdsTest). */
     private const val INSTALLING_ID = 4940
 
     /** Au-dela, une installation qui n'a rien donne ne laisse pas une attente affichee pour toujours. */

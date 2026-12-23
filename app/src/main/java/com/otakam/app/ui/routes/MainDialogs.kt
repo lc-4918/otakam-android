@@ -631,6 +631,13 @@ internal fun MainDialogs(
         )
     }
 
+    if (location.showPermissionDisclosure) {
+        com.otakam.app.ui.location.LocationDisclosureDialog(
+            onAccept = location::acceptPermissionDisclosure,
+            onDecline = location::declinePermissionDisclosure,
+        )
+    }
+
     if (location.showDisabledDialog) {
         LocationDisabledDialog(
             onEnable = { location.showDisabledDialog = false; location.openLocationSettings() },

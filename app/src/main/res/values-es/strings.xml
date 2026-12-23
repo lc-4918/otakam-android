@@ -504,6 +504,8 @@
     <string name="settings_off_track_wake_title">Encender la pantalla</string>
     <string name="settings_off_track_wake_text">Para que la alerta encienda la pantalla y aparezca sobre el bloqueo, Android exige un permiso: \"Notificaciones a pantalla completa\". Abre el ajuste y actívalo para Otakam. Sin él, la alerta suena pero la pantalla sigue apagada.</string>
     <string name="settings_off_track_wake_open">Abrir ajuste</string>
+    <string name="location_disclosure_title">Uso de tu posición</string>
+    <string name="location_disclosure_text">Otakam usa tu posición para situarte en el mapa, seguir una traza, grabar tu salida y avisarte si te alejas de la traza.\n\nDurante un seguimiento o una grabación, se lee incluso con la aplicación en segundo plano o la pantalla apagada. Una notificación lo indica y permite detenerlo.\n\nSe envía a servicios en línea cuando una función lo necesita, como el cálculo de una ruta o la altitud de una traza. Nunca para publicidad.</string>
     <string name="location_channel_name">Seguimiento de posición</string>
     <string name="location_alert_channel_name">Seguimiento de posición interrumpido</string>
     <string name="location_off_track_channel_name">Desvío de la traza seguida</string>
@@ -646,6 +648,7 @@
     <string name="routing_zone_to_download">Por descargar</string>
     <string name="routing_zone_nothing_left">ya presente</string>
     <string name="routing_download_notice_title">Descargando datos de ruta</string>
+    <string name="routing_download_stop">Detener la descarga</string>
     <string name="routing_download_done_title">Datos de ruta descargados</string>
     <string name="routing_download_failed_title">Descarga de datos de ruta interrumpida</string>
     <string name="routing_download_channel_name">Datos de ruta sin conexión</string>

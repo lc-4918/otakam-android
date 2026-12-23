@@ -492,12 +492,30 @@ class LocationControls internal constructor(
             ?.let { it.latitude to it.longitude }
     }
 
-    /** Fait [action] avec le capteur, en demandant d'abord l'autorisation si elle manque. */
+    /** La boite qui dit a quoi sert la position, avant la demande d'Android (cf. LocationDisclosureDialog). */
+    var showPermissionDisclosure by mutableStateOf(false)
+        private set
+
+    /** "Continuer" : la demande d'Android suit aussitot, comme Google l'exige. */
+    fun acceptPermissionDisclosure() {
+        showPermissionDisclosure = false
+        LocationDisclosurePrefs.markAnswered(ctx)
+        locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
+    /** "Plus tard", ou la boite quittee : ce n'est pas un accord, rien n'est demande a Android. */
+    fun declinePermissionDisclosure() {
+        showPermissionDisclosure = false
+        LocationDisclosurePrefs.markAnswered(ctx)
+        pendingAction = null
+    }
+
+    /** Fait [action] avec le capteur, en expliquant puis en demandant d'abord l'autorisation si elle manque. */
     fun withLocationPermission(action: () -> Unit) {
         if (hasLocationPermission()) action()
         else {
             pendingAction = action
-            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            showPermissionDisclosure = true
         }
     }
 
@@ -513,7 +531,9 @@ class LocationControls internal constructor(
      * l'allumait ; il s'arrete depuis sa notification, ou quand la localisation du telephone s'eteint.
      */
     fun startAutomatically() {
-        when (automaticStart(sensorEnabled, gpsActive, hasLocationPermission(), automaticPermissionAsked || permissionRequestHeld)) {
+        // Une reponse deja donnee vaut pour les lancements suivants : la boite ne revient que d'un geste.
+        val alreadyAsked = automaticPermissionAsked || permissionRequestHeld || LocationDisclosurePrefs.answered(ctx)
+        when (automaticStart(sensorEnabled, gpsActive, hasLocationPermission(), alreadyAsked)) {
             AutomaticStart.NONE -> Unit
             AutomaticStart.START -> startGps()
             AutomaticStart.ASK_PERMISSION -> {

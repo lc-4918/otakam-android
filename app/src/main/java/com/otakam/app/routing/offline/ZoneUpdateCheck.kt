@@ -27,7 +27,7 @@ import com.otakam.app.ui.settings.zoneNameRes
 object ZoneUpdateCheck {
     private const val CHANNEL_ID = "zone_updates"
 
-    /** Identifiant propre : 4918 a 4931 et 4940 sont deja pris par d'autres notifications de l'application. */
+    /** Identifiant propre a cette notification (cf. NotificationIdsTest). */
     private const val NOTIFICATION_ID = 4941
 
     /** Action de l'intention de la notification : l'activite ouvre les zones d'itineraire. */

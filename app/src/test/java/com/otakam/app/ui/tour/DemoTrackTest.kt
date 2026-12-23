@@ -2,8 +2,10 @@ package com.otakam.app.ui.tour
 
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.data.imp.LayerImporter
 import com.otakam.app.data.repo.LocalImagePath
 import com.otakam.app.domain.model.PropValue
+import com.otakam.app.elevation.ElevationFiller
 import com.otakam.app.ui.routes.TestOtakamApp
 import com.otakam.app.ui.routes.demoTrip
 import kotlinx.coroutines.runBlocking
@@ -39,6 +41,14 @@ class DemoTrackTest {
         assertNull(app.repository.layers.byId(track.layer.id))
         assertFalse(photo.exists())
         store.remove()
+    }
+
+    /** Un seul trou, et l'import interroge le service d'altitude : la visite attendait un serveur, parfois 30 s. */
+    @Test fun `la trace d'exemple s'importe sans rien demander au reseau`() {
+        val gpx = DemoTrackGpx.write(DemoTrackGpx.points(route), "Eau", "Texte", "photo.jpg")
+        val parsed = LayerImporter.parse(gpx.toByteArray(), "exemple.gpx")
+        assertTrue(parsed.points.isNotEmpty() && parsed.lines.isNotEmpty())
+        assertFalse(ElevationFiller.hasHoles(parsed.points, parsed.lines))
     }
 
     @Test fun `la sortie d'exemple s'arrete ou l'on en est`() = runBlocking {

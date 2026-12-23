@@ -504,6 +504,8 @@
     <string name="settings_off_track_wake_title">Wake the screen</string>
     <string name="settings_off_track_wake_text">For the alert to turn on the screen and appear over the lock screen, Android requires a permission: \"Full screen notifications\". Open the setting and enable it for Otakam. Without it, the alert rings but the screen stays off.</string>
     <string name="settings_off_track_wake_open">Open setting</string>
+    <string name="location_disclosure_title">How your location is used</string>
+    <string name="location_disclosure_text">Otakam uses your location to show where you are on the map, follow a track, record your outing and alert you when you move away from the track.\n\nWhile following or recording, location is read even when the app is in the background or the screen is off. A notification tells you and lets you stop it.\n\nIt is sent to online services when a feature needs it, such as calculating a route or the elevation of a track. Never for advertising.</string>
     <string name="location_channel_name">Location tracking</string>
     <string name="location_alert_channel_name">Location tracking interrupted</string>
     <string name="location_off_track_channel_name">Off the followed track</string>
@@ -646,6 +648,7 @@
     <string name="routing_zone_to_download">To download</string>
     <string name="routing_zone_nothing_left">already there</string>
     <string name="routing_download_notice_title">Downloading routing data</string>
+    <string name="routing_download_stop">Stop downloading</string>
     <string name="routing_download_done_title">Routing data downloaded</string>
     <string name="routing_download_failed_title">Routing data download interrupted</string>
     <string name="routing_download_channel_name">Offline routing data</string>

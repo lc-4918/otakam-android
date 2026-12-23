@@ -504,6 +504,8 @@
     <string name="settings_off_track_wake_title">Pantaila piztu</string>
     <string name="settings_off_track_wake_text">Alertak pantaila pizteko eta blokeoaren gainean agertzeko, Android-ek baimen bat eskatzen du: \"Pantaila osoko jakinarazpenak\". Ireki ezarpena eta aktibatu Otakam-rentzat. Hori gabe, alertak jotzen du baina pantaila itzalita geratzen da.</string>
     <string name="settings_off_track_wake_open">Ezarpena ireki</string>
+    <string name="location_disclosure_title">Zure kokapenaren erabilera</string>
+    <string name="location_disclosure_text">Otakam-ek zure kokapena erabiltzen du mapan non zauden erakusteko, arrasto bati jarraitzeko, zure irteera grabatzeko eta arrastotik aldentzen bazara abisatzeko.\n\nJarraipen edo grabazio batean, kokapena irakurtzen da aplikazioa atzeko planoan edo pantaila itzalita dagoenean ere. Jakinarazpen batek adierazten du, eta gelditzeko aukera ematen du.\n\nLineako zerbitzuetara bidaltzen da funtzio batek behar duenean, hala nola ibilbide bat kalkulatzeko edo arrasto baten altitudea jakiteko. Inoiz ez publizitaterako.</string>
     <string name="location_channel_name">Kokapenaren jarraipena</string>
     <string name="location_alert_channel_name">Kokapenaren jarraipena etenda</string>
     <string name="location_off_track_channel_name">Jarraitutako arrastotik aldentzea</string>
@@ -646,6 +648,7 @@
     <string name="routing_zone_to_download">Deskargatzeko</string>
     <string name="routing_zone_nothing_left">dagoeneko hemen</string>
     <string name="routing_download_notice_title">Ibilbide datuak deskargatzen</string>
+    <string name="routing_download_stop">Gelditu deskarga</string>
     <string name="routing_download_done_title">Ibilbide datuak deskargatuta</string>
     <string name="routing_download_failed_title">Ibilbide datuen deskarga etenda</string>
     <string name="routing_download_channel_name">Konexiorik gabeko ibilbide datuak</string>

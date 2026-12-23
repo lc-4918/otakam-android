@@ -291,6 +291,11 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         scope.launch { if (brouterData.hasPendingOnDisk()) BrouterDownloadService.start(this@OtakamApp) }
     }
 
+    /** Retour a l'ecran : les telechargements qu'Android avait interrompus reprennent (cf. BrouterDownloads.pauseAll). */
+    fun resumePausedDownloads() {
+        scope.launch { if (brouterData.hasPausedZones()) BrouterDownloadService.start(this@OtakamApp) }
+    }
+
     /**
      * Les zones d'itineraire telechargees ont-elles une mise a jour : au lancement de l'ecran, au plus une
      * fois par jour (cf. ZoneUpdateCheck). Ouverte : un test JVM n'interroge pas le serveur.

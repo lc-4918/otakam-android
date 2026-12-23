@@ -2,6 +2,7 @@ package com.otakam.app.routing.offline
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -133,9 +134,11 @@ class BrouterDownloads(
             for (signal in reveil) {
                 while (true) {
                     val tile = _state.value.queued.firstOrNull() ?: break
-                    _state.update { it.copy(queued = it.queued.drop(1), current = Progress(tile, 0, 0)) }
-                    val d = scope.async { downloadTile(tile) }
+                    // Le transfert est connu AVANT d'etre annonce en cours : un arret demande entre les deux
+                    // ne trouvait rien a arreter, et le carre continuait.
+                    val d = scope.async(start = CoroutineStart.LAZY) { downloadTile(tile) }
                     transfert = d
+                    _state.update { it.copy(queued = it.queued - tile, current = Progress(tile, 0, 0)) }
                     val ok: Boolean? = try {
                         d.await()
                     } catch (e: CancellationException) {
@@ -251,6 +254,7 @@ class BrouterDownloads(
         val st = _state.value
         if (zone.id in st.pending) return
         val besoin = st.missing(zone)
+        pausedZones -= zone.id
         _state.update { it.copy(pending = it.pending + (zone.id to besoin), zoneFailed = it.zoneFailed - zone.id) }
         ecrireEnCours()
         onBusy()
@@ -259,6 +263,7 @@ class BrouterDownloads(
             val prets = await(zone.tiles)
             val ok = prets.size == zone.tiles.size
             if (ok) {
+                pausedZones -= zone.id
                 ecartees = ecartees - zone.id
                 ecrireZones(_state.value.zones + zone.id)
             }
@@ -322,6 +327,31 @@ class BrouterDownloads(
         lireEnCours().mapNotNull { BrouterZones.byId(it) }.forEach { downloadZone(it) }
     }
 
+    /**
+     * Les zones mises en pause par Android (cf. [pauseAll]). Elles restent dans le fichier des zones en cours :
+     * c'est ce qui les fait reprendre au retour dans l'application, ou au lancement suivant.
+     */
+    private val pausedZones: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+
+    fun hasPausedZones(): Boolean = pausedZones.isNotEmpty()
+
+    /**
+     * Interrompt tout sans rien oublier : Android 15 n'accorde que six heures par jour a un service de
+     * telechargement en arriere-plan (cf. BrouterDownloadService.onTimeout). Ni echec ni abandon, le debut de
+     * chaque carre est garde.
+     */
+    fun pauseAll() {
+        val interrupted = _state.value.pending.keys
+        pausedZones += interrupted
+        annulees += interrupted
+        cancel()
+    }
+
+    /** Arrete toutes les zones en cours a la demande de l'utilisateur, depuis la notification. */
+    fun cancelAllZones() {
+        _state.value.pending.keys.mapNotNull { BrouterZones.byId(it) }.forEach { cancelZone(it) }
+    }
+
     /** Des zones attendaient-elles d'etre reprises au lancement. */
     fun hasPendingOnDisk(): Boolean = lireEnCours().isNotEmpty()
 
@@ -337,7 +367,7 @@ class BrouterDownloads(
     private fun ecrireEnCours() {
         runCatching {
             segments.dir.mkdirs()
-            enCoursFichier.writeText(_state.value.pending.keys.sorted().joinToString("\n"))
+            enCoursFichier.writeText((_state.value.pending.keys + pausedZones.toSet()).sorted().joinToString("\n"))
         }
     }
 
@@ -351,6 +381,7 @@ class BrouterDownloads(
         // Ecartee : ses carres peuvent rester pour une autre zone, et elle ne doit pas revenir d'elle-meme
         // dans la liste (cf. [completer]). La telecharger a nouveau la leve.
         ecartees = ecartees + zone.id
+        if (pausedZones.remove(zone.id)) ecrireEnCours()
         ecrireZones(_state.value.zones - zone.id)
         _state.update { it.copy(zones = it.zones - zone.id, zoneFailed = it.zoneFailed - zone.id) }
         liberes.forEach { delete(it) }
@@ -424,6 +455,7 @@ class BrouterDownloads(
     fun cancelZone(zone: BrouterZone) {
         val besoin = _state.value.pending[zone.id] ?: return
         annulees += zone.id
+        pausedZones -= zone.id
         _state.update { it.copy(queued = it.queued - besoin) }
         if (_state.value.current?.tile in besoin) transfert?.cancel()
     }

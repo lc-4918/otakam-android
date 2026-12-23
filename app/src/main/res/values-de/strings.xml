@@ -504,6 +504,8 @@
     <string name="settings_off_track_wake_title">Bildschirm aufwecken</string>
     <string name="settings_off_track_wake_text">Damit der Alarm den Bildschirm einschaltet und über der Bildschirmsperre erscheint, verlangt Android eine Berechtigung: \"Vollbild-Benachrichtigungen\". Öffne die Einstellung und aktiviere sie für Otakam. Ohne sie klingelt der Alarm, aber der Bildschirm bleibt dunkel.</string>
     <string name="settings_off_track_wake_open">Einstellung öffnen</string>
+    <string name="location_disclosure_title">Verwendung deines Standorts</string>
+    <string name="location_disclosure_text">Otakam verwendet deinen Standort, um dir deine Position auf der Karte zu zeigen, einem Track zu folgen, deine Tour aufzuzeichnen und dich zu warnen, wenn du dich vom Track entfernst.\n\nWährend du einem Track folgst oder aufzeichnest, wird der Standort auch gelesen, wenn die App im Hintergrund läuft oder der Bildschirm aus ist. Eine Benachrichtigung zeigt es an und lässt dich es beenden.\n\nEr wird an Online-Dienste gesendet, wenn eine Funktion ihn braucht, etwa für die Routenberechnung oder die Höhe eines Tracks. Niemals für Werbung.</string>
     <string name="location_channel_name">Positionsverfolgung</string>
     <string name="location_alert_channel_name">Positionsverfolgung unterbrochen</string>
     <string name="location_off_track_channel_name">Abweichung vom verfolgten Track</string>
@@ -646,6 +648,7 @@
     <string name="routing_zone_to_download">Herunterzuladen</string>
     <string name="routing_zone_nothing_left">bereits vorhanden</string>
     <string name="routing_download_notice_title">Routing-Daten werden heruntergeladen</string>
+    <string name="routing_download_stop">Download beenden</string>
     <string name="routing_download_done_title">Routing-Daten heruntergeladen</string>
     <string name="routing_download_failed_title">Download der Routing-Daten unterbrochen</string>
     <string name="routing_download_channel_name">Offline-Routing-Daten</string>

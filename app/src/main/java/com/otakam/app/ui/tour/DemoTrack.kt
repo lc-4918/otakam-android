@@ -41,7 +41,8 @@ internal object DemoTrackGpx {
         val stop = points[points.size / 3]
         append("""<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Otakam" xmlns="http://www.topografix.com/GPX/1/1">""")
         append("<metadata><name>").append(NAME).append("</name></metadata>")
-        append("""<wpt lat="${stop.lat}" lon="${stop.lon}"><name>""").append(escaped(waypointName)).append("</name>")
+        // Son altitude aussi : sans elle, l'import la demandait a l'IGN, et la visite attendait la reponse.
+        append("""<wpt lat="${stop.lat}" lon="${stop.lon}"><ele>${stop.ele}</ele><name>""").append(escaped(waypointName)).append("</name>")
         append("<desc>").append(escaped(waypointText)).append("</desc>")
         // L'import ne garde d'un <link> que les photos : une adresse seule dans le commentaire devient un lien.
         append("<cmt>").append(WAYPOINT_LINK).append("</cmt>")

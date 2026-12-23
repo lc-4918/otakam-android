@@ -24,8 +24,8 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | faite le 2026-12-23 |
 | 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | codee le 2026-12-23, cle d'envoi a creer par Luc |
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | faite le 2026-12-23 |
-| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | **la prochaine** |
-| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | a faire |
+| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | codee le 2026-12-23, videos a tourner et a envoyer sur YouTube |
+| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | **la prochaine** |
 | 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | a faire |
 | 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | a faire |
 | 16 | [Le test interne et la production](session-16-test-interne-et-production.md) | 14, 15 | a faire |
@@ -108,13 +108,30 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : position envoyee a Photon arrondie a 10 km environ, http non chiffre refuse partout, sauvegardes de plus de 14 jours
   effacees aussi du PC (Luc).
 
+- 2026-12-23 : une boite explique l'usage de la position avant la demande d'Android (Luc). Sans accord, elle ne revient que d'un geste.
+- 2026-12-23 : l'envoi a la montre est absent de la variante play jusqu'a la publication de l'application de la montre (Luc).
+- 2026-12-23 : videos des declarations sur YouTube, non repertoriees, envoyees par Luc. Telephone de Luc autorise pour le tournage.
+
+## Restes de la session 12
+
+- Textes a coller et plan de tournage : [fiche/declarations.md](fiche/declarations.md). Les deux videos manquent, avec leurs liens.
+- dataSync reste admis pour un telechargement demande par l'utilisateur. Google conseille plutot les taches de transfert (Android 14 et
+  plus) : pas necessaire, et il faudrait garder le service pour les versions d'avant.
+- Depuis Android 15, six heures par jour en arriere-plan : au-dela, l'application tombait. Le telechargement se met en pause et reprend
+  au retour a l'ecran. Verifie par des tests, pas sur un appareil.
+- Notifications au meme numero corrigees : l'alerte d'eloignement et un telechargement, le suivi et une mise a jour. Un test le garde.
+- Visites guidees : le waypoint d'exemple n'avait pas d'altitude, l'import la demandait a l'IGN et la visite attendait sa reponse, jusqu'a
+  30 s. Corrige. C'etait aussi la cause d'un echec au hasard de SceneToursUiTest.
+- Plein ecran refuse : verifie dans le code, a voir sur un Android 14 ou plus (le S21, pas le S10e).
+- La demande de position ne porte que sur la position precise. Android 12 recommande de demander aussi l'approximative : non change.
+- Le jour ou l'envoi a la montre revient dans play : StoreFeatures, manifeste, checkPlayPermissions, et une declaration de plus.
+
 ## Restes de la session 11
 
 - Inventaire et reponses au formulaire : [fiche/inventaire-des-donnees.md](fiche/inventaire-des-donnees.md) et
   [fiche/securite-des-donnees.md](fiche/securite-des-donnees.md). Un nouvel envoi de donnees change les deux et la page du site.
 - Site a deployer avant le tag : le bouton "Politique de confidentialite" de l'application ouvre la page. L'aide a republier ensuite.
 - L'editeur affiche encore une adresse et un telephone fictifs, a remplacer a la session 15.
-- Session 12 : Google veut une explication a l'ecran avant la permission de position. A verifier avec les declarations.
 - Session 17 : depot prive, les rapports de bug ne seront plus publics. Corriger la page, le formulaire et l'inventaire.
 - Une carte ajoutee a la main en http ne marche plus, y compris sur les quatre serveurs autorises avant.
 - Le journal technique du serveur (Docker) n'a pas de duree limite. Il ne garde qu'une partie d'empreinte, en cas de depassement.
@@ -242,7 +259,7 @@ Tableau complet et restes : [droits-des-donnees.md](droits-des-donnees.md).
 - Compte : https://support.google.com/googleplay/android-developer/answer/13628312
 - Testeurs : https://support.google.com/googleplay/android-developer/answer/14151465
 - Photos (relue a la session 8) : https://support.google.com/googleplay/android-developer/answer/14115180
-- Services et plein ecran : https://support.google.com/googleplay/android-developer/answer/13392821
+- Services et plein ecran (relue a la session 12) : https://support.google.com/googleplay/android-developer/answer/13392821
 - Paiements (relue a la session 9) : https://support.google.com/googleplay/android-developer/answer/10281818
 - Mise a jour hors du store : https://support.google.com/googleplay/android-developer/answer/9888379
 - REQUEST_INSTALL_PACKAGES : https://support.google.com/googleplay/android-developer/answer/12085295

@@ -52,6 +52,11 @@ class BrouterDownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val data = (application as OtakamApp).brouterData
+        if (intent?.action == ACTION_STOP) {
+            data.cancelAllZones()
+            if (suivi == null) stopSelf()
+            return START_NOT_STICKY
+        }
         // La notification d'abord : Android tue un service qui se declare trop tard en premier plan. Sous
         // garde - un demarrage refuse (arriere-plan, Android 12+) ne doit pas emporter l'application.
         val declare = runCatching {
@@ -88,6 +93,17 @@ class BrouterDownloadService : Service() {
         return START_STICKY
     }
 
+    /**
+     * Les six heures par jour qu'Android 15 accorde en arriere-plan sont epuisees. Sans arret dans les
+     * secondes qui suivent, il ferait tomber l'application. Le reste se telecharge au retour a l'ecran (cf.
+     * OtakamApp.resumePausedDownloads).
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        (application as OtakamApp).brouterData.pauseAll()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
@@ -100,12 +116,18 @@ class BrouterDownloadService : Service() {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
+    private fun stopIntent(): PendingIntent = PendingIntent.getService(
+        this, 1, Intent(this, BrouterDownloadService::class.java).setAction(ACTION_STOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     private fun notification(progression: Pair<Long, Long?>?): Notification {
         ensureChannel()
         val b = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle(getString(R.string.routing_download_notice_title))
             .setContentIntent(ouvrir())
+            .addAction(0, getString(R.string.routing_download_stop), stopIntent())
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
@@ -150,8 +172,12 @@ class BrouterDownloadService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "donnees-itineraire"
-        private const val NOTIF_ID = 4920
-        private const val DONE_NOTIF_ID = 4921
+        // Propres a ce service : 4920 est deja l'alerte d'eloignement, et l'un effacait l'autre.
+        private const val NOTIF_ID = 4950
+        private const val DONE_NOTIF_ID = 4951
+
+        /** "Arreter" sur la notification : les zones en cours sont abandonnees. Visible des tests. */
+        internal const val ACTION_STOP = "com.otakam.app.routing.STOP_DOWNLOAD"
 
         /** Demarre le service. Sans effet s'il tourne deja. */
         fun start(ctx: Context) {

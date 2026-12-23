@@ -81,6 +81,13 @@ class WatchExportService : Service() {
         return START_NOT_STICKY
     }
 
+    /** Les six heures par jour d'Android 15 sont epuisees : fermer l'envoi, sans quoi l'application tomberait. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        (application as OtakamApp).watchExport.stop()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
