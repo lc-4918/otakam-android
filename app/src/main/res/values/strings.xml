@@ -630,7 +630,6 @@
     <string name="poi_from_cache">Derniers points connus (hors ligne)</string>
     <string name="poi_partial">Vue trop large : seuls les lieux proches du centre sont affichés</string>
     <string name="poi_away_from_tracks">Aucune trace à proximité (réglage de distance)</string>
-    <string name="poi_searching">Recherche des points d\'intérêt en cours</string>
     <string name="poi_service_down">Le service des points d\'intérêt ne répond pas. Réessayez plus tard.</string>
     <string name="poi_needs_network">Connexion requise pour charger les points d\'intérêt de cette zone</string>
     <string name="settings_section_offline_routing">Itinéraire hors ligne</string>

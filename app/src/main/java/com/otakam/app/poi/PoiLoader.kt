@@ -54,6 +54,8 @@ class PoiLoader(
         val fromCache: Boolean = false,
         /** Une unite voulue n'a pas pu etre chargee, et le cache n'en savait rien. */
         val missing: Boolean = false,
+        /** Une unite voulue au moins est chargee, meme vide : le service n'est pas muet. */
+        val answered: Boolean = false,
     )
 
     private val _state = MutableStateFlow(Snapshot())
@@ -192,6 +194,7 @@ class PoiLoader(
             pending = voulues.any { it in enAttente || it in enVol },
             fromCache = cache,
             missing = manque,
+            answered = voulues.any { it in connues },
         )
     }
 }

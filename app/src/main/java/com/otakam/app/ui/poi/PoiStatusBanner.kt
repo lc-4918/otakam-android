@@ -39,10 +39,6 @@ import kotlinx.coroutines.delay
  *  devenir un decor. Le message du zoom, lui, ne part pas tout seul : il se tape. */
 private const val NoticeMs = 4_000L
 
-/** Au bout de combien de temps une recherche se dit. Une reponse ordinaire arrive avant : le rond du bouton
- *  suffit, et un bandeau clignoterait a chaque deplacement. */
-internal const val SearchingNoticeDelayMs = 3_000L
-
 /** Deux lignes de texte et leurs marges, sous le plafond de trois hauteurs de ligne. */
 private val BannerHeight = 56.dp
 
@@ -50,7 +46,7 @@ private val BannerHeight = 56.dp
  * Pourquoi la couche des points d'interet ne montre rien.
  *
  * Elle peut etre allumee et vide pour plusieurs raisons, et sans un mot on croit qu'elle est cassee : la vue
- * est trop dezoomee pour que le service accepte de la peupler, le service tarde ou ne repond pas, le reseau manque, on ne voit que ce que le
+ * est trop dezoomee pour que le service accepte de la peupler, le service ne repond pas, le reseau manque, on ne voit que ce que le
  * cache avait garde, ou la reponse a ete tronquee.
  *
  * @param topControlsPx la hauteur de la colonne de boutons du haut : le bandeau se glisse juste dessous.
@@ -63,35 +59,32 @@ internal fun BoxScope.PoiStatusBanner(
 ) {
     val density = LocalDensity.current
     /*
-     * Le bandeau se retire de lui-meme au bout de quelques secondes, sauf deux.
+     * Le bandeau se retire de lui-meme au bout de quelques secondes, sauf celui du zoom.
      *
      * **Les autres messages sont des CONSTATS**, que rien ni personne ne leve d'un doigt : pas de
      * reseau, service muet, points du cache, affichage incomplet. Ils disaient vrai a l'instant ou ils se sont poses, et
      * y restaient - "Affichage incomplet" tenait le haut de l'ecran en permanence dans une ville dense.
      * Un avertissement qui ne s'en va jamais devient un decor, et un decor ne se lit plus.
      *
-     * Celui de la recherche en cours reste tant qu'elle dure. Celui du zoom ne part PAS tout seul : il se
-     * tape, et il zoome. Retirer un message pendant qu'on avance la main vers lui serait pire que de le
-     * laisser.
+     * Celui du zoom ne part PAS tout seul : il se tape, et il zoome. Retirer un message pendant qu'on
+     * avance la main vers lui serait pire que de le laisser.
      *
      * La cle est le message AFFICHE et non le seul fait qu'il y en ait un : passer d'un constat a un autre
      * relance le compte, et l'on ne perd pas le second parce que le premier avait deja tourne.
      */
-    var searchIsSlow by remember { mutableStateOf(false) }
-    LaunchedEffect(poi.loading) {
-        searchIsSlow = false
-        if (poi.loading) { delay(SearchingNoticeDelayMs); searchIsSlow = true }
-    }
     val message = when {
         !poi.showingMarkers -> null
         poi.tooFar -> R.string.poi_zoom_in
-        // Tant qu'on cherche, aucun echec n'est definitif : la cellule suivante peut encore repondre.
-        poi.loading -> if (searchIsSlow) R.string.poi_searching else null
+        // Tant qu'on cherche, aucun echec n'est definitif : la cellule suivante peut encore repondre. Et la
+        // recherche elle-meme ne se dit pas ici : le rond du bouton la montre deja, sans couvrir la carte.
+        poi.loading -> null
         // Avec Internet, c'est le service qui ne repond pas : reclamer une connexion enverrait chercher la
-        // panne dans le telephone.
-        poi.online && (poi.needsNetwork || poi.fromCache) -> R.string.poi_service_down
-        poi.needsNetwork -> R.string.poi_needs_network
-        poi.fromCache -> R.string.poi_from_cache
+        // panne dans le telephone. Et seulement si AUCUNE cellule n'a repondu : une vue demande jusqu'a
+        // quarante cellules a des serveurs souvent satures, et une seule en echec levait le bandeau sur une
+        // carte pleine de lieux, presque a chaque deplacement.
+        poi.online && poi.needsNetwork && !poi.answered -> R.string.poi_service_down
+        !poi.online && poi.needsNetwork -> R.string.poi_needs_network
+        !poi.online && poi.fromCache -> R.string.poi_from_cache
         // Le couloir des traces a tout ecarte, et rien n'a meme ete demande : c'est un reglage qui parle,
         // et c'est la seule facon de ne pas laisser croire a une panne.
         poi.awayFromTracks -> R.string.poi_away_from_tracks
@@ -105,7 +98,7 @@ internal fun BoxScope.PoiStatusBanner(
     var dismissed by remember(message) { mutableStateOf(false) }
     LaunchedEffect(message) {
         expire = false
-        if (message == null || message == R.string.poi_zoom_in || message == R.string.poi_searching) return@LaunchedEffect
+        if (message == null || message == R.string.poi_zoom_in) return@LaunchedEffect
         delay(NoticeMs)
         expire = true
     }

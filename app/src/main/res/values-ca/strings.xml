@@ -628,7 +628,6 @@
     <string name="poi_from_cache">Últims punts coneguts (fora de línia)</string>
     <string name="poi_partial">Vista massa àmplia: només es mostren els llocs propers al centre</string>
     <string name="poi_away_from_tracks">Cap traça a prop (ajust de distància)</string>
-    <string name="poi_searching">S\'estan cercant els punts d\'interès</string>
     <string name="poi_service_down">El servei de punts d\'interès no respon. Torna-ho a provar més tard.</string>
     <string name="poi_needs_network">Cal connexió per carregar els punts d\'interès d\'aquesta zona</string>
     <string name="settings_section_offline_routing">Itinerari sense connexió</string>

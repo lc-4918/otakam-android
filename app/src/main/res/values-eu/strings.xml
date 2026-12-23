@@ -628,7 +628,6 @@
     <string name="poi_from_cache">Azken puntu ezagunak (lineaz kanpo)</string>
     <string name="poi_partial">Ikuspegi zabalegia: erdigunetik gertu dauden lekuak soilik erakusten dira</string>
     <string name="poi_away_from_tracks">Ez dago arrastorik gertu (distantzia-ezarpena)</string>
-    <string name="poi_searching">Interesguneak bilatzen</string>
     <string name="poi_service_down">Interesguneen zerbitzuak ez du erantzuten. Saiatu berriro geroago.</string>
     <string name="poi_needs_network">Konexioa behar da eremu honetako interesguneak kargatzeko</string>
     <string name="settings_section_offline_routing">Ibilbidea konexiorik gabe</string>

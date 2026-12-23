@@ -161,6 +161,22 @@ class PoiLoaderTest {
         assertFalse(l.state.value.pending)
     }
 
+    /** Une cellule chargee, meme vide, prouve que le service repond : l'echec d'une autre n'est pas une panne. */
+    @Test fun `une cellule chargee a cote d'un echec prouve que le service repond`() = runTest {
+        val service = Service().apply { echouer = true }
+        val loader = chargeur(service, cache = { units ->
+            PoiLookup(units.filter { it.cell == a }.associateWith { emptyList() },
+                units.filter { it.cell != a }.associateWith { emptyList() })
+        })
+        loader.want(listOf(food(b)))
+        advanceUntilIdle()
+        assertFalse(loader.state.value.answered)
+        loader.want(listOf(food(a), food(b)))
+        advanceUntilIdle()
+        assertTrue(loader.state.value.missing)
+        assertTrue(loader.state.value.answered)
+    }
+
     /** Un echec avec un cache perime montre le cache, et le dit. */
     @Test fun `un echec montre ce que le cache gardait`() = runTest {
         val s = Service().apply { echouer = true }

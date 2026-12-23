@@ -628,7 +628,6 @@
     <string name="poi_from_cache">Últimos puntos conocidos (sin conexión)</string>
     <string name="poi_partial">Vista demasiado amplia: solo se muestran los lugares cercanos al centro</string>
     <string name="poi_away_from_tracks">Ninguna traza cerca (ajuste de distancia)</string>
-    <string name="poi_searching">Buscando puntos de interés</string>
     <string name="poi_service_down">El servicio de puntos de interés no responde. Inténtalo más tarde.</string>
     <string name="poi_needs_network">Se necesita conexión para cargar los puntos de interés de esta zona</string>
     <string name="settings_section_offline_routing">Ruta sin conexión</string>

@@ -144,7 +144,7 @@ fun PoiEffects(
             val (osm, dt) = snapshot.pois.partition { PoiSource.ofUuid(it.uuid) == PoiSource.OSM }
             SwimmingSpots.addTo(PoiSources.merge(dt, osm), swimmingSpots, viewedCells)
         }
-        state.show(lieux, snapshot.pending, snapshot.fromCache, snapshot.missing)
+        state.show(lieux, snapshot.pending, snapshot.fromCache, snapshot.missing, snapshot.answered)
     }
 
     /*

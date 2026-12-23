@@ -628,7 +628,6 @@
     <string name="poi_from_cache">Zuletzt bekannte Punkte (offline)</string>
     <string name="poi_partial">Ansicht zu groß: nur Orte nahe der Mitte werden angezeigt</string>
     <string name="poi_away_from_tracks">Kein Track in der Nähe (Abstandseinstellung)</string>
-    <string name="poi_searching">Nützliche Orte werden gesucht</string>
     <string name="poi_service_down">Der Dienst für nützliche Orte antwortet nicht. Versuche es später noch einmal.</string>
     <string name="poi_needs_network">Verbindung erforderlich, um nützliche Orte dieses Gebiets zu laden</string>
     <string name="settings_section_offline_routing">Offline-Routing</string>

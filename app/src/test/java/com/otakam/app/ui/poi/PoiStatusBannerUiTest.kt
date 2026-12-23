@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
+import com.otakam.app.domain.model.PoiCategory
+import com.otakam.app.poi.Poi
 import com.otakam.app.ui.components.MapController
 import org.junit.Rule
 import org.junit.Test
@@ -81,31 +83,34 @@ class PoiStatusBannerUiTest {
         compose.onNodeWithText(context.getString(R.string.poi_needs_network)).assertDoesNotExist()
     }
 
-    /** Une recherche qui dure se dit, et le message s'en va avec elle. Un echec partiel attend la fin. */
-    @Test fun `une recherche longue s'annonce puis laisse la place au resultat`() {
+    private val restaurant = Poi(
+        uuid = "osm:node/1", label = "Restaurant", lat = 41.65, lon = -0.88,
+        category = PoiCategory.RESTAURANTS, city = null, imageUrl = null, webUrl = null, bikeTheme = false,
+    )
+
+    /** Une cellule en echec parmi d'autres ne merite pas un bandeau : le service n'est pas muet. */
+    @Test fun `un echec partiel se tait quand une autre cellule a repondu`() {
+        val poiState = PoiState().apply {
+            showLayer(true)
+            show(listOf(restaurant), pending = false, cache = true, missing = true, answered = true)
+        }
+        showBanner(poiState)
+        compose.onNodeWithContentDescription(context.getString(R.string.action_close)).assertDoesNotExist()
+
+        // Sans Internet, le constat reste du : c'est au telephone de retrouver du reseau.
+        poiState.online = false
+        compose.onNodeWithText(context.getString(R.string.poi_needs_network)).assertIsDisplayed()
+    }
+
+    /** Le rond du bouton montre deja la recherche : aucun bandeau ne couvre la carte, si longue soit-elle. */
+    @Test fun `une recherche en cours ne montre aucun bandeau`() {
         compose.mainClock.autoAdvance = false
         val poiState = PoiState().apply {
             showLayer(true)
             show(emptyList(), pending = true, cache = false, missing = true)
         }
         showBanner(poiState)
-        val searching = context.getString(R.string.poi_searching)
-        val serviceDown = context.getString(R.string.poi_service_down)
-        compose.mainClock.advanceTimeBy(SearchingNoticeDelayMs - 500)
-        compose.onNodeWithText(searching).assertDoesNotExist()
-        compose.onNodeWithText(serviceDown).assertDoesNotExist()
-
-        compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText(searching).assertIsDisplayed()
-        // Plus longtemps qu'un constat : il dure autant que la recherche.
-        compose.mainClock.advanceTimeBy(10_000)
-        compose.onNodeWithText(searching).assertIsDisplayed()
-
-        // Horloge figee : l'ecriture passe par la file principale, videe avant d'avancer.
-        compose.runOnUiThread { poiState.show(emptyList(), pending = false, cache = false, missing = true) }
-        compose.waitForIdle()
-        compose.mainClock.advanceTimeBy(500)
-        compose.onNodeWithText(searching).assertDoesNotExist()
-        compose.onNodeWithText(serviceDown).assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(30_000)
+        compose.onNodeWithContentDescription(context.getString(R.string.action_close)).assertDoesNotExist()
     }
 }

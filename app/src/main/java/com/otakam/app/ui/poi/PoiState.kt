@@ -161,7 +161,7 @@ class PoiState {
         // Une photo ouverte reste : sa couche ne depend pas des categories.
         if (selected?.photo == null) selected = null
         pois = emptyList(); loading = false
-        tooFar = false; fromCache = false; needsNetwork = false; partial = false; awayFromTracks = false
+        tooFar = false; fromCache = false; needsNetwork = false; answered = false; partial = false; awayFromTracks = false
     }
 
     fun select(poi: Poi?) { selected = poi }
@@ -180,6 +180,10 @@ class PoiState {
      * sans un seul café.
      */
     var needsNetwork by mutableStateOf(false)
+        private set
+
+    /** Une cellule au moins a ete chargee : un echec a cote d'elle ne fait pas une panne (cf. PoiStatusBanner). */
+    var answered by mutableStateOf(false)
         private set
 
     /** Le telephone a Internet : un echec vient alors du service, et non du reseau (cf. PoiStatusBanner). */
@@ -208,7 +212,8 @@ class PoiState {
      * Les lieux arrivent cellule par cellule, et chaque arrivee remplace la liste entiere : c'est le
      * chargeur qui accumule, l'ecran ne fait que montrer.
      */
-    fun show(list: List<Poi>, pending: Boolean, cache: Boolean, missing: Boolean) {
+    fun show(list: List<Poi>, pending: Boolean, cache: Boolean, missing: Boolean, answered: Boolean = false) {
+        this.answered = answered
         pois = list
         loading = pending
         fromCache = cache

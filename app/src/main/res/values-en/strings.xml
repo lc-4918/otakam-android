@@ -628,7 +628,6 @@
     <string name="poi_from_cache">Last known points (offline)</string>
     <string name="poi_partial">View too wide: only places near the center are shown</string>
     <string name="poi_away_from_tracks">No track nearby (distance setting)</string>
-    <string name="poi_searching">Searching for points of interest</string>
     <string name="poi_service_down">The points of interest service is not responding. Try again later.</string>
     <string name="poi_needs_network">Connection required to load points of interest for this area</string>
     <string name="settings_section_offline_routing">Offline routing</string>
