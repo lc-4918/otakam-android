@@ -25,7 +25,7 @@ MAPAS PARA ELEGIR
 El mapa Otakam está dibujado para el senderismo y la bicicleta, con curvas de nivel y relieve. También puedes elegir OpenStreetMap o los mapas nacionales de varios países de Europa, añadir tu propio mapa en línea o superponer dos mapas.
 
 CUENTA Y PREMIUM
-La aplicación se usa sin cuenta y sin publicidad. Una cuenta Premium añade los puntos de interés (agua, campings, restaurantes), tus trazas en el teléfono y en otakam.com, la publicación de trazas y los mapas sin conexión sin límite en el total. Todas las demás funciones están abiertas a todos.
+La aplicación se usa sin cuenta y sin publicidad. Una cuenta Premium añade los puntos de interés (agua potable, alojamientos, bares, restaurantes, zonas de baño), tus trazas en el teléfono y en otakam.com, la publicación de trazas y los mapas sin conexión sin límite en el total. Todas las demás funciones están abiertas a todos.
 
 CONVIENE SABER
 - La posición se lee en segundo plano solo durante un seguimiento o una grabación que has iniciado tú. Una notificación lo indica.

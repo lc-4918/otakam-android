@@ -25,7 +25,7 @@ MAPPE A SCELTA
 La mappa Otakam è disegnata per le escursioni a piedi e in bici, con curve di livello e rilievo. Puoi anche scegliere OpenStreetMap o le mappe nazionali di diversi paesi d'Europa, aggiungere una tua mappa online o sovrapporre due mappe.
 
 ACCOUNT E PREMIUM
-L'app si usa senza account e senza pubblicità. Un account Premium aggiunge i punti di interesse (acqua, campeggi, ristoranti), le tue tracce sul telefono e su otakam.com, la pubblicazione delle tracce e le mappe offline senza limite sul totale. Tutte le altre funzioni sono aperte a tutti.
+L'app si usa senza account e senza pubblicità. Un account Premium aggiunge i punti di interesse (acqua potabile, alloggi, bar, ristoranti, balneazione), le tue tracce sul telefono e su otakam.com, la pubblicazione delle tracce e le mappe offline senza limite sul totale. Tutte le altre funzioni sono aperte a tutti.
 
 BUONO A SAPERSI
 - La posizione viene letta in background solo mentre segui o registri una traccia, un'azione che avvii tu. Una notifica lo segnala.

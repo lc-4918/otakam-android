@@ -25,7 +25,7 @@ KARTEN ZUR AUSWAHL
 Die Otakam-Karte ist zum Wandern und Radfahren gezeichnet, mit Höhenlinien und Relief. Du kannst auch OpenStreetMap oder die amtlichen Karten mehrerer Länder Europas wählen, eine eigene Online-Karte hinzufügen oder zwei Karten übereinanderlegen.
 
 KONTO UND PREMIUM
-Die App funktioniert ohne Konto und ohne Werbung. Ein Premium-Konto ergänzt nützliche Orte (Wasser, Campingplätze, Restaurants), deine Tracks auf dem Telefon und auf otakam.com, das Veröffentlichen von Tracks und Offline-Karten ohne Grenze für die Gesamtgröße. Alle anderen Funktionen stehen allen offen.
+Die App funktioniert ohne Konto und ohne Werbung. Ein Premium-Konto ergänzt nützliche Orte (Trinkwasser, Unterkünfte, Bars, Restaurants, Badestellen), deine Tracks auf dem Telefon und auf otakam.com, das Veröffentlichen von Tracks und Offline-Karten ohne Grenze für die Gesamtgröße. Alle anderen Funktionen stehen allen offen.
 
 GUT ZU WISSEN
 - Dein Standort wird im Hintergrund nur gelesen, während du einem Track folgst oder einen Track aufzeichnest. Beides startest du selbst, und eine Benachrichtigung zeigt es an.

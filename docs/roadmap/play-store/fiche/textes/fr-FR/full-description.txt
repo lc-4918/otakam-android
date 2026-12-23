@@ -25,7 +25,7 @@ DES CARTES AU CHOIX
 La carte Otakam est dessinée pour la randonnée et le vélo, avec courbes de niveau et relief. Vous pouvez aussi choisir OpenStreetMap, des cartes nationales de plusieurs pays d'Europe, ajouter votre propre carte en ligne ou superposer deux cartes.
 
 COMPTE ET PREMIUM
-L'application s'utilise sans compte et sans publicité. Un compte Premium ajoute les points d'intérêt (eau, campings, restaurants), vos traces sur le téléphone et sur otakam.com, la publication de traces et les cartes hors ligne sans limite au total. Toutes les autres fonctions sont ouvertes à tous.
+L'application s'utilise sans compte et sans publicité. Un compte Premium ajoute les points d'intérêt (eau potable, hébergements, bars, restaurants, baignade), vos traces sur le téléphone et sur otakam.com, la publication de traces et les cartes hors ligne sans limite au total. Toutes les autres fonctions sont ouvertes à tous.
 
 BON À SAVOIR
 - La position est lue en arrière-plan seulement pendant un suivi ou un enregistrement que vous avez lancé. Une notification le signale.

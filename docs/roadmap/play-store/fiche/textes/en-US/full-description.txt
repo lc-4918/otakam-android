@@ -25,7 +25,7 @@ A CHOICE OF MAPS
 The Otakam map is drawn for hiking and cycling, with contour lines and relief. You can also choose OpenStreetMap or the national maps of several European countries, add your own online map, or put one map over another.
 
 ACCOUNT AND PREMIUM
-The app works without an account and without ads. A Premium account adds points of interest (water, campsites, restaurants), your tracks on your phone and on otakam.com, track publishing, and offline maps with no limit on the total. All the other features are open to everyone.
+The app works without an account and without ads. A Premium account adds points of interest (drinking water, accommodation, bars, restaurants, swimming spots), your tracks on your phone and on otakam.com, track publishing, and offline maps with no limit on the total. All the other features are open to everyone.
 
 GOOD TO KNOW
 - Your location is read in the background only while you follow or record a track, which you start yourself. A notification tells you so.
