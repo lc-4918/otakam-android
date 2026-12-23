@@ -18,7 +18,7 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 4 | [DATAtourisme : mentions et photos](session-4-datatourisme-mentions-photos.md) | - | faite le 2026-12-23, donnees du site a regenerer |
 | 5 | [Le relais DATAtourisme sur le VPS](session-5-relais-datatourisme.md) | 4 | codee le 2026-12-23, cle a installer et relais a deployer |
 | 6 | [Les serveurs Overpass](session-6-serveurs-overpass.md) | 2 | faite le 2026-12-23 |
-| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | codee le 2026-12-23, site a deployer et donnees a calculer |
+| 6 bis | [Les points d'interet OSM sur le VPS](session-6-bis-poi-osm-vps.md) | 6 | site deploye le 2026-12-23, calcul de l'Europe a verifier |
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | **la prochaine** |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | a faire |
@@ -96,9 +96,11 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 ## Restes de la session 6 bis
 
-- Ordre impose : deployer le site, recopier otakam-poi.cron dans /etc/cron.d, deposer une demande app-osm-poi-<date>, verifier le
-  resultat, puis seulement un tag de l'application. Sans donnees, le serveur repond 503 et l'application passe par les serveurs
-  publics, comme avant.
+- Site deploye (61b0f44) et tache mensuelle installee le 2026-12-23. Premier calcul de l'Europe lance le meme jour a 11 h 57, fin
+  estimee vers 14 h 15.
+- A VERIFIER AVANT TOUT TAG : /opt/otakam/runner/done/app-osm-poi-20261223 doit contenir 0 (journal dans runner/logs), puis
+  https://otakam.com/api/v1/poi/openstreetmap?cell=134_525 (Berlin) et cell=14_436 (Toulouse) doivent rendre des lieux, et
+  cell=900_100 un 404. Tant que ce n'est pas fait, le serveur repond 503 et l'application passe par les serveurs publics.
 - Verifie le 2026-12-23 sur une cellule du Luxembourg : les memes 1 360 lieux que l'instance de VK, noeuds, chemins et relations.
 - L'Europe entiere n'a pas encore ete calculee. Suisse mesuree sur le PC : 81 s et 3,5 Mo sur le disque pour 0,55 Go d'extrait, soit
   environ 1 h 30 et 0,25 Go pour l'Europe. A relever au premier passage sur le VPS.
@@ -106,7 +108,9 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
   test de chaque depot le rappelle.
 - Une instance Overpass choisie a la main n'est pas remplacee par le serveur Otakam.
 - Les attributs des voies d'une trace passent toujours par les serveurs publics.
-- Page de confidentialite completee dans les cinq langues, publiee avec le deploiement.
+- Page de confidentialite completee dans les cinq langues, en ligne.
+- Panne de Brevo le 2026-12-23 : smtp-relay.brevo.com sans adresse DNS. Le VPS envoie par smtp-relay.sendinblue.com, a remettre
+  au nom officiel quand il repondra (sauvegarde .env.bak-20261223-brevo). Le courriel ne compte plus dans le controle de sante.
 
 ## Restes de la session 6
 
