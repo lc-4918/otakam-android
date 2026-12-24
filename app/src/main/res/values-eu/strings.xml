@@ -665,7 +665,7 @@
     <string name="action_download_map">Deskargatu mapa</string>
     <string name="offline_unavailable">Mapa hau ezin da deskargatu. Aukeratu lineako beste mapa bat.</string>
     <string name="dash_speed">Abiadura</string>
-    <string name="dash_distance">Distantzia</string>
+    <string name="dash_distance">Dist.</string>
     <string name="dash_duration">Iraupena</string>
     <string name="dash_ascent">D+</string>
     <string name="dash_descent">D-</string>

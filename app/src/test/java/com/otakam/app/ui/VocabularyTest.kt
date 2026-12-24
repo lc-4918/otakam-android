@@ -80,6 +80,14 @@ class VocabularyTest {
         assertTrue(tooLong.joinToString("\n"), tooLong.isEmpty())
     }
 
+    /** La case de la distance, dans la rangee de cinq, est la plus etroite : a 10 lettres, la derniere etait rognee. */
+    @Test fun `the distance label fits its narrow cell`() {
+        languages.forEach { language ->
+            val label = textOf(language, "dash_distance")
+            assertTrue("$language : $label", label.length <= 9)
+        }
+    }
+
     @Test fun `discarded words do not come back`() {
         val offending = languages.flatMap { language ->
             val discarded = Regex(discardedWords.getValue(language), RegexOption.IGNORE_CASE)
