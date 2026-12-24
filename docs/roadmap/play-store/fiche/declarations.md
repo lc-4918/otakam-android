@@ -28,7 +28,7 @@ Effet d'une interruption ou d'un report :
 > The recorded track would have missing sections that cannot be recovered, and the user would no longer be warned after a wrong
 > turn, which is when the alert matters.
 
-Video : video 1. Lien : (a remplir)
+Video : video 1. Lien : https://www.youtube.com/watch?v=7o6O2QW1Q7g
 
 ## 2. FOREGROUND_SERVICE_DATA_SYNC
 
@@ -46,7 +46,7 @@ Effet d'une interruption ou d'un report :
 > The user usually downloads an area just before leaving for a place without coverage. If the system defers or stops the transfer,
 > the data is missing once they are offline and no route can be calculated.
 
-Video : video 2. Lien : (a remplir)
+Video : video 2. Lien : https://www.youtube.com/watch?v=ZQDi2mF8zhU
 
 ## 3. USE_FULL_SCREEN_INTENT
 
@@ -83,6 +83,9 @@ Google retire aussi la surveillance de zone (geofencing) des usages permis d'un 
 jamais appeler "geofence" l'alerte d'eloignement : elle compare la position a la trace suivie, elle ne surveille pas une zone.
 
 ## Tournage
+
+Tournees le 2026-12-24 sur le S10e, avec une position simulee, en ligne sur la chaine Otakam, non repertoriees. L'ecran eteint n'est pas
+montre, le telephone se verrouille : une autre application est ouverte a la place. Le plan ci-dessous reste valable pour les refaire.
 
 Une seule video par lien, moins d'une minute, application en anglais, sans montage qui cache un geste. Ni parcours personnel, ni
 adresse, ni notification d'une autre application : mode Ne pas deranger, heure et icones coupees au montage, trace d'exemple livree avec

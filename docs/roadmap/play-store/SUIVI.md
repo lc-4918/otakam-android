@@ -22,10 +22,10 @@ rendre prive le depot GitHub. Une tache par session. Analyse de depart : 2026-12
 | 7 | [L'index des lieux sur le VPS](session-7-index-des-lieux-vps.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 8 | [Les photos sans READ_MEDIA_IMAGES](session-8-photos-sans-permission.md) | - | faite le 2026-12-23, essai de Luc sur appareil a faire |
 | 9 | [La variante Play Store](session-9-variante-play.md) | 8 | faite le 2026-12-23 |
-| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | codee le 2026-12-23, cle d'envoi a creer par Luc |
+| 10 | [L'App Bundle signe dans la CI](session-10-ci-app-bundle.md) | 9 | faite le 2026-12-23, cle d'envoi creee, signature a verifier au prochain tag |
 | 11 | [Confidentialite et securite des donnees](session-11-confidentialite-donnees.md) | 5, 6 bis, 8 | faite le 2026-12-23 |
-| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | codee le 2026-12-23, videos a tourner et a envoyer sur YouTube |
-| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | faite le 2026-12-23, compte des examinateurs a creer par Luc |
+| 12 | [Les declarations et leurs videos](session-12-declarations-et-videos.md) | 9 | faite le 2026-12-24, videos en ligne |
+| 13 | [La fiche du Play Store](session-13-fiche-play-store.md) | 9 | faite le 2026-12-23, compte des examinateurs pret |
 | 14 | [La repetition generale](session-14-repetition-generale.md) | 1 a 13 | faite le 2026-12-23, donnees a confirmer par Luc |
 | 15 | [L'entreprise et le compte Play](session-15-entreprise-et-compte.md) | micro-entreprise creee | **la prochaine** |
 | 16 | [Le test interne et la production](session-16-test-interne-et-production.md) | 14, 15 | a faire |
@@ -133,8 +133,7 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
   changement de pseudonyme ne le fait plus reapparaitre.
 - Un auteur signale arrive dans l'administration du site sous "autre raison", le commentaire commence par "[Auteur : pseudonyme]".
   Signaler demande un compte, masquer non.
-- Aide : la capture layers-hybrid montre encore l'hybride de l'AF3V, dans les cinq langues. A refaire avec un telephone
-  (tools/help/capture.sh), avant de republier l'aide avec le prochain tag.
+- Aide : captures du gestionnaire de cartes refaites le 2026-12-24 (caab3de0), a republier avec le prochain tag.
 - Site : la page de confidentialite cite encore OpenStreetMap France, vrai tant que des versions jusqu'a v0.57.2 circulent. L'aide de
   l'administration (admin-mobile.ts) propose encore son adresse, que l'application ignore maintenant.
 - Traductions des nouveaux textes en basque, catalan et portugais a faire relire.
@@ -142,7 +141,7 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 ## Restes de la session 13
 
 - Tout ce qui se colle dans la console : [fiche/console.md](fiche/console.md).
-- Luc : creer le compte des examinateurs, relire les textes francais. Faire relire si possible en, es, de et it.
+- Compte des examinateurs pret et textes francais relus par Luc le 2026-12-24. Faire relire si possible en, es, de et it.
 - Contenu publie par les utilisateurs : Google demande de pouvoir signaler une trace ET bloquer un utilisateur, depuis
   l'application. "Signaler" existe sur la fiche d'une trace, bloquer un auteur n'existe pas. A trancher a la session 14, avant l'envoi.
 - Les captures datent de la v0.57.0, avant le bouton "i" des mentions. Elles restent justes, a refaire si l'ecran change davantage.
@@ -150,7 +149,7 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 ## Restes de la session 12
 
-- Textes a coller et plan de tournage : [fiche/declarations.md](fiche/declarations.md). Les deux videos manquent, avec leurs liens.
+- Textes a coller et plan de tournage : [fiche/declarations.md](fiche/declarations.md). Videos en ligne depuis le 2026-12-24.
 - dataSync reste admis pour un telechargement demande par l'utilisateur. Google conseille plutot les taches de transfert (Android 14 et
   plus) : pas necessaire, et il faudrait garder le service pour les versions d'avant.
 - Depuis Android 15, six heures par jour en arriere-plan : au-dela, l'application tombait. Le telechargement se met en pause et reprend
@@ -174,10 +173,8 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 ## Restes de la session 10
 
-- Luc : lancer tools/play-store/create_upload_key.sh, sauvegarder la cle. Avant cela, le job de l'App Bundle echoue a chaque tag,
-  sans empecher la release GitHub.
-- Luc : retrouver le fichier .jks de la cle actuelle et son mot de passe, controler l'empreinte (docs/PLAY_STORE_KEYS.md, partie 2).
-  GitHub ne rend pas un secret : sans ce fichier, pas de remise a Google, donc pas de mise a jour par-dessus la version GitHub.
+- Cle d'envoi creee par Luc et secrets poses le 2026-12-23. La signature par la CI se verifiera au prochain tag.
+- Cle actuelle de l'application retrouvee et sauvegardee le 2026-12-23, empreinte controlee.
 - Repete sur le PC avec des cles jetables : signature par Gradle, controles, APK tires de l'App Bundle (26 a 27 Mo a telecharger),
   chiffrement par PEPK. Jamais vu tourner dans la CI : a regarder au prochain tag.
 - Rien d'installe. L'essai sur telephone demande la cle de l'application, sinon Android refuse. Prevu a la session 14.
