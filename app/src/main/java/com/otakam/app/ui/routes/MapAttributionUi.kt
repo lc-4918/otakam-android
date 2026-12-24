@@ -52,6 +52,12 @@ internal const val LaunchAttributionMs = 5_000L
 /** Largeur laissee libre a cote de la mention : sa marge de gauche, et la colonne de boutons de droite. */
 internal val AttributionSideMargin = 88.dp
 
+/** La marge de l'echelle au bord gauche, quand aucun bouton ne la pousse. */
+internal val ScaleStartMargin = 16.dp
+
+/** La hauteur de la rangee de l'echelle, donnee par la cible du "i". */
+internal val ScaleRowHeight = 48.dp
+
 internal const val AttributionButtonTag = "map_attribution_button"
 internal const val AttributionPanelTag = "map_attribution_panel"
 
@@ -76,7 +82,7 @@ internal class MapAttributionState {
 internal fun MapAttributionButton(state: MapAttributionState, dark: Boolean, modifier: Modifier = Modifier) {
     // La cible fait 48 dp, le pictogramme se pose en bas a gauche, contre l'echelle.
     Box(
-        modifier.size(48.dp).testTag(AttributionButtonTag)
+        modifier.size(ScaleRowHeight).testTag(AttributionButtonTag)
             .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { state.toggle() },
         contentAlignment = Alignment.BottomStart,
     ) {

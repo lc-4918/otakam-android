@@ -1382,12 +1382,16 @@ fun MainScreen(
                     // navigationBarsPadding quand il n'y en a aucune.
                     val bottomBarPx = insets.bottomBarPx
                     val base = Modifier.align(Alignment.BottomStart)
-                    val sourcesMaxWidth = maxWidth - AttributionSideMargin
+                    val scaleStart = with(density) {
+                        insets.scaleStartPx(constraints.maxHeight, rowPx = (ScaleRowHeight + 8.dp).roundToPx(),
+                            marginPx = ScaleStartMargin.roundToPx(), gapPx = 8.dp.roundToPx()).toDp()
+                    }
+                    val sourcesMaxWidth = maxWidth - AttributionSideMargin - (scaleStart - ScaleStartMargin)
                     val scaleMaxWidthPx = constraints.maxWidth * 0.40f
                     // Les sources de la carte, que les licences demandent dans un coin : le "i" reste quand l'echelle est masquee.
                     Column(
                         (if (bottomBarPx > 0) base.padding(bottom = with(density) { bottomBarPx.toDp() } + 8.dp)
-                            else base.padding(bottom = 8.dp).navigationBarsPadding()).padding(start = 16.dp),
+                            else base.padding(bottom = 8.dp).navigationBarsPadding()).padding(start = scaleStart),
                     ) {
                         if (activeCredits.isNotEmpty()) MapAttributionPanel(vm.attributionState, activeCredits, sourcesMaxWidth)
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

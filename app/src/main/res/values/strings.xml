@@ -1160,7 +1160,7 @@
     <string name="tour_steps_seen">%1$s, déjà vue</string>
     <string name="tour_step_progress">Étape %1$d sur %2$d</string>
     <string name="tour_quit">Quitter la visite</string>
-    <string name="tour_quit_message">Visites guidées : dans les paramètres, touchez le logo Otakam</string>
+    <string name="tour_quit_message">Visites guidées : Paramètres, puis logo Otakam</string>
     <string name="tour_end_text">Les visites restent disponibles dans les paramètres, en touchant le logo Otakam.</string>
     <string name="tour_end_next">Continuer avec</string>
     <string name="tour_end_all">Toutes les visites</string>

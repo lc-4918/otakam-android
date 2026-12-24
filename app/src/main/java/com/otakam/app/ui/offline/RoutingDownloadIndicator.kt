@@ -56,6 +56,17 @@ fun routingDownloadIndicatorShown(): Boolean {
 }
 
 /**
+ * La fin du telechargement, reussie ou non, de la couleur des autres dessins de la carte : le vert du theme, puis
+ * son rouge, se perdaient sur le bouton fonce. C'est la forme de l'icone qui dit l'echec.
+ */
+@Composable
+internal fun RoutingDownloadResultIcon(failed: Boolean, tint: Color) {
+    Icon(if (failed) Icons.Filled.ErrorOutline else Icons.Filled.CheckCircle,
+        stringResource(if (failed) R.string.routing_download_failed_title else R.string.routing_download_done_title),
+        tint = tint, modifier = Modifier.size(26.dp))
+}
+
+/**
  * Le telechargement des donnees d'itineraire, sur la carte : un bouton de carte a anneau de progression tant
  * qu'il dure, puis une coche - ou un signe d'erreur - pour en annoncer la fin.
  *
@@ -88,9 +99,7 @@ fun RoutingDownloadIndicator(fg: Color, background: Modifier, modifier: Modifier
                 .clickable { ouvert = true },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(if (enEchec) Icons.Filled.ErrorOutline else Icons.Filled.CheckCircle,
-                stringResource(R.string.routing_download_done_title),
-                tint = if (enEchec) scheme.error else scheme.secondary, modifier = Modifier.size(26.dp))
+            RoutingDownloadResultIcon(failed = enEchec, tint = fg)
         }
     }
 

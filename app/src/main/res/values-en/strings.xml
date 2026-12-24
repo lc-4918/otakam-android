@@ -1157,7 +1157,7 @@
     <string name="tour_steps_seen">%1$s, already seen</string>
     <string name="tour_step_progress">Step %1$d of %2$d</string>
     <string name="tour_quit">Leave the tour</string>
-    <string name="tour_quit_message">Guided tours: in the settings, tap the Otakam logo</string>
+    <string name="tour_quit_message">Guided tours: Settings, then Otakam logo</string>
     <string name="tour_end_text">The tours stay available in the settings, by tapping the Otakam logo.</string>
     <string name="tour_end_next">Continue with</string>
     <string name="tour_end_all">All tours</string>

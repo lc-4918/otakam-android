@@ -184,6 +184,8 @@ internal fun BoxScope.MapTopLeftControls(
                 val position = it.positionInRoot()
                 insets.topRowBottomPx = position.y.roundToInt() + with(density) { chrome.buttonSize.roundToPx() }
                 insets.sideControlsPx = (position.x + it.size.width).roundToInt()
+                insets.leftButtonsBottomPx = (position.y + it.size.height).roundToInt()
+                insets.leftButtonsRightPx = position.x.roundToInt() + with(density) { chrome.buttonSize.roundToPx() }
             },
         verticalArrangement = Arrangement.spacedBy(MapControlSpacing),
     ) {

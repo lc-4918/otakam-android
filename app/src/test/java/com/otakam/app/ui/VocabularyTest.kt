@@ -60,6 +60,14 @@ class VocabularyTest {
 
     private fun textOf(language: String, key: String): String = textsOf(language).first { it.first == key }.second
 
+    /** Android 12 coupe un message a deux lignes : a 59 caracteres, la fin manquait sur le S10e. */
+    @Test fun `le message de fin de visite tient sur deux lignes`() {
+        languages.forEach { language ->
+            val message = textsOf("main", language).first { it.first == "tour_quit_message" }.second
+            assertTrue("$language : ${message.length} caracteres", message.length <= 48)
+        }
+    }
+
     @Test fun `discarded words do not come back`() {
         val offending = languages.flatMap { language ->
             val discarded = Regex(discardedWords.getValue(language), RegexOption.IGNORE_CASE)

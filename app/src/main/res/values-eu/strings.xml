@@ -1157,7 +1157,7 @@
     <string name="tour_steps_seen">%1$s, ikusita</string>
     <string name="tour_step_progress">%1$d. urratsa, %2$d guztira</string>
     <string name="tour_quit">Irten bisitatik</string>
-    <string name="tour_quit_message">Bisita gidatuak: ezarpenetan, ukitu Otakam logoa</string>
+    <string name="tour_quit_message">Bisita gidatuak: Ezarpenak, Otakam logoa</string>
     <string name="tour_end_text">Bisitak ezarpenetan daude beti, Otakam logoa ukituta.</string>
     <string name="tour_end_next">Jarraitu honekin</string>
     <string name="tour_end_all">Bisita guztiak</string>

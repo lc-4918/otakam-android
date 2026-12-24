@@ -43,6 +43,20 @@ class MapInsetsState {
     /** Du bord gauche de l'ecran au bord droit de la colonne de boutons de gauche, en pixels. */
     var sideControlsPx by mutableIntStateOf(0)
 
+    /** Le bas de la colonne de boutons de gauche, en pixels de la racine. */
+    var leftButtonsBottomPx by mutableIntStateOf(0)
+
+    /** Le bord droit d'UN bouton de cette colonne : sa premiere rangee, plus large, n'atteint jamais l'echelle. */
+    var leftButtonsRightPx by mutableIntStateOf(0)
+
+    /**
+     * Ou commence l'echelle : a [marginPx] du bord, ou a droite des boutons de gauche quand ce qui occupe le bas de la
+     * carte la fait monter a leur hauteur. [rowPx] est la place qu'elle prend au-dessus de ce bas.
+     */
+    fun scaleStartPx(screenHeightPx: Int, rowPx: Int, marginPx: Int, gapPx: Int): Int =
+        if (screenHeightPx - bottomBarPx - rowPx < leftButtonsBottomPx) maxOf(marginPx, leftButtonsRightPx + gapPx)
+        else marginPx
+
     /** Ce qu'un cadrage sur emprise degage en haut : la premiere rangee de boutons, ou la barre de statut. */
     fun framingTopPx(statusBarPx: Int): Int = maxOf(statusBarPx, topRowBottomPx)
 
