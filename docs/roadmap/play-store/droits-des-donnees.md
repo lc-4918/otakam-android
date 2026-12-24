@@ -44,7 +44,7 @@ la montre. Ce tableau est une lecture des conditions publiees, pas un avis jurid
 | Drapeaux (flag-icons) | MIT | oui | embarques | texte de licence joint | conforme, A propos, Licences |
 | Police Outfit | OFL | oui | embarquee | licence jointe | conforme |
 | Lieux de baignade d'Espagne | carte Google My Maps, **aucune licence trouvee** | non prouve | embarques | aucune, choix de Luc | gardes en l'etat, risque assume par Luc le 2026-12-23 |
-| Trace de demonstration EV1 | trace de Luc sur Wikiloc | oui | embarquee | auteur dans le fichier | conforme si les photos sont aussi de Luc, a confirmer |
+| Trace de demonstration EV1 | trace de Luc sur Wikiloc | oui | embarquee | auteur dans le fichier | conforme, photos aussi de Luc (confirme le 2026-12-24) |
 | DATAtourisme, fiches | Licence Ouverte Etalab 2.0 | oui, ecrit (CGU diffuseur v2.0, article 64) | permis | producteur et date de mise a jour (article 65) | conforme dans l'application. Site code, en attente de regeneration |
 | DATAtourisme, photos | Licence Ouverte sans licence propre, sinon celle de `isCoveredBy` : By-NC-ND 4.0 pour 473 photos sur 898 | **non** pour les NC | photos non embarquees | credit sous la photo | NC et droits echus masques. Sans credit : credit au producteur, choix de Luc |
 | Photos des lieux OpenStreetMap (etiquette `image`) | inconnue, lien quelconque du web | non prouve | photos non embarquees | aucune | gardees en l'etat, risque assume par Luc le 2026-12-23 |

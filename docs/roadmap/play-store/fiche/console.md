@@ -66,7 +66,11 @@ Suede. Hors Union : Albanie, Bosnie-Herzegovine, Islande, Liechtenstein, Macedoi
 Saint-Marin, Serbie, Suisse, Ukraine, Vatican.
 
 Google n'a pas forcement tous ces noms : les petits Etats et l'outre-mer francais suivent parfois un autre pays. Andorre, Montenegro et
-Kosovo sont a chercher aussi. Russie et Bielorussie laissees de cote, choix de Claude.
+Kosovo sont a chercher aussi.
+
+Russie et Bielorussie : a cocher aussi, sauf si c'est illegal (Luc, 2026-12-24). Google y accepte les applications gratuites et leurs mises a
+jour, mais y a suspendu les paiements : pas de Premium vendu la-bas. Aucune interdiction europeenne trouvee pour une application de
+randonnee gratuite, sans avis juridique. Relire les regles de Google et de l'Union a la session 16, avant de cocher.
 
 ## Contenu de l'application
 
@@ -76,7 +80,7 @@ Kosovo sont a chercher aussi. Russie et Bielorussie laissees de cote, choix de C
 | Annonces | Non. L'application ne presente que son propre Premium, sans banniere ni ecran intercale |
 | Acces a l'application | Une partie est restreinte, voir plus bas |
 | Classification du contenu | voir plus bas |
-| Public vise | 16-17 ans et 18 ans et plus (proposition). Moins de 13 ans exclu : sinon, regles des applications pour enfants |
+| Public vise | 16-17 ans et 18 ans et plus (accord de Luc, 2026-12-24). Moins de 13 ans exclu : sinon, regles des applications pour enfants |
 | Securite des donnees | [securite-des-donnees.md](securite-des-donnees.md) |
 | Services au premier plan, plein ecran, position precise | [declarations.md](declarations.md) |
 | Applications de sante | "Activity and Fitness" : l'application enregistre une sortie a pied ou a velo. Google ne cite pas la randonnee, c'est la lecture la plus prudente |

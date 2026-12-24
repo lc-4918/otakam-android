@@ -120,6 +120,9 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 - 2026-12-23 : overpass.openstreetmap.fr retire (Luc). Restent private.coffee, puis VK, apres notre serveur.
 - 2026-12-23 : un auteur se masque depuis la fiche d'une trace, sans compte, et se reaffiche dans les parametres (Luc).
 
+- 2026-12-24 : photos de la trace EV1 prises par Luc. Public de 16 ans et plus accepte. Diffusion aussi en Russie et en Bielorussie
+  si rien ne l'interdit, a reverifier a la session 16 (Luc).
+
 ## Restes de la session 14
 
 - Essai sur telephone fait le 2026-12-23 (S10e, Android 12) : App Bundle signe de la cle actuelle installe par-dessus la 0.57.0 de
