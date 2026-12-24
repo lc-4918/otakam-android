@@ -1,6 +1,7 @@
 package com.otakam.app.ui.components.layermanager
 
 import androidx.compose.runtime.LaunchedEffect
+import com.otakam.app.ui.components.MapHaptics
 import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.tour.LocalGuidedTour
 import com.otakam.app.ui.tour.tourTarget
@@ -58,7 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -181,11 +184,13 @@ private class ReorderState(initial: List<String>) {
  * consomme : le defilement garde la main. Apres, tout l'est, y compris le lacher - le tap de la carte
  * saisie ne part donc pas quand on la repose sans l'avoir bougee.
  *
+ * @param session l'etat du rangement : le geste redemarre quand il est remplace, sinon il continuerait de
+ * ranger l'ancien, et la carte saisie ne bougerait plus a l'ecran.
  * @param itemAt la cle de la carte sous un point de la liste, ou null.
  */
 private fun Modifier.longPressReorder(
-    itemAt: (Offset) -> String?, onStart: (String) -> Unit, onHover: (String) -> Unit, onEnd: () -> Unit,
-): Modifier = pointerInput(Unit) {
+    session: ReorderState, itemAt: (Offset) -> String?, onStart: (String) -> Unit, onHover: (String) -> Unit, onEnd: () -> Unit,
+): Modifier = pointerInput(session) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         val longPress = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
@@ -193,7 +198,8 @@ private fun Modifier.longPressReorder(
         onStart(startKey)
         longPress.consume()
         while (true) {
-            val event = awaitPointerEvent()
+            // Passe initiale : la liste consomme avant la carte, qui prendrait sinon le lacher pour un tap.
+            val event = awaitPointerEvent(PointerEventPass.Initial)
             val change = event.changes.firstOrNull { it.id == down.id } ?: break
             change.consume()
             if (!change.pressed) break
@@ -239,9 +245,14 @@ internal fun MainLayerCollection(
     val byKey = items.associateBy { it.key }
     val ordered = reorder.order.mapNotNull { byKey[it] }
     val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
     val currentOnReorder by rememberUpdatedState(onReorder)
     val start: (String) -> Unit = { key ->
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        // Le vibreur lui-meme : le retour tactile du systeme, souvent imperceptible ou coupe, ne disait pas
+        // que la carte etait saisie. Il ne sert plus que de repli.
+        if (!MapHaptics.buzz(context, MapHaptics.REORDER_MS, MapHaptics.REORDER_AMPLITUDE)) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
         reorder.start(key)
     }
     val end: () -> Unit = {
@@ -262,7 +273,7 @@ internal fun MainLayerCollection(
             contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize().testTag("layer_main_grid")
-                .longPressReorder({ state.keyAt(it) }, start, reorder::hover, end),
+                .longPressReorder(reorder, { state.keyAt(it) }, start, reorder::hover, end),
         ) {
             items(ordered, key = { it.key }) { item ->
                 MainTile(item, drawing, (if (item == ordered.first()) Modifier.tourTarget(TourTarget.LAYERS_FIRST_MAP) else Modifier)
@@ -279,7 +290,7 @@ internal fun MainLayerCollection(
             verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier.fillMaxSize().testTag("layer_main_list")
                 .onSizeChanged { width = it.width }
-                .longPressReorder({ state.keyAt(it, width) }, start, reorder::hover, end),
+                .longPressReorder(reorder, { state.keyAt(it, width) }, start, reorder::hover, end),
         ) {
             items(ordered, key = { it.key }) { item ->
                 MainRow(item, drawing, (if (item == ordered.first()) Modifier.tourTarget(TourTarget.LAYERS_FIRST_MAP) else Modifier)

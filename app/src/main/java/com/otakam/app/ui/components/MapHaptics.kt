@@ -19,6 +19,10 @@ object MapHaptics {
     const val SELECTION_AMPLITUDE = 80
     /** Une pastille d'etape saisie pour etre deplacee : plus franche, le geste change de nature. */
     const val GRAB_MS = 45L
+    /** Une carte du gestionnaire saisie pour etre rangee : legere, mais assez nette pour dire "tu peux deplacer". */
+    const val REORDER_MS = 25L
+    /** Sur 255, entre la selection et la saisie d'une etape. */
+    const val REORDER_AMPLITUDE = 130
 
     /** Vibre [durationMs], a l'[amplitude] donnee si le vibreur sait la regler. Faux si l'appareil n'a pas de vibreur. */
     fun buzz(context: Context?, durationMs: Long, amplitude: Int = VibrationEffect.DEFAULT_AMPLITUDE): Boolean {

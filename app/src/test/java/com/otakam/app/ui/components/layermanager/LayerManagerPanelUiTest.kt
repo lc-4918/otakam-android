@@ -1,6 +1,7 @@
 package com.otakam.app.ui.components.layermanager
 
 import com.otakam.app.ui.tour.SnapshotChangesRule
+import android.os.Vibrator
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.unit.Constraints
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.otakam.app.R
 import com.otakam.app.data.db.CompositeEntity
 import com.otakam.app.data.db.ProviderEntity
+import com.otakam.app.ui.components.MapHaptics
 import com.otakam.app.ui.routes.TestOtakamApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +57,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -352,6 +355,43 @@ class LayerManagerPanelUiTest {
         compose.waitForIdle()
         assertEquals(listOf(listOf("provider:long", "composite:7", "provider:osm")), reorders)
         assertTrue("le lacher n'a pas choisi la carte", selected.isEmpty())
+    }
+
+    @Test fun `la carte saisie vibre des la fin de l'appui long, avant tout deplacement`() {
+        val vibrator = shadowOf(compose.activity.getSystemService(Vibrator::class.java))
+        vibrator.setHasVibrator(true)
+        panel()
+        val grid = compose.onNodeWithTag("layer_main_grid")
+        grid.performTouchInput { down(Offset(centerX, 60f)) }
+        compose.waitForIdle()
+        assertEquals("rien au simple contact", 0L, vibrator.milliseconds)
+        grid.performTouchInput { advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100); move() }
+        compose.waitForIdle()
+        assertEquals(MapHaptics.REORDER_MS, vibrator.milliseconds)
+        grid.performTouchInput { up() }
+        compose.waitForIdle()
+        assertTrue("reposee sans bouger : ni choisie ni rangee", selected.isEmpty() && reorders.isEmpty())
+    }
+
+    @Test fun `apres un changement des cartes, le glisser range encore`() {
+        panel()
+        // Le geste demarre au premier contact : sans lui, il ne pourrait pas garder un etat perime.
+        compose.onNodeWithTag("layer_tile_provider:osm").performClick()
+        compose.waitForIdle()
+        providers = providers.map { if (it.id == "long") it.copy(enabled = false) else it }
+        compose.waitForIdle()
+        val origin = compose.onNodeWithTag("layer_main_grid").fetchSemanticsNode().boundsInRoot.topLeft
+        val first = compose.onNodeWithTag("layer_tile_provider:osm").fetchSemanticsNode().boundsInRoot.center - origin
+        val target = compose.onNodeWithTag("layer_tile_composite:7").fetchSemanticsNode().boundsInRoot.center - origin
+        compose.onNodeWithTag("layer_main_grid").performTouchInput {
+            down(first)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            moveTo(target)
+            advanceEventTime(50)
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals(listOf(listOf("composite:7", "provider:osm")), reorders)
     }
 
     // ---------------- Pages de cartes ----------------
