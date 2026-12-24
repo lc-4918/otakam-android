@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Ukitze-tolerantzia, bidepuntuak: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Ukitze-tolerantzia, arrastoak: %1$d dp</string>
     <string name="settings_section_status_bar">Egoera-barra</string>
-    <string name="settings_status_bar_transparent">Egoera-barraren gardentasuna</string>
+    <string name="settings_status_bar_transparent">Egoera-barraren azpian erakutsi</string>
     <string name="settings_section_performance">Errendimendua</string>
     <string name="settings_simplify_render">Arrastoak sinplifikatu (bizkorrago bistaratu)</string>
     <string name="settings_simplify_render_hint">Ezarpen hau ondoren inportatutako arrastoei aplikatzen zaie. Jada inportatutako arrastoek egungo errendatzea gordetzen dute berriro inportatu arte.</string>

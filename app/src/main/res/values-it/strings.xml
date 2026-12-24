@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Tolleranza tocco, waypoint: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tolleranza tocco, tracce: %1$d dp</string>
     <string name="settings_section_status_bar">Barra di stato</string>
-    <string name="settings_status_bar_transparent">Trasparenza della barra di stato</string>
+    <string name="settings_status_bar_transparent">Mostrare sotto la barra di stato</string>
     <string name="settings_section_performance">Prestazioni</string>
     <string name="settings_simplify_render">Semplifica le tracce (visualizzazione più veloce)</string>
     <string name="settings_simplify_render_hint">Questa impostazione si applica alle tracce importate in seguito. Le tracce già importate mantengono la resa attuale fino a un nuovo import.</string>

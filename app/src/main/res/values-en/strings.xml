@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Tap tolerance, waypoints: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tap tolerance, tracks: %1$d dp</string>
     <string name="settings_section_status_bar">Status bar</string>
-    <string name="settings_status_bar_transparent">Transparent status bar</string>
+    <string name="settings_status_bar_transparent">Show under the status bar</string>
     <string name="settings_section_performance">Performance</string>
     <string name="settings_simplify_render">Simplify tracks (faster display)</string>
     <string name="settings_simplify_render_hint">This setting applies to tracks imported afterwards. Already-imported tracks keep their current rendering until re-imported.</string>

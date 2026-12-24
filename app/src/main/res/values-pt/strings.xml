@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Tolerância de toque, waypoints: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tolerância de toque, trilhos: %1$d dp</string>
     <string name="settings_section_status_bar">Barra de estado</string>
-    <string name="settings_status_bar_transparent">Transparência da barra de estado</string>
+    <string name="settings_status_bar_transparent">Mostrar sob a barra de estado</string>
     <string name="settings_section_performance">Desempenho</string>
     <string name="settings_simplify_render">Simplificar os trilhos (exibição mais rápida)</string>
     <string name="settings_simplify_render_hint">Esta definição aplica-se aos trilhos importados depois. Os trilhos já importados mantêm a sua representação atual até serem reimportados.</string>

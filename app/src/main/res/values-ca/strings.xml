@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Tolerància de toc, waypoints: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tolerància de toc, traces: %1$d dp</string>
     <string name="settings_section_status_bar">Barra d\'estat</string>
-    <string name="settings_status_bar_transparent">Transparència de la barra d\'estat</string>
+    <string name="settings_status_bar_transparent">Mostrar sota la barra d\'estat</string>
     <string name="settings_section_performance">Rendiment</string>
     <string name="settings_simplify_render">Simplifica els traçats (visualització més ràpida)</string>
     <string name="settings_simplify_render_hint">Aquest ajust s\'aplica a les traces importades després. Les traces ja importades mantenen la seva representació actual fins que es tornin a importar.</string>

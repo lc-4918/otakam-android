@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Antipptoleranz, Wegpunkte: %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Antipptoleranz, Tracks: %1$d dp</string>
     <string name="settings_section_status_bar">Statusleiste</string>
-    <string name="settings_status_bar_transparent">Transparente Statusleiste</string>
+    <string name="settings_status_bar_transparent">Unter der Statusleiste anzeigen</string>
     <string name="settings_section_performance">Leistung</string>
     <string name="settings_simplify_render">Tracks vereinfachen (schnellere Anzeige)</string>
     <string name="settings_simplify_render_hint">Diese Einstellung gilt für danach importierte Tracks. Bereits importierte Tracks behalten ihre aktuelle Darstellung bis zum erneuten Import.</string>

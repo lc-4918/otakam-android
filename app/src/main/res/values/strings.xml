@@ -259,7 +259,7 @@
     <string name="settings_section_tap_tolerance_points">Tolérance de tap, waypoints : %1$d dp</string>
     <string name="settings_section_tap_tolerance_lines">Tolérance de tap, traces : %1$d dp</string>
     <string name="settings_section_status_bar">Barre de statut</string>
-    <string name="settings_status_bar_transparent">Transparence de la barre de statut</string>
+    <string name="settings_status_bar_transparent">Afficher sous la barre de statut</string>
     <string name="settings_section_performance">Performance</string>
     <string name="settings_simplify_render">Simplifier les traces (affichage plus rapide)</string>
     <string name="settings_simplify_render_hint">Ce réglage s\'applique aux traces importées ensuite. Les traces déjà importées gardent leur rendu actuel jusqu\'à leur ré-import.</string>
