@@ -669,7 +669,7 @@
     <string name="dash_duration">Iraupena</string>
     <string name="dash_ascent">D+</string>
     <string name="dash_descent">D-</string>
-    <string name="dash_remaining">Geratzen den dist.</string>
+    <string name="dash_remaining">Dist. geratzen</string>
     <string name="dash_ascent_remaining">D+ geratzen</string>
     <string name="dash_descent_remaining">D- geratzen</string>
     <string name="dash_set_speed">Uneko abiadura</string>
@@ -696,7 +696,7 @@
     <string name="dash_reset_text">Irteeraren distantzia, iraupena eta desnibela zerotik hasiko dira berriro.</string>
     <string name="content_desc_dashboard">Aginte-panela</string>
     <string name="settings_section_dashboard_fields">Erakutsitako eremuak</string>
-    <string name="dash_eta">Geratzeko denb.</string>
+    <string name="dash_eta">Denb. geratzen</string>
     <string name="dash_set_eta">Geratzen den denbora</string>
     <string name="offline_config_title_track">Mapa bat deskargatu arrastoan zehar</string>
     <string name="offline_config_track_hint">Ikusgai dagoen mapa deskargatzen du arrastoaren alde bakoitzean, aukeratutako zabaleran.</string>

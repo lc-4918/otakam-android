@@ -68,6 +68,18 @@ class VocabularyTest {
         }
     }
 
+    /** Une seule ligne, dans une case etroite : a 15 caracteres, la fin manquait sur le S10e (basque, italien). */
+    @Test fun `narrow labels fit on one line`() {
+        val narrowKeys = listOf("dash_speed", "dash_distance", "dash_duration", "dash_ascent", "dash_descent", "dash_remaining",
+            "dash_ascent_remaining", "dash_descent_remaining", "dash_eta",
+            "edit_tool_reverse", "edit_tool_cut", "edit_tool_join", "edit_tool_undo")
+        val tooLong = languages.flatMap { language ->
+            narrowKeys.map { it to textOf(language, it) }.filter { it.second.length > 14 }
+                .map { (key, text) -> "${language.ifEmpty { "fr" }} $key : $text" }
+        }
+        assertTrue(tooLong.joinToString("\n"), tooLong.isEmpty())
+    }
+
     @Test fun `discarded words do not come back`() {
         val offending = languages.flatMap { language ->
             val discarded = Regex(discardedWords.getValue(language), RegexOption.IGNORE_CASE)

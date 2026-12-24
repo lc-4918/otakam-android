@@ -1011,7 +1011,7 @@
     <string name="edit_tool_reverse">Inverti</string>
     <string name="edit_tool_cut">Taglia</string>
     <string name="edit_tool_join">Unisci</string>
-    <string name="edit_tool_undo">Annulla modifica</string>
+    <string name="edit_tool_undo">Disfai</string>
     <string name="edit_timed">con orari</string>
     <string name="edit_cut_title">Taglia %1$s</string>
     <string name="edit_cut_hint">Fai scorrere le forbici lungo la traccia.</string>
