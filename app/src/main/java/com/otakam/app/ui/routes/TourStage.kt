@@ -57,6 +57,7 @@ import com.otakam.app.ui.tour.TourTarget
 import com.otakam.app.ui.tour.tourTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import com.otakam.app.premium.PremiumStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -81,6 +82,13 @@ internal fun settingsDuringTour(settings: SettingsEntity, tour: GuidedTour?): Se
     )
     else -> settings
 }
+
+/**
+ * Le bouton des points d'interet, premium : allume dans les reglages, et ouvert par le compte (Luc, 2026-12-25).
+ * La visite "Personnaliser" le montre a tous.
+ */
+internal fun poiButtonShown(settings: SettingsEntity, premium: PremiumStatus, tour: GuidedTour?): Boolean =
+    settings.poiEnabled && (premium.trialFeaturesOpen || tour == GuidedTour.PERSONALIZE)
 
 private fun withLayersButton(settings: SettingsEntity): SettingsEntity =
     if (BasemapControlMode.buttonVisible(settings.basemapControlMode)) settings

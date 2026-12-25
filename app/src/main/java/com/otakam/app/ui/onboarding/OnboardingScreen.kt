@@ -74,6 +74,9 @@ import com.otakam.app.account.Account
 import com.otakam.app.account.AccountSession
 import com.otakam.app.account.AccountState
 import com.otakam.app.account.ExternalBrowser
+import com.otakam.app.ui.premium.PremiumFeature
+import com.otakam.app.ui.premium.PremiumOfferHost
+import com.otakam.app.ui.premium.rememberPremiumGate
 import com.otakam.app.ui.account.ProfileHeader
 import com.otakam.app.ui.account.SignInDialog
 import com.otakam.app.ui.account.providerLabel
@@ -123,6 +126,7 @@ internal fun OnboardingScreen(
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
     // Null tant que rien n'est touche : la page montre alors les reglages. Rien ne s'ecrit avant "Continuer".
     var chosenButtons by rememberSaveable { mutableStateOf<ArrayList<OptionalMapButton>?>(null) }
+    val premiumGate = rememberPremiumGate()
 
     val accountState = session?.state?.collectAsState()?.value
     val account = (accountState as? AccountState.SignedIn)?.account
@@ -149,10 +153,19 @@ internal fun OnboardingScreen(
         OnboardingPage.BUTTONS -> {
             BackHandler { page = OnboardingPage.ACCOUNT }
             val shown = chosenButtons?.toSet() ?: shownButtons
-            ButtonsPage(shown, onChange = { chosenButtons = ArrayList(it) }, onContinue = {
+            val poiButton = OptionalMapButton.POINTS_OF_INTEREST
+            ButtonsPage(shown, onChange = { buttons ->
+                // Les points d'interet sont premium : les allumer propose l'essai (Luc, 2026-12-25).
+                if (poiButton in buttons && poiButton !in shown) {
+                    premiumGate.require(PremiumFeature.POI) { chosenButtons = ArrayList(buttons) }
+                } else {
+                    chosenButtons = ArrayList(buttons)
+                }
+            }, onContinue = {
                 onButtonsChosen(shown)
                 page = OnboardingPage.TOURS
             })
+            PremiumOfferHost(premiumGate, onProfile = { page = OnboardingPage.ACCOUNT }, session = session)
         }
         OnboardingPage.TOURS -> {
             BackHandler { page = if (showsButtonsPage) OnboardingPage.BUTTONS else OnboardingPage.ACCOUNT }

@@ -9,9 +9,17 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
+import com.otakam.app.account.AccountApi
+import com.otakam.app.account.AccountSession
+import com.otakam.app.account.AccountStore
+import com.otakam.app.account.HttpResponse
+import com.otakam.app.account.ReversibleCipher
+import com.otakam.app.account.ScriptedServer
 import com.otakam.app.ui.routes.TestOtakamApp
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -104,5 +112,55 @@ class PremiumShowcaseUiTest {
         compose.onNodeWithTag("premium_offer_account").performClick()
         compose.waitForIdle()
         assertFalse(gate.browsing)
+    }
+
+    /** Joue "Essayer 7 jours" puis la connexion, et rend les adresses demandees au serveur et l'action lancee ou non. */
+    private fun signInFromTrialOffer(premiumAccount: Boolean): Pair<List<String>, () -> Boolean> {
+        fun account(trialAvailable: Boolean, trialUntil: String) =
+            """{"id":8,"username":"essai","email":"essai@otakam.test","trialAvailable":$trialAvailable,"trialUntil":$trialUntil,"premium":$premiumAccount}"""
+        val server = ScriptedServer()
+        server.reply = { request ->
+            when {
+                request.url.endsWith("/auth/providers") -> HttpResponse(200, emptyMap(), "[]")
+                request.url.endsWith("/auth/login") -> HttpResponse(200, mapOf("X-Auth-Token" to "token-8"), account(true, "null"))
+                request.url.endsWith("/me/trial") -> {
+                    app.setTrialActive()
+                    HttpResponse(200, emptyMap(), account(false, "\"2999-01-01T00:00:00Z\""))
+                }
+                else -> HttpResponse(500, emptyMap(), "")
+            }
+        }
+        val store = AccountStore(app.getSharedPreferences("premium_offer_test", 0), ReversibleCipher()).apply { clearSession() }
+        val session = AccountSession(AccountApi("https://otakam.test", "0.58.0", server), store, "com.otakam.app.debug:/oauth", Dispatchers.Unconfined)
+        lateinit var gate: PremiumGate
+        var actionRuns = 0
+        compose.setContent {
+            gate = rememberPremiumGate()
+            MaterialTheme { PremiumOfferHost(gate, onProfile = {}, session = session) }
+        }
+        compose.runOnIdle { gate.require(PremiumFeature.POI) { actionRuns++ } }
+        compose.onNodeWithTag("premium_offer_trial").performClick()
+        compose.onNodeWithTag("sign_in_login").performTextInput("essai")
+        compose.onNodeWithTag("sign_in_password").performTextInput("secret")
+        compose.onNodeWithTag("sign_in_submit").performScrollTo().performClick()
+        compose.waitUntil(5_000) { !exists("sign_in_dialog") }
+        compose.waitForIdle()
+        return server.requests.map { it.url.substringAfterLast('/') } to { actionRuns == 1 }
+    }
+
+    /** La connexion fermait la fenetre comme une annulation, et l'essai demande etait oublie. */
+    @Test fun `signing in with a free account starts the requested trial and runs the action once`() {
+        val (calls, actionRanOnce) = signInFromTrialOffer(premiumAccount = false)
+        assertEquals(1, calls.count { it == "trial" })
+        compose.waitUntil(5_000) { !exists("premium_offer") }
+        assertTrue(actionRanOnce())
+    }
+
+    @Test fun `signing in with a premium account keeps its trial and runs the action once`() {
+        val (calls, actionRanOnce) = signInFromTrialOffer(premiumAccount = true)
+        assertFalse("trial" in calls)
+        app.setPremium(true)
+        compose.waitUntil(5_000) { !exists("premium_offer") }
+        assertTrue(actionRanOnce())
     }
 }

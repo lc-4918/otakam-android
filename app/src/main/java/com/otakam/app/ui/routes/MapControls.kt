@@ -140,8 +140,10 @@ class MapChromeState {
 @Composable
 internal fun BoxScope.MapTopLeftControls(
     settings: SettingsEntity,
-    /** Les points d'interet sont premium : hors premium, leur appui presente l'offre. */
+    /** Les points d'interet sont premium : un essai fini pendant que le bouton est la presente l'offre. */
     premiumGate: PremiumGate,
+    /** Le bouton des points d'interet est sur la carte (cf. poiButtonShown). */
+    poiButtonShown: Boolean,
     chrome: MapChrome,
     insets: MapInsetsState,
     controller: MapController,
@@ -255,7 +257,7 @@ internal fun BoxScope.MapTopLeftControls(
          * Dans la colonne de gauche, entre la recherche de lieu et la mesure, avec ou sans burger : il
          * etait dans le coin bas-droit, avec les commandes du suivi.
          */
-        if (settings.poiEnabled) {
+        if (poiButtonShown) {
             /*
              * Le bouton DIT OU IL EST, et la bulle se pose a cote depuis la racine de l'ecran
              * (cf. plus bas). Posee DANS le bouton, elle elargissait la colonne entiere.
@@ -375,7 +377,7 @@ internal fun BoxScope.MapTopLeftControls(
      * bande du calcul sont declares apres elle et la recouvraient. Le gestionnaire de couches, pose hors de
      * la carte, passe toujours au-dessus.
      */
-    if (settings.poiEnabled && poiButtonHeightPx > 0) {
+    if (poiButtonShown && poiButtonHeightPx > 0) {
         Box(
             Modifier.align(Alignment.TopStart).zIndex(PoiFilterBubbleZIndex).padding(
                 start = with(density) { poiButtonRightPx.toDp() },

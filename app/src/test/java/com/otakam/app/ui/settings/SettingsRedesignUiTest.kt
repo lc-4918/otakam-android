@@ -24,6 +24,7 @@ import com.otakam.app.data.db.SettingsEntity
 import com.otakam.app.ui.routes.TestOtakamApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -168,14 +169,23 @@ class SettingsRedesignUiTest {
         assertTrue(compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty())
     }
 
-    /** Hors premium, l'interrupteur des points d'interet garde sa valeur (le bouton reste sur la carte). */
-    @Test fun `hors premium, eteindre les points d'interet ouvre la popup sans rien changer`() {
+    /** Hors premium, l'interrupteur parait eteint et garde le choix enregistre, qui revient avec le premium (Luc, 2026-12-25). */
+    @Test fun `hors premium, les points d'interet allumes paraissent eteints et reviennent avec le premium`() {
         open(premium = false) { it.copy(poiEnabled = true) }
         val poi = app.getString(R.string.settings_sw_poi)
         scrollTo(poi)
         compose.onNodeWithTag("settings_switch_$poi", useUnmergedTree = true).performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue("toujours allume", settings().poiEnabled)
+        fun chevrons() = compose.onAllNodesWithTag("accordion_chevron_$poi", useUnmergedTree = true).fetchSemanticsNodes().size
+        assertEquals("eteint : pas de chevron", 0, chevrons())
+        assertTrue("le choix est garde", settings().poiEnabled)
+
+        // Le premium arrive popup ouverte (connexion) : elle se ferme et l'interrupteur se rallume.
+        app.setPremium(true)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("premium_offer").fetchSemanticsNodes().isEmpty() }
+        scrollTo(poi)
+        compose.waitUntil(5_000) { chevrons() == 1 }
+        assertTrue(settings().poiEnabled)
     }
 
     @Test fun `le calcul d'itineraire allume s'ouvre et se referme sans s'eteindre`() {

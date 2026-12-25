@@ -1,5 +1,6 @@
 package com.otakam.app.ui.premium
 
+import com.otakam.app.account.Account
 import com.otakam.app.premium.PremiumStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -69,5 +70,13 @@ class PremiumGateTest {
         gate.require(PremiumFeature.PUBLISH) { runs++ }
         assertEquals(trialFeatures.size, runs)
         assertEquals(PremiumFeature.PUBLISH, gate.offered)
+    }
+
+    /** L'essai demande avant la connexion part avec un compte gratuit, jamais avec un compte premium ni deux fois. */
+    @Test fun `the requested trial starts after sign-in for a free account only`() {
+        val free = Account(id = 8, username = "essai", email = "essai@otakam.test", trialAvailable = true)
+        assertTrue(startsTrialAfterSignIn(free))
+        assertFalse(startsTrialAfterSignIn(free.copy(premium = true)))
+        assertFalse(startsTrialAfterSignIn(free.copy(trialAvailable = false)))
     }
 }

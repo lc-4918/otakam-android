@@ -25,6 +25,8 @@ data class Account(
     val trialAvailable: Boolean = false,
     /** La fin de cet essai (ISO 8601), passee ou non ; null sans essai. */
     val trialUntil: String? = null,
+    /** L'abonnement en cours. L'application s'ouvre d'apres le droit au fond (cf. PremiumStatus), lu un peu apres. */
+    val premium: Boolean = false,
 ) {
     val isAdmin: Boolean get() = role == "ADMIN"
 }

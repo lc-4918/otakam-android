@@ -954,8 +954,8 @@ fun MainScreen(
     val corridorTracks = remember(trackCorridor, routeCorridor) {
         if (routeCorridor == null) trackCorridor else trackCorridor + listOf(routeCorridor)
     }
-    // Les points d'interet sont premium : hors premium, le bouton reste (son appui presente l'offre), mais
-    // rien ne se charge ni ne s'affiche.
+    // Les points d'interet sont premium : hors premium, ni bouton (cf. poiButtonShown), ni chargement, ni
+    // marqueurs.
     val poiActive = premiumStatus.trialFeaturesOpen && settings.poiEnabled
     LaunchedEffect(poiFilters, poiActive) {
         poi.showLayer(poiActive && !poiFilters.noCategoryShown)
@@ -1335,6 +1335,7 @@ fun MainScreen(
                 MapTopLeftControls(
                     settings = settings,
                     premiumGate = premiumGate,
+                    poiButtonShown = poiButtonShown(settings, premiumStatus, tour?.running),
                     chrome = chrome,
                     insets = insets,
                     controller = controller,

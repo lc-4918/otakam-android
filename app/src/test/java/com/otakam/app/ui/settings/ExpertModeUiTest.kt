@@ -301,6 +301,9 @@ class ExpertModeUiTest {
     /** Le couloir des traces, et en mode expert le complement OpenStreetMap, sous l'interrupteur des points d'interet. */
     @Test fun `les points d'interet deplient leurs reglages dans l'onglet Carte`() {
         reglagesEnMode(expert = false)
+        // Hors premium, l'interrupteur parait eteint et ne se deplie pas.
+        app.setPremium(true)
+        compose.waitForIdle()
         ouvrirPointsInteret()
         defileVers(app.getString(R.string.settings_label_poi_corridor))
         assertTrue("couloir", present(R.string.settings_label_poi_corridor))

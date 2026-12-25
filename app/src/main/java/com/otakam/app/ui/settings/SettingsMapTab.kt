@@ -354,9 +354,9 @@ private fun classicMapButtonRows(
 }
 
 /**
- * L'interrupteur premium : les points d'interet. Hors premium, un appui presente l'offre au lieu de changer
- * le reglage (cf. [PremiumGate]). Il garde sa valeur : le bouton reste visible sur la carte, et son appui
- * presente aussi l'offre.
+ * L'interrupteur premium : les points d'interet. Hors premium, il parait eteint, comme le bouton est absent
+ * de la carte, et l'allumer presente l'offre (cf. [PremiumGate]). Le reglage enregistre ne change pas : le
+ * bouton revient avec le premium (Luc, 2026-12-25).
  */
 private fun premiumMapButtonRows(
     cur: SettingsEntity, vm: SettingsViewModel,
@@ -473,8 +473,8 @@ private fun premiumMapButtonRows(
     // Interrupteur et chevron, comme le calcul d'itineraire : allume, un tap ouvre ou ferme ses reglages.
     val gate = LocalPremiumGate.current
     ToggleAccordionLine(
-        stringResource(R.string.settings_sw_poi), cur.poiEnabled,
-        onEnabledChange = { on -> gate.require(PremiumFeature.POI) { vm.save(cur.copy(poiEnabled = on)) } },
+        stringResource(R.string.settings_sw_poi), cur.poiEnabled && gate.unlocks(PremiumFeature.POI),
+        onEnabledChange = { enabled -> gate.require(PremiumFeature.POI) { vm.save(cur.copy(poiEnabled = enabled)) } },
         info = stringResource(R.string.settings_sw_poi_sub),
     ) {
         PoiRows(cur, vm)

@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.otakam.app.OtakamApp
 import com.otakam.app.R
+import com.otakam.app.account.Account
+import com.otakam.app.account.AccountSession
 import com.otakam.app.account.AccountState
 import com.otakam.app.account.TrialOutcome
 import com.otakam.app.premium.PremiumStatus
@@ -139,6 +141,13 @@ fun rememberPremiumGate(): PremiumGate {
 }
 
 /**
+ * L'essai demande avant la connexion commence-t-il avec ce compte ? Lu sur le compte et non sur
+ * [PremiumGate.status], qui se met a jour un instant plus tard : la popup restait alors ouverte. Un compte
+ * premium garde son essai.
+ */
+internal fun startsTrialAfterSignIn(account: Account): Boolean = account.trialAvailable && !account.premium
+
+/**
  * La popup de [gate], quand elle a une fonction a presenter.
  *
  * Pour une fonction qui s'essaie, tant que l'essai du compte n'a pas eu lieu (ou sans connexion, qui seule
@@ -148,8 +157,7 @@ fun rememberPremiumGate(): PremiumGate {
  * avec l'abonnement dans l'application (TL-33).
  */
 @Composable
-fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit) {
-    val session = rememberAccountSession()
+fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit, session: AccountSession? = rememberAccountSession()) {
     val accountState = session?.state?.collectAsState()?.value
     val scope = rememberCoroutineScope()
     var signInOpen by remember { mutableStateOf(false) }
@@ -176,10 +184,23 @@ fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit) {
     }
 
     LaunchedEffect(accountState, trialAfterSignIn) {
-        if (trialAfterSignIn && accountState is AccountState.SignedIn) {
+        val account = (accountState as? AccountState.SignedIn)?.account
+        if (trialAfterSignIn && account != null) {
             trialAfterSignIn = false
             signInOpen = false
-            if (gate.offered != null && gate.status.trialAvailable) startTrial()
+            if (gate.offered != null && startsTrialAfterSignIn(account)) startTrial()
+        }
+    }
+
+    // Se connecter a un compte premium depuis la popup suffit : l'action demandee part, sans essai.
+    val offeredFeature = gate.offered
+    val offerObsolete = offeredFeature != null && gate.unlocks(offeredFeature)
+    LaunchedEffect(offerObsolete, trialStarting) {
+        if (offerObsolete && !trialStarting) {
+            val action = gate.pendingAction
+            gate.dismiss()
+            trialProblem = null
+            action?.invoke()
         }
     }
 
@@ -217,7 +238,8 @@ fun PremiumOfferHost(gate: PremiumGate, onProfile: () -> Unit) {
     if (signInOpen && session != null) {
         SignInDialog(session, onDismiss = {
             signInOpen = false
-            trialAfterSignIn = false
+            // La fenetre se ferme aussi apres une connexion reussie : l'essai demande doit alors partir.
+            if (session.state.value !is AccountState.SignedIn) trialAfterSignIn = false
         })
     }
 }

@@ -119,6 +119,23 @@ class OnboardingUiTest {
         waitFor { OptionalMapButton.shownIn(savedSettings()) == expected }
     }
 
+    /** Les points d'interet sont premium : l'accueil propose l'essai au lieu de les allumer (Luc, 2026-12-25). */
+    @Test fun `hors premium, allumer les points d'interet propose l'essai`() {
+        openApp()
+        touch("onboarding_skip")
+        waitFor { shown("onboarding_buttons") }
+        touch("onboarding_button_POINTS_OF_INTEREST")
+        waitFor { shown("premium_offer") }
+        compose.onNodeWithTag("onboarding_button_POINTS_OF_INTEREST").assertIsOff()
+
+        // La connexion a un compte premium ferme la popup et allume le bouton demande.
+        app.setPremium(true)
+        waitFor { !shown("premium_offer") }
+        compose.onNodeWithTag("onboarding_button_POINTS_OF_INTEREST").assertIsOn()
+        compose.onNodeWithTag("onboarding_buttons_continue").performClick()
+        waitFor { savedSettings().poiEnabled }
+    }
+
     @Test fun `continuer sans rien toucher ne change pas les reglages`() {
         openApp()
         val before = savedSettings()
