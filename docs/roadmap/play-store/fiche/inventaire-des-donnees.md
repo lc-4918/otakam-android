@@ -9,6 +9,7 @@ de Google (securite-des-donnees.md) en decoulent : une ligne qui change ici chan
 |---|---|---|
 | ANDROID_ID (propre a l'application et au telephone) | carte Otakam, avec ou sans compte | son empreinte, en memoire seulement, pour limiter les lectures. Une ligne du journal technique si la limite est depassee |
 | Cellule regardee | points d'interet allumes (eteints par defaut) | non, seuls les lieux sont en cache |
+| Numeros des voies OpenStreetMap suivies par une trace, jamais ses points | premiere ouverture des statistiques d'une trace | non |
 | Rectangle de la zone | carte Otakam telechargee, index de lieux | non |
 | Pseudonyme, adresse electronique, mot de passe | compte | tant que le compte existe, mot de passe en empreinte Argon2id |
 | Identifiant Google ou Apple | connexion par eux | tant que le compte existe |
@@ -30,7 +31,7 @@ Tous voient l'adresse IP, et la version de l'application quand la lecture ne pas
 | Photon, komoot (Allemagne) | le texte cherche avec la position ou le centre de la carte, a 10 km pres ; un point touche ou les deux bouts d'un enregistrement, exacts | recherche de lieux allumee (eteinte par defaut) |
 | BRouter, brouter.de (Allemagne) | les points de l'itineraire, position comprise si on part d'elle | calcul en ligne, sans donnees telechargees |
 | Valhalla, FOSSGIS (Allemagne) | les points de l'itineraire, ou TOUS LES POINTS d'une trace | s'il est choisi pour l'itineraire. Trace : premiere ouverture de ses statistiques, sans autre demande |
-| Overpass : private.coffee (Autriche), VK (Russie) | la zone, ou les numeros des voies d'une trace | points d'interet quand notre serveur ne repond pas, statistiques d'une trace |
+| Overpass : private.coffee (Autriche), VK (Russie) | la zone | points d'interet quand notre serveur ne repond pas |
 | Fournisseurs de cartes (IGN, OSM, OpenFreeMap, swisstopo...) | la zone affichee | carte choisie par l'utilisateur |
 | Wikimedia Commons, sites des lieux | la photo ouverte | photos et fiches de lieux |
 | GitHub | rien de plus que la lecture | drapeaux, mise a jour (variante github) |

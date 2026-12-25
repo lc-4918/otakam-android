@@ -187,6 +187,33 @@ class TraceMatchTest {
         assertEquals(WayKind.STEPS, voie("steps", "service_other"))
     }
 
+    // ---------- Attributs du serveur Otakam ----------
+
+    private fun matchedLine(vararg edges: TraceMatch.Edge) =
+        TraceMatch.LineOutcome.Matched(TraceMatch.MatchedLine(listOf(TraceMatch.Response(edges.toList()) to emptyMap()), 0.0))
+
+    private val knownEdge = TraceMatch.Edge(1, 9.5, "paved_smooth", "tertiary", "road")
+    private val recentEdge = TraceMatch.Edge(2, 0.5, "gravel", "service_other", "track")
+
+    private fun matchOf(outcome: TraceMatch.Outcome) = (outcome as TraceMatch.Outcome.Done).match
+
+    @Test fun `une voie inconnue du serveur garde les attributs de valhalla`() {
+        val match = matchOf(TraceMatch.withTags(listOf(matchedLine(knownEdge, recentEdge)), mapOf(1L to "highway=path")).single())
+        assertEquals(listOf(WaySegment(9_500.0, "highway=path"), WaySegment(500.0, "highway=track surface=gravel")), match.segments)
+        assertTrue(match.osmTags)
+    }
+
+    /** Hors de la zone du serveur, ou serveur muet : tout vient de Valhalla, et l'application le dit. */
+    @Test fun `sans assez de voies connues les attributs sont dits approximatifs`() {
+        val lines = listOf(matchedLine(knownEdge, recentEdge), TraceMatch.LineOutcome.NoMatch)
+        for (knownTags in listOf(null, emptyMap(), mapOf(2L to "highway=track"))) {
+            val outcomes = TraceMatch.withTags(lines, knownTags)
+            assertEquals("highway=tertiary surface=asphalt", matchOf(outcomes[0]).segments.first().tags)
+            assertTrue(!matchOf(outcomes[0]).osmTags)
+            assertEquals(TraceMatch.Outcome.NoMatch, outcomes[1])
+        }
+    }
+
     // ---------- Lignes d'une couche ----------
 
     private fun fait(vararg s: WaySegment, horsReseau: Double = 0.0, osm: Boolean = true) =

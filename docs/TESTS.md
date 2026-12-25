@@ -428,7 +428,7 @@ des sous-dossiers d'une autre couleur.
 |---|---|---|
 | `DatatourismeTest` | 21 | demande au relais Otakam et lecture de la réponse de DATAtourisme, droits et crédit des photos, table des 27 catégories |
 | `PoiRepositoryTest` | 3 | crédit, producteur et date gardés en cache, cellule emportée à redemander après une migration |
-| `OverpassTest` | 32 | requête et lecture de la réponse d'OpenStreetMap, la seconde source |
+| `OverpassTest` | 29 | requête et lecture de la réponse d'OpenStreetMap, la seconde source |
 | `OsmPoiServerTest` | 7 | le serveur Otakam d'abord, les instances publiques en secours, et la liste des étiquettes partagée avec otakam-web |
 | `PoiSourcesTest` | 18 | qui répond où, pour quelles catégories, le découpage par groupe et la réunion des réponses |
 | `PoiStreamTest` | 14 | l'ordre d'affichage des sources, et l'aveu d'un affichage partiel |

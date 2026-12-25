@@ -747,7 +747,7 @@
     <string name="stats_ways_no_match">No known way along the track</string>
     <string name="stats_ways_unreachable">Ways not analysed: service unreachable</string>
     <string name="stats_ways_off_network">%1$s off known ways</string>
-    <string name="stats_ways_coarse">Approximate attributes: OpenStreetMap did not respond</string>
+    <string name="stats_ways_coarse">Approximate attributes, for lack of OpenStreetMap data</string>
     <string name="planner_viewer_elevation">Elevation</string>
     <string name="surface_asphalt">Asphalt</string>
     <string name="surface_paved">Paved</string>

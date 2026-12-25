@@ -4,7 +4,6 @@ import com.otakam.app.domain.geo.TrackMath
 import com.otakam.app.domain.model.LayerWays
 import com.otakam.app.domain.model.WaySegment
 import com.otakam.app.map.offline.TileHttp
-import com.otakam.app.poi.Overpass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
@@ -22,16 +21,16 @@ import kotlinx.serialization.json.Json
  * - **Valhalla** `/trace_attributes` recale, et rend dans l'ordre chaque arete suivie, sa longueur et
  *   l'identifiant OSM de sa voie. BRouter ne sait que calculer des itineraires : lui donner des etapes
  *   rapprochees le ferait couper par une autre rue, ou contourner ce qu'interdit son profil ;
- * - **Overpass** rend les attributs OSM de ces voies (`way(id:...)`). Valhalla rend aussi les siens, mais
- *   dans son propre vocabulaire, plus grossier - huit revetements, sans herbe, sable ni rocher. Ils ne
- *   servent qu'a defaut (cf. [fallbackTagsOf]).
+ * - **le serveur Otakam** rend les attributs OSM de ces voies, connues par leur numero (cf. [WayTagsServer]).
+ *   Valhalla rend aussi les siens, mais dans son propre vocabulaire, plus grossier - huit revetements, sans
+ *   herbe, sable ni rocher. Ils ne servent qu'a defaut, hors d'Europe surtout (cf. [fallbackTagsOf]).
  *
  * Le resultat est une liste de [WaySegment] : la forme que rend BRouter, et que tout l'affichage sait deja
  * lire.
  *
  * Mesure sur des traces reelles (instance publique de FOSSGIS, septembre 2026) : Soreze - Arfons, 49,46 km
  * de GPX, 49,45 km recales ; VTT noir de Rignac, 56,18 km pour 56,23 ; EV1 Nantes - Hendaye, 833 km en six
- * morceaux et une dizaine de secondes. Overpass rend les 109 voies de Soreze - Arfons en une demi-seconde.
+ * morceaux et une dizaine de secondes.
  */
 object TraceMatch {
 
@@ -59,8 +58,12 @@ object TraceMatch {
 
     private val COSTINGS = listOf("pedestrian", "bicycle")
 
-    /** Les attributs OSM gardes : ceux que le classement lit (cf. RouteDetails.surfaceOf et wayOf). */
-    internal val KEPT_TAGS = listOf("highway", "route", "surface", "tracktype", "bicycle")
+    /**
+     * Part des voies recalees, en longueur, que le serveur doit connaitre pour que les attributs soient dits
+     * d'OpenStreetMap. Une voie creee depuis la derniere mise a jour manque sans consequence ; un pays, non.
+     * La meme valeur que le site (`KNOWN_ENOUGH` de WayMatcher).
+     */
+    internal const val KNOWN_ENOUGH = 0.9
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -70,7 +73,7 @@ object TraceMatch {
         /** La longueur de trace que le service n'a pu poser sur aucune voie : hors sentier, ou voie absente
          *  d'OSM. Elle figure dans [segments], sans attributs - donc "inconnue". */
         val offNetworkMeters: Double,
-        /** Faux quand Overpass n'a pas repondu : les attributs sont alors ceux de Valhalla, plus grossiers. */
+        /** Faux quand trop de voies sont inconnues du serveur : leurs attributs sont ceux de Valhalla, plus grossiers. */
         val osmTags: Boolean,
     )
 
@@ -193,7 +196,7 @@ object TraceMatch {
 
     /**
      * Les attributs d'une arete dans le vocabulaire d'OSM, d'apres ceux de Valhalla : le repli quand
-     * Overpass ne rend pas ceux de la voie. Traduits pour passer par le meme classement que le reste.
+     * le serveur ne connait pas la voie. Traduits pour passer par le meme classement que le reste.
      *
      * `surface=path` et `impassable` ne disent rien du revetement : ils ne sont pas repris, et le classement
      * l'estime alors d'apres le type de voie.
@@ -251,19 +254,26 @@ object TraceMatch {
 
     // ---------- Appel ----------
 
+    /** Une ligne recalee, avant les attributs de ses voies : la reponse et les trous de chaque morceau. */
+    internal data class MatchedLine(val chunks: List<Pair<Response, Map<Int, Double>>>, val offNetworkMeters: Double)
+
+    /** Ce que rend le recalage d'une ligne : [Outcome] sans les attributs. */
+    internal sealed interface LineOutcome {
+        data class Matched(val line: MatchedLine) : LineOutcome
+        data object NoMatch : LineOutcome
+        data object Unreachable : LineOutcome
+    }
+
     /**
-     * Recale la trace [points], en (lat, lon), et rend les voies suivies.
+     * Recale la ligne [points], en (lat, lon).
      *
-     * Les morceaux (cf. [chunks]) sont recales un a un, puis les voies de tous demandees d'un coup a
-     * Overpass. Un morceau que le service n'a pas pu recaler compte tout entier hors reseau ; un seul qui
-     * n'a pas abouti faute de reseau fait echouer le tout, plutot que de rendre des parts fausses.
+     * Les morceaux (cf. [chunks]) sont recales un a un. Un morceau que le service n'a pas pu recaler compte tout
+     * entier hors reseau ; un seul qui n'a pas abouti faute de reseau fait echouer le tout, plutot que de rendre
+     * des parts fausses.
      */
-    suspend fun match(
-        valhallaBase: String, overpassBase: String, points: List<Pair<Double, Double>>,
-    ): Outcome = withContext(Dispatchers.IO) {
+    private suspend fun matchLine(url: String, points: List<Pair<Double, Double>>): LineOutcome {
         val morceaux = chunks(points)
-        if (morceaux.isEmpty()) return@withContext Outcome.NoMatch
-        val url = traceUrl(valhallaBase)
+        if (morceaux.isEmpty()) return LineOutcome.NoMatch
         val recales = mutableListOf<Pair<Response, Map<Int, Double>>>()
         var horsReseau = 0.0
         for (plage in morceaux) {
@@ -279,7 +289,7 @@ object TraceMatch {
                 if (meilleur == null || g.values.sum() < meilleur.second.values.sum()) meilleur = r to g
                 if (g.values.sum() <= longueur * GOOD_ENOUGH) break
             }
-            if (!joint) return@withContext Outcome.Unreachable
+            if (!joint) return LineOutcome.Unreachable
             if (meilleur == null) {
                 // Rien de recale : le morceau entier est hors reseau.
                 recales += Response() to mapOf(-1 to longueur)
@@ -289,20 +299,46 @@ object TraceMatch {
                 horsReseau += meilleur.second.values.sum()
             }
         }
-        if (recales.all { it.first.edges.isEmpty() }) return@withContext Outcome.NoMatch
-        val ids = recales.flatMap { (r, _) -> r.edges.mapNotNull { it.wayId } }.distinct()
-        val osm = Overpass.wayTags(overpassBase, ids, KEPT_TAGS)
-        val segments = recales.flatMap { (r, g) ->
-            segmentsOf(r, g) { e -> e.wayId?.let { osm?.get(it) } ?: fallbackTagsOf(e) }
-        }.fold(mutableListOf<WaySegment>()) { acc, s ->
-            // Les morceaux se recollent : une meme voie a cheval sur deux n'en fait qu'un.
-            val prec = acc.lastOrNull()
-            if (prec != null && prec.tags == s.tags) acc[acc.lastIndex] = WaySegment(prec.meters + s.meters, s.tags)
-            else acc += s
-            acc
-        }
-        Outcome.Done(WayMatch(segments, horsReseau, osmTags = osm != null))
+        if (recales.all { it.first.edges.isEmpty() }) return LineOutcome.NoMatch
+        return LineOutcome.Matched(MatchedLine(recales, horsReseau))
     }
+
+    /**
+     * Donne leurs attributs aux voies des lignes recalees. [knownTags] : ceux que le serveur connait, null s'il n'a
+     * pas repondu. Une voie qui n'y est pas garde ceux de Valhalla.
+     */
+    internal fun withTags(lines: List<LineOutcome>, knownTags: Map<Long, String>?): List<Outcome> {
+        val known = knownTags.orEmpty()
+        val edges = edgesOf(lines)
+        val knownLength = edges.filter { it.wayId in known }.sumOf { it.length }
+        val osmTags = known.isNotEmpty() && knownLength >= edges.sumOf { it.length } * KNOWN_ENOUGH
+        return lines.map { line ->
+            when (line) {
+                LineOutcome.NoMatch -> Outcome.NoMatch
+                LineOutcome.Unreachable -> Outcome.Unreachable
+                is LineOutcome.Matched -> {
+                    val segments = mutableListOf<WaySegment>()
+                    for ((response, gaps) in line.line.chunks) {
+                        for (segment in segmentsOf(response, gaps) { known[it.wayId] ?: fallbackTagsOf(it) }) {
+                            // Les morceaux se recollent : une meme voie a cheval sur deux n'en fait qu'un.
+                            val previous = segments.lastOrNull()
+                            if (previous != null && previous.tags == segment.tags) {
+                                segments[segments.lastIndex] = WaySegment(previous.meters + segment.meters, segment.tags)
+                            } else {
+                                segments += segment
+                            }
+                        }
+                    }
+                    Outcome.Done(WayMatch(segments, line.line.offNetworkMeters, osmTags))
+                }
+            }
+        }
+    }
+
+    /** Les aretes posees sur une voie d'OpenStreetMap, toutes lignes confondues. */
+    private fun edgesOf(lines: List<LineOutcome>): List<Edge> =
+        lines.filterIsInstance<LineOutcome.Matched>().flatMap { it.line.chunks }.flatMap { it.first.edges }
+            .filter { (it.wayId ?: 0L) > 0L }
 
     /** Ce que rend le recalage de toutes les lignes d'une couche. */
     sealed interface LayerOutcome {
@@ -313,19 +349,24 @@ object TraceMatch {
 
     /**
      * Recale chaque ligne d'une couche a part, en (lat, lon) : les voies se rangent par ligne (cf.
-     * [LayerWays]), pour que la mise en evidence d'une categorie tombe sur la bonne.
+     * [LayerWays]), pour que la mise en evidence d'une categorie tombe sur la bonne. Les attributs de toutes les
+     * voies sont demandes ensuite, d'un coup, par [askTags].
      */
     suspend fun matchLines(
-        valhallaBase: String, overpassBase: String, lines: List<List<Pair<Double, Double>>>,
-    ): LayerOutcome {
-        val issues = mutableListOf<Outcome>()
-        for (l in lines) {
-            val o = match(valhallaBase, overpassBase, l)
+        valhallaBase: String, lines: List<List<Pair<Double, Double>>>,
+        askTags: suspend (Collection<Long>) -> Map<Long, String>? = { WayTagsServer.tagsOf(it) },
+    ): LayerOutcome = withContext(Dispatchers.IO) {
+        val url = traceUrl(valhallaBase)
+        val matched = mutableListOf<LineOutcome>()
+        for (line in lines) {
+            val outcome = matchLine(url, line)
             // Inutile d'insister : sans reseau, les lignes suivantes echoueraient de meme.
-            if (o == Outcome.Unreachable) return LayerOutcome.Unreachable
-            issues += o
+            if (outcome == LineOutcome.Unreachable) return@withContext LayerOutcome.Unreachable
+            matched += outcome
         }
-        return combine(issues, lines.map { l -> (1 until l.size).sumOf { distance(l[it - 1], l[it]) } })
+        val wayIds = edgesOf(matched).mapNotNull { it.wayId }.distinct()
+        val knownTags = if (wayIds.isEmpty()) emptyMap() else askTags(wayIds)
+        combine(withTags(matched, knownTags), lines.map { l -> (1 until l.size).sumOf { distance(l[it - 1], l[it]) } })
     }
 
     /**

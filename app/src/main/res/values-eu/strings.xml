@@ -747,7 +747,7 @@
     <string name="stats_ways_no_match">Ez dago bide ezagunik arrastoaren luzeran</string>
     <string name="stats_ways_unreachable">Bideak aztertu gabe: zerbitzua ez dago eskuragarri</string>
     <string name="stats_ways_off_network">%1$s bide ezagunetatik kanpo</string>
-    <string name="stats_ways_coarse">Gutxi gorabeherako atributuak: OpenStreetMap-ek ez du erantzun</string>
+    <string name="stats_ways_coarse">Gutxi gorabeherako atributuak, OpenStreetMap-eko daturik ezean</string>
     <string name="planner_viewer_elevation">Altuera</string>
     <string name="surface_asphalt">Asfaltoa</string>
     <string name="surface_paved">Zolatua</string>

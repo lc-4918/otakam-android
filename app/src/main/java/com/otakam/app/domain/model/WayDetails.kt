@@ -65,7 +65,8 @@ data class LayerWays(
     val lines: List<List<WaySegment>>,
     /** Longueur de trace posee sur aucune voie : hors sentier, ou voie absente d'OSM. */
     val offNetworkMeters: Double = 0.0,
-    /** Faux quand Overpass n'a pas repondu : les attributs sont ceux de Valhalla, plus grossiers. */
+    /** Faux quand une part notable des voies est inconnue du serveur Otakam : leurs attributs sont alors ceux de
+     *  Valhalla, plus grossiers. */
     val osmTags: Boolean = true,
 ) {
     /** Tous les morceaux, lignes mises bout a bout : ce que comptent les parts. */

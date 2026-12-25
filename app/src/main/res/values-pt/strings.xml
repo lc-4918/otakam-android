@@ -747,7 +747,7 @@
     <string name="stats_ways_no_match">Nenhuma via conhecida ao longo do trilho</string>
     <string name="stats_ways_unreachable">Vias não analisadas: serviço inacessível</string>
     <string name="stats_ways_off_network">%1$s fora de vias conhecidas</string>
-    <string name="stats_ways_coarse">Atributos aproximados: o OpenStreetMap não respondeu</string>
+    <string name="stats_ways_coarse">Atributos aproximados, por falta de dados do OpenStreetMap</string>
     <string name="planner_viewer_elevation">Elevação</string>
     <string name="surface_asphalt">Asfalto</string>
     <string name="surface_paved">Pavimentado</string>

@@ -499,7 +499,8 @@ cas nominal, jamais comme une exception.
 | **Index de lieux** (carrés BRouter) | Recherche de lieux et adresse d'un point, sans réseau | non (`BrouterSegments.DEFAULT_GEOCODE_URL`) | Carré sans index : Photon seul, comme avant |
 | **DATAtourisme**, par le relais du serveur Otakam (`/api/v1/poi/datatourisme`) | Points d'intérêt (France) | non | Échec distinct d'une cellule vide, cache pris en relais |
 | **Lieux OpenStreetMap** du serveur Otakam (`/api/v1/poi/openstreetmap`) | Points d'intérêt (Europe, et restauration en France) | non | Overpass prend le relais |
-| **Overpass** | Points d'intérêt hors d'Europe ou en secours, attributs des voies | oui | `null` distinct d'une liste vide, frein de 60 s |
+| **Attributs des voies** du serveur Otakam (`/api/v1/ways/attributes`) | Surfaces et types de voies d'une trace (Europe et outre-mer français) | non | attributs de Valhalla, dits approximatifs |
+| **Overpass** | Points d'intérêt hors d'Europe ou en secours | oui | `null` distinct d'une liste vide, frein de 60 s |
 | **IGN** / **Terrain Tiles** | Altitudes manquantes à l'import | oui | Trace importée sans altitude |
 | **GitHub Releases** | Mises à jour | non | Vérification silencieuse ; aucun message |
 

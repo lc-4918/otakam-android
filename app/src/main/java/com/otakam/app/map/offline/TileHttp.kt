@@ -45,6 +45,7 @@ object TileHttp {
     fun post(
         url: String, body: ByteArray, contentType: String = "text/plain",
         connectTimeoutMs: Int = CONNECT_TIMEOUT_MS, readTimeoutMs: Int = READ_TIMEOUT_MS,
+        headers: Map<String, String> = emptyMap(),
     ): Response {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = connectTimeoutMs
@@ -52,6 +53,7 @@ object TileHttp {
             instanceFollowRedirects = true
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Content-Type", contentType)
+            headers.forEach { (name, value) -> setRequestProperty(name, value) }
             requestMethod = "POST"
             doOutput = true
         }

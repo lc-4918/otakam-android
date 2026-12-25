@@ -979,7 +979,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * Retrouve les voies qu'a empruntees la trace (cf. TraceMatch) et les garde avec la couche.
      *
      * L'instance Valhalla est celle des reglages, meme quand le planificateur calcule avec BRouter : lui
-     * seul sait recaler une trace. Overpass est celle des points d'interet.
+     * seul sait recaler une trace.
      */
     suspend fun analyzeLayerWays(layer: LayerEntity): TraceMatch.LayerOutcome {
         val s = settings.value
@@ -987,7 +987,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (lines.isEmpty()) return TraceMatch.LayerOutcome.NoMatch
         val issue = TraceMatch.matchLines(
             Router.baseOf(RouteEngine.VALHALLA, s.routeUrl(RouteEngine.VALHALLA)),
-            s.poiOsmUrl.ifBlank { Overpass.DEFAULT_URL },
             lines,
         )
         if (issue is TraceMatch.LayerOutcome.Done) repo.saveWays(layer, issue.ways)

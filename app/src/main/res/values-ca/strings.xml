@@ -747,7 +747,7 @@
     <string name="stats_ways_no_match">Cap via coneguda al llarg de la traça</string>
     <string name="stats_ways_unreachable">Vies no analitzades: servei inaccessible</string>
     <string name="stats_ways_off_network">%1$s fora de vies conegudes</string>
-    <string name="stats_ways_coarse">Atributs aproximats: OpenStreetMap no ha respost</string>
+    <string name="stats_ways_coarse">Atributs aproximats, per falta de dades d\'OpenStreetMap</string>
     <string name="planner_viewer_elevation">Elevació</string>
     <string name="surface_asphalt">Asfalt</string>
     <string name="surface_paved">Pavimentat</string>

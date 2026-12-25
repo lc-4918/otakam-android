@@ -747,7 +747,7 @@
     <string name="stats_ways_no_match">Keine bekannten Wege entlang des Tracks</string>
     <string name="stats_ways_unreachable">Wege nicht analysiert: Dienst nicht erreichbar</string>
     <string name="stats_ways_off_network">%1$s abseits bekannter Wege</string>
-    <string name="stats_ways_coarse">Ungefähre Angaben: OpenStreetMap hat nicht geantwortet</string>
+    <string name="stats_ways_coarse">Ungefähre Angaben, da OpenStreetMap-Daten fehlen</string>
     <string name="planner_viewer_elevation">Höhe</string>
     <string name="surface_asphalt">Asphalt</string>
     <string name="surface_paved">Befestigt</string>

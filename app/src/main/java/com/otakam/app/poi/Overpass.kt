@@ -273,48 +273,6 @@ object Overpass {
         }
 
     /**
-     * La requete des attributs de voies connues par leur identifiant : ce que le recalage d'une trace
-     * a trouve (cf. [com.otakam.app.routing.TraceMatch]). `out tags` : les attributs seuls, sans la
-     * liste des noeuds.
-     */
-    internal fun wayTagsQuery(ids: List<Long>): String =
-        "[out:json][timeout:$QUERY_TIMEOUT_S];way(id:${ids.joinToString(",")});out tags;"
-
-    /**
-     * Les attributs de chaque voie, ramenes aux cles [kept] et ecrits comme BRouter les ecrit :
-     * `highway=track surface=gravel` (cf. WaySegment). Une valeur a espace - rare sur ces cles - prend un
-     * souligne : l'espace separe les couples.
-     */
-    internal fun parseWayTags(body: String, kept: List<String>): Map<Long, String>? = runCatching {
-        json.parseToJsonElement(body).jsonObject["elements"]!!.jsonArray.mapNotNull { el ->
-            val o = el.jsonObject
-            val id = o["id"]?.jsonPrimitive?.content?.toLongOrNull() ?: return@mapNotNull null
-            val tags = o["tags"]?.jsonObject
-            id to kept.mapNotNull { k ->
-                tags?.get(k)?.texte()?.takeIf { it.isNotBlank() }?.let { "$k=${it.trim().replace(' ', '_')}" }
-            }.joinToString(" ")
-        }.toMap()
-    }.getOrNull()
-
-    /** Nombre maximal d'identifiants par requete : une trace de plusieurs centaines de kilometres en
-     *  compte des milliers, et le corps d'un POST a lui aussi ses limites chez les intermediaires. */
-    private const val WAY_IDS_PER_QUERY = 1_000
-
-    /**
-     * Les attributs des voies [ids], ou null si une requete n'a pas abouti : l'appelant se replie alors
-     * sur ce qu'il sait d'autre, plutot que sur un melange des deux.
-     */
-    suspend fun wayTags(base: String, ids: List<Long>, kept: List<String>): Map<Long, String>? =
-        withContext(Dispatchers.IO) {
-            val out = mutableMapOf<Long, String>()
-            for (lot in ids.distinct().chunked(WAY_IDS_PER_QUERY)) {
-                val texte = ask(base, wayTagsQuery(lot)) ?: return@withContext null
-                out += parseWayTags(texte, kept) ?: return@withContext null
-            }
-            out
-        }
-
-    /**
      * Pose [ql] aux instances de la cascade (cf. [cascade]) jusqu'a la premiere qui repond, et rend sa
      * reponse ; null si aucune n'a repondu.
      *
