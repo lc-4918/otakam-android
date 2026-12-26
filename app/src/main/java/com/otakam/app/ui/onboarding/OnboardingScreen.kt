@@ -342,7 +342,7 @@ private fun SignedInCard(account: Account, onContinue: () -> Unit) {
         shape = MaterialTheme.shapes.large, color = scheme.surfaceContainer,
     ) {
         Column {
-            ProfileHeader(account, premium, premiumUntilMs, onEditUsername = null)
+            ProfileHeader(account, premium, premiumUntilMs, onCustomize = null)
             Button(
                 onClick = onContinue,
                 colors = ButtonDefaults.buttonColors(containerColor = scheme.onPrimaryContainer, contentColor = scheme.onPrimary),

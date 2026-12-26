@@ -27,6 +27,8 @@ data class Account(
     val trialUntil: String? = null,
     /** L'abonnement en cours. L'application s'ouvre d'apres le droit au fond (cf. PremiumStatus), lu un peu apres. */
     val premium: Boolean = false,
+    /** L'empreinte SHA-256 de la photo de profil gardee par le serveur ; null sans photo. */
+    val avatar: String? = null,
 ) {
     val isAdmin: Boolean get() = role == "ADMIN"
 }
@@ -102,6 +104,25 @@ class AccountApi(
 
     fun changeUsername(token: String, username: String): ApiResult<Account> =
         call("PUT", "/api/v1/me/username", token, """{"username":${quote(username)}}""".toByteArray(), parse = ::parseAccount)
+
+    /** La photo de profil, montree aussi sur le site : [jpeg] remplace la precedente. */
+    fun changeAvatar(token: String, jpeg: ByteArray): ApiResult<Account> =
+        call("PUT", AVATAR_PATH, token, jpeg, contentType = "image/jpeg", parse = ::parseAccount)
+
+    fun removeAvatar(token: String): ApiResult<Account> =
+        call("DELETE", AVATAR_PATH, token, body = null, parse = ::parseAccount)
+
+    /** Les octets de la photo de profil, ou null si elle n'est pas arrivee entiere. */
+    fun avatar(token: String): ByteArray? {
+        val headers = mapOf(VERSION_HEADER to appVersion, "Accept" to "image/jpeg, application/json", SESSION_HEADER to token)
+        val received = java.io.ByteArrayOutputStream()
+        return try {
+            val response = downloadTransport.download(baseUrl + AVATAR_PATH, headers) { received }
+            received.toByteArray().takeIf { response.status in 200..299 }
+        } catch (_: IOException) {
+            null
+        }
+    }
 
     /** Demande le changement : l'adresse ne change qu'au clic sur le lien envoye a la nouvelle. */
     fun changeEmail(token: String, email: String): ApiResult<Unit> =
@@ -182,6 +203,8 @@ class AccountApi(
 
         /** Le nom que le serveur donne a l'archive, propose a l'enregistrement. */
         const val ARCHIVE_NAME = "otakam-export.zip"
+
+        private const val AVATAR_PATH = "/api/v1/me/avatar"
 
         private fun encode(text: String) = URLEncoder.encode(text, "UTF-8")
         private fun quote(text: String) = Json.encodeToString(String.serializer(), text)

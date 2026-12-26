@@ -956,7 +956,13 @@
     <string name="profile_password">Pasahitza</string>
     <string name="profile_password_change_sub">Aldatu pasahitza</string>
     <string name="profile_password_none_sub">Bat ere ez: Google edo Apple bidez sortutako kontua</string>
-    <string name="profile_username_title">Aldatu erabiltzaile-izena</string>
+    <string name="profile_customize_title">Pertsonalizatu profila</string>
+    <string name="profile_avatar">Profileko argazkia</string>
+    <string name="profile_cover">Atzeko planoko irudia</string>
+    <string name="profile_picture_choose">Aukeratu argazki bat</string>
+    <string name="profile_picture_remove">Kendu</string>
+    <string name="profile_pictures_scope">Profileko argazkia otakam.com gunean ere agertzen da, zuretzat bakarrik. Atzeko planoko irudia telefono honetan geratzen da.</string>
+    <string name="profile_picture_save_failed">Ezin izan da irudia telefonoan gorde.</string>
     <string name="profile_username_hint">3 eta 40 karaktere artean: letrak, zenbakiak, puntua, marratxoa eta azpimarra.</string>
     <string name="profile_username_taken">Erabiltzaile-izen hori hartuta dago.</string>
     <string name="profile_email_title">Aldatu helbidea</string>

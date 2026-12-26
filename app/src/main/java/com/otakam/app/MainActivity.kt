@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         AppUpdates.setAppVisible(true)
         (application as OtakamApp).resumePausedDownloads()
+        (application as OtakamApp).refreshAccountIfStale()
     }
 
     override fun onStop() {

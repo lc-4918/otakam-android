@@ -49,6 +49,8 @@ import okhttp3.OkHttpClient
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -117,7 +119,13 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
             AccountApi(BuildConfig.OTAKAM_SERVER_URL, BuildConfig.VERSION_NAME.substringBefore('-')),
             accountStore(),
             redirectUri = "${BuildConfig.APPLICATION_ID}:/oauth",
+            profileImages = profileImageStore,
         )
+    }
+
+    /** La photo de profil (copie de celle du compte) et l'image de fond, sur ce telephone seulement. */
+    val profileImageStore: com.otakam.app.account.ProfileImageStore by lazy {
+        com.otakam.app.account.ProfileImageStore(java.io.File(filesDir, "profile_images"))
     }
 
     /** Le stockage de la session ; les tests JVM, sans Keystore, en donnent un autre chiffrement. */
@@ -275,7 +283,14 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         }
         scope.launch { AppUpdates.sweepDownloads(this@OtakamApp) }
         // Le compte relu au lancement : pseudonyme ou adresse changes sur le site, session expiree.
+        accountRefreshedAtMs = android.os.SystemClock.elapsedRealtime()
         scope.launch { runCatching { accountSession.refresh() } }
+        // La photo de profil suit le compte : a la connexion, et quand il est relu avec une autre photo.
+        scope.launch {
+            accountSession.state.map { (it as? AccountState.SignedIn)?.account?.let { account -> account.id to account.avatar } }
+                .distinctUntilChanged()
+                .collectLatest { runCatching { accountSession.syncAvatar() } }
+        }
         // Les declencheurs de la synchronisation des parcours : connexion, demarrage, modifications.
         syncCoordinator.start(scope)
         // Le droit au fond Otakam, relu au lancement et a chaque connexion ou deconnexion du compte. A la fin du
@@ -289,6 +304,19 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
         // lancement suivant (cf. BrouterDownloadService). Sous garde dans le service : un demarrage refuse
         // en arriere-plan ne fait que remettre la reprise a plus tard.
         scope.launch { if (brouterData.hasPendingOnDisk()) BrouterDownloadService.start(this@OtakamApp) }
+    }
+
+    @Volatile private var accountRefreshedAtMs = Long.MIN_VALUE / 2
+
+    /**
+     * Retour a l'ecran : le compte relu, pour montrer une photo ou un pseudonyme changes entre-temps sur le site.
+     * Au plus une fois par minute : le selecteur de photos ou une permission font aussi quitter l'ecran.
+     */
+    fun refreshAccountIfStale() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - accountRefreshedAtMs < ACCOUNT_REFRESH_INTERVAL_MS) return
+        accountRefreshedAtMs = now
+        scope.launch { runCatching { accountSession.refresh() } }
     }
 
     /** Retour a l'ecran : les telechargements qu'Android avait interrompus reprennent (cf. BrouterDownloads.pauseAll). */
@@ -352,4 +380,8 @@ open class OtakamApp : Application(), SingletonImageLoader.Factory {
                 add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient() }))
             }
             .build()
+
+    private companion object {
+        const val ACCOUNT_REFRESH_INTERVAL_MS = 60_000L
+    }
 }

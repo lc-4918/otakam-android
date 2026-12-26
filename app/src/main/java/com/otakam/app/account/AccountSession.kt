@@ -5,7 +5,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.net.URI
 import java.net.URLDecoder
 
@@ -79,9 +82,14 @@ class AccountSession(
     private val store: AccountStore,
     private val redirectUri: String,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Les images du profil sur le telephone ; elles partent avec un compte supprime. */
+    private val profileImages: ProfileImageStore? = null,
 ) {
     private val mutableState = MutableStateFlow(
         store.session()?.let { (_, account) -> AccountState.SignedIn(account) } ?: AccountState.SignedOut)
+    /** Une relecture partie avant un changement et revenue apres remettrait l'ancien compte : l'un attend l'autre. */
+    private val changes = Mutex()
+
     val state: StateFlow<AccountState> = mutableState.asStateFlow()
 
     /** La session en cours : le jeton et le compte, pour la synchronisation des parcours ; null deconnecte. */
@@ -132,8 +140,10 @@ class AccountSession(
     }
 
     /** Relit le compte (pseudonyme ou adresse changes sur le site). Une session expiree deconnecte. */
-    suspend fun refresh() = withContext(io) {
-        val token = store.session()?.first ?: return@withContext
+    suspend fun refresh() = withContext(io) { changes.withLock { refreshLocked() } }
+
+    private fun refreshLocked() {
+        val token = store.session()?.first ?: return
         when (val result = api.me(token)) {
             is ApiResult.Success -> {
                 store.saveAccount(result.value)
@@ -179,9 +189,10 @@ class AccountSession(
     }
 
     suspend fun deleteAccount(password: String?): DeletionOutcome = withContext(io) {
-        val token = store.session()?.first ?: return@withContext DeletionOutcome.FAILED
+        val (token, account) = store.session() ?: return@withContext DeletionOutcome.FAILED
         when (val result = api.deleteAccount(token, password?.takeIf { it.isNotEmpty() })) {
             is ApiResult.Success -> {
+                profileImages?.removeAll(account.id)
                 forget()
                 DeletionOutcome.DELETED
             }
@@ -208,6 +219,48 @@ class AccountSession(
                 AccountChangeOutcome.DONE
             }
             else -> failure(result)
+        }
+    }
+
+    /**
+     * La photo de profil, envoyee au serveur (le site la montre) puis gardee sur le telephone. [jpeg] null la
+     * retire. Rien ne change si le serveur refuse ou ne repond pas.
+     *
+     * @throws java.io.IOException si la copie du telephone ne s'ecrit pas
+     */
+    suspend fun changeAvatar(jpeg: File?): AccountChangeOutcome = withToken { token ->
+        when (val result = if (jpeg == null) api.removeAvatar(token) else api.changeAvatar(token, jpeg.readBytes())) {
+            is ApiResult.Success -> {
+                // La copie d'abord : le compte publie ensuite la trouve a jour, rien n'est a telecharger.
+                if (jpeg == null) profileImages?.remove(result.value.id, ProfilePicture.AVATAR)
+                else profileImages?.replace(result.value.id, ProfilePicture.AVATAR, jpeg)
+                store.saveAccount(result.value)
+                mutableState.value = AccountState.SignedIn(result.value)
+                AccountChangeOutcome.DONE
+            }
+            else -> failure(result)
+        }
+    }
+
+    /**
+     * Met la photo du telephone d'accord avec celle du compte : choisie ou retiree depuis un autre telephone, ou
+     * absente apres une installation. Sans reseau, la photo en place reste ; le prochain lancement reessaie.
+     */
+    suspend fun syncAvatar() = withContext(io) {
+        val images = profileImages ?: return@withContext
+        val (token, account) = store.session() ?: return@withContext
+        val expected = account.avatar
+        val local = images.images.value[account.id]?.avatar
+        when {
+            expected == null -> if (local != null) images.remove(account.id, ProfilePicture.AVATAR)
+            local != null && sha256(local.readBytes()) == expected -> Unit
+            else -> {
+                val received = api.avatar(token) ?: return@withContext
+                // Une photo changee pendant la lecture n'est pas celle attendue : le compte relu la redemandera.
+                if (sha256(received) == expected && store.session()?.second?.avatar == expected) {
+                    images.replace(account.id, ProfilePicture.AVATAR, received)
+                }
+            }
         }
     }
 
@@ -247,8 +300,10 @@ class AccountSession(
     }
 
     private suspend fun withToken(block: (String) -> AccountChangeOutcome): AccountChangeOutcome = withContext(io) {
-        val token = store.session()?.first ?: return@withContext AccountChangeOutcome.SIGNED_OUT
-        block(token)
+        changes.withLock {
+            val token = store.session()?.first ?: return@withContext AccountChangeOutcome.SIGNED_OUT
+            block(token)
+        }
     }
 
     private fun settleChange(result: ApiResult<Unit>): AccountChangeOutcome =
@@ -301,6 +356,9 @@ class AccountSession(
     }
 
     private companion object {
+        fun sha256(bytes: ByteArray): String =
+            java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
         fun queryOf(uri: String): Map<String, String> {
             val query = try {
                 URI(uri).rawQuery

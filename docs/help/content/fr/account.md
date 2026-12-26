@@ -16,7 +16,7 @@ Le compte relie l'application au site otakam.com. Il est gratuit et facultatif.
 
 Une fois connecté, l'onglet {{settings_tab_profile}} des paramètres permet de :
 
-- changer votre pseudonyme, en touchant votre nom sur la photo,
+- changer votre pseudonyme, votre photo de profil et l'image de fond, avec le bouton en forme de palette,
 - changer votre adresse e-mail et votre mot de passe,
 - {{profile_export}} : profil, paramètres et traces dans une archive ZIP,
 - {{account_sign_out}},

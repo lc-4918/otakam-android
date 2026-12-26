@@ -156,11 +156,11 @@ class AccountUiTest {
         server.reply = { HttpResponse(200, emptyMap(), jeanneJson.replace("\"jeanne\"", "\"jeanne.r\"")) }
         compose.setContent { ScrollingProfile(signedIn, jeanne, syncCoordinator = null) }
         compose.onNodeWithTag("profile_header_name").performScrollTo().performClick()
-        compose.onNodeWithTag("username_dialog_confirm").assertIsNotEnabled()
+        compose.onNodeWithTag("profile_customize_dialog_confirm").assertIsNotEnabled()
         compose.onNodeWithTag("username_field").performTextInput(".r")
-        compose.onNodeWithTag("username_dialog_confirm").performClick()
+        compose.onNodeWithTag("profile_customize_dialog_confirm").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("username_dialog").assertDoesNotExist()
+        compose.onNodeWithTag("profile_customize_dialog").assertDoesNotExist()
         assertEquals("jeanne.r", (signedIn.state.value as AccountState.SignedIn).account.username)
     }
 

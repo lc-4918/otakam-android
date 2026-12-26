@@ -956,7 +956,13 @@
     <string name="profile_password">Passwort</string>
     <string name="profile_password_change_sub">Passwort ändern</string>
     <string name="profile_password_none_sub">Keines: Konto mit Google oder Apple erstellt</string>
-    <string name="profile_username_title">Benutzernamen ändern</string>
+    <string name="profile_customize_title">Profil anpassen</string>
+    <string name="profile_avatar">Profilfoto</string>
+    <string name="profile_cover">Hintergrundbild</string>
+    <string name="profile_picture_choose">Foto auswählen</string>
+    <string name="profile_picture_remove">Entfernen</string>
+    <string name="profile_pictures_scope">Dein Profilfoto erscheint auch auf otakam.com, nur für dich. Das Hintergrundbild bleibt auf diesem Telefon.</string>
+    <string name="profile_picture_save_failed">Das Bild konnte nicht auf dem Telefon gespeichert werden.</string>
     <string name="profile_username_hint">3 bis 40 Zeichen: Buchstaben, Ziffern, Punkt, Bindestrich und Unterstrich.</string>
     <string name="profile_username_taken">Dieser Benutzername ist bereits vergeben.</string>
     <string name="profile_email_title">E-Mail-Adresse ändern</string>

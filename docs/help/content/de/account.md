@@ -16,7 +16,7 @@ Das Konto verbindet die App mit der Website otakam.com. Es ist kostenlos und fre
 
 Wenn du angemeldet bist, kannst du im Tab {{settings_tab_profile}} der Einstellungen:
 
-- deinen Benutzernamen ändern, indem du auf deinen Namen auf dem Foto tippst,
+- deinen Benutzernamen, dein Profilfoto und das Hintergrundbild ändern, mit der Schaltfläche mit der Palette,
 - deine E-Mail-Adresse und dein Passwort ändern,
 - {{profile_export}}: Profil, Einstellungen und Tracks in einem ZIP-Archiv,
 - {{account_sign_out}},

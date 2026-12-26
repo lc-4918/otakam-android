@@ -16,7 +16,7 @@ The account links the app to the otakam.com site. It is free and optional.
 
 Once you are signed in, the {{settings_tab_profile}} tab of the settings lets you:
 
-- change your username, by tapping your name on the photo,
+- change your username, your profile photo and the background image, with the palette button,
 - change your email address and your password,
 - {{profile_export}}: profile, settings and tracks in a ZIP archive,
 - {{account_sign_out}},

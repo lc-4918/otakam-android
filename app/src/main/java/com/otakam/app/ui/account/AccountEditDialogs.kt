@@ -53,7 +53,7 @@ internal fun changeErrorText(outcome: AccountChangeOutcome): Int = when (outcome
  * plein a cote d'Annuler en contour. Une fois la demande faite, [notice] remplace le tout, avec OK seul.
  */
 @Composable
-private fun AccountEditDialog(
+internal fun AccountEditDialog(
     title: String, testTag: String, busy: Boolean, error: Int?, notice: String?,
     confirmLabel: String, confirmEnabled: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -94,7 +94,7 @@ private fun AccountEditDialog(
 }
 
 @Composable
-private fun AccountTextField(
+internal fun AccountTextField(
     value: String, onValueChange: (String) -> Unit, label: String, testTag: String, enabled: Boolean,
     password: Boolean = false, keyboardType: KeyboardType = KeyboardType.Text, supporting: String? = null,
 ) {
@@ -107,33 +107,6 @@ private fun AccountTextField(
         supportingText = supporting?.let { { Text(it) } },
         modifier = Modifier.fillMaxWidth().testTag(testTag),
     )
-}
-
-/** Le pseudonyme : pris tout de suite, la fenetre se ferme. */
-@Composable
-internal fun UsernameDialog(session: AccountSession, account: Account, onDismiss: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    var username by remember { mutableStateOf(account.username) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<Int?>(null) }
-    val changed = username.trim() != account.username
-    AccountEditDialog(
-        title = stringResource(R.string.profile_username_title), testTag = "username_dialog", busy = busy,
-        error = error, notice = null, confirmLabel = stringResource(R.string.action_save),
-        confirmEnabled = changed && AccountRules.isValidUsername(username),
-        onConfirm = {
-            busy = true
-            scope.launch {
-                val outcome = session.changeUsername(username)
-                busy = false
-                if (outcome == AccountChangeOutcome.DONE) onDismiss() else error = changeErrorText(outcome)
-            }
-        },
-        onDismiss = onDismiss,
-    ) {
-        AccountTextField(username, { username = it; error = null }, stringResource(R.string.profile_username),
-            "username_field", enabled = !busy, supporting = stringResource(R.string.profile_username_hint))
-    }
 }
 
 /** La nouvelle adresse : elle ne remplace l'ancienne qu'au clic sur le lien qu'elle recoit. */

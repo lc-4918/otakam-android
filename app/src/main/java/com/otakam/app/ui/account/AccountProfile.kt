@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +82,8 @@ internal fun accountInitial(account: Account): String =
 fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: SyncCoordinator? = rememberSyncCoordinator()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var editing by remember { mutableStateOf<AccountEdit?>(null) }
+    // Garde a la rotation : le selecteur de photos rend son choix a une fenetre encore ouverte.
+    var editing by rememberSaveable { mutableStateOf<AccountEdit?>(null) }
     var choosingSignOut by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var exportMessage by remember { mutableStateOf<Int?>(null) }
@@ -107,7 +109,7 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
     val premium = LocalPremiumGate.current.premium
     val premiumUntilMs = rememberBasemapAccess()?.state?.collectAsState()?.value?.untilMs
     Column {
-        ProfileHeader(account, premium, premiumUntilMs, onEditUsername = { editing = AccountEdit.USERNAME })
+        ProfileHeader(account, premium, premiumUntilMs, onCustomize = { editing = AccountEdit.CUSTOMIZE })
         Column(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -153,7 +155,7 @@ fun AccountProfile(session: AccountSession, account: Account, syncCoordinator: S
         }
     }
     when (editing) {
-        AccountEdit.USERNAME -> UsernameDialog(session, account, onDismiss = { editing = null })
+        AccountEdit.CUSTOMIZE -> ProfileCustomizeDialog(session, account, onDismiss = { editing = null })
         AccountEdit.EMAIL -> EmailDialog(session, account, onDismiss = { editing = null })
         AccountEdit.PASSWORD ->
             if (account.hasPassword) PasswordDialog(session, onDismiss = { editing = null })
@@ -187,7 +189,7 @@ private fun ProfilePremiumOffer() {
 }
 
 /** La fenetre ouverte depuis le profil. */
-private enum class AccountEdit { USERNAME, EMAIL, PASSWORD, DELETE }
+private enum class AccountEdit { CUSTOMIZE, EMAIL, PASSWORD, DELETE }
 
 /** Ecrit l'archive a l'endroit choisi ; faux si le fichier n'a pas pu s'ecrire. */
 /** Le fichier choisi pour l'archive, vide a l'ouverture. */

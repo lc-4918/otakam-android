@@ -32,6 +32,7 @@ import com.otakam.app.account.AccountState
 import com.otakam.app.ui.account.SignInDialog
 import com.otakam.app.ui.account.accountInitial
 import com.otakam.app.ui.account.rememberAccountSession
+import com.otakam.app.ui.account.rememberProfileImages
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -74,6 +75,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import com.otakam.app.R
 import com.otakam.app.ui.components.ImportButton
 import com.otakam.app.ui.components.ImportButtonHeight
@@ -212,7 +215,7 @@ private fun rememberIconPainter(icon: androidx.compose.ui.graphics.vector.ImageV
 
 /**
  * Le bouton du compte : un buste tant qu'on n'est pas connecte (il ouvre la fenetre de connexion), puis
- * l'initiale du pseudonyme. Connecte, il mene a l'onglet Profil, administrateur compris.
+ * la photo de profil ou l'initiale du pseudonyme. Connecte, il mene a l'onglet Profil, administrateur compris.
  */
 @Composable
 private fun AccountBarButton(onProfile: () -> Unit) {
@@ -237,7 +240,12 @@ private fun AccountBarButton(onProfile: () -> Unit) {
         ) {
             Box(Modifier.size(DrawerIconSize + 4.dp).clip(CircleShape).background(scheme.primary),
                 contentAlignment = Alignment.Center) {
-                Text(accountInitial(account), color = scheme.onPrimary, style = MaterialTheme.typography.labelLarge)
+                val avatar = rememberProfileImages(account).avatar
+                if (avatar == null) {
+                    Text(accountInitial(account), color = scheme.onPrimary, style = MaterialTheme.typography.labelLarge)
+                } else {
+                    AsyncImage(avatar, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                }
             }
         }
     }

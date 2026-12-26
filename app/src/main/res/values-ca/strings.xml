@@ -956,7 +956,13 @@
     <string name="profile_password">Contrasenya</string>
     <string name="profile_password_change_sub">Canvia la contrasenya</string>
     <string name="profile_password_none_sub">Cap: compte creat amb Google o Apple</string>
-    <string name="profile_username_title">Canvia el nom d\'usuari</string>
+    <string name="profile_customize_title">Personalitza el perfil</string>
+    <string name="profile_avatar">Foto de perfil</string>
+    <string name="profile_cover">Imatge de fons</string>
+    <string name="profile_picture_choose">Tria una foto</string>
+    <string name="profile_picture_remove">Treu</string>
+    <string name="profile_pictures_scope">La foto de perfil també es mostra a otakam.com, només per a tu. La imatge de fons es queda en aquest telèfon.</string>
+    <string name="profile_picture_save_failed">No s\'ha pogut desar la imatge al telèfon.</string>
     <string name="profile_username_hint">De 3 a 40 caràcters: lletres, xifres, punt, guionet i guió baix.</string>
     <string name="profile_username_taken">Aquest nom d\'usuari ja està agafat.</string>
     <string name="profile_email_title">Canvia l\'adreça</string>

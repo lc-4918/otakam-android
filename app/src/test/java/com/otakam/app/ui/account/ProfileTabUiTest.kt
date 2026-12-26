@@ -114,7 +114,7 @@ class ProfileTabUiTest {
     }
 
     @Test fun `the header tells when premium ends only if it does`() {
-        compose.setContent { OtakamTheme { ProfileHeader(jeanne, premium = true, premiumUntilMs = 1_813_000_000_000L, onEditUsername = {}) } }
+        compose.setContent { OtakamTheme { ProfileHeader(jeanne, premium = true, premiumUntilMs = 1_813_000_000_000L, onCustomize = {}) } }
         compose.onNodeWithTag("profile_premium_until").assertIsDisplayed()
     }
 

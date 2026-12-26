@@ -142,16 +142,19 @@ object AndroidPhotoCompressor : PhotoCompressor {
     const val MAX_SIDE = 2048
     const val QUALITY = 80
 
-    override fun compress(source: File): ByteArray? {
+    override fun compress(source: File): ByteArray? = compress(source, MAX_SIDE)
+
+    /** La meme reduction, a [maxSide] pixels sur le plus grand cote. */
+    fun compress(source: File, maxSide: Int): ByteArray? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(source.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
         val decoded = BitmapFactory.decodeFile(source.path, BitmapFactory.Options().apply { inSampleSize = sample })
             ?: return null
         val longest = max(decoded.width, decoded.height)
-        val scale = if (longest > MAX_SIDE) MAX_SIDE.toFloat() / longest else 1f
+        val scale = if (longest > maxSide) maxSide.toFloat() / longest else 1f
         val matrix = Matrix().apply {
             if (scale < 1f) postScale(scale, scale)
             val degrees = rotationOf(source)

@@ -16,7 +16,7 @@ L'account collega l'app al sito otakam.com. È gratuito e facoltativo.
 
 Dopo l'accesso, la scheda {{settings_tab_profile}} delle impostazioni permette di:
 
-- cambiare il nome utente, toccando il tuo nome sulla foto,
+- cambiare il nome utente, la foto del profilo e l'immagine di sfondo, con il pulsante a forma di tavolozza,
 - cambiare l'indirizzo e-mail e la password,
 - {{profile_export}}: profilo, impostazioni e tracce in un archivio ZIP,
 - {{account_sign_out}},
