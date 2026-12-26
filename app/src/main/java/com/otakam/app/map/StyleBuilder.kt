@@ -18,6 +18,7 @@ import java.io.File
  * {KEY} -> apiKey ; {LANG} -> langue des noms ; {s} -> étendu selon subdomains ; MBTILES -> mbtiles:///chemin.
  */
 object StyleBuilder {
+    private const val TRANSPARENT = "rgba(0, 0, 0, 0)"
 
     data class Result(val styleJson: String)
 
@@ -46,7 +47,14 @@ object StyleBuilder {
             // elle rendrait un relief noir ou plat sans rien dire.
             layers.put(
                 JSONObject().put("id", "hillshade").put("type", "hillshade").put("source", "dem")
-                    .put("paint", JSONObject().put("hillshade-exaggeration", dem.opacityPct.coerceIn(0, 100) / 100.0))
+                    .put(
+                        "paint",
+                        // Les ombres seules. Par defaut MapLibre pose aussi du blanc sur les versants eclaires et du
+                        // noir selon la pente : un voile gris qui effacait la carte des que ca monte (2026-12-26).
+                        JSONObject().put("hillshade-exaggeration", dem.opacityPct.coerceIn(0, 100) / 100.0)
+                            .put("hillshade-highlight-color", TRANSPARENT)
+                            .put("hillshade-accent-color", TRANSPARENT),
+                    )
             )
         }
 

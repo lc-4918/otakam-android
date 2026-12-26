@@ -111,6 +111,16 @@ class StyleBuilderTest {
         assertEquals("raster-dem", root.getJSONObject("sources").getJSONObject("dem").getString("type"))
     }
 
+    /** Le blanc des versants eclaires et le noir de la pente couvraient la carte d'un voile gris. */
+    @Test fun `le relief ne pose que ses ombres`() = runTest {
+        val r = StyleBuilder.build(p("ign", "XYZ", "https://t/{z}/{x}/{y}.png"), emptyList(),
+            p("dem", "DEM", "https://d/{z}/{x}/{y}.png"), dir)
+        val paint = BasemapLayers.parse(r.styleJson).layers.single { it.id == "hillshade" }.paint
+        assertEquals("rgba(0, 0, 0, 0)", paint["hillshade-highlight-color"])
+        assertEquals("rgba(0, 0, 0, 0)", paint["hillshade-accent-color"])
+        assertTrue("hillshade-shadow-color" !in paint)
+    }
+
     /** Le relief se pose au-dessus du fond ET des surcouches. */
     @Test fun `le relief passe en dernier`() = runTest {
         val r = StyleBuilder.build(p("osm", "XYZ", "https://t/{z}/{x}/{y}.png"),
