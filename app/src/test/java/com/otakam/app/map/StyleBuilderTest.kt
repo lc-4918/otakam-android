@@ -60,10 +60,11 @@ class StyleBuilderTest {
     @Test fun `un fond vectoriel est fusionne dans le style`() = runTest {
         val realDownload = VectorStyleStore.download
         val asked = mutableListOf<String>()
-        VectorStyleStore.download = { url ->
+        VectorStyleStore.download = { url, _ ->
             asked += url
-            """{"sources":{"omt":{"type":"vector","url":"https://t/planet"}},"sprite":"https://t/sprite",
-                "layers":[{"id":"water","type":"fill","source":"omt","source-layer":"water"}]}""".toByteArray()
+            val published = """{"sources":{"omt":{"type":"vector","url":"https://t/planet"}},"sprite":"https://t/sprite",
+                "layers":[{"id":"water","type":"fill","source":"omt","source-layer":"water"}]}"""
+            DownloadedFile(published.toByteArray(), validator = "")
         }
         try {
             val r = StyleBuilder.build(p("mt", "VECTOR", "https://api/style.json?key={KEY}", key = "abc"), emptyList(), null, dir)
@@ -163,7 +164,7 @@ class StyleBuilderTest {
     /** La carte Communaute, seule ou au premier plan, porte ses traces sans rien telecharger pour son style. */
     @Test fun `la carte Communaute pose ses traces en geojson`() = runTest {
         val realDownload = VectorStyleStore.download
-        VectorStyleStore.download = { error("aucun style a telecharger") }
+        VectorStyleStore.download = { _, _ -> error("aucun style a telecharger") }
         try {
             val community = p(CommunityBasemap.PROVIDER_ID, "VECTOR", CommunityBasemap.TRACKS_URL, opaque = false)
             val alone = BasemapLayers.parse(StyleBuilder.build(community, emptyList(), null, dir).styleJson)
