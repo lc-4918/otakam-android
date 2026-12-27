@@ -277,7 +277,8 @@ son rangement est justement ce qu'on ne voulait pas parcourir.
 - **Placement** : automatique par défaut, du côté où la bulle tient sans couvrir le marqueur et en bougeant la
   carte le moins possible, ou l'une des 9 positions fixes autour du marqueur (mode expert). Quand une position
   fixe ne tient pas à l'écran, c'est la **carte** qui se décale : le marqueur ne bouge pas, et
-  l'infobulle est bien là où elle a été réglée.
+  l'infobulle est bien là où elle a été réglée. La **pastille** d'un point d'intérêt, centrée sur le lieu, est
+  dégagée elle aussi : la bulle s'écarte de son rayon. Seule la position fixe au centre la recouvre.
 - Ce réglage vaut pour les marqueurs d'une couche, **non pour les infobulles du géocodage** (lieu cherché,
   point désigné par un appui long). Celles-ci se posent dans celui des quatre coins du point qui **déplace
   le moins la carte**, donc sans la déplacer du tout dès qu'un coin tient. Un marqueur est posé par
@@ -724,7 +725,10 @@ bout de cette ligne-là, le **"G" de Google Maps** mène à la fiche du lieu : c
 pas - les horaires du jour, le téléphone, les avis, la photo prise la semaine dernière - s'y trouve déjà, et
 l'infobulle ne cherche pas à le reproduire. La recherche vise le **nom et la commune** plutôt que les seules
 coordonnées, qui n'ouvriraient qu'une épingle posée au milieu de rien ; un lieu sans nom - une fontaine, des
-toilettes - retombe faute de mieux sur ses coordonnées. La place à droite du badge était perdue, et le
+toilettes - retombe faute de mieux sur ses coordonnées. La commune manque à la plupart des lieux d'OpenStreetMap :
+elle est alors demandée au géocodeur au toucher du lien, 2,5 s au plus, même quand la recherche de lieux est
+éteinte : seules partent les coordonnées de ce lieu public, jamais la position de l'utilisateur. Sans réponse, le lien ouvre les coordonnées
+plutôt qu'un homonyme à l'autre bout du pays. La place à droite du badge était perdue, et le
 bouton n'y coûte aucune hauteur à une bulle qui en manque. Puis les
 **trois actions d'itinéraire** - définir comme point de départ, comme point d'arrivée, ajouter l'étape - qui
 remplissent le planificateur et l'ouvrent. **Ouvrir l'infobulle suffit** à inscrire le lieu dans

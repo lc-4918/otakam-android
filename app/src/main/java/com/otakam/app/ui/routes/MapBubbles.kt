@@ -23,6 +23,7 @@ import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.SchemaItem
 import com.otakam.app.geocode.GeocodePlace
+import com.otakam.app.geocode.PlaceSearch
 import com.otakam.app.poi.Poi
 import com.otakam.app.ui.components.MapController
 import com.otakam.app.ui.components.SelectedMarkerStyle
@@ -35,6 +36,7 @@ import com.otakam.app.ui.mappoint.PointMeasures
 import com.otakam.app.ui.planner.RoutePlannerState
 import com.otakam.app.ui.poi.PoiBubble
 import com.otakam.app.ui.poi.PoiState
+import com.otakam.app.ui.poi.PoiSymbol
 import com.otakam.app.ui.poi.poiCategoryNameRes
 import com.otakam.app.ui.points.AnchoredBubble
 import com.otakam.app.ui.points.BubbleGeometry
@@ -80,6 +82,16 @@ data class BubbleFrame(
  */
 private fun BubbleFrame.forSelectedMarker(): BubbleGeometry =
     geom.copy(markerHeight = (geom.markerHeight * SelectedMarkerStyle.SCALE).roundToInt())
+
+/**
+ * La geometrie de la bulle d'un point d'interet : une goutte se degage comme un marqueur de trace, une
+ * pastille est centree sur le lieu et deborde donc aussi sous lui (cf. BubbleGeometry.discRadius).
+ */
+private fun BubbleFrame.forSelectedPoi(symbol: PoiSymbol): BubbleGeometry {
+    val selected = forSelectedMarker()
+    if (symbol != PoiSymbol.DISC) return selected
+    return selected.copy(discRadius = (selected.markerHeight * PoiSymbol.DISC_SCALE / 2).roundToInt())
+}
 
 /** La geometrie des infobulles, telle que les reglages et la taille des marqueurs la decident. */
 @Composable
@@ -220,6 +232,7 @@ internal fun BoxScope.PlaceBubblesLayer(
             controller.screenOf(selPoi.lon, selPoi.lat)?.let { p -> IntOffset(p.x.toInt(), p.y.toInt()) }
         }
         if (pOff != null) {
+            val poiGeometry = frame.forSelectedPoi(PoiSymbol.of(settings.poiSymbol))
             AnchoredBubble(
                 key = selPoi.uuid,
                 publish = true,
@@ -238,8 +251,8 @@ internal fun BoxScope.PlaceBubblesLayer(
                 onPan = frame.pan,
                 placement = { bw, bh, vw, vh, previous, canPan ->
                     if (bandHeightPx > 0)
-                        frame.geom.atNearestCorner(pOff.x, pOff.y, bw, bh, vw, (vh - bandHeightPx).coerceAtLeast(0))
-                    else frame.forSelectedMarker().at(frame.position, pOff.x, pOff.y, bw, bh, vw, vh, previous, canPan)
+                        poiGeometry.atNearestCorner(pOff.x, pOff.y, bw, bh, vw, (vh - bandHeightPx).coerceAtLeast(0))
+                    else poiGeometry.at(frame.position, pOff.x, pOff.y, bw, bh, vw, vh, previous, canPan)
                 },
             ) {
                 PoiBubble(
@@ -260,6 +273,7 @@ internal fun BoxScope.PlaceBubblesLayer(
                         runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
                             .onFailure { onFailure(R.string.error_no_app_link) }
                     },
+                    townAt = { lon, lat -> PlaceSearch.townOfPublicPlace(ctx, settings, lon, lat) },
                     // Les trois actions remplissent le planificateur et l'ouvrent : c'est
                     // l'ecran qui l'ouvre, parce que lui seul sait ce qu'il doit fermer
                     // pour lui laisser la place (cf. RoutePlannerState).

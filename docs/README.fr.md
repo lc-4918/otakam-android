@@ -173,7 +173,9 @@ lui-même s'il existe une version plus récente et vous propose de l'installer.
 - La **couche des points d'intérêt**, quand vous l'allumez, demande à ses deux sources - DATAtourisme,
   par le serveur Otakam, et OpenStreetMap - les lieux de la zone que vous regardez, et rien d'autre : ni qui vous êtes, ni où vous
   êtes. Elle est **éteinte par défaut**, et ne redemande rien tant que la carte reste dans ce qui a déjà
-  été chargé.
+  été chargé. Toucher le lien Google Maps d'un lieu envoie son nom et sa commune à Google. Si la commune
+  manque, le géocodeur la donne : il reçoit les coordonnées de ce lieu, jamais les vôtres, même quand la
+  recherche de lieux est éteinte.
 - Le **suivi de position** ne quitte jamais l'appareil : ni envoyé, ni conservé une fois le suivi arrêté,
   sauf si vous enregistrez un parcours. Il tourne dans un service que sa notification annonce en
   permanence, et que vous arrêtez d'un tap. Otakam ne demande pas l'autorisation de localisation en

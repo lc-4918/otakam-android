@@ -50,13 +50,20 @@ object PlaceSearch {
      * position parte vers un tiers.
      */
     suspend fun townAt(ctx: Context, settings: SettingsEntity?, lon: Double, lat: Double): String? {
-        val places = if (settings?.geocodingEnabled == true) {
-            val base = settings.geocodingUrl.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
-            reverse(ctx, base, lon, lat, ctx.resources.configuration.locales[0].language)
-        } else {
-            val offline = OfflinePlaces.of(ctx)
-            if (offline.available()) offline.reverse(lon, lat) else null
-        }
-        return places?.firstOrNull()?.town
+        if (settings?.geocodingEnabled == true) return townOfPublicPlace(ctx, settings, lon, lat)
+        val offline = OfflinePlaces.of(ctx)
+        return if (offline.available()) offline.reverse(lon, lat)?.firstOrNull()?.town else null
+    }
+
+    /**
+     * La commune d'un lieu PUBLIC de la carte, un restaurant par exemple, ou null : demandee au geocodeur meme
+     * quand la recherche de lieux est eteinte, ce qu'elle est par defaut (Luc, 2026-12-27).
+     *
+     * Jamais pour la position ou le parcours de l'utilisateur : c'est [townAt], qui respecte ce refus. Ici, seules
+     * partent les coordonnees d'un lieu connu de tous, et seulement quand on touche son lien Google Maps.
+     */
+    suspend fun townOfPublicPlace(ctx: Context, settings: SettingsEntity?, lon: Double, lat: Double): String? {
+        val base = settings?.geocodingUrl?.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
+        return reverse(ctx, base, lon, lat, ctx.resources.configuration.locales[0].language)?.firstOrNull()?.town
     }
 }

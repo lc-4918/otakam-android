@@ -173,7 +173,9 @@ itself whether a newer version exists and offers to install it.
 - The **points of interest layer**, when you turn it on, asks its two sources - DATAtourisme,
   through the Otakam server, and OpenStreetMap - for the venues in the area you are looking at, and nothing
   else: not who you are, not where you are. It is **off by default**, and asks for nothing more as long as the map stays within what
-  has already been loaded.
+  has already been loaded. Touching a place's Google Maps link sends its name and town to Google. If the town is
+  missing, the geocoder provides it: it receives the coordinates of that place, never yours, even when place
+  search is off.
 - **Location tracking** never leaves the device: not sent, and not kept once tracking stops, unless you
   record a track. It runs in a service its notification announces at all times, and that you stop in one
   tap. Otakam does not ask for background location permission: tracking only ever starts from a gesture

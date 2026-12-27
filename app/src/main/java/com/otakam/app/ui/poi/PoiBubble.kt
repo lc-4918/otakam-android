@@ -52,9 +52,14 @@ import com.otakam.app.poi.PoiPhoto
 import com.otakam.app.ui.components.FullscreenImageDialog
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import java.net.URLEncoder
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -102,8 +107,28 @@ fun PoiBubble(
     imperial: Boolean = false,
     onDistanceFromPosition: () -> Unit = {},
     onDistanceFromPoint: () -> Unit = {},
+    /** La commune d'un point, ou null : elle manque a la plupart des lieux d'OpenStreetMap, et le lien
+     *  Google Maps en a besoin (cf. [googleMapsUrl]). Demandee au toucher du lien seulement. */
+    townAt: suspend (lon: Double, lat: Double) -> String? = { _, _ -> null },
 ) {
     var enlarged by rememberSaveable(poi.uuid) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var searchingTown by remember(poi.uuid) { mutableStateOf(false) }
+    val openGoogleMaps: () -> Unit = {
+        if (poi.label.isBlank() || !poi.city.isNullOrBlank()) onOpenWeb(googleMapsUrl(poi))
+        else if (!searchingTown) {
+            searchingTown = true
+            scope.launch {
+                // Dans une tache a part : une lecture reseau en cours ne s'interrompt pas, et l'attendre
+                // ferait durer le toucher bien au-dela du delai.
+                val search = async { runCatching { townAt(poi.lon, poi.lat) }.getOrNull() }
+                val town = withTimeoutOrNull(TOWN_TIMEOUT_MS) { search.await() }
+                search.cancel()
+                searchingTown = false
+                onOpenWeb(googleMapsUrl(poi.copy(city = town)))
+            }
+        }
+    }
     Card(
         modifier = modifier.width(InfoBubbleWidth),
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
@@ -176,7 +201,7 @@ fun PoiBubble(
                                 tint = categoryTint(poi))
                             Spacer(Modifier.width(Spacing.s))
                             Box(Modifier.weight(1f)) { Nom(poi, fontSp, onOpenWeb, onPhoto = false) }
-                            GoogleMapsLink(poi, fontSp, onOpenWeb, Modifier.testTag("poi_google_maps"))
+                            GoogleMapsLink(fontSp, searchingTown, openGoogleMaps, Modifier.testTag("poi_google_maps"))
                         } else Nom(poi, fontSp, onOpenWeb, onPhoto = false)
                     }
                 }
@@ -202,7 +227,7 @@ fun PoiBubble(
                         // droit. Pastille et vide se la partageaient a parts egales : une categorie courte
                         // laissait sa moitie inemployee, et le G se retrouvait au milieu de la ligne.
                         Box(Modifier.weight(1f)) { if (poi.label.isNotBlank()) CategoryChip(poi, fontSp) }
-                        GoogleMapsLink(poi, fontSp, onOpenWeb, Modifier.testTag("poi_google_maps"))
+                        GoogleMapsLink(fontSp, searchingTown, openGoogleMaps, Modifier.testTag("poi_google_maps"))
                     }
                     PoiCredits(poi, fontSp)
                     /*
@@ -301,7 +326,7 @@ private fun Nom(poi: Poi, fontSp: Int, onOpenWeb: (String) -> Unit, onPhoto: Boo
  * [Image] et non [Icon], qui le repeindrait d'une seule teinte.
  */
 @Composable
-private fun GoogleMapsLink(poi: Poi, fontSp: Int, onOpenWeb: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun GoogleMapsLink(fontSp: Int, searching: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val libelle = stringResource(R.string.poi_google_maps)
     val cible = (fontSp + 14).dp
     val dessin = (fontSp + 2).dp
@@ -311,10 +336,11 @@ private fun GoogleMapsLink(poi: Poi, fontSp: Int, onOpenWeb: (String) -> Unit, m
         // l'entoure. Sans ce decalage, le pictogramme flottait a six points du bord, seul element de la
         // bulle a ne pas s'aligner sur sa marge.
         modifier.offset(x = (cible - dessin) / 2).size(cible).clip(CircleShape)
-            .clickable { onOpenWeb(googleMapsUrl(poi)) },
+            .clickable(onClick = onOpen),
         contentAlignment = Alignment.Center,
     ) {
-        Image(painterResource(R.drawable.ic_google_g), libelle, Modifier.size(dessin))
+        if (searching) CircularProgressIndicator(Modifier.size(dessin), strokeWidth = 2.dp)
+        else Image(painterResource(R.drawable.ic_google_g), libelle, Modifier.size(dessin))
     }
 }
 
@@ -322,20 +348,24 @@ private fun GoogleMapsLink(poi: Poi, fontSp: Int, onOpenWeb: (String) -> Unit, m
  * L'URL de recherche Google Maps qui ouvre la fiche du lieu.
  *
  * La forme documentee par Google (`?api=1&query=`), la seule dont le contrat soit ecrit : les URL de carte
- * lues dans une barre d'adresse changent sans preavis. La commune accompagne le nom quand on la connait -
- * "Chateau de Foix" seul peut tomber a l'autre bout du pays, et les homonymes sont la regle pour un lavoir
- * ou une chapelle.
+ * lues dans une barre d'adresse changent sans preavis. La commune accompagne TOUJOURS le nom : seul, il est
+ * cherche dans le monde entier. Releve a Saillans (Drome) le 2026-12-27, "Le Baratie" ouvrait un restaurant de
+ * Toulouse et "La Grande Rue" un vignoble de Bourgogne. Sans commune, les coordonnees : l'endroit exact sans
+ * sa fiche vaut mieux que la fiche d'un homonyme.
  *
  * Point decimal impose pour les coordonnees, comme partout ailleurs : la virgule d'une locale francaise
  * separerait a la fois les decimales et les deux valeurs.
  */
 internal fun googleMapsUrl(poi: Poi): String {
-    val recherche = poi.label.ifBlank { null }
-        ?.let { nom -> listOfNotNull(nom, poi.city).joinToString(", ") }
-        ?: "%.6f,%.6f".format(java.util.Locale.US, poi.lat, poi.lon)
+    val town = poi.city?.takeIf { it.isNotBlank() }
+    val recherche = if (poi.label.isNotBlank() && town != null) "${poi.label}, $town"
+        else "%.6f,%.6f".format(java.util.Locale.US, poi.lat, poi.lon)
     return "https://www.google.com/maps/search/?api=1&query=" +
         URLEncoder.encode(recherche, "UTF-8")
 }
+
+/** Ce qu'on attend la commune d'un lieu avant d'ouvrir Google Maps sur ses seules coordonnees. */
+private const val TOWN_TIMEOUT_MS = 2_500L
 
 /** Le credit de la photo, puis la source de la fiche avec sa date : la licence de DATAtourisme impose les deux. */
 @Composable

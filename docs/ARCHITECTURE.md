@@ -583,7 +583,9 @@ Aucun compte, aucune télémétrie, aucun identifiant. Ce qui sort de l'appareil
 - l'emprise de carte regardée, vers le service de points d'intérêt ;
 - les points d'un trajet à calculer, vers le moteur d'itinéraire ;
 - le texte saisi, vers le géocodeur (fonction **éteinte par défaut**) ;
-- les coordonnées d'un point désigné, pour son adresse.
+- les coordonnées d'un point désigné, pour son adresse ;
+- les coordonnées d'un point d'intérêt sans commune, vers le géocodeur, quand on touche son lien Google Maps
+  (même recherche de lieux éteinte).
 
 Le suivi de position ne quitte jamais l'appareil : ni enregistré, ni envoyé, ni conservé après arrêt.
 

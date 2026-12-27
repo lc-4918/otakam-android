@@ -9,13 +9,21 @@ import com.otakam.app.domain.model.BubblePosition
  * libre, l'air qu'elles gardent au bord, l'ecart qui les separe du point, la hauteur de l'epingle reglee.
  * Ces quatre nombres se recalculaient a l'identique quatre fois, et les passer un par un a chaque appel
  * noyait la seule chose qui distingue vraiment les bulles : le coin ou elles s'ouvrent.
+ *
+ * [discRadius] : le marqueur est une pastille de ce rayon, CENTREE sur le point, et non une epingle posee
+ * dessus par sa pointe. Sa moitie basse depasse donc sous le point, et une bulle placee comme pour une
+ * epingle la recouvrait. Nul pour une epingle.
  */
 data class BubbleGeometry(
     val topInset: Int,
     val margin: Int,
     val gap: Int,
     val markerHeight: Int,
+    val discRadius: Int = 0,
 ) {
+    /** La hauteur a degager : celle de l'epingle, ou le diametre de la pastille. */
+    private val clearHeight: Int get() = if (discRadius > 0) 2 * discRadius else markerHeight
+
     /**
      * A la position reglee pour les infobulles, autour du point (cf. [computeBubblePlacement]).
      * [previous] et [canPan] ne servent qu'en AUTO (cf. [computeAutoPlacement]).
@@ -23,13 +31,31 @@ data class BubbleGeometry(
     fun at(
         pos: BubblePosition, anchorX: Int, anchorY: Int, bubbleW: Int, bubbleH: Int, viewW: Int, viewH: Int,
         previous: BubblePlacement? = null, canPan: Boolean = true,
-    ) = computeBubblePlacement(
-        pos, anchorX, anchorY, bubbleW, bubbleH, viewW, viewH, topInset, margin, gap, markerHeight, previous, canPan,
-    )
+    ): BubblePlacement {
+        // A cote du point, c'est en largeur que la pastille est a degager, et la bulle reste centree sur elle.
+        val sideX = when (pos) {
+            BubblePosition.MIDDLE_LEFT -> anchorX - discRadius
+            BubblePosition.MIDDLE_RIGHT -> anchorX + discRadius
+            else -> anchorX
+        }
+        // Une epingle posee un rayon plus bas occupe exactement le carre de la pastille : le calcul de
+        // l'epingle sert donc aux deux.
+        val bottomY = when (pos) {
+            BubblePosition.MIDDLE_LEFT, BubblePosition.CENTER, BubblePosition.MIDDLE_RIGHT -> anchorY
+            else -> anchorY + discRadius
+        }
+        return computeBubblePlacement(
+            pos, sideX, bottomY, bubbleW, bubbleH, viewW, viewH, topInset, margin, gap, clearHeight, previous, canPan,
+            pointY = anchorY,
+        )
+    }
 
     /** Dans celui des quatre coins du point qui deplace le moins la carte (cf. [computeGeocodePlacement]). */
     fun atNearestCorner(anchorX: Int, anchorY: Int, bubbleW: Int, bubbleH: Int, viewW: Int, viewH: Int) =
-        computeGeocodePlacement(anchorX, anchorY, bubbleW, bubbleH, viewW, viewH, topInset, margin, gap, markerHeight)
+        computeGeocodePlacement(
+            anchorX, anchorY + discRadius, bubbleW, bubbleH, viewW, viewH, topInset, margin, gap, clearHeight,
+            pointY = anchorY,
+        )
 }
 
 /** Placement calculé de l'infobulle : coin haut-gauche dans la vue, et décalage de carte à appliquer.
@@ -52,7 +78,8 @@ enum class BubbleSide { BELOW, ABOVE, RIGHT, LEFT }
  * (panX, panY) et la bulle se retrouve exactement au placement demandé, sans avoir bougé à l'écran.
  *
  * [gap] : écart entre le point et la bulle. [markerHeight] : hauteur de l'épingle, ancrée par le bas sur
- * le point (elle occupe donc l'espace au-dessus), à dégager pour la rangée haute.
+ * le point (elle occupe donc l'espace au-dessus), à dégager pour la rangée haute. [pointY] : le lieu
+ * désigné, quand le bas du marqueur ([markerY]) descend plus bas que lui ; il dit seul si le lieu est à l'écran.
  */
 fun computeBubblePlacement(
     pos: BubblePosition,
@@ -68,10 +95,12 @@ fun computeBubblePlacement(
     markerHeight: Int,
     previous: BubblePlacement? = null,
     canPan: Boolean = true,
+    pointY: Int = markerY,
 ): BubblePlacement {
     if (pos == BubblePosition.AUTO) {
         return computeAutoPlacement(
             markerX, markerY, bubbleW, bubbleH, viewW, viewH, topInset, margin, gap, markerHeight, previous, canPan,
+            pointY,
         )
     }
     val minX = margin
@@ -138,6 +167,7 @@ fun computeAutoPlacement(
     markerHeight: Int,
     previous: BubblePlacement?,
     canPan: Boolean,
+    pointY: Int = markerY,
 ): BubblePlacement {
     val minX = margin
     val maxX = viewW - margin
@@ -168,7 +198,7 @@ fun computeAutoPlacement(
     fun coversPin(p: BubblePlacement) =
         p.x < pinRight && p.x + bubbleW > pinLeft && p.y < pinBottom && p.y + bubbleH > pinTop
 
-    val visible = markerX in 0..viewW && markerY in 0..viewH
+    val visible = markerX in 0..viewW && pointY in 0..viewH
     if (!visible) {
         val base = previous ?: at(BubbleSide.BELOW)
         return BubblePlacement(base.x.coerceIn(minX, maxLeft), base.y.coerceIn(minY, maxTop), 0, 0, base.side)
@@ -244,6 +274,7 @@ fun computeGeocodePlacement(
     margin: Int,
     gap: Int,
     markerHeight: Int,
+    pointY: Int = markerY,
 ): BubblePlacement {
     val minX = margin
     val maxX = viewW - margin
@@ -255,7 +286,7 @@ fun computeGeocodePlacement(
     val pinTop = markerY - markerHeight
     // Le point est-il sur la carte ? Testé sur la vue entière et non sur les marges : un appui long tout
     // contre un bord y tombe, et mérite le petit décalage qui dégage son épingle, pas un recentrage.
-    val visible = markerX in 0..viewW && markerY in 0..viewH
+    val visible = markerX in 0..viewW && pointY in 0..viewH
     return GeocodeCorners.map { pos ->
         val x = when (pos) {
             BubblePosition.BOTTOM_RIGHT, BubblePosition.TOP_RIGHT -> markerX + gap

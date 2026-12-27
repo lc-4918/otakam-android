@@ -18,6 +18,7 @@ import com.otakam.app.R
 import com.otakam.app.domain.model.PoiCategory
 import com.otakam.app.poi.Poi
 import com.otakam.app.ui.mappoint.MeasureState
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,6 +68,7 @@ class PoiBubbleUiTest {
         pointMeasure: MeasureState? = null,
         onDistanceFromPosition: () -> Unit = {},
         onDistanceFromPoint: () -> Unit = {},
+        townAt: suspend (Double, Double) -> String? = { _, _ -> null },
     ) = compose.setContent {
         PoiBubble(
             poi, onOpenWeb, onSetStart, onSetEnd, onAddStep, onClose,
@@ -76,6 +78,7 @@ class PoiBubbleUiTest {
             pointMeasure = pointMeasure,
             onDistanceFromPosition = onDistanceFromPosition,
             onDistanceFromPoint = onDistanceFromPoint,
+            townAt = townAt,
         )
     }
 
@@ -132,6 +135,40 @@ class PoiBubbleUiTest {
         compose.onNodeWithContentDescription(ctx.getString(R.string.poi_google_maps)).performClick()
         assertEquals(
             "https://www.google.com/maps/search/?api=1&query=Camping+du+Drac%2C+Grenoble", ouvert)
+    }
+
+    /** Un restaurant d'OpenStreetMap n'a souvent pas de commune : elle est demandee au toucher du "G", sans quoi
+     *  Google cherche le nom dans le monde entier. */
+    @Test fun `le G cherche la commune qui manque`() {
+        val opened = mutableListOf<String>()
+        val asked = mutableListOf<Pair<Double, Double>>()
+        ouvre(camping.copy(label = "Le Tunnel", city = null), onOpenWeb = { opened += it },
+            townAt = { lon, lat -> asked += lon to lat; "Saillans" })
+        compose.waitForIdle()
+        assertTrue("rien n'est demande a l'ouverture de la bulle", asked.isEmpty())
+        compose.onNodeWithTag("poi_google_maps").performClick()
+        compose.waitUntil(5_000) { opened.isNotEmpty() }
+        assertEquals(listOf(5.7 to 45.2), asked)
+        assertEquals(listOf("https://www.google.com/maps/search/?api=1&query=Le+Tunnel%2C+Saillans"), opened)
+    }
+
+    /** Sans commune trouvee, l'endroit exact plutot que la fiche d'un homonyme. */
+    @Test fun `sans commune, le G ouvre les coordonnees`() {
+        val opened = mutableListOf<String>()
+        ouvre(camping.copy(city = null), onOpenWeb = { opened += it }, townAt = { _, _ -> error("reseau") })
+        compose.onNodeWithTag("poi_google_maps").performClick()
+        compose.waitUntil(5_000) { opened.isNotEmpty() }
+        assertEquals(listOf("https://www.google.com/maps/search/?api=1&query=45.200000%2C5.700000"), opened)
+    }
+
+    /** Un geocodeur muet ne retient pas l'ouverture, et un second toucher n'ouvre pas deux fois. */
+    @Test fun `un geocodeur muet n'empeche pas d'ouvrir Google Maps`() {
+        val opened = mutableListOf<String>()
+        ouvre(camping.copy(city = null), onOpenWeb = { opened += it }, townAt = { _, _ -> awaitCancellation() })
+        repeat(2) { compose.onNodeWithTag("poi_google_maps").performClick() }
+        compose.waitUntil(10_000) { opened.isNotEmpty() }
+        compose.waitForIdle()
+        assertEquals(1, opened.size)
     }
 
     /** Un lieu sans nom retombe sur ses coordonnees : c'est encore l'endroit exact, simplement sans

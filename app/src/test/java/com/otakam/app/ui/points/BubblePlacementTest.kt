@@ -275,4 +275,53 @@ class BubblePlacementTest {
             }
         }
     }
+
+    // ---- Pastille : centree sur le point, elle depasse aussi sous lui ----
+
+    private val discRadius = 54
+    private val discGeometry = BubbleGeometry(topInset, margin, gap, markerH, discRadius)
+
+    private fun coversDisc(p: BubblePlacement, mx: Int, my: Int, w: Int, h: Int): Boolean {
+        val x = mx + p.panX
+        val y = my + p.panY
+        return p.x < x + discRadius && p.x + w > x - discRadius && p.y < y + discRadius && p.y + h > y - discRadius
+    }
+
+    @Test
+    fun pastille_jamais_couverte_en_auto() {
+        for ((w, h) in listOf(840 to 600, 600 to 300, 300 to 900)) {
+            for (mx in 0..viewW step 60) for (my in 0..viewH step 20) for (canPan in listOf(true, false)) {
+                val p = discGeometry.at(BubblePosition.AUTO, mx, my, w, h, viewW, viewH, null, canPan)
+                assertFalse("($mx, $my) ${w}x$h canPan=$canPan", coversDisc(p, mx, my, w, h))
+            }
+        }
+    }
+
+    @Test
+    fun pastille_jamais_couverte_aux_positions_fixes() {
+        for (pos in BubblePosition.entries.filter { it != BubblePosition.AUTO && it != BubblePosition.CENTER }) {
+            for ((mx, my) in listOf(20 to 20, 1060 to 20, 20 to 2260, 1060 to 2260, 540 to 1140)) {
+                val p = discGeometry.at(pos, mx, my, bubbleW, bubbleH, viewW, viewH)
+                assertFalse("$pos depuis ($mx, $my)", coversDisc(p, mx, my, bubbleW, bubbleH))
+            }
+        }
+    }
+
+    @Test
+    fun pastille_jamais_couverte_au_coin_le_plus_proche() {
+        for (mx in 0..viewW step 60) for (my in 0..viewH step 60) {
+            val p = discGeometry.atNearestCorner(mx, my, bubbleW, bubbleH, viewW, viewH)
+            assertFalse("($mx, $my)", coversDisc(p, mx, my, bubbleW, bubbleH))
+        }
+    }
+
+    @Test
+    fun pastille_la_bulle_se_pose_sous_elle_avec_le_meme_ecart_qu_une_epingle() {
+        val p = discGeometry.at(BubblePosition.AUTO, 540, 500, bubbleW, bubbleH, viewW, viewH)
+        assertEquals(BubbleSide.BELOW, p.side)
+        assertEquals(500 + discRadius + gap, p.y)
+        // Une epingle garde sa place : rien ne depasse sous le point.
+        val pin = BubbleGeometry(topInset, margin, gap, markerH).at(BubblePosition.AUTO, 540, 500, bubbleW, bubbleH, viewW, viewH)
+        assertEquals(500 + gap, pin.y)
+    }
 }
