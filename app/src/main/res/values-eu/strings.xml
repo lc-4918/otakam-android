@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">Arrasto baten menuak Deskargatu mapa eskaintzen du: inguruan duena bakarrik eramaten duzu.</string>
     <string name="tour_along_menu_hint">Ukitu Deskargatu mapa</string>
     <string name="tour_along_width_title">Zabalera doitu</string>
-    <string name="tour_along_width_text">Adierazi arrastoaren alde bakoitzean gorde nahi duzun zabalera. Otakam maparekin aukera hau ez dago: arrastoaren inguruko laukizuzena deskargatzen da.</string>
+    <string name="tour_along_width_text">Adierazi arrastoaren alde bakoitzean gorde nahi duzun zabalera.</string>
     <string name="tour_along_width_hint">Probatu geroago zure arrasto batekin</string>
     <string name="tour_along_start_title">Deskargatu</string>
     <string name="tour_along_start_text">Egiaztatu tamaina, eta gero hasi deskarga. Mapa Lineaz kanpo fitxan aurkituko duzu.</string>

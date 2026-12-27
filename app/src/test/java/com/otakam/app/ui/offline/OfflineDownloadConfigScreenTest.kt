@@ -214,12 +214,12 @@ class OfflineDownloadConfigScreenTest {
                 bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = onDownload,
                 corridorPoints = trace, corridorName = "GR 9", overview = {},
-                otakamEstimate = { result },
+                otakamEstimate = { _, _ -> result },
             )
         }
 
-    /** Le fond Otakam : le poids dit par le serveur, sans curseur de zoom ni largeur de couloir. */
-    @Test fun `the Otakam map shows the server size without zoom or width`() {
+    /** Le fond Otakam : le poids dit par le serveur, sans curseur de zoom, mais avec la largeur le long d'une trace. */
+    @Test fun `the Otakam map shows the server size and the width, without zoom`() {
         val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
         otakamScreen(com.otakam.app.basemap.offline.ZoneResult.Done(
             com.otakam.app.basemap.offline.ZoneEstimate(tiles = 1200, bytes = 52_428_800, maxBytes = 2L shl 30),
@@ -227,10 +227,10 @@ class OfflineDownloadConfigScreenTest {
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         compose.onNodeWithTag("offline_zoom").assertDoesNotExist()
-        compose.onNodeWithTag("offline_width").assertDoesNotExist()
+        compose.onNodeWithText(ctx.getString(R.string.offline_config_width_label), substring = true).assertExists()
         compose.onNodeWithText(com.otakam.app.map.offline.TileMath.formatSize(52_428_800)).assertIsDisplayed()
         compose.onNodeWithText(ctx.getString(R.string.offline_action_download)).performClick()
-        assertEquals(1, requests.size)
+        assertEquals(1_000.0, requests.single().corridor!!.radiusM, 0.0)
     }
 
     @Test fun `an Otakam area over 2 GB cannot be downloaded`() {
@@ -313,23 +313,23 @@ class OfflineDownloadConfigScreenTest {
 
     // ---------------- L'apercu du fond Otakam ----------------
 
-    /** Ce fond emporte tout le rectangle autour de la portion : l'apercu le montre, sans zone tampon. */
-    @Test fun `the Otakam preview shows the downloaded rectangle around the track`() {
-        val estimatedAreas = mutableListOf<Bbox>()
+    /** La bande pesee par le serveur est celle que montre l'apercu. */
+    @Test fun `the Otakam preview shows the corridor that the server weighs`() {
+        val estimated = mutableListOf<com.otakam.app.map.offline.OfflineCorridor?>()
         var preview: DownloadPreview? = null
         compose.setContent {
             OfflineDownloadConfigScreen(
                 bbox = Bbox.of(5.9, 44.9, 6.1, 45.2), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = trace, corridorName = "GR 9",
                 overview = { preview = it },
-                otakamEstimate = { area -> estimatedAreas += area; com.otakam.app.basemap.offline.ZoneResult.Failed(
+                otakamEstimate = { _, corridor -> estimated += corridor; com.otakam.app.basemap.offline.ZoneResult.Failed(
                     com.otakam.app.basemap.offline.ZoneFailure.OFFLINE) },
             )
         }
-        compose.waitUntil(5_000) { estimatedAreas.isNotEmpty() }
+        compose.waitUntil(5_000) { estimated.isNotEmpty() }
         val shown = preview!!
-        assertEquals("le rectangle pese est celui qu'on voit", estimatedAreas.last(), shown.area)
-        assertEquals(null, shown.corridor)
+        assertEquals(estimated.last()!!.points, shown.corridor)
+        assertEquals(estimated.last()!!.radiusM, shown.radiusM, 0.0)
         assertSame(trace, shown.track)
     }
 
@@ -343,7 +343,6 @@ class OfflineDownloadConfigScreenTest {
             )
         }
         compose.waitForIdle()
-        assertEquals(null, preview!!.area)
         assertEquals(1_000.0, preview!!.radiusM, 0.0)
     }
 

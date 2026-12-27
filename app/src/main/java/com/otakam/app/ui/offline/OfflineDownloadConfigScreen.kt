@@ -110,15 +110,13 @@ private fun formatKm(km: Double): String = when {
  * Ce que montre l'apercu du telechargement : la zone, et la trace quand on en suit une.
  *
  * [bbox] cadre la carte. [track] est la trace entiere, dessinee toute. Autour d'elle, ce qu'on emporte vraiment :
- * une zone tampon de [radiusM] metres le long de [corridor], ou bien le rectangle [area] quand le fond ne sait
- * telecharger que des rectangles (le fond Otakam).
+ * une zone tampon de [radiusM] metres le long de [corridor].
  */
 data class DownloadPreview(
     val bbox: Bbox,
     val track: List<Pair<Double, Double>>? = null,
     val corridor: List<Pair<Double, Double>>? = null,
     val radiusM: Double = 0.0,
-    val area: Bbox? = null,
 )
 
 @Composable
@@ -143,10 +141,11 @@ fun OfflineDownloadConfigScreen(
     overview: @Composable (DownloadPreview) -> Unit = { BboxOverview(it, styleJson) },
     /**
      * Le fond Otakam (TL-16) : le poids exact d'une zone, dit par le serveur. Ses zones emportent tout le detail
-     * (jusqu'au niveau 14, agrandi au-dela) et couvrent un rectangle : ni curseur de zoom, ni largeur de couloir.
+     * (jusqu'au niveau 14, agrandi au-dela) : pas de curseur de zoom. Le long d'une trace, la largeur se choisit comme
+     * pour les autres fonds, et le second parametre porte la bande a peser ; null pour une emprise rectangulaire.
      * Null pour les autres fonds.
      */
-    otakamEstimate: (suspend (Bbox) -> ZoneResult<ZoneEstimate>)? = null,
+    otakamEstimate: (suspend (Bbox, OfflineCorridor?) -> ZoneResult<ZoneEstimate>)? = null,
     /**
      * Ce qui reste de la limite des cartes telechargees sans compte premium (cf. OfflineQuota), null sans limite.
      * La fonction elle-meme nulle : pas de limite (tests d'ecran).
@@ -230,10 +229,10 @@ fun OfflineDownloadConfigScreen(
     var otakamResult by remember { mutableStateOf<ZoneResult<ZoneEstimate>?>(null) }
     var otakamWeighing by remember { mutableStateOf(otakamEstimate != null) }
     if (otakamEstimate != null) {
-        LaunchedEffect(emprise) {
+        LaunchedEffect(emprise, portion, halfWidthKm) {
             otakamWeighing = true
             delay(300)
-            otakamResult = otakamEstimate(emprise)
+            otakamResult = otakamEstimate(emprise, portion?.let { OfflineCorridor(it, halfWidthKm * 1000.0) })
             otakamWeighing = false
         }
     }
@@ -356,8 +355,8 @@ fun OfflineDownloadConfigScreen(
                                 tag = "offline_section",
                             )
                         }
-                        if (corridorPoints != null && otakamEstimate == null) {
-                            RowDivider()
+                        if (corridorPoints != null) {
+                            if (otakamEstimate == null || totalKm > 0f) RowDivider()
                             // La largeur est dans la MEME carte que le zoom : les deux commandent le poids
                             // annonce juste dessous, et les separer ferait chercher laquelle agit.
                             Box(Modifier.tourTarget(TourTarget.DOWNLOAD_WIDTH)) {
@@ -378,7 +377,7 @@ fun OfflineDownloadConfigScreen(
                                 )
                             }
                         }
-                        if (otakamEstimate == null || (corridorPoints != null && totalKm > 0f)) RowDivider()
+                        if (otakamEstimate == null || corridorPoints != null) RowDivider()
                         // L'estimation suit les reglages dans la même carte : c'est leur conséquence, pas
                         // une rubrique de plus. Le poids seul dit ce que ça coûte.
                         // Hors premium, une zone qui ne tient plus dans la limite : la taille passe en rouge, et
@@ -399,13 +398,7 @@ fun OfflineDownloadConfigScreen(
                     // Cadree sur la trace ENTIERE, qui s'y dessine toute : seule la zone tampon suit la
                     // portion, et la carte ne saute pas a chaque cran du curseur.
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        // Le fond Otakam emporte tout le rectangle de la portion : c'est lui qu'on montre, et
-                        // non une zone tampon qui laisserait croire a moins.
-                        val followsTrack = corridorPoints != null
-                        overview(
-                            if (otakamEstimate != null && followsTrack) DownloadPreview(bbox, corridorPoints, area = emprise)
-                            else DownloadPreview(bbox, corridorPoints, portion, halfWidthKm * 1000.0),
-                        )
+                        overview(DownloadPreview(bbox, corridorPoints, portion, halfWidthKm * 1000.0))
                     }
                 }
                 // Action principale, hors du défilement : un bouton plein, arrondi de part en part, comme les
@@ -506,7 +499,7 @@ private fun BboxOverview(preview: DownloadPreview, styleJson: String?) {
  */
 @Composable
 private fun EmpriseMap(preview: DownloadPreview, styleJson: String?, interactive: Boolean) {
-    val (bbox, track, corridor, radiusM, area) = preview
+    val (bbox, track, corridor, radiusM) = preview
     val mini = remember { MapController() }
     var ready by remember { mutableIntStateOf(0) }
     val allegee = remember(corridor) { corridor?.let { allege(it) } }
@@ -516,7 +509,7 @@ private fun EmpriseMap(preview: DownloadPreview, styleJson: String?, interactive
     LaunchedEffect(ready, bbox) {
         if (mini.style == null) return@LaunchedEffect
         if (allegee == null) {
-            if (area == null) mini.showArea(bbox)
+            mini.showArea(bbox)
             mini.fitTo(bbox.west, bbox.south, bbox.east, bbox.north)
         } else {
             // L'emprise elargie de la zone tampon : sans cela, ses bords sortiraient du cadre.
@@ -538,9 +531,6 @@ private fun EmpriseMap(preview: DownloadPreview, styleJson: String?, interactive
         mini.setCorridorPreview(trace ?: allegee, bandes)
     }
     // Le rectangle suit la portion choisie, sans deplacer la carte.
-    LaunchedEffect(ready, area) {
-        if (mini.style != null && area != null) mini.showArea(area)
-    }
     MapLibreView(
         modifier = Modifier.fillMaxSize(), controller = mini,
         styleJson = styleJson,

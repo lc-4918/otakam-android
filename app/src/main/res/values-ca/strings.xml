@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">El menú d\'una traça ofereix Baixa el mapa: només t\'emportes el que l\'envolta.</string>
     <string name="tour_along_menu_hint">Toca Baixa el mapa</string>
     <string name="tour_along_width_title">Ajustar l\'amplada</string>
-    <string name="tour_along_width_text">Indica l\'amplada que vols conservar a cada costat de la traça. Amb el mapa Otakam aquesta opció no existeix: es baixa el rectangle que envolta la traça.</string>
+    <string name="tour_along_width_text">Indica l\'amplada que vols conservar a cada costat de la traça.</string>
     <string name="tour_along_width_hint">Prova-ho més tard amb una de les teves traces</string>
     <string name="tour_along_start_title">Baixar</string>
     <string name="tour_along_start_text">Comprova la mida i inicia la baixada. Trobaràs el mapa a la pestanya Fora de línia.</string>

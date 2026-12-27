@@ -84,7 +84,7 @@ La carte téléchargée s'affiche sans réseau.
 3. Choisissez la partie de la trace si vous n'avez pas besoin de tout.
 4. Vérifiez la taille, puis touchez {{offline_action_download}}.
 
-Avec la carte Otakam, tout le rectangle autour de la trace est téléchargé. Avec les autres cartes, vous choisissez aussi la largeur gardée de chaque côté.
+Vous choisissez aussi la largeur gardée de chaque côté de la trace.
 
 ![Télécharger le long d'une trace](offline-track)
 

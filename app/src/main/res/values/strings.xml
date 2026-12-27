@@ -1265,7 +1265,7 @@
     <string name="tour_along_menu_text">Le menu d\'une trace propose Télécharger la carte : vous n\'emportez que ce qui l\'entoure.</string>
     <string name="tour_along_menu_hint">Touchez Télécharger la carte</string>
     <string name="tour_along_width_title">Régler la largeur</string>
-    <string name="tour_along_width_text">Indiquez la largeur à garder de chaque côté de la trace. Avec la carte Otakam, ce choix n\'existe pas : c\'est le rectangle autour de la trace qui est téléchargé.</string>
+    <string name="tour_along_width_text">Indiquez la largeur à garder de chaque côté de la trace.</string>
     <string name="tour_along_width_hint">Essayez plus tard sur une de vos traces</string>
     <string name="tour_along_start_title">Télécharger</string>
     <string name="tour_along_start_text">Vérifiez la taille, puis lancez le téléchargement. Vous retrouverez la carte dans l\'onglet Hors ligne.</string>

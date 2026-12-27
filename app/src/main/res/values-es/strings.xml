@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">El menú de una traza ofrece Descargar el mapa: solo te llevas lo que la rodea.</string>
     <string name="tour_along_menu_hint">Toca Descargar el mapa</string>
     <string name="tour_along_width_title">Ajustar la anchura</string>
-    <string name="tour_along_width_text">Indica la anchura que quieres conservar a cada lado de la traza. Con el mapa Otakam no existe esta opción: se descarga el rectángulo que rodea la traza.</string>
+    <string name="tour_along_width_text">Indica la anchura que quieres conservar a cada lado de la traza.</string>
     <string name="tour_along_width_hint">Pruébalo después con una de tus trazas</string>
     <string name="tour_along_start_title">Descargar</string>
     <string name="tour_along_start_text">Comprueba el tamaño e inicia la descarga. Encontrarás el mapa en la pestaña Sin conexión.</string>

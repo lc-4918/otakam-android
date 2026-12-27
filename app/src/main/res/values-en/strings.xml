@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">The menu of a track offers Download the map: you only take what surrounds it.</string>
     <string name="tour_along_menu_hint">Tap Download the map</string>
     <string name="tour_along_width_title">Set the width</string>
-    <string name="tour_along_width_text">Enter the width to keep on each side of the track. With the Otakam map there is no such choice: the rectangle around the track is downloaded.</string>
+    <string name="tour_along_width_text">Enter the width to keep on each side of the track.</string>
     <string name="tour_along_width_hint">Try it later on one of your tracks</string>
     <string name="tour_along_start_title">Download</string>
     <string name="tour_along_start_text">Check the size, then start the download. You will find the map in the Offline tab.</string>

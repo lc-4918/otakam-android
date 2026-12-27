@@ -84,7 +84,7 @@ Eine heruntergeladene Karte funktioniert ohne Netz.
 3. Wähle einen Abschnitt des Tracks, wenn du nicht alles brauchst.
 4. Prüfe die Größe und tippe auf {{offline_action_download}}.
 
-Bei der Otakam-Karte wird das ganze Rechteck um den Track heruntergeladen. Bei den anderen Karten wählst du auch die Breite auf jeder Seite.
+Du wählst auch die Breite auf jeder Seite des Tracks.
 
 ![Entlang eines Tracks herunterladen](offline-track)
 

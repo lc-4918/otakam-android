@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">Il menu di una traccia propone Scarica la mappa: porti con te solo ciò che la circonda.</string>
     <string name="tour_along_menu_hint">Tocca Scarica la mappa</string>
     <string name="tour_along_width_title">Regolare la larghezza</string>
-    <string name="tour_along_width_text">Indica la larghezza da tenere su ogni lato della traccia. Con la mappa Otakam questa scelta non c\'è: viene scaricato il rettangolo attorno alla traccia.</string>
+    <string name="tour_along_width_text">Indica la larghezza da tenere su ogni lato della traccia.</string>
     <string name="tour_along_width_hint">Provalo più tardi su una delle tue tracce</string>
     <string name="tour_along_start_title">Scaricare</string>
     <string name="tour_along_start_text">Controlla la dimensione, poi avvia il download. Ritroverai la mappa nella scheda Offline.</string>

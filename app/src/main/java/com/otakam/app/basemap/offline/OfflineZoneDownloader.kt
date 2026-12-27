@@ -2,6 +2,8 @@ package com.otakam.app.basemap.offline
 
 import com.otakam.app.basemap.OtakamTileUrls
 import com.otakam.app.basemap.ZoneGrant
+import com.otakam.app.data.repo.LayerGeoJson
+import com.otakam.app.domain.model.TrackPoint
 import com.otakam.app.map.BasemapLayers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +17,6 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.util.Locale
 import java.util.UUID
 
 /** Pourquoi une zone du fond n'a pas pu etre estimee ou telechargee. */
@@ -33,6 +34,29 @@ sealed interface ZoneResult<out T> {
 
 /** Un rectangle en degres. */
 data class ZoneBbox(val west: Double, val south: Double, val east: Double, val north: Double)
+
+/** La bande le long d'une trace, a [radiusM] metres de chaque cote. [points] en (lon, lat). */
+data class ZoneCorridor(val points: List<Pair<Double, Double>>, val radiusM: Double) {
+    /**
+     * Les points a envoyer : une trace enregistree en compte des dizaines de milliers, et quelques dizaines de
+     * metres ne changent rien a une bande d'un kilometre. Le serveur en refuse plus de [MAX_POINTS].
+     */
+    fun simplifiedPoints(): List<Pair<Double, Double>> {
+        val track = points.map { (lon, lat) -> TrackPoint(lon = lon, lat = lat) }
+        var tolerance = radiusM * TOLERANCE_SHARE
+        var kept = LayerGeoJson.simplifyKeep(track, tolerance)
+        while (kept.count { it } > MAX_POINTS) {
+            tolerance *= 2
+            kept = LayerGeoJson.simplifyKeep(track, tolerance)
+        }
+        return points.filterIndexed { index, _ -> kept[index] }
+    }
+
+    companion object {
+        const val MAX_POINTS = 5_000
+        private const val TOLERANCE_SHARE = 0.02
+    }
+}
 
 /**
  * Ce qu'une zone du fond Otakam emporte, tire du style publie : ses archives, les TileJSON des sources
@@ -76,19 +100,23 @@ data class OtakamOfflinePlan(val archives: List<String>, val prefetch: List<Stri
 /** Une lecture HTTP en flux, remplacee dans les tests. */
 fun interface ZoneHttp {
     /** [read] lit le corps d'une reponse 2xx ; le statut est rendu dans tous les cas. @throws IOException sans reponse */
-    fun get(url: String, headers: Map<String, String>, read: (InputStream) -> Unit): Int
+    fun post(url: String, headers: Map<String, String>, body: String, read: (InputStream) -> Unit): Int
 }
 
 object UrlConnectionZoneHttp : ZoneHttp {
-    override fun get(url: String, headers: Map<String, String>, read: (InputStream) -> Unit): Int {
+    override fun post(url: String, headers: Map<String, String>, body: String, read: (InputStream) -> Unit): Int {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 120_000
             instanceFollowRedirects = false
             useCaches = false
+            requestMethod = "POST"
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
             headers.forEach(::setRequestProperty)
         }
         try {
+            connection.outputStream.use { it.write(body.toByteArray()) }
             val status = connection.responseCode
             if (status in 200..299) connection.inputStream.use(read) else connection.errorStream?.close()
             return status
@@ -113,12 +141,14 @@ class OfflineZoneDownloader(
     private val http: ZoneHttp = UrlConnectionZoneHttp,
     private val nowMs: () -> Long = System::currentTimeMillis,
 ) {
-    suspend fun estimate(archives: List<String>, bbox: ZoneBbox): ZoneResult<ZoneEstimate> = withContext(Dispatchers.IO) {
+    /** [corridor] limite la zone a la bande le long d'une trace ; null pour tout le rectangle. */
+    suspend fun estimate(
+        archives: List<String>, bbox: ZoneBbox, corridor: ZoneCorridor? = null,
+    ): ZoneResult<ZoneEstimate> = withContext(Dispatchers.IO) {
         val bearer = token() ?: return@withContext ZoneResult.Failed(ZoneFailure.NOT_ENTITLED)
-        val url = "${base()}/estimate?archives=${archives.joinToString(",") { encode(it) }}&${bboxQuery(bbox)}"
         var body: String? = null
         val status = try {
-            http.get(url, headers(bearer)) { body = it.readBytes().toString(Charsets.UTF_8) }
+            http.post("${base()}/estimate", headers(bearer), requestBody(archives, bbox, corridor)) { body = it.readBytes().toString(Charsets.UTF_8) }
         } catch (_: IOException) {
             return@withContext ZoneResult.Failed(ZoneFailure.OFFLINE)
         }
@@ -138,7 +168,7 @@ class OfflineZoneDownloader(
      */
     suspend fun download(
         name: String, plan: OtakamOfflinePlan, bbox: ZoneBbox, estimate: ZoneEstimate,
-        onProgress: (done: Long) -> Unit,
+        corridor: ZoneCorridor? = null, onProgress: (done: Long) -> Unit,
     ): ZoneResult<OfflineZone> = withContext(Dispatchers.IO) {
         if (estimate.tooLarge) return@withContext ZoneResult.Failed(ZoneFailure.TOO_LARGE)
         val zoneId = UUID.randomUUID().toString()
@@ -153,7 +183,7 @@ class OfflineZoneDownloader(
                 for (archive in plan.archives) {
                     val bearer = token() ?: return@use ZoneFailure.NOT_ENTITLED
                     val status = try {
-                        http.get("${base()}/zone?archive=${encode(archive)}&${bboxQuery(bbox)}", headers(bearer)) { input ->
+                        http.post("${base()}/zone", headers(bearer), requestBody(listOf(archive), bbox, corridor)) { input ->
                             ZoneStreamReader.read(input) { z, x, y, bytes ->
                                 if (job?.isActive == false) throw CancellationException()
                                 writer.put(archive, z, x, y, bytes)
@@ -200,9 +230,15 @@ class OfflineZoneDownloader(
         else -> ZoneFailure.FAILED
     }
 
-    private fun bboxQuery(bbox: ZoneBbox) = String.format(
-        Locale.ROOT, "west=%.6f&south=%.6f&east=%.6f&north=%.6f", bbox.west, bbox.south, bbox.east, bbox.north,
-    )
+    private fun requestBody(archives: List<String>, bbox: ZoneBbox, corridor: ZoneCorridor?): String {
+        val body = JSONObject().put("archives", JSONArray(archives))
+            .put("west", bbox.west).put("south", bbox.south).put("east", bbox.east).put("north", bbox.north)
+        // Une trace d'un seul point n'a pas de bande : le rectangle la couvre.
+        val track = corridor?.simplifiedPoints()?.takeIf { it.size >= 2 } ?: return body.toString()
+        return body.put("radiusMeters", corridor.radiusM)
+            .put("track", JSONArray(track.map { (lon, lat) -> JSONArray(listOf(rounded(lon), rounded(lat))) })).toString()
+    }
 
-    private fun encode(text: String) = URLEncoder.encode(text, "UTF-8")
+    /** Cinq decimales, soit un metre : le reste alourdirait l'envoi pour rien. */
+    private fun rounded(degrees: Double): Double = Math.round(degrees * 1e5) / 1e5
 }

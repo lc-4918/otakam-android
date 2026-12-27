@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">O menu de um trilho propõe Transferir o mapa: leva apenas o que o rodeia.</string>
     <string name="tour_along_menu_hint">Toque em Transferir o mapa</string>
     <string name="tour_along_width_title">Regular a largura</string>
-    <string name="tour_along_width_text">Indique a largura a manter de cada lado do trilho. Com o mapa Otakam esta escolha não existe: é transferido o retângulo à volta do trilho.</string>
+    <string name="tour_along_width_text">Indique a largura a manter de cada lado do trilho.</string>
     <string name="tour_along_width_hint">Experimente mais tarde num dos seus trilhos</string>
     <string name="tour_along_start_title">Transferir</string>
     <string name="tour_along_start_text">Verifique o tamanho e inicie a transferência. Encontrará o mapa no separador Offline.</string>

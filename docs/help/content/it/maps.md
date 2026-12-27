@@ -84,7 +84,7 @@ La mappa scaricata si vede senza rete.
 3. Scegli la parte della traccia se non ti serve tutta.
 4. Controlla la dimensione e tocca {{offline_action_download}}.
 
-Con la mappa Otakam viene scaricato tutto il rettangolo intorno alla traccia. Con le altre mappe scegli anche la larghezza su ogni lato.
+Scegli anche la larghezza su ogni lato della traccia.
 
 ![Scaricare lungo una traccia](offline-track)
 

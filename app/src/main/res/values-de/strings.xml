@@ -1262,7 +1262,7 @@
     <string name="tour_along_menu_text">Im Menü eines Tracks steht Karte herunterladen: Du nimmst nur mit, was ihn umgibt.</string>
     <string name="tour_along_menu_hint">Tippe auf Karte herunterladen</string>
     <string name="tour_along_width_title">Die Breite einstellen</string>
-    <string name="tour_along_width_text">Gib an, wie viel du auf jeder Seite des Tracks behalten möchtest. Mit der Otakam-Karte gibt es diese Auswahl nicht: Dort wird das Rechteck um den Track heruntergeladen.</string>
+    <string name="tour_along_width_text">Gib an, wie viel du auf jeder Seite des Tracks behalten möchtest.</string>
     <string name="tour_along_width_hint">Probiere es später mit einem deiner Tracks</string>
     <string name="tour_along_start_title">Herunterladen</string>
     <string name="tour_along_start_text">Prüfe die Größe und starte dann den Download. Du findest die Karte im Tab Offline.</string>

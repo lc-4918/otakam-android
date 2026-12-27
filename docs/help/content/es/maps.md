@@ -84,7 +84,7 @@ El mapa descargado se ve sin red.
 3. Elige la parte de la traza si no la necesitas entera.
 4. Comprueba el tamaño y toca {{offline_action_download}}.
 
-Con el mapa Otakam se descarga todo el rectángulo alrededor de la traza. Con los demás mapas eliges también la anchura a cada lado.
+Eliges también la anchura a cada lado de la traza.
 
 ![Descargar a lo largo de una traza](offline-track)
 

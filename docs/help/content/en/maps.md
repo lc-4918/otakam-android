@@ -84,7 +84,7 @@ A downloaded map works without a network.
 3. Choose the part of the track if you do not need all of it.
 4. Check the size, then tap {{offline_action_download}}.
 
-With the Otakam map, the whole rectangle around the track is downloaded. With the other maps, you also choose the width kept on each side.
+You also choose the width kept on each side of the track.
 
 ![Downloading along a track](offline-track)
 
