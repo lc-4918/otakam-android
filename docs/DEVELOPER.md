@@ -290,6 +290,9 @@ français, anglais, espagnol, allemand et italien.
   traductions de l'application. Les cinq langues ont la même structure, la fabrication le vérifie, ainsi que les liens,
   les images et les caractères interdits.
 - **Fabrication** : `tools/help/build.py` écrit `build/help`. Tests : `python3 -m unittest tools/help/test_build.py`.
+- **Vidéos** : une par chapitre en français, anglais et espagnol, aucune en italien ni en allemand. Elles ne sont dans aucun
+  dépôt git : `tools/help/publish_videos.sh` les envoie sur le VPS, dans `data/help/videos/android/`. Le dépôt garde
+  leurs images d'attente (`docs/help/videos/`), refaites par `tools/help/videos.py posters` après un nouveau montage.
 - **Captures** : prises sur un téléphone, par une application à part (`com.otakam.app.help`, option Gradle
   `-PhelpCapture`) qui ne touche pas aux données des autres. Position simulée et traces d'exemple, jamais de données
   personnelles.
@@ -300,6 +303,7 @@ tools/help/install.sh
 tools/help/capture.sh fr               # toutes les scènes, ou : capture.sh fr planner gps
 tools/help/images.py fr
 tools/help/phone.sh restore            # remet les réglages et retire l'application des captures
+tools/help/publish_videos.sh           # si une vidéo a changé, avant publish.sh
 tools/help/publish.sh                  # fabrique et met en ligne
 ```
 

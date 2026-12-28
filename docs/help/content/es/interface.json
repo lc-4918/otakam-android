@@ -9,5 +9,7 @@
  "premium": "Premium",
  "expert": "Modo experto",
  "previous": "Página anterior",
- "next": "Página siguiente"
+ "next": "Página siguiente",
+ "video": "Vídeo: {chapter}",
+ "videoCaption": "En vídeo, un minuto aproximadamente, sin sonido."
 }

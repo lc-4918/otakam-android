@@ -24,6 +24,10 @@ LANGUAGE_NAMES = {"fr": "Français", "en": "English", "es": "Español", "de": "D
 CHAPTERS = [
     "start", "map", "library", "tracks", "editing", "planner", "outing", "maps", "places", "account", "settings", "support",
 ]
+# Une video par chapitre dans ces langues. Les autres aides n'en parlent pas (Luc, 2026-12-28).
+VIDEO_LANGUAGES = ("fr", "en", "es")
+# Vu d'une page : les videos sont a cote de l'aide sur le serveur, envoyees par tools/help/publish_videos.sh.
+VIDEO_FOLDER = "../../videos/android"
 # Ce que la redaction s'interdit : tirets longs, guillemets et apostrophes typographiques, fleches, puces, emoji.
 # La part de chaque capture que montre la page, du haut (0) au bas (1) de l'ecran. Sans mention : l'ecran entier.
 FOCUS = json.loads((SOURCE / "images/focus.json").read_text())
@@ -165,6 +169,17 @@ def unbroken(title):
     return " ".join(f'<span class="word">{word}</span>' if "-" in word else word for word in words)
 
 
+def render_video(language, slug, title, interface):
+    """La video du chapitre. Rien n'en est charge avant l'appui sur lecture, sauf son image d'attente."""
+    if language not in VIDEO_LANGUAGES:
+        return ""
+    name = html.escape(interface["video"].replace("{chapter}", title))
+    address = f"{VIDEO_FOLDER}/{language}/{slug}.mp4"
+    return (f'<figure class="video"><video controls playsinline muted preload="none" width="1920" height="1080" '
+            f'poster="videos/{slug}.webp" aria-label="{name}" src="{address}"><a href="{address}">{name}</a></video>'
+            f'<figcaption>{html.escape(interface["videoCaption"], quote=False)}</figcaption></figure>')
+
+
 def render_search(interface):
     text = html.escape(interface["search"])
     return (f'<div class="search"><input id="help-search" type="search" placeholder="{text}" aria-label="{text}" autocomplete="off">'
@@ -236,6 +251,9 @@ def build_language(language, output):
     known = set(chapters) | {"index"} | {f'{slug}#{s["id"]}' for slug, chapter in chapters.items() for s in chapter["sections"]}
     broken = [link for link in renderer.links if link not in known]
     missing = [name for name in renderer.images if not (SOURCE / "images" / language / f"{name}.webp").exists()]
+    posters = SOURCE / "videos" / language
+    if language in VIDEO_LANGUAGES:
+        missing += [f"videos/{slug}" for slug in CHAPTERS if not (posters / f"{slug}.webp").exists()]
     if broken or missing:
         raise SourceError(f"{language} : liens casses {broken}, images absentes {missing}")
 
@@ -248,7 +266,8 @@ def build_language(language, output):
         around = "".join(
             f'<a class="{side}" href="{CHAPTERS[other]}.html"><small>{interface[side]}</small>{html.escape(chapters[CHAPTERS[other]]["title"], quote=False)}</a>'
             for side, other in (("previous", position - 1), ("next", position + 1)) if 0 <= other < len(CHAPTERS))
-        content = (f'<header><h1>{html.escape(chapter["title"], quote=False)}</h1>{chapter["intro"]}</header>'
+        content = (f'<header><h1>{html.escape(chapter["title"], quote=False)}</h1>{chapter["intro"]}'
+                   f'{render_video(language, slug, chapter["title"], interface)}</header>'
                    + "".join(render_section(section, interface) for section in chapter["sections"]) + f'<nav class="around">{around}</nav>')
         (folder / f"{slug}.html").write_text(render_page(language, slug, chapters, content, interface))
     # Les taches de l'accueil sont ecrites avec les mots des gens : elles menent aussi la recherche a leur section.
@@ -263,6 +282,8 @@ def build_language(language, output):
     # Un script et non un fichier a telecharger : la recherche marche aussi sur une page ouverte depuis le disque.
     (folder / "search-data.js").write_text(f"const helpSections = {json.dumps(search, ensure_ascii=False)};\n")
     shutil.copytree(SOURCE / "images" / language, folder / "images", ignore=shutil.ignore_patterns("*.json"))
+    if language in VIDEO_LANGUAGES:
+        shutil.copytree(posters, folder / "videos")
     unused = {file.stem for file in (SOURCE / "images" / language).glob("*.webp")} - set(renderer.images)
     if unused:
         print(f"{language} : images sans texte {sorted(unused)}")

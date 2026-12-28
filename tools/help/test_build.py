@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build  # noqa: E402
+import videos  # noqa: E402
 
 
 def read_search(folder):
@@ -89,6 +90,27 @@ class PublishedHelpTest(unittest.TestCase):
             for page in ["index", *build.CHAPTERS]:
                 self.assertTrue((self.output / language / f"{page}.html").exists(), f"{language}/{page}")
 
+    def test_a_chapter_has_its_video_in_the_filmed_languages_only(self):
+        for language in build.LANGUAGE_NAMES:
+            for chapter in build.CHAPTERS:
+                page = (self.output / language / f"{chapter}.html").read_text()
+                filmed = language in ("fr", "en", "es")
+                with self.subTest(f"{language}/{chapter}"):
+                    self.assertEqual(1 if filmed else 0, page.count("<video"))
+                    self.assertEqual(filmed, 'class="video"' in page)
+                    self.assertEqual(filmed, "videos/android" in page)
+                    if filmed:
+                        self.assertIn(f'src="../../videos/android/{language}/{chapter}.mp4"', page)
+                        self.assertIn(f'poster="videos/{chapter}.webp"', page)
+                        self.assertTrue((self.output / language / "videos" / f"{chapter}.webp").exists())
+            self.assertNotIn("<video", (self.output / language / "index.html").read_text())
+
+    def test_nothing_of_a_video_is_loaded_before_it_is_played(self):
+        for tag in re.findall(r"<video[^>]*>", (self.output / "fr/map.html").read_text()):
+            for attribute in ("controls", "playsinline", "muted", 'preload="none"', 'aria-label="Vidéo : La carte"'):
+                self.assertIn(attribute, tag)
+            self.assertNotIn("autoplay", tag)
+
     def test_every_number_stays_in_the_part_shown(self):
         for language in build.LANGUAGE_NAMES:
             marks = json.loads((build.SOURCE / "images" / language / "marks.json").read_text())
@@ -142,6 +164,43 @@ class PublishedHelpTest(unittest.TestCase):
             with self.assertRaises(build.SourceError):
                 build.build(Path(other))
             self.assertTrue((Path(other) / "photo.jpg").exists())
+
+
+class DeliveredVideosTest(unittest.TestCase):
+    """Les videos livrees, avec des fichiers d'exemple : les vraies ne sont pas dans le depot."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.delivery = Path(folder.name) / "delivery"
+        self.delivery.mkdir()
+        self.entries = [{"language": language, "chapter": chapter, "file": f"{language}_{chapter}.mp4"}
+                        for language in build.VIDEO_LANGUAGES for chapter in build.CHAPTERS]
+        for entry in self.entries:
+            (self.delivery / entry["file"]).write_text(entry["file"])
+
+    def read_delivery(self):
+        (self.delivery / "videos.json").write_text(json.dumps(self.entries))
+        return videos.read_delivery(self.delivery)
+
+    def test_each_video_is_staged_under_its_public_address(self):
+        staging = self.delivery.parent / "staging"
+        videos.stage(self.read_delivery(), staging)
+        self.assertEqual(36, sum(1 for _ in staging.rglob("*.mp4")))
+        self.assertEqual("es_maps.mp4", (staging / "es/maps.mp4").read_text())
+
+    def test_a_missing_video_is_refused(self):
+        self.entries.pop()
+        with self.assertRaisesRegex(build.SourceError, "support"):
+            self.read_delivery()
+
+    def test_a_missing_file_is_refused(self):
+        (self.delivery / "fr_map.mp4").unlink()
+        with self.assertRaisesRegex(build.SourceError, "fr_map"):
+            self.read_delivery()
+
+    def test_every_chapter_has_the_moment_of_its_poster(self):
+        self.assertEqual(set(build.CHAPTERS), set(videos.POSTER_SECONDS))
 
 
 if __name__ == "__main__":

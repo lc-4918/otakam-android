@@ -84,6 +84,9 @@ figure { margin: 0; }
 .screen img { display: block; width: 100%; height: auto; border-radius: 1rem; }
 .screen b { position: absolute; transform: translate(-60%, -70%); min-width: 1.625rem; height: 1.625rem; padding: 0 .25rem; border-radius: 1rem; background: #ba1a1a; color: #fff; border: 2px solid #fff; font-size: .875rem; line-height: 1.375rem; text-align: center; font-weight: 600; }
 figcaption { margin-top: .625rem; font-size: .9375rem; line-height: 1.4; color: var(--muted); }
+/* La video du chapitre, en tete de page. Son image d'attente a deja les couleurs de l'application. */
+.video { max-width: 44rem; margin-top: 2rem; }
+.video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 1.25rem; background: var(--plate); }
 section.below .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 20rem)); gap: 1.5rem; align-items: start; margin-top: 1.75rem; }
 section.below .figures:has(figure:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .around { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 5rem; }
