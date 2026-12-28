@@ -10,6 +10,5 @@
  "expert": "Expert mode",
  "previous": "Previous page",
  "next": "Next page",
- "video": "Video: {chapter}",
- "videoCaption": "On video, about a minute, no sound."
+ "video": "Video: {chapter}"
 }

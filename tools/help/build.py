@@ -176,8 +176,7 @@ def render_video(language, slug, title, interface):
     name = html.escape(interface["video"].replace("{chapter}", title))
     address = f"{VIDEO_FOLDER}/{language}/{slug}.mp4"
     return (f'<figure class="video"><video controls playsinline muted preload="none" width="1920" height="1080" '
-            f'poster="videos/{slug}.webp" aria-label="{name}" src="{address}"><a href="{address}">{name}</a></video>'
-            f'<figcaption>{html.escape(interface["videoCaption"], quote=False)}</figcaption></figure>')
+            f'poster="videos/{slug}.webp" aria-label="{name}" src="{address}"><a href="{address}">{name}</a></video></figure>')
 
 
 def render_search(interface):

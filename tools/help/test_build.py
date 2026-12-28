@@ -102,6 +102,8 @@ class PublishedHelpTest(unittest.TestCase):
                     if filmed:
                         self.assertIn(f'src="../../videos/android/{language}/{chapter}.mp4"', page)
                         self.assertIn(f'poster="videos/{chapter}.webp"', page)
+                        video_figure = re.search(r'<figure class="video">.*?</figure>', page, re.DOTALL).group()
+                        self.assertNotIn("<figcaption", video_figure)
                         self.assertTrue((self.output / language / "videos" / f"{chapter}.webp").exists())
             self.assertNotIn("<video", (self.output / language / "index.html").read_text())
 
