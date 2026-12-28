@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -28,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -42,6 +42,8 @@ import com.otakam.app.data.publication.PublicationDocument
 import com.otakam.app.data.publication.PublicationDraft
 import com.otakam.app.data.publication.PublicationOutcome
 import com.otakam.app.ui.components.CompactOutlinedTextField
+import com.otakam.app.ui.settings.ProvideSettingsPalette
+import com.otakam.app.ui.settings.SettingsSwitch
 import com.otakam.app.ui.theme.secondaryButtonBorder
 import com.otakam.app.ui.theme.secondaryButtonColors
 import kotlinx.coroutines.launch
@@ -56,7 +58,7 @@ private fun sitePage(app: OtakamApp?, path: String): String? = app?.accountSessi
 /**
  * Publier une trace sur otakam.com, ou mettre a jour sa publication (meme fenetre, preremplie depuis la
  * couche) : nom, description, discipline, l'avertissement sur le depart et l'arrivee, et la licence a
- * accepter. Comme sur le site (Mes parcours), la case de la licence est a cocher a chaque envoi : le serveur
+ * accepter. Comme sur le site (Mes parcours), l'interrupteur de la licence est a allumer a chaque envoi : le serveur
  * la demande a chaque fois.
  *
  * [send] : l'envoi, par defaut celui de l'application (cf. LayerPublisher) ; les tests en donnent un autre.
@@ -143,13 +145,16 @@ internal fun PublishLayerDialog(
                 )
                 Row(
                     Modifier.fillMaxWidth()
-                        .toggleable(value = licenseAccepted, role = Role.Checkbox) { licenseAccepted = it }
+                        .toggleable(value = licenseAccepted, role = Role.Switch) { licenseAccepted = it }
                         .testTag("publish_license"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = licenseAccepted, onCheckedChange = null)
                     Text(stringResource(R.string.publish_license), style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 8.dp))
+                        modifier = Modifier.weight(1f).padding(end = 12.dp))
+                    // La fenetre s'ouvre hors des reglages : sans leur palette, l'interrupteur garderait celle du theme clair.
+                    ProvideSettingsPalette(dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
+                        SettingsSwitch(licenseAccepted, offTrack = MaterialTheme.colorScheme.outline)
+                    }
                 }
                 sitePage(app, "/terms")?.let { terms ->
                     TextButton(onClick = { ExternalBrowser.open(context, terms) }) {

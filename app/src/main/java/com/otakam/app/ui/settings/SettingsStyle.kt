@@ -530,13 +530,14 @@ fun ColumnScopeMarker.StepperRow(
 /* ---------------- Briques ---------------- */
 
 /** Interrupteur de la maquette : 38 x 22, redessine plutot que pris a Material, dont le Switch fait
- *  52 x 32 et se retaille mal (sa piste est en taille imposee). */
+ *  52 x 32 et se retaille mal (sa piste est en taille imposee). [offTrack] : la piste eteinte, a foncer sur le
+ *  fond d'une boite de dialogue, ou celle des reglages ne se voit presque pas. */
 @Composable
-fun SettingsSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)? = null) {
+fun SettingsSwitch(checked: Boolean, offTrack: Color = settingsPalette.track, onCheckedChange: ((Boolean) -> Unit)? = null) {
     val p = settingsPalette
     Box(
         Modifier.size(38.dp, 22.dp).clip(CircleShape)
-            .background(if (checked) p.accent else p.track)
+            .background(if (checked) p.accent else offTrack)
             .then(if (onCheckedChange != null) Modifier.clickable(role = Role.Switch) { onCheckedChange(!checked) } else Modifier),
     ) {
         Box(

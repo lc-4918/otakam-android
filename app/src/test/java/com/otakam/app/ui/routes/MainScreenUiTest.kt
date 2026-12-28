@@ -1,5 +1,9 @@
 package com.otakam.app.ui.routes
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import com.otakam.app.ui.tour.SnapshotChangesRule
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModelProvider
@@ -1181,7 +1185,14 @@ class MainScreenUiTest {
         compose.onNodeWithTag("menu_publish").performClick()
         attend { present("publish_send") }
         compose.onNodeWithTag("publish_send").assertIsNotEnabled()
-        compose.onNodeWithTag("publish_license").performScrollTo().performClick()
+        // La licence s'accepte par un interrupteur, eteint a l'ouverture ; eteint a nouveau, il bloque l'envoi.
+        val license = compose.onNodeWithTag("publish_license").performScrollTo()
+        license.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)).assertIsOff()
+        license.performClick().assertIsOn()
+        compose.onNodeWithTag("publish_send").assertIsEnabled()
+        license.performClick().assertIsOff()
+        compose.onNodeWithTag("publish_send").assertIsNotEnabled()
+        license.performClick()
         compose.onNodeWithTag("publish_send").assertIsEnabled().performClick()
         attend { texte(R.string.publication_error_signed_out) }
         assertNull(runBlocking { app.repository.layers.byId(id)?.publicationId })
