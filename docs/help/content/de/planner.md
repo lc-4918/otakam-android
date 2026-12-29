@@ -61,6 +61,27 @@ Wechselst du die Disziplin, wird die Route neu berechnet. Damit immer dieselbe g
 
 Nach jeder Änderung wird die Route neu berechnet.
 
+## Die Zwischenziele eines Tracks ändern {#track-steps}
+
+Auch ein Track aus der Bibliothek lässt sich in diesem Fenster öffnen, egal ob er aus einer Route, einer importierten Datei oder einer Aufzeichnung stammt.
+
+1. Öffne in der Bibliothek das Menü des Tracks und tippe auf {{action_edit_steps}}.
+2. Füge Zwischenziele hinzu, verschiebe oder entferne sie. Zum Verschieben hältst du den Kreis auf der Karte gedrückt und ziehst ihn. Nur der Teil zwischen dem Punkt davor und dem Punkt danach wird neu berechnet.
+3. Tippe auf die drei Punkte und dann auf {{planner_action_save}}.
+4. Ersetze den Track oder wähle {{steps_edit_save_new}}, um auch das Original zu behalten.
+
+![Die Zwischenziele eines Tracks](planner-track-steps)
+
+Eine in Otakam gespeicherte Route behält ihre Zwischenziele. Für andere Tracks schlägt Otakam höchstens 10 zwischen Start und Ziel vor.
+
+{{planner_add_step}} setzt das neue Zwischenziel direkt vor das Ziel. Soll der Track in der Mitte über einen Ort führen, ziehe zuerst den Kreis des Zwischenziels an die richtige Stelle der Liste und wähle dann den Ort.
+
+Wechselst du die Disziplin, wird der ganze Track nach einer Rückfrage neu berechnet. Ein Track aus mehreren Teilen muss zuerst [verbunden](editing#join) werden.
+
+> Enthält der Track Uhrzeiten, gehen sie verloren, sobald ein Teil neu berechnet wird. Bei einem Track, den du aufgezeichnet hast, ist deshalb {{steps_edit_save_new}} schon ausgewählt.
+
+![Den Track ersetzen oder einen neuen erstellen](planner-track-save)
+
 ## Profil und Details {#details}
 
 Unter den Werten zeigt {{planner_tab_profile}} die Anstiege und Abfahrten. {{planner_tab_details}} zeigt Oberflächen und Wegtypen.

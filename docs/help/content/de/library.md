@@ -42,6 +42,7 @@ Tippe auf die drei Punkte rechts neben dem Track.
 | Aktion | Wirkung |
 | {{action_zoom_to_layer}} | Zeigt den ganzen Track auf der Karte. |
 | {{action_follow_track}} | Öffnet das Dashboard und [folgt dem Track](outing#follow). |
+| {{action_edit_steps}} | Öffnet den Track im Fenster der Route, um [seine Zwischenziele zu ändern](planner#track-steps). |
 | {{action_folder_stats}} | Öffnet die [vollständigen Werte](tracks#stats). |
 | {{action_download_map}} | [Lädt die Karte](maps#along) rund um den Track herunter. |
 | {{action_color_by_slope}} | [Färbt Anstiege und Abfahrten ein](map#slope). |

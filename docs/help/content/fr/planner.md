@@ -61,6 +61,27 @@ Changer de discipline recalcule l'itinéraire. Pour garder toujours la même, r�
 
 L'itinéraire est recalculé après chaque changement.
 
+## Modifier les étapes d'une trace {#track-steps}
+
+Une trace de la bibliothèque s'ouvre aussi dans ce panneau, qu'elle vienne d'un itinéraire, d'un fichier importé ou d'un enregistrement.
+
+1. Dans la bibliothèque, ouvrez le menu de la trace et touchez {{action_edit_steps}}.
+2. Ajoutez, déplacez ou retirez des étapes. Pour en déplacer une, gardez le doigt sur sa pastille sur la carte, puis glissez-la. Seule la partie entre l'étape d'avant et celle d'après est recalculée.
+3. Touchez les trois points, puis {{planner_action_save}}.
+4. Choisissez de remplacer la trace, ou {{steps_edit_save_new}} pour garder aussi l'originale.
+
+![Les étapes d'une trace](planner-track-steps)
+
+Un itinéraire enregistré dans Otakam garde ses étapes. Pour les autres traces, Otakam en propose 10 au plus entre le départ et l'arrivée.
+
+{{planner_add_step}} place la nouvelle étape juste avant l'arrivée. Pour passer par un lieu au milieu de la trace, glissez d'abord sa pastille à la bonne place dans la liste, puis choisissez le lieu.
+
+Changer de discipline recalcule toute la trace, après confirmation. Une trace en plusieurs morceaux est à [joindre](editing#join) d'abord.
+
+> Si la trace contient des heures de passage, elles sont perdues dès qu'une partie est recalculée. Pour une trace que vous avez enregistrée en chemin, {{steps_edit_save_new}} est donc choisi d'avance.
+
+![Remplacer la trace ou en créer une nouvelle](planner-track-save)
+
 ## Profil et détails {#details}
 
 Sous les chiffres, {{planner_tab_profile}} montre les montées et les descentes. {{planner_tab_details}} montre les surfaces et les types de voies.

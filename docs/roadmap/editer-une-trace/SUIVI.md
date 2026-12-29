@@ -19,10 +19,10 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 | 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | faite le 2026-12-29 |
 | 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | faite le 2026-12-29 |
 | 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | faite le 2026-12-29 |
-| 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | **la prochaine** |
+| 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | en cours : reste l'essai de Luc, la synchronisation entre deux appareils et la mise en ligne |
 
 La session 1 est utile seule : plus tot elle est publiee, moins il y a de traces creees sans leurs etapes. Le site vient
-apres la session 5, dans un decoupage a ecrire a ce moment-la.
+apres la session 5 : [decoupage propose](decoupage-du-site.md), a valider par Luc.
 
 ## Decisions de Luc (2026-12-29)
 
@@ -144,6 +144,23 @@ deplacee entre-temps garde son nouveau nom.
 
 A faire avant de publier la version : la page /privacy du site dit que Photon ne recoit rien quand la recherche de lieux est
 eteinte, sauf le lien Google Maps. Y ajouter les etapes d'une trace, dans les cinq langues.
+
+## Ce que la session 5 a montre
+
+Essais du 2026-12-29 sur le S10e, dans l'application vierge des captures, avec Valhalla :
+
+- Bons : itineraire cree dans Otakam (etapes gardees), GPX importe en boucle, aller-retour, trace avec heures traitee comme une
+  sortie enregistree, trace de 110 880 points (ouverte en 4,6 s environ, contre 0,5 s d'ordinaire), plusieurs morceaux,
+  services injoignables, quitter, changer de discipline. Hors de la partie recalculee, les points sont identiques.
+- Les segments d'un meme `<trk>` sont reunis a l'import : seul un GPX a plusieurs `<trk>` donne une trace en morceaux.
+- Le moteur vient des reglages de l'administration (`mobile-settings.json`), pas de la base : c'est BRouter. Ce soir-la,
+  brouter.de repondait en 25 a 40 s, ou pas du tout, pour 2 km. Une etape deplacee demande deux calculs, l'un apres l'autre.
+- Entre deux etapes, le calcul prend le chemin du moteur, pas l'ancien trace : une boucle faite entre deux etapes disparait.
+- Sous-titres du panneau trop longs a cote de la discipline : devenus "Etapes" et "Non enregistree", dans les huit langues.
+- Avec beaucoup d'etapes, le bouton Enregistrer est sous le bord du panneau. Il reste dans les trois points.
+- Visites guidees : rien a ajouter, celle de la bibliotheque dit deja que le menu sert a modifier une trace.
+
+Pas essaye : la synchronisation entre deux appareils, dont un avec la version precedente.
 
 ## Deroulement d'une session
 

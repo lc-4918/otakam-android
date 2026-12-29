@@ -17,8 +17,10 @@ import com.otakam.app.account.AccountState
 import com.otakam.app.data.db.AppDatabase
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.db.SettingsEntity
+import com.otakam.app.domain.geo.RouteStepDeduction
 import com.otakam.app.domain.model.PoiCategory
 import com.otakam.app.domain.model.PoiFilters
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.TrackPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -230,8 +232,8 @@ class HelpCaptureTest {
     }
 
     /** Le menu d'une trace, bibliotheque ouverte. */
-    private fun openTrackMenu(track: String, premium: Boolean = true) {
-        open(premium = premium)
+    private fun openTrackMenu(track: String, premium: Boolean = true, settings: SettingsEntity.() -> SettingsEntity = { this }) {
+        open(premium = premium, settings = settings)
         pilot.tap(text(R.string.action_menu)); pilot.settle(1_000)
         pilot.tap("#layer_menu_${tracks.getValue(track).id}")
     }
@@ -262,6 +264,22 @@ class HelpCaptureTest {
         pilot.typeInto(0, "Talloires"); pilot.settle(2_500)
         shootAndDescribe("planner-suggestions")
         pilot.tapStarting("Talloires"); pilot.await("#planner_totals", 90_000); pilot.settle(5_000)
+    }
+
+    /** L'etape [step], prise sur la carte et deposee en ([lat], [lon]). */
+    private fun moveStep(step: RouteStep, lat: Double, lon: Double) {
+        pilot.holdAndDrag(pilot.screenPointOf(step.lat, step.lon), pilot.screenPointOf(lat, lon))
+    }
+
+    /**
+     * Le serveur public de BRouter met parfois une demi-minute a repondre. Le moteur vient d'ordinaire des reglages
+     * de l'administration, livres avec l'application : ils sont ecartes, et l'ouverture en choisit un autre.
+     */
+    private fun useValhalla() { app.repository.adminSettingsApplied = false }
+
+    /** Enregistrer, par les trois points : le bouton est sous le bord de l'ecran quand la trace a beaucoup d'etapes. */
+    private fun saveEditedTrack() {
+        pilot.tap("#planner_more"); pilot.tap("#planner_menu_save"); pilot.await("#save_edited_confirm")
     }
 
     private val scenes: Map<String, () -> Unit> = mapOf(
@@ -395,6 +413,21 @@ class HelpCaptureTest {
             pilot.tap("#planner_tab_profile")
             pilot.tap("#planner_more"); shootAndDescribe("planner-menu"); pilot.back()
             pilot.tap("#planner_discipline"); shootAndDescribe("planner-discipline")
+        },
+        // Rien n'est enregistre : la trace d'exemple reste la meme pour les scenes suivantes.
+        "track-steps" to {
+            useValhalla()
+            openTrackMenu("tour-du-lac") { copy(routeEngine = "valhalla") }
+            pilot.tap("#menu_edit_steps"); pilot.await("#planner_totals", 30_000)
+            // Les adresses arrivent l'une apres l'autre et remplacent "km 5".
+            repeat(40) { if (Regex("""\bkm \d""").containsMatchIn(pilot.describe())) pilot.settle(1_000) }
+            pilot.settle(3_000)
+            shootAndDescribe("planner-track-steps")
+            val points = runBlocking { app.repository.loadLayer(lakeTrack).features }
+            val step = RouteStepDeduction.deduce(lines.getValue("tour-du-lac"), points)[2]
+            moveStep(step, step.lat, step.lon + 0.02); pilot.settle(6_000)
+            saveEditedTrack(); pilot.settle(1_500)
+            shootAndDescribe("planner-track-save")
         },
         // Du calcul au suivi : le parcours part de la position, le suivi commence donc aussitot.
         "planner-follow" to {

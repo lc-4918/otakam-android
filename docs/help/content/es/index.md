@@ -11,6 +11,7 @@ Busca una palabra o elige un capítulo o una tarea.
 - [Importar una traza GPX recibida o descargada](library#import)
 - [Calcular una ruta a pie o en bicicleta](planner#compute)
 - [Seguir la ruta que acabo de calcular](planner#follow)
+- [Hacer pasar una traza por otro lugar](planner#track-steps)
 - [Encontrar un pueblo, una dirección o una cima](places#search)
 - [Encontrar agua, un camping o un restaurante cerca de mi traza](places#poi)
 - [Conocer la distancia, el desnivel y las superficies de una traza](tracks#stats)
@@ -52,6 +53,7 @@ Busca una palabra o elige un capítulo o una tarea.
 | [Medida sobre una traza](tracks#measure) | Botón del mapa | |
 | [Edición de trazas](editing) | Botón del mapa | |
 | [Cálculo de rutas, con o sin red](planner) | Botón del mapa | |
+| [Modificación de las etapas de una traza](planner#track-steps) | Menú de una traza | |
 | [Panel de datos y seguimiento de una traza](outing#follow) | Botón del mapa | |
 | [Alerta de alejamiento](outing#alert) | Panel de datos | |
 | [Grabación de una traza](outing#record) | Botón del mapa | |

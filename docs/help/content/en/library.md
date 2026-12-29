@@ -42,6 +42,7 @@ Tap the three dots to the right of the track.
 | Action | What it does |
 | {{action_zoom_to_layer}} | Shows the whole track on the map. |
 | {{action_follow_track}} | Opens the dashboard and [follows the track](outing#follow). |
+| {{action_edit_steps}} | Opens the track in the route panel to [change its stops](planner#track-steps). |
 | {{action_folder_stats}} | Opens the [full figures](tracks#stats). |
 | {{action_download_map}} | [Downloads the map](maps#along) around the track. |
 | {{action_color_by_slope}} | [Colors the climbs and the descents](map#slope). |

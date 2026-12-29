@@ -42,6 +42,7 @@ Toca los tres puntos a la derecha de la traza.
 | Acción | Efecto |
 | {{action_zoom_to_layer}} | Muestra toda la traza en el mapa. |
 | {{action_follow_track}} | Abre el panel de datos y [sigue la traza](outing#follow). |
+| {{action_edit_steps}} | Abre la traza en el panel de la ruta para [cambiar sus etapas](planner#track-steps). |
 | {{action_folder_stats}} | Abre los [datos completos](tracks#stats). |
 | {{action_download_map}} | [Descarga el mapa](maps#along) alrededor de la traza. |
 | {{action_color_by_slope}} | [Colorea las subidas y las bajadas](map#slope). |

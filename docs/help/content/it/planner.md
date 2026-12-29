@@ -61,6 +61,27 @@ Cambiando disciplina, l'itinerario viene ricalcolato. Per partire sempre con la 
 
 L'itinerario viene ricalcolato dopo ogni modifica.
 
+## Modificare le tappe di una traccia {#track-steps}
+
+Anche una traccia della libreria si apre in questo pannello, che venga da un itinerario, da un file importato o da una registrazione.
+
+1. Nella libreria, apri il menu della traccia e tocca {{action_edit_steps}}.
+2. Aggiungi, sposta o togli delle tappe. Per spostarne una, tieni premuto il suo cerchio sulla mappa e trascinalo. Viene ricalcolata solo la parte tra la tappa precedente e quella successiva.
+3. Tocca i tre puntini, poi {{planner_action_save}}.
+4. Scegli di sostituire la traccia, oppure {{steps_edit_save_new}} per conservare anche l'originale.
+
+![Le tappe di una traccia](planner-track-steps)
+
+Un itinerario salvato in Otakam conserva le sue tappe. Per le altre tracce, Otakam ne propone al massimo 10 tra la partenza e l'arrivo.
+
+{{planner_add_step}} mette la nuova tappa subito prima dell'arrivo. Per passare da un luogo a metà della traccia, trascina prima il suo cerchio al posto giusto nell'elenco, poi scegli il luogo.
+
+Cambiare disciplina ricalcola tutta la traccia, dopo la conferma. Una traccia in più parti va prima [unita](editing#join).
+
+> Se la traccia contiene orari di passaggio, vengono persi appena una parte viene ricalcolata. Per questo, per una traccia che hai registrato, {{steps_edit_save_new}} è già selezionato.
+
+![Sostituire la traccia o crearne una nuova](planner-track-save)
+
 ## Profilo e dettagli {#details}
 
 Sotto i dati, {{planner_tab_profile}} mostra le salite e le discese. {{planner_tab_details}} mostra le superfici e i tipi di strade.

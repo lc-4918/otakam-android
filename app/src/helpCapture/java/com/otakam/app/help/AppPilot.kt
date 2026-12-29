@@ -2,6 +2,7 @@ package com.otakam.app.help
 
 import android.app.Instrumentation
 import android.graphics.Bitmap
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -17,6 +18,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import org.json.JSONArray
 import org.json.JSONObject
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapView
 import java.io.File
 
 /** Le repere de la page cachee du gestionnaire de cartes (LayerManagerTags.HiddenPage). */
@@ -157,6 +160,39 @@ class AppPilot(private val instrumentation: Instrumentation, private val outputD
         Thread.sleep(120)
         send(MotionEvent.ACTION_UP, toX.toFloat(), toY.toFloat(), downTime)
         settle()
+    }
+
+    /** Prend une pastille de la carte par un appui long, la fait glisser, et la depose. */
+    fun holdAndDrag(from: Point, to: Point) {
+        val downTime = SystemClock.uptimeMillis()
+        val steps = 25
+        send(MotionEvent.ACTION_DOWN, from.x.toFloat(), from.y.toFloat(), downTime)
+        Thread.sleep(900)
+        for (step in 1..steps) {
+            Thread.sleep(30)
+            send(MotionEvent.ACTION_MOVE, from.x + (to.x - from.x) * step / steps.toFloat(), from.y + (to.y - from.y) * step / steps.toFloat(), downTime)
+        }
+        Thread.sleep(300)
+        send(MotionEvent.ACTION_UP, to.x.toFloat(), to.y.toFloat(), downTime)
+        settle()
+    }
+
+    /** Ou la carte montre ce lieu, en pixels de l'ecran. Sert quand elle s'est cadree seule. */
+    fun screenPointOf(lat: Double, lon: Double): Point = onMain {
+        fun mapIn(view: View): MapView? = when (view) {
+            is MapView -> view
+            is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { mapIn(view.getChildAt(it)) }
+            else -> null
+        }
+        val mapView = WindowInspector.getGlobalWindowViews().firstNotNullOf(::mapIn)
+        val origin = IntArray(2).also(mapView::getLocationOnScreen)
+        var place: Point? = null
+        // Carte deja prete : la reponse arrive avant le retour de l'appel.
+        mapView.getMapAsync { map ->
+            val inside = map.projection.toScreenLocation(LatLng(lat, lon))
+            place = Point(inside.x.toInt() + origin[0], inside.y.toInt() + origin[1])
+        }
+        checkNotNull(place) { "carte pas prete" }
     }
 
     /** Ecarte deux doigts autour du centre, a l'horizontale. */

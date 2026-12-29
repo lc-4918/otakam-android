@@ -2,6 +2,8 @@
 
 Reverse, cut or join your tracks directly on the map.
 
+To make a track go through another place, [edit its stops](planner#track-steps).
+
 ## Starting {#start}
 
 1. Tap the {{edit_toolbar}} button. If it is not on the map, turn on {{settings_sw_track_edit}} in {{settings_title}}, {{settings_tab_map}} tab.

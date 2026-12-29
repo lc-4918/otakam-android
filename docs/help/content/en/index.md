@@ -11,6 +11,7 @@ Search for a word, or pick a chapter or a task.
 - [Import a GPX track you received or downloaded](library#import)
 - [Plan a walking or cycling route](planner#compute)
 - [Follow the route I have just planned](planner#follow)
+- [Make a track go through another place](planner#track-steps)
 - [Find a village, an address or a summit](places#search)
 - [Find water, a campsite or a restaurant near my track](places#poi)
 - [See the distance, the climb and the surfaces of a track](tracks#stats)
@@ -52,6 +53,7 @@ Search for a word, or pick a chapter or a task.
 | [Measuring along a track](tracks#measure) | Map button | |
 | [Track editing](editing) | Map button | |
 | [Route planning, with or without a network](planner) | Map button | |
+| [Editing the stops of a track](planner#track-steps) | Menu of a track | |
 | [Dashboard and track following](outing#follow) | Map button | |
 | [Off-track alert](outing#alert) | Dashboard | |
 | [Track recording](outing#record) | Map button | |

@@ -85,6 +85,7 @@ Meldet die App, dass der Dienst nicht antwortet, liegt es nicht an deinem Telefo
 - Ohne Konto bleiben deine Tracks und Einstellungen auf dem Telefon.
 - Auch der Verlauf der gesuchten Orte bleibt auf dem Telefon.
 - Karten, Suche, Online-Route und nützliche Orte benutzen Dienste im Internet. Diese erhalten das angefragte Gebiet oder den Ort.
+- Wenn du die Zwischenziele eines Tracks änderst, wird ihre Position an die Adresssuche geschickt, um ihnen einen Namen zu geben, auch wenn die Ortssuche aus ist.
 - Mit einem Premium-Konto werden deine Tracks auch auf dem Server von Otakam gespeichert. Du kannst sie [herunterladen oder löschen](account#profile).
 
 Die Einzelheiten stehen in der [Datenschutzerklärung](https://otakam.com/de/privacy). Wie du dein Konto löschst, steht auf [dieser Seite](https://otakam.com/de/account/delete).

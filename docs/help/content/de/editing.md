@@ -2,6 +2,8 @@
 
 Tracks direkt auf der Karte umkehren, teilen oder verbinden.
 
+Soll ein Track über einen anderen Ort führen, [ändere seine Zwischenziele](planner#track-steps).
+
 ## Beginnen {#start}
 
 1. Tippe auf die Schaltfläche {{edit_toolbar}}. Ist sie nicht auf der Karte, schalte unter {{settings_title}} im Tab {{settings_tab_map}} {{settings_sw_track_edit}} ein.

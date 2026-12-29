@@ -42,6 +42,7 @@ Tocca i tre puntini a destra della traccia.
 | Azione | Effetto |
 | {{action_zoom_to_layer}} | Mostra tutta la traccia sulla mappa. |
 | {{action_follow_track}} | Apre il cruscotto e [segue la traccia](outing#follow). |
+| {{action_edit_steps}} | Apre la traccia nel pannello dell'itinerario per [cambiare le sue tappe](planner#track-steps). |
 | {{action_folder_stats}} | Apre i [dati completi](tracks#stats). |
 | {{action_download_map}} | [Scarica la mappa](maps#along) intorno alla traccia. |
 | {{action_color_by_slope}} | [Colora le salite e le discese](map#slope). |

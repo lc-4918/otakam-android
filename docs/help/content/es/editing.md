@@ -2,6 +2,8 @@
 
 Invertir, cortar o unir tus trazas directamente en el mapa.
 
+Para que una traza pase por otro lugar, [modifica sus etapas](planner#track-steps).
+
 ## Empezar {#start}
 
 1. Toca el botón {{edit_toolbar}}. Si no está en el mapa, activa {{settings_sw_track_edit}} en {{settings_title}}, pestaña {{settings_tab_map}}.

@@ -61,6 +61,27 @@ Changing the activity works out the route again. To always start with the same o
 
 The route is worked out again after each change.
 
+## Editing the stops of a track {#track-steps}
+
+A track from the library also opens in this panel, whether it comes from a route, an imported file or a recording.
+
+1. In the library, open the menu of the track and tap {{action_edit_steps}}.
+2. Add, move or remove stops. To move one, press and hold its badge on the map, then drag it. Only the part between the stop before and the stop after is worked out again.
+3. Tap the three dots, then {{planner_action_save}}.
+4. Choose to replace the track, or {{steps_edit_save_new}} to keep the original as well.
+
+![The stops of a track](planner-track-steps)
+
+A route saved in Otakam keeps its stops. For other tracks, Otakam suggests up to 10 between the start and the destination.
+
+{{planner_add_step}} puts the new stop just before the destination. To go through a place in the middle of the track, first drag its badge to the right position in the list, then choose the place.
+
+Changing the activity works out the whole track again, after you confirm. A track in several parts must be [joined](editing#join) first.
+
+> If the track contains times, they are lost as soon as one part is worked out again. This is why {{steps_edit_save_new}} is already selected for a track you recorded.
+
+![Replacing the track or creating a new one](planner-track-save)
+
 ## Profile and details {#details}
 
 Below the figures, {{planner_tab_profile}} shows the climbs and the descents. {{planner_tab_details}} shows the surfaces and the way types.

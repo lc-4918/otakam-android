@@ -61,6 +61,27 @@ Al cambiar de disciplina, la ruta se vuelve a calcular. Para empezar siempre con
 
 La ruta se vuelve a calcular después de cada cambio.
 
+## Modificar las etapas de una traza {#track-steps}
+
+Una traza de la biblioteca también se abre en este panel, tanto si viene de una ruta como de un archivo importado o de una grabación.
+
+1. En la biblioteca, abre el menú de la traza y toca {{action_edit_steps}}.
+2. Añade, mueve o quita etapas. Para mover una, mantén pulsado su círculo en el mapa y arrástralo. Solo se vuelve a calcular la parte entre la etapa anterior y la siguiente.
+3. Toca los tres puntos y después {{planner_action_save}}.
+4. Elige reemplazar la traza, o {{steps_edit_save_new}} para conservar también la original.
+
+![Las etapas de una traza](planner-track-steps)
+
+Una ruta guardada en Otakam conserva sus etapas. Para las demás trazas, Otakam propone 10 como máximo entre la salida y la llegada.
+
+{{planner_add_step}} pone la nueva etapa justo antes de la llegada. Para pasar por un lugar en medio de la traza, arrastra primero su círculo hasta la posición adecuada de la lista y después elige el lugar.
+
+Cambiar de disciplina vuelve a calcular toda la traza, después de confirmarlo. Una traza en varias partes se tiene que [unir](editing#join) primero.
+
+> Si la traza contiene horas de paso, se pierden en cuanto se vuelve a calcular una parte. Por eso, para una traza que has grabado, {{steps_edit_save_new}} ya está elegido.
+
+![Reemplazar la traza o crear una nueva](planner-track-save)
+
 ## Perfil y detalles {#details}
 
 Debajo de los datos, {{planner_tab_profile}} muestra las subidas y las bajadas. {{planner_tab_details}} muestra las superficies y los tipos de vías.

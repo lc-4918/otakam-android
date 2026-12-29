@@ -85,6 +85,7 @@ Avec une adresse e-mail, ouvrez d'abord le lien reçu à l'inscription. Regardez
 - Sans compte, vos traces et vos réglages restent sur le téléphone.
 - L'historique des lieux cherchés reste aussi sur le téléphone.
 - Les cartes, la recherche, l'itinéraire en ligne et les points d'intérêt interrogent des services sur Internet. Ils reçoivent la zone ou le lieu demandé.
+- Quand vous modifiez les étapes d'une trace, leur position est envoyée à la recherche d'adresses pour leur donner un nom, même si la recherche de lieux est éteinte.
 - Avec un compte Premium, vos traces sont aussi gardées sur le serveur d'Otakam. Vous pouvez les [télécharger ou les supprimer](account#profile).
 
 Le détail est dans la [politique de confidentialité](https://otakam.com/fr/privacy). Pour supprimer votre compte, lisez [cette page](https://otakam.com/fr/account/delete).

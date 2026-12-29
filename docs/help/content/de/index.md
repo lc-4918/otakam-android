@@ -11,6 +11,7 @@ Suche nach einem Wort oder wähle ein Kapitel oder eine Aufgabe.
 - [Einen erhaltenen oder heruntergeladenen GPX-Track importieren](library#import)
 - [Eine Route zu Fuß oder mit dem Rad berechnen](planner#compute)
 - [Der Route folgen, die ich gerade berechnet habe](planner#follow)
+- [Einen Track über einen anderen Ort führen](planner#track-steps)
 - [Ein Dorf, eine Adresse oder einen Gipfel finden](places#search)
 - [Wasser, einen Campingplatz oder ein Restaurant in der Nähe meines Tracks finden](places#poi)
 - [Länge, Höhenmeter und Oberflächen eines Tracks ansehen](tracks#stats)
@@ -52,6 +53,7 @@ Suche nach einem Wort oder wähle ein Kapitel oder eine Aufgabe.
 | [Messen auf einem Track](tracks#measure) | Schaltfläche auf der Karte | |
 | [Tracks bearbeiten](editing) | Schaltfläche auf der Karte | |
 | [Routenberechnung, mit oder ohne Netz](planner) | Schaltfläche auf der Karte | |
+| [Zwischenziele eines Tracks ändern](planner#track-steps) | Menü eines Tracks | |
 | [Dashboard und Folgen eines Tracks](outing#follow) | Schaltfläche auf der Karte | |
 | [Abweichungsalarm](outing#alert) | Dashboard | |
 | [Aufzeichnung eines Tracks](outing#record) | Schaltfläche auf der Karte | |

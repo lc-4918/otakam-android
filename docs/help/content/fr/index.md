@@ -11,6 +11,7 @@ Cherchez un mot, ou choisissez un chapitre ou une tâche.
 - [Importer une trace GPX reçue ou téléchargée](library#import)
 - [Calculer un itinéraire à pied ou à vélo](planner#compute)
 - [Suivre l'itinéraire que je viens de calculer](planner#follow)
+- [Faire passer une trace par un autre lieu](planner#track-steps)
 - [Trouver un village, une adresse ou un sommet](places#search)
 - [Trouver de l'eau, un camping ou un restaurant près de ma trace](places#poi)
 - [Connaître la distance, le dénivelé et les surfaces d'une trace](tracks#stats)
@@ -52,6 +53,7 @@ Cherchez un mot, ou choisissez un chapitre ou une tâche.
 | [Mesure sur une trace](tracks#measure) | Bouton de la carte | |
 | [Retouche des traces](editing) | Bouton de la carte | |
 | [Calcul d'itinéraire, avec ou sans réseau](planner) | Bouton de la carte | |
+| [Modification des étapes d'une trace](planner#track-steps) | Menu d'une trace | |
 | [Tableau de bord et suivi d'une trace](outing#follow) | Bouton de la carte | |
 | [Alerte d'éloignement](outing#alert) | Tableau de bord | |
 | [Enregistrement d'une trace](outing#record) | Bouton de la carte | |

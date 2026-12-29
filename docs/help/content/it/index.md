@@ -11,6 +11,7 @@ Cerca una parola o scegli un capitolo o un'attività.
 - [Importare una traccia GPX ricevuta o scaricata](library#import)
 - [Calcolare un itinerario a piedi o in bicicletta](planner#compute)
 - [Seguire l'itinerario appena calcolato](planner#follow)
+- [Far passare una traccia da un altro luogo](planner#track-steps)
 - [Trovare un paese, un indirizzo o una cima](places#search)
 - [Trovare acqua, un campeggio o un ristorante vicino alla traccia](places#poi)
 - [Conoscere distanza, dislivello e superfici di una traccia](tracks#stats)
@@ -52,6 +53,7 @@ Cerca una parola o scegli un capitolo o un'attività.
 | [Misura su una traccia](tracks#measure) | Pulsante della mappa | |
 | [Modifica delle tracce](editing) | Pulsante della mappa | |
 | [Calcolo di itinerari, con o senza rete](planner) | Pulsante della mappa | |
+| [Modifica delle tappe di una traccia](planner#track-steps) | Menu di una traccia | |
 | [Cruscotto e traccia da seguire](outing#follow) | Pulsante della mappa | |
 | [Avviso di allontanamento](outing#alert) | Cruscotto | |
 | [Registrazione di una traccia](outing#record) | Pulsante della mappa | |

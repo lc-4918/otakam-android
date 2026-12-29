@@ -85,6 +85,7 @@ Con un indirizzo e-mail, apri prima il link ricevuto al momento dell'iscrizione.
 - Senza account, le tracce e le impostazioni restano sul telefono.
 - Anche la cronologia dei luoghi cercati resta sul telefono.
 - Le mappe, la ricerca, l'itinerario online e i punti di interesse usano servizi su Internet. Ricevono la zona o il luogo richiesto.
+- Quando modifichi le tappe di una traccia, la loro posizione viene inviata alla ricerca di indirizzi per dare loro un nome, anche se la ricerca di luoghi è spenta.
 - Con un account Premium, le tue tracce sono conservate anche sul server di Otakam. Puoi [scaricarle o eliminarle](account#profile).
 
 I dettagli sono nell'[informativa sulla privacy](https://otakam.com/it/privacy). Per eliminare il tuo account, leggi [questa pagina](https://otakam.com/it/account/delete).

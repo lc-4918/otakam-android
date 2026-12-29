@@ -6,7 +6,7 @@
  "library-track-stats": [0, 1], "waypoint-bubble": [0.36, 0.76], "waypoint-editor": [0.07, 0.93], "measure-start": [0.28, 1],
  "measure-result": [0.35, 1], "edit-tools": [0.4, 1], "edit-cut": [0.44, 1], "edit-join": [0.38, 1], "planner-suggestions": [0.52, 1],
  "planner-route": [0.475, 1], "planner-follow": [0.25, 1], "planner-join": [0.3, 1], "planner-discipline": [0.455, 1],
- "planner-details": [0.455, 1], "planner-menu": [0.455, 1], "planner-offline": [0, 0.6], "outing-position": [0.35, 1],
+ "planner-details": [0.455, 1], "planner-menu": [0.455, 1], "planner-track-steps": [0.05, 1], "planner-track-save": [0.27, 0.75], "planner-offline": [0, 0.6], "outing-position": [0.35, 1],
  "outing-dashboard": [0.33, 1], "outing-follow": [0.3, 1], "outing-alert": [0.33, 1], "recording-bubble": [0.35, 1],
  "recording-finish": [0.26, 0.74], "layers": [0, 0.7], "layers-online": [0, 0.65], "layers-country": [0, 0.65], "layers-details": [0.26, 0.74],
  "layers-new-online": [0.08, 0.92], "layers-hybrid": [0, 0.42], "layers-new-hybrid": [0.14, 0.86], "map-relief": [0.15, 0.8],

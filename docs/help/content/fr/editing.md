@@ -2,6 +2,8 @@
 
 Inverser, couper ou joindre vos traces directement sur la carte.
 
+Pour faire passer une trace par un autre lieu, [modifiez ses étapes](planner#track-steps).
+
 ## Commencer {#start}
 
 1. Touchez le bouton {{edit_toolbar}}. S'il n'est pas sur la carte, allumez {{settings_sw_track_edit}} dans {{settings_title}}, onglet {{settings_tab_map}}.

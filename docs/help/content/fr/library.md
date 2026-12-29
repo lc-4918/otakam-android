@@ -42,6 +42,7 @@ Touchez les trois points à droite de la trace.
 | Action | Effet |
 | {{action_zoom_to_layer}} | Montre toute la trace sur la carte. |
 | {{action_follow_track}} | Ouvre le tableau de bord et [suit la trace](outing#follow). |
+| {{action_edit_steps}} | Ouvre la trace dans le panneau de l'itinéraire pour [changer ses étapes](planner#track-steps). |
 | {{action_folder_stats}} | Ouvre les [chiffres complets](tracks#stats). |
 | {{action_download_map}} | [Télécharge la carte](maps#along) autour de la trace. |
 | {{action_color_by_slope}} | [Colore les montées et les descentes](map#slope). |
