@@ -1340,8 +1340,8 @@
     <string name="tour_find_logo_text">Sein Menü enthält die Rundgänge. Du kannst sie jederzeit wieder aufrufen.</string>
     <string name="tour_find_logo_hint">Tippe auf das Logo</string>
     <string name="action_edit_steps">Zwischenziele ändern</string>
-    <string name="steps_edit_subtitle">Zwischenziele des Tracks</string>
-    <string name="steps_edit_unsaved">Geändert, nicht gespeichert</string>
+    <string name="steps_edit_subtitle">Zwischenziele</string>
+    <string name="steps_edit_unsaved">Nicht gespeichert</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">Meile %1$s</string>
     <string name="steps_edit_save_title">Track speichern</string>
@@ -1361,7 +1361,7 @@
     <string name="steps_edit_busy_confirm">Ersetzen</string>
     <string name="steps_edit_several_title">Track aus mehreren Teilen</string>
     <string name="steps_edit_several_text">Verbinde zuerst seine Teile mit der Trackbearbeitung.</string>
-    <string name="steps_edit_discipline_title">Aktivität ändern?</string>
+    <string name="steps_edit_discipline_title">Sportart ändern?</string>
     <string name="steps_edit_discipline_text">Der ganze Track wird neu berechnet.</string>
     <string name="steps_edit_discipline_confirm">Neu berechnen</string>
     <string name="steps_edit_failed">Der Track konnte nicht gespeichert werden.</string>

@@ -1343,8 +1343,8 @@
     <string name="tour_find_logo_text">Son menu contient les visites guidées. Vous pourrez y revenir quand vous voulez.</string>
     <string name="tour_find_logo_hint">Touchez le logo</string>
     <string name="action_edit_steps">Modifier les étapes</string>
-    <string name="steps_edit_subtitle">Étapes de la trace</string>
-    <string name="steps_edit_unsaved">Modifiée, non enregistrée</string>
+    <string name="steps_edit_subtitle">Étapes</string>
+    <string name="steps_edit_unsaved">Non enregistrée</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">mile %1$s</string>
     <string name="steps_edit_save_title">Enregistrer la trace</string>

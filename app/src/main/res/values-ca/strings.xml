@@ -1340,8 +1340,8 @@
     <string name="tour_find_logo_text">El seu menú conté les visites guiades. Hi pots tornar quan vulguis.</string>
     <string name="tour_find_logo_hint">Toca el logotip</string>
     <string name="action_edit_steps">Modifica les etapes</string>
-    <string name="steps_edit_subtitle">Etapes de la traça</string>
-    <string name="steps_edit_unsaved">Modificada, sense desar</string>
+    <string name="steps_edit_subtitle">Etapes</string>
+    <string name="steps_edit_unsaved">Sense desar</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">milla %1$s</string>
     <string name="steps_edit_save_title">Desa la traça</string>
@@ -1361,7 +1361,7 @@
     <string name="steps_edit_busy_confirm">Substitueix</string>
     <string name="steps_edit_several_title">Traça en diverses parts</string>
     <string name="steps_edit_several_text">Uneix primer les seves parts amb l\'edició de traces.</string>
-    <string name="steps_edit_discipline_title">Vols canviar d\'activitat?</string>
+    <string name="steps_edit_discipline_title">Vols canviar de disciplina?</string>
     <string name="steps_edit_discipline_text">Es recalcularà tota la traça.</string>
     <string name="steps_edit_discipline_confirm">Recalcula</string>
     <string name="steps_edit_failed">No s\'ha pogut desar la traça.</string>

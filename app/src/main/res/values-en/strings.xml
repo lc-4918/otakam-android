@@ -1340,8 +1340,8 @@
     <string name="tour_find_logo_text">Its menu holds the guided tours. You can come back to them whenever you want.</string>
     <string name="tour_find_logo_hint">Tap the logo</string>
     <string name="action_edit_steps">Edit stops</string>
-    <string name="steps_edit_subtitle">Stops of the track</string>
-    <string name="steps_edit_unsaved">Changed, not saved</string>
+    <string name="steps_edit_subtitle">Stops</string>
+    <string name="steps_edit_unsaved">Not saved</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">mile %1$s</string>
     <string name="steps_edit_save_title">Save the track</string>

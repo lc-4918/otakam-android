@@ -1340,8 +1340,8 @@
     <string name="tour_find_logo_text">Il suo menu contiene le visite guidate. Puoi tornarci quando vuoi.</string>
     <string name="tour_find_logo_hint">Tocca il logo</string>
     <string name="action_edit_steps">Modifica le tappe</string>
-    <string name="steps_edit_subtitle">Tappe della traccia</string>
-    <string name="steps_edit_unsaved">Modificata, non salvata</string>
+    <string name="steps_edit_subtitle">Tappe</string>
+    <string name="steps_edit_unsaved">Non salvata</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">miglio %1$s</string>
     <string name="steps_edit_save_title">Salva la traccia</string>
@@ -1361,7 +1361,7 @@
     <string name="steps_edit_busy_confirm">Sostituisci</string>
     <string name="steps_edit_several_title">Traccia in più parti</string>
     <string name="steps_edit_several_text">Unisci prima le sue parti con la modifica delle tracce.</string>
-    <string name="steps_edit_discipline_title">Cambiare attività?</string>
+    <string name="steps_edit_discipline_title">Cambiare disciplina?</string>
     <string name="steps_edit_discipline_text">Tutta la traccia sarà ricalcolata.</string>
     <string name="steps_edit_discipline_confirm">Ricalcola</string>
     <string name="steps_edit_failed">Impossibile salvare la traccia.</string>

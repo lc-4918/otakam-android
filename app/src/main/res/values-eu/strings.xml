@@ -1340,8 +1340,8 @@
     <string name="tour_find_logo_text">Bere menuan daude bisita gidatuak. Nahi duzunean itzul zaitezke.</string>
     <string name="tour_find_logo_hint">Ukitu logoa</string>
     <string name="action_edit_steps">Aldatu etapak</string>
-    <string name="steps_edit_subtitle">Arrastoaren etapak</string>
-    <string name="steps_edit_unsaved">Aldatuta, gorde gabe</string>
+    <string name="steps_edit_subtitle">Etapak</string>
+    <string name="steps_edit_unsaved">Gorde gabe</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">milia %1$s</string>
     <string name="steps_edit_save_title">Gorde arrastoa</string>
@@ -1361,7 +1361,7 @@
     <string name="steps_edit_busy_confirm">Ordeztu</string>
     <string name="steps_edit_several_title">Zenbait zatitako arrastoa</string>
     <string name="steps_edit_several_text">Lotu lehenik bere zatiak arrastoen edizioarekin.</string>
-    <string name="steps_edit_discipline_title">Jarduera aldatu?</string>
+    <string name="steps_edit_discipline_title">Diziplina aldatu?</string>
     <string name="steps_edit_discipline_text">Arrasto osoa berriro kalkulatuko da.</string>
     <string name="steps_edit_discipline_confirm">Berriro kalkulatu</string>
     <string name="steps_edit_failed">Ezin izan da arrastoa gorde.</string>

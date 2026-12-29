@@ -1340,8 +1340,8 @@
     <string name="tour_find_logo_text">O seu menu contém as visitas guiadas. Pode voltar a elas quando quiser.</string>
     <string name="tour_find_logo_hint">Toque no logótipo</string>
     <string name="action_edit_steps">Modificar as etapas</string>
-    <string name="steps_edit_subtitle">Etapas do trilho</string>
-    <string name="steps_edit_unsaved">Modificado, não guardado</string>
+    <string name="steps_edit_subtitle">Etapas</string>
+    <string name="steps_edit_unsaved">Não guardado</string>
     <string name="steps_edit_at_km">km %1$s</string>
     <string name="steps_edit_at_mile">milha %1$s</string>
     <string name="steps_edit_save_title">Guardar o trilho</string>
@@ -1361,7 +1361,7 @@
     <string name="steps_edit_busy_confirm">Substituir</string>
     <string name="steps_edit_several_title">Trilho em várias partes</string>
     <string name="steps_edit_several_text">Una primeiro as suas partes com a edição dos trilhos.</string>
-    <string name="steps_edit_discipline_title">Mudar de atividade?</string>
+    <string name="steps_edit_discipline_title">Mudar de modalidade?</string>
     <string name="steps_edit_discipline_text">Todo o trilho será recalculado.</string>
     <string name="steps_edit_discipline_confirm">Recalcular</string>
     <string name="steps_edit_failed">Não foi possível guardar o trilho.</string>
