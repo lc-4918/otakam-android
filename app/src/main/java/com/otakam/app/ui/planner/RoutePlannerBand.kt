@@ -353,6 +353,14 @@ fun RoutePlannerBand(
         }
     }
 
+    // La croix : elle range un itineraire, et quitte une trace en cours d'edition (cf. RoutePlannerState.leave).
+    val leaveAnimated: () -> Unit = { if (state.edited == null) collapseAnimated() else state.leave() }
+    // La discipline demandee pour une trace en cours d'edition, en attente de confirmation.
+    var requestedProfile by remember { mutableStateOf<RoutingProfile?>(null) }
+    val chooseProfile: (RoutingProfile) -> Unit = { profile ->
+        if (state.edited == null || profile == state.profile) state.chooseProfile(profile) else requestedProfile = profile
+    }
+
     // Une etape vient d'etre ajoutee : la bande monte au besoin et fait defiler sa liste pour la poser au
     // milieu, puis l'allume (cf. SheetDetents.planReveal).
     LaunchedEffect(state.revealRequest) {
@@ -543,6 +551,8 @@ fun RoutePlannerBand(
             // Un nouvel essai, depuis la position du moment si le parcours en part.
             onRefresh = { if (state.canRefreshPosition) state.refreshCurrentPosition() else state.retryRoute() },
             onCollapse = collapseAnimated,
+            onClose = leaveAnimated,
+            onProfile = chooseProfile,
             onSave = onImport,
             onFollow = onFollow,
             onExport = onDownload,
@@ -563,6 +573,12 @@ fun RoutePlannerBand(
                 modifier = Modifier.padding(top = Spacing.s),
             )
         }
+    }
+    requestedProfile?.let { profile ->
+        ChangeDisciplineDialog(
+            onConfirm = { requestedProfile = null; state.chooseProfile(profile) },
+            onDismiss = { requestedProfile = null },
+        )
     }
     if (confirmerReset) {
         AlertDialog(
@@ -630,6 +646,8 @@ private fun BandHeader(
     canRefresh: Boolean,
     onRefresh: () -> Unit,
     onCollapse: () -> Unit,
+    onClose: () -> Unit,
+    onProfile: (RoutingProfile) -> Unit,
     onSave: () -> Unit,
     onFollow: () -> Unit,
     onExport: () -> Unit,
@@ -644,20 +662,30 @@ private fun BandHeader(
     if (askWakeScreen) AlertWakeDialog(onDismiss = { askWakeScreen = false })
     val scheme = MaterialTheme.colorScheme
     val done = state.route is RouteState.Done
-    SheetTop(onCollapse = onCollapse, onClose = onCollapse, edgeGap = Spacing.l, modifier = modifier,
+    val edited = state.edited
+    SheetTop(onCollapse = onCollapse, onClose = onClose, edgeGap = Spacing.l, modifier = modifier,
         handleModifier = Modifier.testTag("planner_handle"),
         // La feuille entiere se tire, poignee comprise : la poignee ne range que d'un toucher.
-        handleSwipe = false,
+        handleSwipe = false, tallHeader = edited != null,
         // Le calcul a echoue faute de reseau et de zone hors ligne : un appui le relance.
         extraAction = if (canRefresh) { {
             SheetRoundButton(Icons.Filled.Refresh, stringResource(R.string.action_refresh), onRefresh,
                 Modifier.testTag("planner_refresh"))
         } } else null) {
         // Le style des titres d'ecran, ceux de la bibliotheque et des reglages.
-        Text(stringResource(R.string.planner_title), style = MaterialTheme.typography.titleLarge,
+        if (edited == null) Text(stringResource(R.string.planner_title), style = MaterialTheme.typography.titleLarge,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
-        DisciplineChip(state.profile, { state.chooseProfile(it) }, Modifier.padding(start = Spacing.s))
-        Spacer(Modifier.weight(1f))
+        // Une trace en cours d'edition porte son nom, et dit si elle attend d'etre enregistree.
+        else Column(Modifier.weight(1f)) {
+            Text(edited.name, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("planner_edited_name"))
+            Text(stringResource(if (state.editUnsaved) R.string.steps_edit_unsaved else R.string.steps_edit_subtitle),
+                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+        }
+        DisciplineChip(state.profile, onProfile, Modifier.padding(start = Spacing.s))
+        // Le nom d'une trace prend deja toute la place libre.
+        if (edited == null) Spacer(Modifier.weight(1f))
         // Le recalcul se signale ICI, dans une ligne de hauteur fixe : la bande ne saute pas a chaque
         // changement d'etape.
         if (state.recomputing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -683,6 +711,7 @@ private fun BandHeader(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.planner_action_save)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_settings_import), null, Modifier.size(20.dp)) },
+                            enabled = edited == null || state.canSaveEdit,
                             onClick = { menuOpen = false; onSave() },
                             modifier = Modifier.testTag("planner_menu_save"),
                         )
@@ -714,7 +743,8 @@ private fun BandHeader(
                             modifier = Modifier.testTag("planner_alert_sound")
                                 .semantics { toggleableState = ToggleableState(alertSound) },
                         )
-                        DropdownMenuItem(
+                        // Une trace en cours d'edition se quitte par la croix, elle ne se reinitialise pas.
+                        if (edited == null) DropdownMenuItem(
                             text = { Text(stringResource(R.string.planner_reset)) },
                             leadingIcon = { Icon(Icons.Filled.RestartAlt, null, Modifier.size(20.dp)) },
                             onClick = { menuOpen = false; onReset() },
@@ -893,12 +923,20 @@ private fun StepList(
             val computed = state.route is RouteState.Done
             Row(Modifier.fillMaxWidth().padding(top = Spacing.xs, bottom = FieldGap),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedPillButton(onSave, painterResource(R.drawable.ic_settings_import),
-                    stringResource(R.string.planner_action_save),
-                    Modifier.weight(1f).testTag("planner_save").tourTarget(TourTarget.PLANNER_SAVE), enabled = computed)
-                FilledPillButton(onFollow, rememberVectorPainter(Icons.Filled.Navigation),
-                    stringResource(R.string.action_follow_track),
-                    Modifier.weight(1f).testTag("planner_follow"), enabled = computed)
+                val saveIcon = painterResource(R.drawable.ic_settings_import)
+                val saveLabel = stringResource(R.string.planner_action_save)
+                val saveModifier = Modifier.weight(1f).testTag("planner_save").tourTarget(TourTarget.PLANNER_SAVE)
+                val followIcon = rememberVectorPainter(Icons.Filled.Navigation)
+                val followLabel = stringResource(R.string.action_follow_track)
+                val followModifier = Modifier.weight(1f).testTag("planner_follow")
+                if (state.edited == null) {
+                    OutlinedPillButton(onSave, saveIcon, saveLabel, saveModifier, enabled = computed)
+                    FilledPillButton(onFollow, followIcon, followLabel, followModifier, enabled = computed)
+                } else {
+                    // On vient modifier une trace : l'enregistrer est le geste attendu.
+                    OutlinedPillButton(onFollow, followIcon, followLabel, followModifier, enabled = computed)
+                    FilledPillButton(onSave, saveIcon, saveLabel, saveModifier, enabled = state.canSaveEdit)
+                }
                 // Planificateur plein : plus de ligne d'ajout pour porter le "i" de la legende.
                 if (!state.canAddStep && slopeLegend != null) {
                     Box(Modifier.width(TrashSlotWidth).offset(x = Spacing.s), contentAlignment = Alignment.Center) {
@@ -1553,8 +1591,7 @@ private fun ResultsSummary(
             val (_, stats) = rememberShownPart(r, state.zoomRange)
             // Zoome, la duree est ESTIMEE au prorata de la distance : le moteur ne la rend que pour
             // le trajet entier - d'ou le "~" qui la precede.
-            val partSeconds = if (r.track.stats.distance > 0)
-                r.seconds * stats.distance / r.track.stats.distance else 0.0
+            val partSeconds = r.secondsOver(stats.distance)
             val blockShown = state.profileShown || state.detailsShown
             Column(
                 Modifier.padding(top = Spacing.s).fillMaxWidth()
@@ -1567,7 +1604,7 @@ private fun ResultsSummary(
             ) {
                 // Memes colonnes, memes tailles et meme reglage que les infos d'une trace sous son profil.
                 TrackInfoColumns(
-                    routeInfos(stats, if (state.zoomed) partSeconds else r.seconds, state.zoomed, imperial,
+                    routeInfos(stats, if (state.zoomed) partSeconds else r.seconds, state.zoomed || r.secondsEstimated, imperial,
                         durationSecond = true),
                     fontSp = settings.profBarFont,
                     bold = settings.profBarBold,
@@ -1648,6 +1685,7 @@ private fun ResultsBlock(
         if (state.detailsShown) {
             DetailsZone(
                 done = r, imperial = imperial,
+                searching = r.segments.isEmpty() && state.edited?.waysState == OriginalWaysState.SEARCHING,
                 onOpen = { v, initial -> state.openViewer(v, initial) },
                 modifier = Modifier.padding(bottom = Spacing.xs).detentAnchor(sheet, AnchorDetails),
                 // Un cran entre les surfaces et les types de voies.
@@ -1721,6 +1759,10 @@ fun defaultRouteName(steps: List<StepTarget>, currentPositionLabel: String): Str
     // "Position actuelle", et fait deux fois plus long dans la bibliotheque.
     return if (steps.size < 2 || a == b) a else "$a - $b"
 }
+
+/** Le nom de ce que porte le panneau : celui de la trace en cours d'edition, sinon les deux bouts du trajet. */
+fun routeNameOf(state: RoutePlannerState, currentPositionLabel: String): String =
+    state.edited?.name ?: defaultRouteName(state.targets, currentPositionLabel)
 
 /**
  * De quoi interroger le geocodeur depuis une etape : l'instance reglee, la langue, le nombre de propositions

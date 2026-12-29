@@ -94,4 +94,13 @@ class FormatTest {
         assertEquals("0,0 km/h", Format.speedFixed(0.0).replace('.', ','))
         assertEquals("", Format.speedFixed(-1.0))
     }
+
+    @Test fun `a milestone keeps a decimal only when it is not round`() {
+        val decimal = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
+        assertEquals("12", Format.milestone(12_000.0))
+        assertEquals("0${decimal}3", Format.milestone(300.0))
+        assertEquals("0", Format.milestone(0.0))
+        assertEquals("1", Format.milestone(1609.344, imperial = true))
+        assertEquals("6${decimal}2", Format.milestone(10_000.0, imperial = true))
+    }
 }

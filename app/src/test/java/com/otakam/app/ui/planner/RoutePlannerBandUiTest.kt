@@ -815,4 +815,36 @@ class RoutePlannerBandUiTest {
         assertTrue("totaux entiers", compose.onNodeWithTag("planner_totals").getUnclippedBoundsInRoot().bottom <= 760.dp)
         assertTrue("segments sous le bord", compose.onNodeWithTag("planner_details_toggle").getUnclippedBoundsInRoot().top >= 759.dp)
     }
+
+    // ---------- Une trace en cours d'edition ----------
+
+    private fun editedState(ways: List<com.otakam.app.domain.model.WaySegment> = emptyList()) = RoutePlannerState().apply {
+        val line = List(11) { TrackPoint(5.70 + it * 0.001, 45.0, 500.0) }
+        openTrack(TrackOpening.prepare(7, "Vercors", RoutingProfile.GRAVEL, line, emptyList(), emptyList(), null, ways, 5.0) { "km 0" }!!)
+    }
+
+    @Test fun `an edited track shows its name and cannot be reset`() {
+        val state = editedState()
+        affiche(state)
+        compose.onNodeWithTag("planner_edited_name").assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.steps_edit_subtitle)).assertIsDisplayed()
+        compose.onNodeWithTag("planner_more").performClick()
+        compose.onNodeWithTag("planner_menu_follow").assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.planner_reset)).assertDoesNotExist()
+        compose.runOnIdle { state.removeStep(1) }
+        compose.onNodeWithText(ctx.getString(R.string.steps_edit_unsaved)).assertIsDisplayed()
+    }
+
+    @Test fun `changing the discipline of an edited track is confirmed first`() {
+        val state = editedState()
+        affiche(state)
+        val pickFoot = {
+            compose.onNodeWithTag("planner_discipline").performClick()
+            compose.onNodeWithText(ctx.getString(R.string.profile_foot)).performClick()
+        }
+        pickFoot()
+        assertEquals(RoutingProfile.GRAVEL, state.profile)
+        compose.onNodeWithTag("edit_question_confirm").performClick()
+        compose.runOnIdle { assertEquals(RoutingProfile.FOOT, state.profile) }
+    }
 }

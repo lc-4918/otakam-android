@@ -55,6 +55,7 @@ class MapScreenStates : ViewModel() {
      */
     val poiMeasures = PointMeasures()
     val planner = RoutePlannerState()
+    val editTrack = EditTrackFlow()
     val edit = TrackEditState()
     val poi = PoiState()
 }

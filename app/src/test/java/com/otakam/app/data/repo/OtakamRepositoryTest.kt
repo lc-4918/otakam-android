@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.data.db.AppDatabase
 import com.otakam.app.data.imp.EmptyLayerException
 import com.otakam.app.domain.model.RouteStep
+import com.otakam.app.domain.model.TrackPoint
 import kotlinx.coroutines.flow.first
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.db.FolderEntity
@@ -450,5 +451,60 @@ class OtakamRepositoryTest {
         assertEquals("contenu", java.io.File(paths[0]).readText())
         assertTrue(paths[0].endsWith("a.jpg"))
         assertEquals("/sdcard/b.jpg", paths[1])
+    }
+
+    // ---------- les etapes modifiees d'une trace ----------
+
+    @Test fun `replacing a track with itself gives back the same file`() = runTest {
+        repo.importLayer(bytes("wikiloc_soreze-fontbruno-arfons-berniquaut.gpx"), "wikiloc.gpx", folderId = null)
+        val layer = derniereCouche()
+        val before = repo.loadGeometry(layer)
+        val fileBefore = repo.readLayerGeoJson(layer)
+        val replaced = repo.replaceTrack(layer.id, before.lines.single(), before.steps, routingProfile = null)!!
+        assertEquals(fileBefore, repo.readLayerGeoJson(replaced))
+        assertEquals(layer, replaced)
+    }
+
+    @Test fun `replacing a track keeps its name, color, folder and points`() = runTest {
+        val folderId = repo.library.createFolder("Alpes", null)
+        repo.importLayer(bytes("wikiloc_soreze-fontbruno-arfons-berniquaut.gpx"), "wikiloc.gpx", folderId = folderId, routingProfile = "foot")
+        val layer = derniereCouche()
+        val points = repo.loadGeometry(layer).points
+        assertTrue(points.isNotEmpty())
+        val line = listOf(TrackPoint(1.9, 43.4, 300.0), TrackPoint(1.95, 43.45, 400.0))
+        val steps = listOf(RouteStep(listOf("Depart"), 1.9, 43.4), RouteStep(listOf("Arrivee"), 1.95, 43.45, alongM = 6_000.0))
+        val replaced = repo.replaceTrack(layer.id, line, steps, routingProfile = "gravel")!!
+        assertEquals(listOf(layer.id, layer.name, layer.color, layer.folderId, layer.sortKey),
+            listOf(replaced.id, replaced.name, replaced.color, replaced.folderId, replaced.sortKey))
+        assertEquals("gravel", replaced.routingProfile)
+        assertFalse("les heures sont perdues", replaced.hasTime)
+        val geometry = repo.loadGeometry(replaced)
+        assertEquals(listOf(line), geometry.lines)
+        assertEquals(points, geometry.points)
+        assertEquals(steps, geometry.steps)
+    }
+
+    @Test fun `a track deleted meanwhile is not brought back by replacing it`() = runTest {
+        val layer = plannedLayer()
+        val line = repo.loadGeometry(layer).lines.single()
+        repo.deleteLayer(layer)
+        assertEquals(null, repo.replaceTrack(layer.id, line, emptyList(), routingProfile = null))
+        assertEquals(null, db.layers().byId(layer.id))
+    }
+
+    @Test fun `a new track leaves the original alone and takes a free name`() = runTest {
+        val layer = plannedLayer()
+        val original = repo.readLayerGeoJson(layer)
+        val geometry = repo.loadGeometry(layer)
+        val newId = repo.insertTrack(layer.name, null, geometry.lines.single(), geometry.steps, "foot")
+        val created = db.layers().byId(newId)!!
+        assertEquals("${layer.name}_2", created.name)
+        assertEquals("foot", created.routingProfile)
+        assertEquals(geometry.lines, repo.loadGeometry(created).lines)
+        assertEquals(geometry.steps, repo.loadGeometry(created).steps)
+        assertEquals(original, repo.readLayerGeoJson(db.layers().byId(layer.id)!!))
+        // Un dossier supprime entre-temps : la racine.
+        val rooted = repo.insertTrack("Autre", 9_999L, geometry.lines.single(), emptyList(), null)
+        assertEquals(null, db.layers().byId(rooted)!!.folderId)
     }
 }

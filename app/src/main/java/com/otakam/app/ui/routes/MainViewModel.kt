@@ -40,6 +40,7 @@ import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PointLayerData
 import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.TrackPoint
+import com.otakam.app.domain.model.WaySegment
 import com.otakam.app.domain.model.LayerWays
 import com.otakam.app.domain.model.RouteEngine
 import com.otakam.app.data.db.routeUrl
@@ -48,6 +49,7 @@ import com.otakam.app.routing.TraceMatch
 import com.otakam.app.location.FollowCatalog
 import com.otakam.app.location.TrackWatch
 import com.otakam.app.ui.planner.PlannerViewer
+import com.otakam.app.ui.planner.TrackOpening
 import com.otakam.app.routing.FolderExport
 import com.otakam.app.routing.GpxWriter
 import com.otakam.app.domain.model.PlannerHistory
@@ -1117,6 +1119,93 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         } finally {
             bumpImporting(folderId, -1)
         }
+    }
+
+    /** Pourquoi une trace ne s'ouvre pas dans le planificateur, ou de quoi l'ouvrir (cf. [prepareTrackOpening]). */
+    sealed interface TrackOpeningOutcome {
+        class Ready(val opening: TrackOpening) : TrackOpeningOutcome
+        /** En plusieurs morceaux : ses etapes ne se suivent pas d'un seul tenant. */
+        data object SeveralLines : TrackOpeningOutcome
+        data object Unreadable : TrackOpeningOutcome
+    }
+
+    /** Lit [layer] pour en modifier les etapes : gardees avec elle, sinon deduites. Aucune requete. */
+    suspend fun prepareTrackOpening(
+        layer: LayerEntity, profile: RoutingProfile, distanceLabel: (alongM: Double) -> String,
+    ): TrackOpeningOutcome {
+        val geometry = repo.loadGeometry(layer)
+        val lines = geometry.lines.filter { it.size >= 2 }
+        if (lines.size > 1) return TrackOpeningOutcome.SeveralLines
+        val line = lines.singleOrNull() ?: return TrackOpeningOutcome.Unreadable
+        val ways = repo.loadWays(layer)?.lines?.singleOrNull().orEmpty()
+        val opening = withContext(Dispatchers.Default) {
+            TrackOpening.prepare(
+                layerId = layer.id, name = layer.name, profile = profile, line = line, storedSteps = geometry.steps,
+                points = geometry.points, movingSeconds = layer.movingTime, ways = ways,
+                smoothingM = settings.value.profileSmoothingM.toDouble(), distanceLabel = distanceLabel,
+            )
+        }
+        return if (opening == null) TrackOpeningOutcome.Unreadable else TrackOpeningOutcome.Ready(opening)
+    }
+
+    /** Les voies de la trace [layerId], retrouvees au besoin ; vides si rien n'a pu les donner. */
+    suspend fun trackWays(layerId: Long): List<WaySegment> {
+        val layer = layers.value.firstOrNull { it.id == layerId } ?: return emptyList()
+        val known = repo.loadWays(layer) ?: (analyzeLayerWays(layer) as? TraceMatch.LayerOutcome.Done)?.ways
+        return known?.lines?.singleOrNull().orEmpty()
+    }
+
+    /** Une trace modifiee dans le planificateur, telle qu'elle s'enregistre. */
+    class EditedTrackContent(
+        val layerId: Long, val line: List<TrackPoint>, val steps: List<RouteStep>, val profile: RoutingProfile,
+        val profileChanged: Boolean, val fillElevation: Boolean,
+    )
+
+    /** Ou enregistrer une trace modifiee. [name] sert aussi si la trace a remplacer a disparu entre-temps. */
+    sealed interface EditedTrackDestination {
+        val name: String
+
+        data class Replace(override val name: String) : EditedTrackDestination
+        data class NewTrack(override val name: String, val folderId: Long?) : EditedTrackDestination
+    }
+
+    /**
+     * Enregistre une trace modifiee, puis ouvre son profil (cf. [savePlannedRoute]). La remplacer se defait par
+     * Annuler, comme une retouche.
+     */
+    fun saveEditedTrack(
+        content: EditedTrackContent, destination: EditedTrackDestination,
+        onSaved: (layerId: Long, bounds: DoubleArray) -> Unit, onFailed: () -> Unit,
+    ) = viewModelScope.launch {
+        try {
+            val replacedId = if (destination is EditedTrackDestination.Replace) replaceEditedTrack(content) else null
+            val folderId = (destination as? EditedTrackDestination.NewTrack)?.folderId
+            val layerId = replacedId ?: repo.insertTrack(destination.name, folderId, content.line, content.steps,
+                content.profile.key, content.fillElevation)
+            renderTick.value++
+            val layer = layers.first { list -> list.any { it.id == layerId && it.visible } }.first { it.id == layerId }
+            closeMarker()
+            openLayerProfile(layer, tap = null)
+            onSaved(layerId, doubleArrayOf(layer.west, layer.south, layer.east, layer.north))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            onFailed()
+        }
+    }
+
+    /** L'id de la trace remplacee, ou null si elle n'existe plus. */
+    private suspend fun replaceEditedTrack(content: EditedTrackContent): Long? {
+        val layer = repo.layers.byId(content.layerId) ?: return null
+        val before = rememberBefore(layer)
+        val replaced = repo.replaceTrack(content.layerId, content.line, content.steps,
+            content.profile.key.takeIf { content.profileChanged }, content.fillElevation) ?: return null
+        keepUndo(before, emptyList())
+        if (!replaced.visible) repo.layers.setVisible(replaced.id, true)
+        // La couche observee doit porter les nouvelles mesures avant que son profil ne s'ouvre.
+        layers.first { list -> list.any { it.id == replaced.id && it.distance == replaced.distance } }
+        return replaced.id
     }
 
     /** Échecs accumulés depuis le dernier [consumeImportFailures] : l'écran les présente en une fois,

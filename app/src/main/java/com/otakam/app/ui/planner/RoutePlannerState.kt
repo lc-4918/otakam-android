@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.otakam.app.ui.profile.ProfileZoom
+import com.otakam.app.domain.geo.RouteLegs
+import com.otakam.app.domain.geo.RouteStop
 import com.otakam.app.domain.geo.TrackMath
 import com.otakam.app.domain.model.ComputedTrack
 import com.otakam.app.domain.model.RouteStep
@@ -79,11 +81,19 @@ sealed interface RouteState {
      * [offline] : calcule sur le telephone, sans le reseau - la bande le dit (cf. Router.route).
      * [segments] : les attributs OSM des voies, d'ou sortent les "Details" (cf. RouteDetails) ; vides
      * quand le moteur n'en rend pas.
+     * [seconds] : nulle pour une trace en cours d'edition dont on ne sait pas la duree ; [secondsEstimated]
+     * quand elle vient d'une estimation de marche (cf. TrackOpening).
      */
     data class Done(
-        val meters: Double, val seconds: Double, val track: ComputedTrack, val offline: Boolean = false,
-        val segments: List<WaySegment> = emptyList(),
-    ) : RouteState
+        val meters: Double, val seconds: Double?, val track: ComputedTrack, val offline: Boolean = false,
+        val segments: List<WaySegment> = emptyList(), val secondsEstimated: Boolean = false,
+    ) : RouteState {
+        /** La part de la duree qui revient a [partM] metres du parcours, au prorata de la distance. */
+        fun secondsOver(partM: Double): Double? {
+            val totalM = track.stats.distance
+            return seconds?.let { if (totalM > 0) it * partM / totalM else 0.0 }
+        }
+    }
 }
 
 /**
@@ -662,6 +672,7 @@ class RoutePlannerState {
         steps.add(PlannerStep(nextId++))
         steps.add(PlannerStep(nextId++))
         route = RouteState.Idle
+        forgetEdit()
         closeViewer()
         recomputing = false
         computedFrom = null
@@ -761,6 +772,206 @@ class RoutePlannerState {
      */
     fun collapseOrClose() {
         if (isEmpty) close() else collapse(true)
+    }
+
+    // ---------- Une trace de la bibliotheque en cours d'edition ----------
+
+    /** La trace dont on modifie les etapes, ou null : le panneau porte un itineraire ordinaire. */
+    var edited by mutableStateOf<EditedTrack?>(null)
+        private set
+
+    /** "Quitter sans enregistrer ?" est a l'ecran (cf. [leave]). */
+    var quitDialog by mutableStateOf(false)
+
+    /** Les etapes deduites dont l'adresse reste a chercher (cf. geocode/RouteStepNaming). */
+    var unnamedSteps by mutableStateOf<List<UnnamedStep>>(emptyList())
+        private set
+
+    /** Une etape telle qu'elle etait quand le parcours affiche a ete pose. */
+    private class SettledStep(
+        val step: PlannerStep, val target: StepTarget?, val pickedOnMap: Pair<Double, Double>?,
+        val addressPending: Boolean, val fromCurrentPosition: Boolean,
+    )
+
+    /** Les etapes du parcours affiche : un calcul qui echoue y revient (cf. [revertEdit]). */
+    private var settledSteps: List<SettledStep> = emptyList()
+    private var settledPosition: Pair<Double, Double>? = null
+
+    private fun settle() {
+        settledPosition = currentPositionUsed
+        settledSteps = steps.map { SettledStep(it, it.target, it.pickedOnMap, it.addressPending, it.fromCurrentPosition) }
+    }
+
+    private fun forgetEdit() {
+        edited = null
+        quitDialog = false
+        unnamedSteps = emptyList()
+        settledSteps = emptyList()
+        settledPosition = null
+    }
+
+    /**
+     * Ouvre une trace de la bibliotheque avec ses etapes, sans aucun calcul. Ce que portait le panneau est
+     * remplace : a l'appelant de l'avoir demande.
+     */
+    fun openTrack(opening: TrackOpening) {
+        vide()
+        currentPositionUsed = null
+        steps.clear()
+        val unnamed = ArrayList<UnnamedStep>()
+        opening.steps.forEachIndexed { index, routeStep ->
+            val step = PlannerStep(nextId++)
+            step.target = StepTarget.Place(GeocodePlace(routeStep.lines, routeStep.lon, routeStep.lat))
+            step.untouched = false
+            if (routeStep.mapPicked) step.pickedOnMap = routeStep.lon to routeStep.lat
+            steps.add(step)
+            if (index in opening.unnamed)
+                unnamed += UnnamedStep(step.id, routeStep.lines.first(), routeStep.lon, routeStep.lat, routeStep.alongM)
+        }
+        unnamedSteps = unnamed
+        profile = opening.profile
+        val stops = opening.steps.zip(steps) { routeStep, step -> RouteStop(step.id, routeStep.lon, routeStep.lat) }
+        val legs = RouteLegs.open(opening.original, stops, opening.steps.map { it.alongM })
+        edited = EditedTrack(
+            layerId = opening.layerId, name = opening.name, hadTimes = opening.hadTimes,
+            secondsEstimated = opening.secondsEstimated, openedStops = stops, openedProfile = opening.profile,
+            legs = legs, legsProfile = opening.profile, originalWays = opening.original.ways,
+            waysState = if (opening.original.ways.isEmpty()) OriginalWaysState.UNASKED else OriginalWaysState.KNOWN,
+        )
+        route = RouteState.Done(opening.track.stats.distance, opening.original.seconds, opening.track,
+            segments = opening.original.ways, secondsEstimated = opening.secondsEstimated)
+        settle()
+        open = true
+        collapsed = false
+        frameRequest++
+    }
+
+    /** Le nom de la trace a change dans la bibliotheque pendant qu'on la modifie. */
+    fun renameEditedTrack(name: String) {
+        edited?.let { if (it.name != name) edited = it.copy(name = name) }
+    }
+
+    /**
+     * Les etapes par lesquelles le parcours doit passer, ou null : moins de deux, ou une position du porteur encore
+     * a lire. Celles du parcours affiche sont reprises telles quelles (cf. RouteLegs.reuseStops).
+     */
+    fun wantedStops(): List<RouteStop>? {
+        val legs = edited?.legs ?: return null
+        val stops = routedSteps.map { step ->
+            val (lon, lat) = coordinatesOf(step.target) ?: return null
+            RouteStop(step.id, lon, lat)
+        }
+        return if (stops.size < 2) null else legs.reuseStops(stops)
+    }
+
+    private fun coordinatesOf(target: StepTarget?): Pair<Double, Double>? = when (target) {
+        is StepTarget.Place -> target.place.lon to target.place.lat
+        StepTarget.CurrentPosition -> currentPositionUsed
+        null -> null
+    }
+
+    /** Le parcours affiche est bien celui des etapes et de la discipline du panneau : rien a calculer. */
+    val editSettled: Boolean get() {
+        val track = edited ?: return false
+        return profile == track.legsProfile && wantedStops() == track.legs.stops
+    }
+
+    /** Quelque chose serait perdu en quittant, un changement encore en calcul compris. */
+    val editUnsaved: Boolean get() = edited?.let { it.modified || !editSettled } == true
+
+    /** Enregistrer a un sens : la trace a change, et le parcours affiche est a jour. */
+    val canSaveEdit: Boolean get() = edited?.modified == true && editSettled && !recomputing
+
+    /** Le parcours [legs], calcule pour la discipline [legsProfile], remplace celui de la trace en cours d'edition. */
+    fun publishEdit(legs: RouteLegs, legsProfile: RoutingProfile, track: ComputedTrack, seconds: Double?, offline: Boolean) {
+        val current = edited ?: return
+        // Les voies d'origine ont pu arriver pendant le calcul.
+        val described = if (current.originalWays.isEmpty()) legs else legs.withOriginalWays(current.originalWays)
+        edited = current.copy(legs = described, legsProfile = legsProfile)
+        route = RouteState.Done(track.stats.distance, seconds, track, offline = offline,
+            segments = described.assemble().ways,
+            secondsEstimated = current.secondsEstimated && described.legs.any { it.source.original })
+        recomputing = false
+        cursor = null
+        settle()
+    }
+
+    /** Le calcul a echoue : les etapes et la discipline redeviennent celles du parcours affiche, qui reste. */
+    fun revertEdit() {
+        val current = edited ?: return
+        val restored = settledSteps.map { settled ->
+            val step = settled.step
+            // Une adresse arrivee depuis nomme toujours le meme endroit : elle reste.
+            val samePlace = step.target != null && if (settled.target == StepTarget.CurrentPosition) step.fromCurrentPosition
+                else step.target != StepTarget.CurrentPosition && coordinatesOf(step.target) == coordinatesOf(settled.target)
+            if (!samePlace) {
+                step.target = settled.target
+                step.pickedOnMap = settled.pickedOnMap
+                step.addressPending = settled.addressPending
+                step.fromCurrentPosition = settled.fromCurrentPosition
+            }
+            step.query = ""
+            step
+        }
+        steps.clear()
+        steps.addAll(restored)
+        currentPositionUsed = settledPosition
+        profile = current.legsProfile
+        recomputing = false
+    }
+
+    /** La recherche des voies de la trace d'origine commence : une seule fois par ouverture. */
+    fun searchingOriginalWays() {
+        edited = edited?.copy(waysState = OriginalWaysState.SEARCHING)
+    }
+
+    /** Les voies de la trace d'origine, vides si rien n'a pu les donner. Le parcours affiche ne se recalcule pas. */
+    fun attachOriginalWays(ways: List<WaySegment>) {
+        val current = edited ?: return
+        if (ways.isEmpty()) {
+            edited = current.copy(waysState = OriginalWaysState.UNAVAILABLE)
+            return
+        }
+        val legs = current.legs.withOriginalWays(ways)
+        edited = current.copy(legs = legs, originalWays = ways, waysState = OriginalWaysState.KNOWN)
+        done?.let { route = it.copy(segments = legs.assemble().ways) }
+    }
+
+    /** Les adresses trouvees, dans l'ordre de [unnamedSteps]. Une etape renommee ou deplacee entre-temps garde son nom. */
+    fun nameUnnamedSteps(asked: List<UnnamedStep>, names: List<List<String>>) {
+        asked.zip(names).forEach { (unnamed, lines) ->
+            val step = steps.firstOrNull { it.id == unnamed.stepId } ?: return@forEach
+            val place = (step.target as? StepTarget.Place)?.place ?: return@forEach
+            if (lines.isEmpty() || place.lines != listOf(unnamed.label) || place.lon != unnamed.lon || place.lat != unnamed.lat)
+                return@forEach
+            step.target = StepTarget.Place(GeocodePlace(lines, place.lon, place.lat))
+        }
+        unnamedSteps = emptyList()
+        // Les noms changent sans que le parcours bouge : le fichier de reprise est a reecrire.
+        positionsFixed++
+    }
+
+    /** Les etapes a garder avec la trace enregistree, chacune a sa place le long du parcours. */
+    fun editedSteps(): List<RouteStep> {
+        val track = edited ?: return emptyList()
+        if (!editSettled) return emptyList()
+        return routedSteps.zip(track.legs.stopPositionsM()).zip(track.legs.stops) { (step, alongM), stop ->
+            val place = (step.target as? StepTarget.Place)?.place
+            RouteStep(place?.lines ?: listOf("%.5f, %.5f".format(java.util.Locale.US, stop.lat, stop.lon)),
+                stop.lon, stop.lat, mapPicked = step.pickedOnMap != null, alongM = alongM)
+        }
+    }
+
+    /**
+     * La croix et le retour Android. Un itineraire ordinaire se range (cf. [collapseOrClose]). Une trace en cours
+     * d'edition se quitte : sans question si rien n'a change, sinon apres confirmation (cf. [quitDialog]).
+     */
+    fun leave() {
+        when {
+            edited == null -> collapseOrClose()
+            editUnsaved -> quitDialog = true
+            else -> close()
+        }
     }
 
     /**
@@ -1126,6 +1337,9 @@ class RoutePlannerState {
 
     fun beginRecompute() { recomputing = true }
 
+    /** Rien a calculer finalement : le parcours affiche reste. */
+    fun endRecompute() { recomputing = false }
+
     /**
      * L'empreinte des entrees dont [route] est le resultat, ou null quand il n'y en a pas - aucun parcours,
      * ou un parcours REPRIS DU DISQUE, qui n'a pas ete calcule dans cette session.
@@ -1169,6 +1383,7 @@ class RoutePlannerState {
     fun snapshot(): PlannerSnapshot? {
         val fait = done ?: return null
         if (!open) return null
+        edited?.let { return editSnapshot(it, fait) }
         return PlannerSnapshot(
             steps = steps.mapNotNull { s -> s.target?.let { StepSnapshot.of(it, s.pickedOnMap != null, currentPositionUsed, s.fromCurrentPosition) } },
             profile = profile.key,
@@ -1177,6 +1392,30 @@ class RoutePlannerState {
             seconds = fait.seconds,
             track = fait.track,
             segments = fait.segments,
+        )
+    }
+
+    /** Les etapes et la discipline du parcours affiche : un changement encore en calcul n'est pas repris. */
+    private fun editSnapshot(track: EditedTrack, shown: RouteState.Done): PlannerSnapshot {
+        val kept = settledSteps.filter { it.target != null }
+        return PlannerSnapshot(
+            steps = kept.map { settled ->
+                val current = settled.step.target
+                // Le nom arrive apres le calcul : on garde celui du moment, si l'etape n'a pas bouge.
+                val moved = current == null || current == StepTarget.CurrentPosition ||
+                    settled.target == StepTarget.CurrentPosition && !settled.step.fromCurrentPosition ||
+                    settled.target != StepTarget.CurrentPosition && coordinatesOf(current) != coordinatesOf(settled.target)
+                if (moved) StepSnapshot.of(settled.target!!, settled.pickedOnMap != null, settledPosition, settled.fromCurrentPosition)
+                else StepSnapshot.of(current!!, settled.step.pickedOnMap != null, settledPosition, settled.step.fromCurrentPosition)
+            },
+            profile = track.legsProfile.key,
+            collapsed = collapsed,
+            meters = shown.meters, seconds = shown.seconds, track = shown.track, segments = shown.segments,
+            edit = EditSnapshot(
+                layerId = track.layerId, name = track.name, hadTimes = track.hadTimes,
+                secondsEstimated = track.secondsEstimated, openedStops = track.openedStops,
+                openedProfile = track.openedProfile.key, legs = track.legs.saved(), stepIds = kept.map { it.step.id },
+            ),
         )
     }
 
@@ -1214,9 +1453,15 @@ class RoutePlannerState {
     fun restore(snapshot: PlannerSnapshot?) {
         if (snapshot == null || open || route is RouteState.Done) return
         if (snapshot.steps.size < 2 || snapshot.track.samples.size < 2) return
+        val edit = snapshot.edit
+        val editLegs = edit?.let { RouteLegs.restore(it.legs) }
+        // Une edition illisible ne doit pas revenir en itineraire ordinaire : elle perdrait la trace d'origine.
+        if (edit != null && (editLegs == null || edit.stepIds.size != snapshot.steps.size)) return
+        if (edit != null && editLegs != null)
+            nextId = maxOf(nextId, (edit.stepIds + edit.openedStops.map { it.id } + editLegs.stops.map { it.id }).max() + 1)
         steps.clear()
-        snapshot.steps.forEach { s ->
-            val etape = PlannerStep(nextId++)
+        snapshot.steps.forEachIndexed { index, s ->
+            val etape = PlannerStep(edit?.stepIds?.get(index) ?: nextId++)
             etape.target = s.target()
             etape.untouched = false
             // L'epingle revient avec l'etape : le point designe sur la carte reste montre. Son adresse,
@@ -1230,9 +1475,20 @@ class RoutePlannerState {
         profile = RoutingProfile.of(snapshot.profile)
         open = true
         collapsed = snapshot.collapsed
-        route = RouteState.Done(snapshot.meters, snapshot.seconds, snapshot.track, segments = snapshot.segments)
+        route = RouteState.Done(snapshot.meters, snapshot.seconds, snapshot.track, segments = snapshot.segments,
+            secondsEstimated = edit?.secondsEstimated == true && editLegs?.legs?.any { it.source.original } == true)
         computedFrom = null
         recomputing = false
+        if (edit != null && editLegs != null) {
+            val originalWays = editLegs.legs.firstOrNull { it.source.original }?.source?.ways.orEmpty()
+            edited = EditedTrack(
+                layerId = edit.layerId, name = edit.name, hadTimes = edit.hadTimes, secondsEstimated = edit.secondsEstimated,
+                openedStops = edit.openedStops, openedProfile = RoutingProfile.of(edit.openedProfile),
+                legs = editLegs, legsProfile = profile, originalWays = originalWays,
+                waysState = if (originalWays.isEmpty()) OriginalWaysState.UNASKED else OriginalWaysState.KNOWN,
+            )
+            settle()
+        }
     }
 
     /** Tap sur le graphique : [alongM] est une abscisse absolue sur le parcours. */

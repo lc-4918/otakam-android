@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.outlined.Navigation
+import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.Share
@@ -501,6 +502,11 @@ internal fun RowMenu(
                 MenuEntry(Icons.Outlined.Navigation, stringResource(R.string.action_follow_track),
                     modifier = Modifier.testTag("menu_follow")) { open = false; follow(layer) }
             }
+            // Ses etapes dans le panneau de l'itineraire, juste apres Suivre (choix de Luc du 2026-12-29).
+            if (layer != null && layer.hasLine) layerActions?.onEditSteps?.let { editSteps ->
+                MenuEntry(Icons.Outlined.Route, stringResource(R.string.action_edit_steps),
+                    modifier = Modifier.testTag("menu_edit_steps")) { open = false; editSteps(layer) }
+            }
             // Une couche de marqueurs n'a ni longueur ni denivele : l'entree n'y apparait pas, plutot que
             // d'ouvrir une fenetre de zeros.
             if (layer != null && layerActions != null && layer.hasLine) {
@@ -615,6 +621,8 @@ class LayerActions(
     val onStats: (LayerEntity) -> Unit = {},
     /** Suivre la trace : le tableau de bord s'ouvre sur elle. Null pour ne pas proposer l'entree. */
     val onFollow: ((LayerEntity) -> Unit)? = null,
+    /** Modifier les etapes de la trace dans le planificateur ; null quand il est desactive. */
+    val onEditSteps: ((LayerEntity) -> Unit)? = null,
     /** Telecharger la carte le long de la trace ; null si le fond affiche ne s'y prete pas. */
     val onDownloadMap: ((LayerEntity) -> Unit)? = null,
     /** Envoyer le couloir de la trace a la montre Garmin ; null pour ne pas proposer l'entree. */
@@ -659,6 +667,8 @@ internal fun DrawerContent(
     /** "Telecharger la carte" le long d'une trace, depuis son menu ; null quand le fond affiche ne se
      *  telecharge pas (cf. offlineDownloadAvailable) - l'entree n'apparait pas. */
     onFollow: (LayerEntity) -> Unit,
+    /** Modifier les etapes d'une trace ; null quand le planificateur est desactive. */
+    onEditSteps: ((LayerEntity) -> Unit)? = null,
     onDownloadMap: ((LayerEntity) -> Unit)?,
     onZoom: (String, Long) -> Unit,
     // Un geste du tiroir n'a rien produit : l'ecran le dit. Un rappel etroit plutot que le porteur des
@@ -770,7 +780,8 @@ internal fun DrawerContent(
     var publishTarget by remember { mutableStateOf<LayerEntity?>(null) }
     var withdrawTarget by remember { mutableStateOf<LayerEntity?>(null) }
     val layerActions = LayerActions(onExport = onExportLayer, onShare = onShareLayer, onExportFolder = onExportFolder,
-        onStats = { layerStatsTarget = it }, onFollow = onFollow, onDownloadMap = onDownloadMap, onSendToWatch = onSendToWatch,
+        onStats = { layerStatsTarget = it }, onFollow = onFollow, onEditSteps = onEditSteps,
+        onDownloadMap = onDownloadMap, onSendToWatch = onSendToWatch,
         onSlopeColored = { l, on -> vm.setLayerSlopeColored(l, on) },
         onPublish = { layer -> premiumGate.require(PremiumFeature.PUBLISH) { publishTarget = layer } },
         onWithdrawPublication = { withdrawTarget = it })

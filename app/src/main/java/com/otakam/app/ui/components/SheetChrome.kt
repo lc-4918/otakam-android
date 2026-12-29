@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -144,13 +145,16 @@ fun SheetTop(
     closeModifier: Modifier = Modifier,
     extraAction: (@Composable () -> Unit)? = null,
     handleSwipe: Boolean = true,
+    /** Un en-tete sur deux lignes : il prend la hauteur qu'il lui faut, au lieu de celle de la croix. */
+    tallHeader: Boolean = false,
     header: @Composable RowScope.() -> Unit,
 ) {
     Box(modifier.fillMaxWidth()) {
         Column {
             SheetHandle(onCollapse = onCollapse, height = edgeGap, modifier = handleModifier, swipeToCollapse = handleSwipe)
             Row(
-                Modifier.fillMaxWidth().height(SheetCloseSize).padding(end = (SheetCloseSize + Spacing.s) * (if (extraAction != null) 2 else 1)),
+                Modifier.fillMaxWidth().then(if (tallHeader) Modifier.heightIn(min = SheetCloseSize) else Modifier.height(SheetCloseSize))
+                    .padding(end = (SheetCloseSize + Spacing.s) * (if (extraAction != null) 2 else 1)),
                 verticalAlignment = Alignment.CenterVertically,
                 content = header,
             )

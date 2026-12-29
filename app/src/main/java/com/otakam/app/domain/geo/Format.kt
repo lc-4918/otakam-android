@@ -34,6 +34,12 @@ object Format {
         if (imperial) "${"%.2f".format(meters / 1609.344)} mi"
         else "${"%.2f".format(meters / 1000.0)} km"
 
+    /** Le nombre d'une borne le long d'une trace, en km ou en miles : "12", ou "0,3" quand il ne tombe pas juste. */
+    fun milestone(alongM: Double, imperial: Boolean = false): String {
+        val tenths = (alongM / (if (imperial) 160.9344 else 100.0)).roundToInt()
+        return if (tenths % 10 == 0) "${tenths / 10}" else "%.1f".format(tenths / 10.0)
+    }
+
     /** Distance isolée, à l'unité adaptée : sous le kilomètre (le mile en impérial) on donne des mètres
      *  (des pieds) entiers, au-delà des kilomètres (des miles) à une décimale. Contrairement à [distance],
      *  qui sert à comparer des totaux de traces et garde donc une unité fixe, celle-ci s'affiche seule

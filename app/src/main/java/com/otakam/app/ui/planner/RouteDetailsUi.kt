@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -209,9 +210,20 @@ internal fun DetailsZone(
     imperial: Boolean,
     onOpen: (PlannerViewer, Any?) -> Unit,
     modifier: Modifier = Modifier,
+    /** Les voies de la trace en cours d'edition sont en cours de recherche. */
+    searching: Boolean = false,
     /** Pose sur la rubrique des surfaces : la bande y accroche un cran (entre surfaces et types de voies). */
     surfacesModifier: Modifier = Modifier,
 ) {
+    if (searching) {
+        Row(modifier.padding(vertical = Spacing.s).testTag("planner_details_searching"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(stringResource(R.string.stats_ways_analyzing), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     if (done.segments.isEmpty()) {
         Text(stringResource(R.string.planner_details_unavailable), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.padding(vertical = Spacing.s))
@@ -478,10 +490,10 @@ fun PlannerViewerPanel(
     val all = done.track.samples
     val total = all.lastOrNull()?.x ?: 0.0
     // L'horaire au prorata de la distance : le moteur ne le rend que pour le trajet entier, d'ou le "~".
-    fun secondsTo(meters: Double) = if (total > 0) done.seconds * meters / total else 0.0
+    fun secondsTo(meters: Double) = done.seconds?.let { if (total > 0) it * meters / total else 0.0 }
     // Les VIEWER des details n'ont rien a montrer sans attributs de voies : le menu ne les propose pas.
     val offered = if (done.segments.isEmpty()) listOf(PlannerViewer.PROFILE) else PlannerViewer.entries
-    val title = defaultRouteName(state.targets, stringResource(R.string.planner_current_position))
+    val title = routeNameOf(state, stringResource(R.string.planner_current_position))
         .ifBlank { stringResource(R.string.planner_title) }
     Box(modifier.fillMaxSize()) {
         ProfilePanelLayer(
@@ -496,12 +508,12 @@ fun PlannerViewerPanel(
             titleInfos = { stats, samples ->
                 val zoomed = state.zoomRange != null && samples != null && samples.size >= 2
                 val seconds = if (zoomed) secondsTo(samples!!.last().x - samples.first().x) else done.seconds
-                routeInfos(stats, seconds, zoomed, imperial)
+                routeInfos(stats, seconds, zoomed || done.secondsEstimated, imperial)
             },
             pointInfos = { point ->
                 cursorInfos(point, settings.cursorInfos, imperial) + TitleInfo("dur",
                     stringResource(R.string.chip_duration), stringResource(R.string.info_name_duration),
-                    "~" + Format.duration(secondsTo(point.x)))
+                    secondsTo(point.x)?.let { "~" + Format.duration(it) } ?: "-")
             },
             waysContent = { kindModifier ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 72.dp), contentAlignment = Alignment.CenterStart) {

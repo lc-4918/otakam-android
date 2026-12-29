@@ -574,7 +574,8 @@ internal fun MainDialogs(
     }
 
 
-    if (planner.importDialog) {
+    // Une trace en cours d'edition a sa propre fenetre (cf. EditTrackDialogs).
+    if (planner.importDialog && planner.edited == null) {
         RouteImportDialog(
             defaultName = defaultRouteName(planner.targets, currentPositionLabel),
             folders = folders,

@@ -3,8 +3,10 @@ package com.otakam.app.domain.geo
 import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.TrackPoint
 import com.otakam.app.domain.model.WaySegment
+import kotlinx.serialization.Serializable
 
 /** Une etape du parcours edite. [id] est celui de sa ligne : une etape deplacee le garde et change de coordonnees. */
+@Serializable
 data class RouteStop(val id: Long, val lon: Double, val lat: Double)
 
 /**
@@ -184,6 +186,55 @@ class RouteLegs private constructor(val stops: List<RouteStop>, val legs: List<R
         return RouteLegs(stops, legs.map { if (it.source === original) it.copy(source = described) else it })
     }
 
+    /** Un troncon au moins vient d'un calcul : le trace n'est plus celui d'origine. */
+    val hasComputedLeg: Boolean get() = legs.any { !it.source.original }
+
+    /** Une portion de la trace d'origine est encore la, et ses voies ne sont pas connues (cf. [withOriginalWays]). */
+    val originalWaysMissing: Boolean get() = legs.any { it.source.original && it.source.ways.isEmpty() }
+
+    /**
+     * [wantedStops], ceux du parcours repris quand ils sont au meme endroit. Designer une nouvelle arrivee fait de
+     * l'ancienne une etape neuve au meme point : sans cela, le troncon qui y mene se recalculerait pour rien.
+     */
+    fun reuseStops(wantedStops: List<RouteStop>): List<RouteStop> {
+        val unclaimed = stops.toMutableList()
+        val claimed = wantedStops.map { stop -> stop.takeIf { unclaimed.remove(it) } }
+        return wantedStops.mapIndexed { index, wanted ->
+            claimed[index] ?: unclaimed.firstOrNull { it.lon == wanted.lon && it.lat == wanted.lat }
+                ?.also { unclaimed.remove(it) } ?: wanted
+        }
+    }
+
+    /** La place de chaque etape le long du parcours assemble, en metres depuis le depart (cf. RouteStep.alongM). */
+    fun stopPositionsM(): List<Double> {
+        var reachedM = 0.0
+        return listOf(0.0) + legs.mapIndexed { index, leg ->
+            val previous = legs.getOrNull(index - 1)
+            if (previous != null && !previous.continuesInto(leg)) {
+                val gapM = distanceM(previous.source.pointAt(previous.endM), leg.source.pointAt(leg.startM))
+                if (gapM > SAME_POINT_M) reachedM += gapM
+            }
+            reachedM += leg.endM - leg.startM
+            reachedM
+        }
+    }
+
+    /** De quoi reprendre l'edition apres la mort du processus (cf. [restore]). */
+    fun saved(): SavedRouteLegs {
+        val sources = legs.map { it.source }.distinct()
+        return SavedRouteLegs(
+            stops = stops,
+            sources = sources.map { source ->
+                SavedLegSource(
+                    lon = source.points.map { it.lon }, lat = source.points.map { it.lat },
+                    ele = source.points.map { it.ele }, timeMs = source.points.map { it.timeMs },
+                    original = source.original, seconds = source.seconds, ways = source.ways, offline = source.offline,
+                )
+            },
+            legs = legs.map { SavedLeg(sources.indexOf(it.source), it.startM, it.endM) },
+        )
+    }
+
     /**
      * Le troncon qui va de l'etape de rang [fromRank] a celle de rang [toRank], ou null s'il n'y en a pas d'un
      * seul tenant. Une etape intermediaire encore dans la liste ([remaining]) a ete deplacee dans l'ordre : le
@@ -262,6 +313,22 @@ class RouteLegs private constructor(val stops: List<RouteStop>, val legs: List<R
         /** Deux points plus proches que cela n'en font qu'un, a la jonction de deux troncons. */
         private const val SAME_POINT_M = 0.05
 
+        /** Le parcours garde par [saved], ou null si ce qu'on relit ne se tient pas. */
+        fun restore(saved: SavedRouteLegs): RouteLegs? {
+            if (saved.stops.size < 2 || saved.legs.size != saved.stops.size - 1) return null
+            val sources = saved.sources.map { source ->
+                val pointCount = source.lon.size
+                if (pointCount < 2 || listOf(source.lat.size, source.ele.size, source.timeMs.size).any { it != pointCount }) return null
+                LegSource(
+                    points = source.lon.indices.map { TrackPoint(source.lon[it], source.lat[it], source.ele[it], source.timeMs[it]) },
+                    original = source.original, seconds = source.seconds, ways = source.ways, offline = source.offline,
+                )
+            }
+            return RouteLegs(saved.stops, saved.legs.map { leg ->
+                RouteLeg(sources.getOrNull(leg.source) ?: return null, leg.startM, leg.endM)
+            })
+        }
+
         /**
          * La trace [original] a l'ouverture, sans aucun calcul. [positionsM] donne la place de chaque etape le long
          * du trace, dans l'ordre (cf. RouteStep.alongM). La premiere est au depart et la derniere a l'arrivee.
@@ -281,5 +348,20 @@ class RouteLegs private constructor(val stops: List<RouteStop>, val legs: List<R
         }
     }
 }
+
+/** Un [LegSource] sur le disque : ses points en colonnes, bien plus courtes que des objets. */
+@Serializable
+data class SavedLegSource(
+    val lon: List<Double>, val lat: List<Double>, val ele: List<Double?>, val timeMs: List<Long?>,
+    val original: Boolean, val seconds: Double? = null, val ways: List<WaySegment> = emptyList(), val offline: Boolean = false,
+)
+
+/** Un [RouteLeg] sur le disque ; [source] est le rang de son trace dans [SavedRouteLegs.sources]. */
+@Serializable
+data class SavedLeg(val source: Int, val startM: Double, val endM: Double)
+
+/** Un [RouteLegs] sur le disque (cf. RouteLegs.saved). */
+@Serializable
+data class SavedRouteLegs(val stops: List<RouteStop>, val sources: List<SavedLegSource>, val legs: List<SavedLeg>)
 
 private fun distanceM(from: TrackPoint, to: TrackPoint) = TrackMath.haversine(from.lon, from.lat, to.lon, to.lat)

@@ -65,11 +65,13 @@ import kotlin.math.pow
 /**
  * Une couche a poser sur la carte. [slopeGeoJson], quand la couche est coloriee par pente : ses troncons
  * de meme classe, chacun portant sa couleur (cf. SlopeLines) - le trait de la couleur de la couche
- * s'efface alors derriere.
+ * s'efface alors derriere. [lineHidden] : seuls ses marqueurs se montrent, le planificateur dessinant sa trace
+ * pendant qu'on en modifie les etapes.
  */
 data class RenderLayer(
     val key: String, val uri: String, val revision: Long, val color: String,
     val slopeGeoJson: String? = null,
+    val lineHidden: Boolean = false,
 )
 
 /** Elargissements successifs de la fenetre de recherche d'une trace autour du doigt (cf. lineKeysNear) :
@@ -784,6 +786,7 @@ class MapController {
             applied[r.key] = r.revision to r.color
             applySlope(s, r)
             applyArrows(s, r.key, src(r.key), pointLayerId(r.key))
+            applyLineHidden(s, r)
         }
         // Une couche recreee a perdu ses calques d'emphase, une couche apparue peut etre celle qu'on attendait.
         applyEmphasis(s)
@@ -791,6 +794,21 @@ class MapController {
         applyDimming(s)
         // Une couche ajoutee se pose par-dessus le parcours : il repasse devant.
         applyRouteForeground(s)
+    }
+
+    /** Les couches dont la ligne est cachee en ce moment (cf. [RenderLayer.lineHidden]). */
+    private val hiddenLineKeys = mutableSetOf<String>()
+
+    /** Cache ou rend la ligne et ses chevrons. Une ligne coloriee par pente reste cachee derriere ses troncons. */
+    private fun applyLineHidden(s: Style, r: RenderLayer) {
+        if (!r.lineHidden && !hiddenLineKeys.remove(r.key)) return
+        if (r.lineHidden) hiddenLineKeys.add(r.key)
+        val shown = if (r.lineHidden) Property.NONE else Property.VISIBLE
+        s.getLayer(lineLayerId(r.key))
+            ?.setProperties(PropertyFactory.visibility(if (r.slopeGeoJson != null) Property.NONE else shown))
+        listOf(slopeLayerId(r.key), arrowLayerId(r.key)).forEach { id ->
+            s.getLayer(id)?.setProperties(PropertyFactory.visibility(shown))
+        }
     }
 
     /** Attenuation des traces autres que [dimExceptKey], active pendant une mesure (cf. [setDimmedTracks]). */

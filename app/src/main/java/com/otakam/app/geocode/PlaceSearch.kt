@@ -56,15 +56,12 @@ object PlaceSearch {
     }
 
     /**
-     * L'adresse d'un point d'une trace de l'utilisateur, liste vide s'il n'y a rien la, null si rien n'a pu
-     * repondre. Meme refus que [townAt] : recherche de lieux eteinte, seul l'index hors ligne est interroge.
+     * L'adresse d'une etape d'une trace que l'on ouvre pour la modifier, liste vide s'il n'y a rien la, null si
+     * rien n'a pu repondre. Demandee meme quand la recherche de lieux est eteinte (Luc, 2026-12-29) : ce reglage
+     * est celui d'un bouton de la carte, et ne dit rien des etapes d'un itineraire.
      */
     suspend fun trackAddressAt(ctx: Context, settings: SettingsEntity?, lon: Double, lat: Double): List<String>? {
-        if (settings?.geocodingEnabled != true) {
-            val offline = OfflinePlaces.of(ctx)
-            return if (offline.available()) offline.reverse(lon, lat).firstOrNull()?.lines.orEmpty() else null
-        }
-        val base = settings.geocodingUrl.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
+        val base = settings?.geocodingUrl?.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
         return reverse(ctx, base, lon, lat, ctx.resources.configuration.locales[0].language)
             ?.let { places -> places.firstOrNull()?.lines.orEmpty() }
     }

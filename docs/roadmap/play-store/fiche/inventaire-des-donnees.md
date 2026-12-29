@@ -29,6 +29,7 @@ Tous voient l'adresse IP, et la version de l'application quand la lecture ne pas
 | IGN, data.geopf.fr (France) | TOUS LES POINTS d'une trace | a l'import d'une trace sans altitude (reglage, allume par defaut), et a la fin d'un enregistrement si le lissage des altitudes est choisi (eteint par defaut) |
 | Terrain Tiles, Amazon S3 (Etats-Unis) | les carres traverses | idem, la ou l'IGN ne repond pas |
 | Photon, komoot (Allemagne) | le texte cherche avec la position ou le centre de la carte, a 10 km pres ; un point touche ou les deux bouts d'un enregistrement, exacts | recherche de lieux allumee (eteinte par defaut) |
+| Photon, komoot (Allemagne) | le depart, l'arrivee et au plus 10 etapes d'une trace qui n'en avait pas, exacts | "Modifier les etapes" d'une trace, meme recherche de lieux eteinte |
 | BRouter, brouter.de (Allemagne) | les points de l'itineraire, position comprise si on part d'elle | calcul en ligne, sans donnees telechargees |
 | Valhalla, FOSSGIS (Allemagne) | les points de l'itineraire, ou TOUS LES POINTS d'une trace | s'il est choisi pour l'itineraire. Trace : premiere ouverture de ses statistiques, sans autre demande |
 | Overpass : private.coffee (Autriche), VK (Russie) | la zone | points d'interet quand notre serveur ne repond pas |

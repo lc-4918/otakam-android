@@ -1207,7 +1207,7 @@ class MainScreenUiTest {
         // L'icone est dans la ligne, dont la semantique fusionne ses enfants : on la cherche dans l'arbre complet.
         assertTrue(compose.onAllNodesWithTag("layer_published_$id", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         compose.onNode(hasText(libelle(R.string.action_update_publication)) and hasAnyAncestor(isPopup())).assertExists()
-        compose.onNodeWithTag("menu_withdraw_publication").performClick()
+        compose.onNodeWithTag("menu_withdraw_publication").performScrollTo().performClick()
         attend { present("withdraw_confirm") }
     }
 
@@ -1302,5 +1302,89 @@ class MainScreenUiTest {
         assertTrue("la bande se range", states.planner.collapsed)
         assertTrue(TrackWatch.armed.value)
         assertEquals(before, runBlocking { app.repository.layers.all().first().size })
+    }
+
+    // ---------- Modifier les etapes d'une trace ----------
+
+    /** Pour une condition qui ne lit pas l'ecran : sans cela, le fil principal n'avance pas pendant l'attente. */
+    private fun attendIdle(condition: () -> Boolean) = attend { compose.waitForIdle(); condition() }
+
+    private fun openTrackMenu(id: Long) {
+        compose.onNodeWithContentDescription(libelle(R.string.action_menu)).performClick()
+        waitForTag("layer_menu_$id")
+        compose.onNodeWithTag("layer_menu_$id").performClick()
+        attend { present("menu_follow") }
+    }
+
+    /** Du menu a l'enregistrement, moteur d'itineraire injoignable : rien n'a besoin de lui. */
+    @Test fun `editing the steps of a track opens it, saves it in place and gives back the same line`() = withoutAnimations {
+        reglages { calculLocal(it).copy(sideMenuMode = "both", fillMissingElevation = false) }
+        val id = poseUneTrace()
+        // Sans quoi l'explication de la localisation, au lancement, aurait elle aussi un bouton "Continuer".
+        com.otakam.app.ui.location.LocationDisclosurePrefs.markAnswered(app)
+        val before = runBlocking { app.repository.loadGeometry(app.repository.layers.byId(id)!!) }
+        ecran()
+        attend { surface.controller != null }
+        openTrackMenu(id)
+        compose.onNodeWithTag("menu_edit_steps").performScrollTo().performClick()
+        val planner = ViewModelProvider(compose.activity)[MapScreenStates::class.java].planner
+        attend { planner.edited?.layerId == id && present("planner_edited_name") }
+        assertTrue("les etapes sont deduites", planner.steps.size > 2)
+        compose.onNodeWithTag("planner_save").assertIsNotEnabled()
+
+        val stepCount = planner.steps.size
+        compose.runOnUiThread { planner.removeStep(1) }
+        attendIdle { planner.canSaveEdit }
+        // La croix demande avant de perdre la modification.
+        compose.runOnUiThread { planner.leave() }
+        attend { texte(R.string.steps_edit_quit_title) }
+        compose.onNodeWithText(libelle(R.string.action_continue)).performClick()
+
+        compose.onNodeWithTag("planner_save").performScrollTo().performClick()
+        attend { present("save_edited_confirm") }
+        compose.onNodeWithTag("save_edited_confirm").performClick()
+        attendIdle { planner.edited == null && !planner.open }
+        val after = runBlocking { app.repository.loadGeometry(app.repository.layers.byId(id)!!) }
+        assertEquals(before.lines, after.lines)
+        assertEquals("ses points restent", before.points, after.points)
+        assertEquals(stepCount - 1, after.steps.size)
+        assertEquals(1, runBlocking { app.repository.layers.all().first() }.count { it.name == "Trace du tap" })
+    }
+
+    @Test fun `opening a track asks before clearing the current route`() = withoutAnimations {
+        reglages { calculLocal(it).copy(sideMenuMode = "both") }
+        val id = poseUneTrace()
+        ecran()
+        attend { surface.controller != null }
+        val planner = ViewModelProvider(compose.activity)[MapScreenStates::class.java].planner
+        compose.runOnUiThread {
+            planner.openPlanner()
+            planner.setEnd(com.otakam.app.geocode.GeocodePlace("Col", 5.7, 45.0))
+            planner.collapse(true)
+        }
+        openTrackMenu(id)
+        compose.onNodeWithTag("menu_edit_steps").performScrollTo().performClick()
+        attend { texte(R.string.steps_edit_busy_title) }
+        assertNull(planner.edited)
+        compose.onNodeWithTag("edit_question_confirm").performClick()
+        attendIdle { planner.edited?.layerId == id }
+    }
+
+    @Test fun `a track in several parts is joined first`() = withoutAnimations {
+        reglages { calculLocal(it).copy(sideMenuMode = "both", trackEditEnabled = true) }
+        val id = poseUneTrace()
+        java.io.File(java.io.File(app.filesDir, "layers"), "tap.geojson").writeText(
+            """{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"MultiLineString",""" +
+                """"coordinates":[[[1.86,43.09],[1.87,43.09]],[[1.88,43.10],[1.89,43.10]]]},"properties":{}}]}""")
+        ecran()
+        attend { surface.controller != null }
+        openTrackMenu(id)
+        compose.onNodeWithTag("menu_edit_steps").performScrollTo().performClick()
+        attend { texte(R.string.steps_edit_several_title) }
+        compose.onNodeWithTag("edit_question_confirm").performClick()
+        val states = ViewModelProvider(compose.activity)[MapScreenStates::class.java]
+        attendIdle { states.edit.open && states.edit.tool == com.otakam.app.ui.edit.EditTool.JOIN }
+        assertEquals(id, states.edit.first?.layerId)
+        assertNull(states.planner.edited)
     }
 }

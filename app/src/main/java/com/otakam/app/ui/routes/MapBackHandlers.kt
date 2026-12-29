@@ -62,7 +62,8 @@ internal fun MapBackHandlers(
     // RoutePlannerState.reset). Rien à perdre (cf. RoutePlannerState.isEmpty) : la bande se ferme tout de
     // suite, plutôt que de laisser le bouton de la carte s'allumer pour une feuille vierge.
     // Placé avant les gestes du géocodage, plus anodins.
-    BackHandler(enabled = planner.expanded) { planner.collapseOrClose() }
+    // Une trace en cours d'edition se quitte, apres confirmation si elle a change (cf. RoutePlannerState.leave).
+    BackHandler(enabled = planner.expanded) { planner.leave() }
     // Un affichage VIEWER se quitte d'abord : le retour rend la bande complete, comme sa fleche.
     BackHandler(enabled = planner.expanded && planner.viewer != null) { planner.closeViewer() }
     BackHandler(enabled = geo.place != null) { geo.clear() }

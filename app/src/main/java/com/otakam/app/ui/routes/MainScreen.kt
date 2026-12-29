@@ -1,5 +1,7 @@
 package com.otakam.app.ui.routes
 
+import com.otakam.app.domain.geo.Format
+import com.otakam.app.geocode.PlaceSearch
 import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.settings.LocalInlinePopups
 import com.otakam.app.ui.tour.TourScene
@@ -151,7 +153,7 @@ import com.otakam.app.ui.planner.PlannerViewerPanel
 import com.otakam.app.domain.model.LayerWays
 import com.otakam.app.ui.planner.RoutePlannerBand
 import com.otakam.app.ui.planner.RoutePlannerState
-import com.otakam.app.ui.planner.defaultRouteName
+import com.otakam.app.ui.planner.routeNameOf
 import com.otakam.app.ui.planner.stepBadgeLabels
 import com.otakam.app.ui.poi.PhotoEffects
 import com.otakam.app.ui.poi.PoiEffects
@@ -627,6 +629,8 @@ fun MainScreen(
         currentPosition = { location.currentPosition() },
         shownAsFollowed = routeShownAsFollowed,
         demoRoute = tour?.plannerScript?.route,
+        trackAddressAt = { lon, lat -> PlaceSearch.trackAddressAt(ctx, settings, lon, lat) },
+        originalWaysOf = { layerId -> vm.trackWays(layerId) },
     ) }
     /*
      * Le parcours du planificateur se suit comme une trace de la bibliothèque, SANS y être importé : on
@@ -639,7 +643,7 @@ fun MainScreen(
      */
     // Le nom que le parcours prendrait a l'import - "Position actuelle - Saint-Girons" -, celui qu'on
     // lui connait deja ; le libelle generique seulement quand il n'a pas encore d'etapes nommees.
-    val routeLabel = defaultRouteName(userPlanner.targets, stringResource(R.string.planner_current_position))
+    val routeLabel = routeNameOf(userPlanner, stringResource(R.string.planner_current_position))
         .ifBlank { stringResource(R.string.alert_track_planned) }
     OffTrackAlertEffects(
         alert = alert,
@@ -649,7 +653,10 @@ fun MainScreen(
         requested = requested,
         dashboardOpen = dashboardOpen,
         alertEnabled = dashboardEnabled,
-        routeSamples = userPlanner.done?.track?.samples,
+        // Une trace en cours d'edition ne se surveille pas d'elle-meme : seulement si l'on a demande Suivre.
+        routeSamples = userPlanner.done?.track?.samples?.takeIf {
+            userPlanner.edited == null || followed?.layerId == PlannedRouteLayerId || requested?.layerId == PlannedRouteLayerId
+        },
         routeLabel = routeLabel,
     )
     // Bande repliée ou fermée : elle ne pose plus rien, et la hauteur relevée à sa dernière pose ne vaut
@@ -687,7 +694,7 @@ fun MainScreen(
         // reste en est un, et se DIT - un tap qui ne rend ni fichier ni message laisse croire au fichier
         // ecrit, et c'est la pire des deux issues.
         if (uri == null) return@rememberLauncherForActivityResult
-        val name = defaultRouteName(planner.targets, currentPositionLabel)
+        val name = routeNameOf(planner, currentPositionLabel)
         val bytes = if (routeExportGeoJson) routeGeoJson() else routeGpx(name)
         val ecrit = bytes != null && runCatching {
             ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null
@@ -807,7 +814,9 @@ fun MainScreen(
         controller = controller,
         styleTick = styleTick,
         markerPx = markerPx,
-        renderLayers = renderLayers,
+        renderLayers = userPlanner.edited?.layerId.let { editedLayerId ->
+            remember(renderLayers, editedLayerId) { withoutEditedLine(renderLayers, editedLayerId) }
+        },
         trackWidthDp = settings.trackLineWidth,
         // Les chevrons se reglent en mode expert : sans lui, ils ne se dessinent pas.
         trackArrows = settings.expertMode && settings.trackDirectionArrows,
@@ -1083,6 +1092,35 @@ fun MainScreen(
             location.recenterOnGps()
         }
     }
+    val milestoneLabel = if (imperialUnits) R.string.steps_edit_at_mile else R.string.steps_edit_at_km
+    /** "Modifier les etapes", dans le menu d'une trace : elle remplit le panneau, sans rien calculer. */
+    fun editSteps(layer: LayerEntity) {
+        scope.launch {
+            drawerState.close()
+            // Deja en cours d'edition : ses modifications sont la, le panneau se redeploie.
+            if (userPlanner.edited?.layerId == layer.id) {
+                closeUnderPlanner({ vm.closeOnEmpty() }, mapPoint, poi, geo)
+                userPlanner.collapse(false)
+                return@launch
+            }
+            val profile = layerDiscipline(layer, RoutingProfile.of(settings.routingProfile)) ?: return@launch
+            val outcome = vm.prepareTrackOpening(layer, profile) { alongM ->
+                ctx.getString(milestoneLabel, Format.milestone(alongM, imperialUnits))
+            }
+            when (outcome) {
+                is MainViewModel.TrackOpeningOutcome.Ready -> {
+                    closeUnderPlanner({ vm.closeOnEmpty() }, mapPoint, poi, geo)
+                    vm.closeProfile()
+                    layerViewer.close()
+                    edit.close()
+                    measure.close()
+                    screen.editTrack.open(outcome.opening, userPlanner)
+                }
+                MainViewModel.TrackOpeningOutcome.SeveralLines -> screen.editTrack.askToJoin(layer)
+                MainViewModel.TrackOpeningOutcome.Unreadable -> dialogs.failed(R.string.steps_edit_unreadable)
+            }
+        }
+    }
     MapFollowEffect(
         settings = settings,
         location = location,
@@ -1142,9 +1180,13 @@ fun MainScreen(
     TrackEmphasisEffect(
         controller = controller,
         selectedLayerId = if (edit.open) edit.selection?.layerId
-            else activeLayerId ?: layerViewer.layer?.id ?: markerLayerId?.takeIf { selectedMarkerPos != null },
+            else activeLayerId ?: layerViewer.layer?.id
+                ?: markerLayerId?.takeIf { selectedMarkerPos != null && it != planner.edited?.layerId },
         // L'itineraire affiche porte lui-meme son aspect de trace suivie (cf. PlannerEffects).
-        followed = followed.takeUnless { followsRoute && planner.done != null },
+        // La trace suivie qu'on modifie ne se dessine pas sous le parcours affiche.
+        followed = followed.takeUnless {
+            followsRoute && planner.done != null || it != null && it.layerId == planner.edited?.layerId
+        },
         direction = direction,
         layers = layers,
         renderLayers = renderLayers,
@@ -1243,6 +1285,7 @@ fun MainScreen(
                             vm.followRequest(l)?.let { startFollowing(it) }
                         }
                     },
+                    onEditSteps = if (settings.routePlannerEnabled) { l -> editSteps(l) } else null,
                     // La geometrie se relit du disque, comme pour "Telecharger la carte" : le rond d'attente
                     // dit que la fenetre vient.
                     // Absent de la variante du Play Store (cf. StoreFeatures).
@@ -1565,7 +1608,7 @@ fun MainScreen(
                             if (settings.expertMode) routeFormatDialog = true
                             else {
                                 routeExportGeoJson = false
-                                gpxSaver.launch(GpxWriter.fileName(defaultRouteName(planner.targets, currentPositionLabel)))
+                                gpxSaver.launch(GpxWriter.fileName(routeNameOf(planner, currentPositionLabel)))
                             }
                         },
                         modifier = Modifier
@@ -1592,7 +1635,7 @@ fun MainScreen(
                         onPick = { geoJson ->
                             routeFormatDialog = false
                             routeExportGeoJson = geoJson
-                            val name = defaultRouteName(planner.targets, currentPositionLabel)
+                            val name = routeNameOf(planner, currentPositionLabel)
                             gpxSaver.launch(GpxWriter.fileName(name, if (geoJson) "geojson" else "gpx"))
                         },
                     )
@@ -2071,6 +2114,24 @@ fun MainScreen(
             savedRouteFrame = SavedRouteFrame(layerId, bounds)
         },
     ) }
+    EditTrackDialogs(
+        flow = screen.editTrack, planner = userPlanner, layers = layers, folders = folders,
+        dark = isDarkTheme(settings.theme), vm = vm, dialogs = dialogs,
+        onJoin = if (!settings.trackEditEnabled) null else { l ->
+            scope.launch {
+                closeUnderPlanner({ vm.closeOnEmpty() }, mapPoint, poi, geo)
+                layerViewer.close()
+                planner.collapseOrClose()
+                controller.fitTo(l.west, l.south, l.east, l.north)
+                startJoining(l, edit, vm)
+            }
+        },
+        onSaved = { layerId, bounds ->
+            controller.bringLayerToFront("ly$layerId")
+            savedRouteFrame = SavedRouteFrame(layerId, bounds)
+            layers.firstOrNull { it.id == layerId }?.let { scope.launch { followReplacedTrack(it, vm) } }
+        },
+    )
     if (recording.finishDialogOpen) RecordingFinishDialog(
         dark = isDarkTheme(settings.theme),
         folders = folders,

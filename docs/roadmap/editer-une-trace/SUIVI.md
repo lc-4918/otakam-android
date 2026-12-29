@@ -18,8 +18,8 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 | 1 | [Garder les etapes](session-1-garder-les-etapes.md) | - | faite le 2026-12-29, essayee par Luc sur telephone, v0.61.0 |
 | 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | faite le 2026-12-29 |
 | 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | faite le 2026-12-29 |
-| 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | **la prochaine** |
-| 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | a faire |
+| 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | faite le 2026-12-29 |
+| 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | **la prochaine** |
 
 La session 1 est utile seule : plus tot elle est publiee, moins il y a de traces creees sans leurs etapes. Le site vient
 apres la session 5, dans un decoupage a ecrire a ce moment-la.
@@ -36,6 +36,10 @@ apres la session 5, dans un decoupage a ecrire a ce moment-la.
 - Le calcul par troncon ne vaut que pour une trace en cours d'edition. L'itineraire ordinaire se calcule toujours d'un
   seul bloc.
 - Etapes deduites : 10 intermediaires au plus, et l'adresse du lieu pour nom.
+- Session 4 : "Modifier les etapes" dans le menu de la trace, juste apres Suivre, gratuit. Une seule fenetre pour
+  enregistrer, avec les deux choix. Le panneau porte le nom de la trace. Un itineraire deja dans le panneau : demander avant
+  de le remplacer.
+- L'adresse des etapes d'une trace se cherche meme quand la recherche de lieux est eteinte.
 
 ## Ce que dit le code (lu le 2026-12-29, a reverifier)
 
@@ -110,12 +114,36 @@ Aucun ecran n'appelle encore ce code.
   Pas de longueur minimale (choix de Luc) : seule une trace d'une centaine de metres n'a que ses deux bouts.
 - `RouteStepNaming.name` (`geocode`) nomme les etapes sans nom par leur adresse, une demande a la fois, et arrete au premier
   silence. Sans adresse : la distance, "km 12", dont le texte est a fournir par l'ecran.
-- `PlaceSearch.trackAddressAt` donne l'adresse. Recherche de lieux eteinte, ce qui est le defaut, le trace ne part pas au
-  geocodeur : seul l'index hors ligne repond, sinon c'est "km 12". Regle confirmee par Luc le 2026-12-29.
+- `PlaceSearch.trackAddressAt` donne l'adresse. Il interroge le geocodeur meme quand la recherche de lieux est eteinte :
+  decision de Luc du 2026-12-29 en session 4, qui remplace la regle inverse de la session 3. Sans reponse : "km 12".
 - La discipline : `layerDiscipline` (`ui/routes/MainDrawer.kt`) fait deja ce qu'il faut.
 
 A regler en session 4 : sur une trace courte la distance doit montrer ses decimales ("km 0,3"). Ouvrir sans attendre les adresses, qui remplacent "km 12" en arrivant. Une etape renommee ou
 deplacee entre-temps garde son nouveau nom.
+
+## Ce que la session 4 a pose
+
+- `EditedTrack` et `TrackOpening` (`ui/planner/EditedTrack.kt`) : la trace en cours d'edition, portee par
+  `RoutePlannerState.edited`. `openTrack` l'ouvre sans rien calculer.
+- `computeEdit` (`PlannerEffects.kt`) ne demande que les troncons touches. Aucun reglage ne relance de calcul. Un echec remet
+  les etapes et la discipline d'avant, avec le message existant.
+- `EditTrackFlow` (`ui/routes`) : l'ouverture depuis le menu et les fenetres. Les fenetres sont dans `EditTrackDialogs.kt`.
+- `MainViewModel.saveEditedTrack`, puis `OtakamRepository.replaceTrack` ou `insertTrack`. Remplacer se defait par Annuler.
+  Ouvrir puis enregistrer sans rien toucher rend le meme fichier (teste).
+- Une nouvelle trace n'emporte ni les points ni les photos de l'originale. La fenetre le dit.
+- Duree : le temps de deplacement mesure, sinon une estimation a pied ("~"), sinon "-" (trace velo sans heures).
+- Les voies d'origine ne se cherchent qu'a l'ouverture des Details.
+- La ligne de la trace modifiee est cachee sur la carte (`RenderLayer.lineHidden`), ses points restent.
+- Pas de veille automatique pendant l'edition : seulement si l'on demande Suivre. Une trace suivie puis remplacee : le suivi
+  passe au nouveau trace.
+- La croix et le retour quittent l'edition, avec une question si elle a change. Glisser le panneau vers le bas le range.
+- L'edition survit a la mort du processus (`EditSnapshot`). Un calcul en cours a ce moment-la n'est pas garde.
+- Trace supprimee pendant l'edition : seule une nouvelle trace est proposee. Trace publiee : la version publiee ne change pas,
+  la fenetre le dit.
+- `PlaceSearch.townAt` (nom d'un enregistrement ou d'une zone) respecte toujours le reglage de la recherche de lieux.
+
+A faire avant de publier la version : la page /privacy du site dit que Photon ne recoit rien quand la recherche de lieux est
+eteinte, sauf le lien Google Maps. Y ajouter les etapes d'une trace, dans les cinq langues.
 
 ## Deroulement d'une session
 

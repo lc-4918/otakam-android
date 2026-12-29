@@ -681,6 +681,57 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         rewriteLayer(layer, g.points, TrackEdit.reverse(g.lines), steps)
     }
 
+    /** La geometrie d'une couche telle que son fichier la porte, etapes comprises : de quoi l'ouvrir pour la modifier. */
+    suspend fun loadGeometry(layer: LayerEntity): ParsedLayerGeometry = geometryOf(layer)
+
+    /**
+     * La trace de la couche [layerId] prend le trace [line] et ses [steps], deja places. Tout le reste est garde :
+     * nom, couleur, dossier, points et photos. [routingProfile] : la nouvelle discipline, null si elle n'a pas change.
+     *
+     * [fillElevation] complete l'altitude comme a l'import : pour un trace entierement calcule, jamais pour une trace
+     * d'origine, dont les points ne changent pas.
+     *
+     * Null quand la couche n'existe plus, supprimee entre-temps ici ou par la synchronisation : rien n'est ecrit.
+     */
+    suspend fun replaceTrack(
+        layerId: Long, line: List<TrackPoint>, steps: List<RouteStep>, routingProfile: String?,
+        fillElevation: Boolean = false,
+    ): LayerEntity? = withContext(Dispatchers.IO) {
+        val layer = db.layers().byId(layerId) ?: return@withContext null
+        val completed = if (fillElevation) completedElevation(line) else line
+        val points = geometryOf(layer).points
+        rewriteLayer(if (routingProfile == null) layer else layer.copy(routingProfile = routingProfile),
+            points, listOf(completed), steps)
+        db.layers().byId(layerId)
+    }
+
+    /**
+     * Une nouvelle trace, faite du trace [line] et de ses [steps]. [name] est rendu unique dans son dossier, et un
+     * dossier disparu laisse place a la racine. Les points et les photos de la trace d'origine n'y sont pas copies.
+     */
+    suspend fun insertTrack(
+        name: String, folderId: Long?, line: List<TrackPoint>, steps: List<RouteStep>, routingProfile: String?,
+        fillElevation: Boolean = false,
+    ): Long = withContext(Dispatchers.IO) {
+        val existingFolderId = folderId?.takeIf { id -> db.folders().all().first().any { it.id == id } }
+        val siblings = db.layers().all().first().filter { it.folderId == existingFolderId }.map { it.name }
+        val completed = if (fillElevation) completedElevation(line) else line
+        val written = writeGeometry(emptyList(), listOf(completed), steps = steps)
+        library.insertNewLayer(
+            LayerEntity(
+                name = RecordingName.unique(name.trim().ifBlank { ctx.getString(R.string.recording_default_name) }, siblings),
+                folderId = existingFolderId, source = "import",
+                color = Palette.pick(db.layers().colorsInFolder(existingFolderId)),
+                sortKey = LibraryWrites.UNPLACED, geometryFile = written.fileName, routingProfile = routingProfile,
+            ).describedBy(written)
+        )
+    }
+
+    /** [line] sans trou d'altitude, si le reglage l'autorise et que le service repond. Les points ne bougent pas. */
+    private suspend fun completedElevation(line: List<TrackPoint>): List<TrackPoint> =
+        fillMissingElevation(ParsedLayer("", null, null, emptyList(), listOf(line)), onElevation = {})
+            .lines.singleOrNull() ?: line
+
     /** Où tombe un tap sur la géométrie d'une couche : segment touché et point exact (cf. [TrackEdit.locate]). */
     suspend fun locateOnLayer(layer: LayerEntity, lon: Double, lat: Double): TrackEdit.Hit? {
         val g = geometryOf(layer)

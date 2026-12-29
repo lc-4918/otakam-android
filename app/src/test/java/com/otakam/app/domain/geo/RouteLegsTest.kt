@@ -2,6 +2,8 @@ package com.otakam.app.domain.geo
 
 import com.otakam.app.domain.model.TrackPoint
 import com.otakam.app.domain.model.WaySegment
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -289,5 +291,56 @@ class RouteLegsTest {
         assertTrue(cut.requests.isEmpty())
         assertNotNull(cut.complete(emptyList()).assemble())
         assertTrue((System.nanoTime() - startedAt) / 1_000_000 < 3_000)
+    }
+
+    // ---------- Ouvrir et enregistrer ----------
+
+    @Test fun `a step renumbered at the same place keeps its legs`() {
+        // Une nouvelle arrivee : l'ancienne devient une etape neuve au meme point (cf. RoutePlannerState.setEnd).
+        val farther = beside(5, 40)
+        val wanted = stops.take(4) + stops[4].copy(id = 9) + farther
+        val route = opened()
+        assertEquals("sans reprise, le troncon d'avant se recalculerait", listOf(3, 4), route.plan(wanted).toCompute())
+        val reused = route.reuseStops(wanted)
+        assertEquals(stops, reused.take(5))
+        assertEquals(farther, reused.last())
+        assertEquals(listOf(4), route.plan(reused).toCompute())
+    }
+
+    @Test fun `both ends of a loop keep their own stop`() {
+        val loop = listOf(RouteStop(1, 5.7, 45.0), RouteStop(2, 5.8, 45.0), RouteStop(3, 5.7, 45.0))
+        val route = RouteLegs.open(trace, loop, listOf(0.0, 1500.0, trace.lengthM))
+        assertEquals(loop, route.reuseStops(loop))
+        assertEquals(loop, route.reuseStops(listOf(loop[0].copy(id = 7), loop[1], loop[2].copy(id = 8))))
+    }
+
+    @Test fun `the place of each step follows the assembled route`() {
+        val route = opened().change(stops.toMutableList().also { it[2] = beside(3, 20) })
+        val positions = route.stopPositionsM()
+        assertEquals(5, positions.size)
+        assertEquals(positions.sorted(), positions)
+        assertEquals(TrackEdit.lengthM(route.assemble().points), positions.last(), 0.1)
+        assertEquals(TrackEdit.lengthM(tracePoints.take(11)), positions[1], 0.1)
+    }
+
+    @Test fun `an edit in progress comes back from the disk point for point`() {
+        val described = opened().withOriginalWays(listOf(WaySegment(1000.0, "highway=path")))
+        val route = described.change(stops.toMutableList().also { it[2] = beside(3, 20) })
+        val text = Json.encodeToString(route.saved())
+        val restored = RouteLegs.restore(Json.decodeFromString<SavedRouteLegs>(text))!!
+        assertEquals(route.assemble().points, restored.assemble().points)
+        assertEquals(route.assemble().ways, restored.assemble().ways)
+        assertEquals(route.assemble().seconds!!, restored.assemble().seconds!!, 1e-9)
+        assertTrue(restored.plan(route.stops).requests.isEmpty())
+        // Le trace d'origine n'est garde qu'une fois : retirer l'etape deplacee le recoud.
+        assertEquals(3, route.saved().sources.size)
+        assertEquals(tracePoints, RouteLegs.restore(opened().saved())!!.assemble().points)
+    }
+
+    @Test fun `a damaged edit is not restored`() {
+        val saved = opened().saved()
+        assertNull(RouteLegs.restore(saved.copy(legs = saved.legs.drop(1))))
+        assertNull(RouteLegs.restore(saved.copy(sources = emptyList())))
+        assertNull(RouteLegs.restore(saved.copy(sources = saved.sources.map { it.copy(lat = it.lat.drop(1)) })))
     }
 }

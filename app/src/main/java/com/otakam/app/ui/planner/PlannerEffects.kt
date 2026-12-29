@@ -20,8 +20,13 @@ import com.otakam.app.domain.model.SurfaceKind
 import com.otakam.app.domain.model.WayKind
 import com.otakam.app.domain.model.ComputedTrack
 import com.otakam.app.domain.model.RouteEngine
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.RoutingPrefs
+import com.otakam.app.domain.model.RoutingProfile
+import com.otakam.app.domain.model.WaySegment
 import com.otakam.app.geocode.PlaceSearch
+import com.otakam.app.geocode.RouteStepNaming
+import com.otakam.app.routing.LegRouting
 import com.otakam.app.routing.RouteOutcome
 import com.otakam.app.routing.Router
 import com.otakam.app.ui.components.MapController
@@ -78,6 +83,10 @@ fun PlannerEffects(
     shownAsFollowed: Boolean = false,
     /** Le parcours d'exemple d'une visite guidee : ni reseau ni position, et rien n'est ecrit sur le disque. */
     demoRoute: DemoRoute? = null,
+    /** L'adresse d'une etape deduite d'une trace (cf. PlaceSearch.trackAddressAt), null si rien n'a pu repondre. */
+    trackAddressAt: suspend (lon: Double, lat: Double) -> List<String>? = { _, _ -> null },
+    /** Les voies de la trace en cours d'edition, vides si rien n'a pu les donner. */
+    originalWaysOf: suspend (layerId: Long) -> List<WaySegment> = { emptyList() },
 ) {
     val ctx = LocalContext.current
 
@@ -126,6 +135,30 @@ fun PlannerEffects(
             ?: PlaceSearch.reverse(ctx, geocodingBase, lon, lat, lang)
         state.fixCurrentPosition(point, found?.firstOrNull()?.lines, "%.5f, %.5f".format(java.util.Locale.US, lat, lon))
     }
+    // Les etapes deduites d'une trace s'ouvrent sous "km 12" : leur adresse remplace ce nom en arrivant.
+    LaunchedEffect(state.unnamedSteps) {
+        val unnamed = state.unnamedSteps
+        if (unnamed.isEmpty()) return@LaunchedEffect
+        val named = RouteStepNaming.name(
+            unnamed.map { RouteStep(emptyList(), it.lon, it.lat, alongM = it.alongM) },
+            // Sans adresse, le nom provisoire reste.
+            distanceLabel = { alongM -> unnamed.first { it.alongM == alongM }.label },
+            addressOf = trackAddressAt,
+        )
+        state.nameUnnamedSteps(unnamed, named.map { it.lines })
+    }
+    // Les voies de la trace d'origine demandent deux services et quelques secondes : seulement si on ouvre les
+    // details. Un calcul lance entre-temps les reprend a son arrivee (cf. RoutePlannerState.publishEdit).
+    val editedLayerId = state.edited?.layerId
+    LaunchedEffect(editedLayerId, state.detailsShown) {
+        val edited = state.edited ?: return@LaunchedEffect
+        if (!state.detailsShown || !edited.legs.originalWaysMissing) return@LaunchedEffect
+        // Une recherche interrompue par la fermeture des details reprend a leur reouverture.
+        if (edited.waysState == OriginalWaysState.UNAVAILABLE) return@LaunchedEffect
+        state.searchingOriginalWays()
+        val ways = originalWaysOf(edited.layerId)
+        if (state.edited?.layerId == edited.layerId) state.attachOriginalWays(ways)
+    }
     // Le parcours affiche a-t-il deja ete cadre. Un recalcul ne doit pas redeplacer la carte : on ne cadre
     // qu'a la premiere version d'un trajet, pas a chacune de ses retouches.
     var routeFramed by remember { mutableStateOf(false) }
@@ -158,8 +191,17 @@ fun PlannerEffects(
     // change de discipline sans quitter la carte, et passer au VTT doit amener avec lui ce qu'on demande à
     // un VTT. Changer un réglage pendant qu'un parcours est affiché le recalcule (il entre dans l'empreinte).
     val inputs = RouteInputs(state.revision, routingUrl, state.profile, prefs, smoothingM)
-    LaunchedEffect(inputs, reprise) {
+    // Une trace en cours d'edition ne depend d'aucun reglage : seuls ses etapes et sa discipline la recalculent.
+    val editing = state.edited != null
+    LaunchedEffect(if (editing) EditInputs(state.revision, state.profile) else inputs, reprise) {
         if (!reprise) return@LaunchedEffect
+        if (editing) {
+            val failure = computeEdit(state, smoothingM, currentPosition) { points ->
+                Router.route(ctx, routeEngine, routingUrl, points, state.profile, prefs)
+            }
+            if (failure != null) Toast.makeText(ctx, failure, Toast.LENGTH_LONG).show()
+            return@LaunchedEffect
+        }
         // Le parcours a l'ecran repond deja a ce qu'on demande : rien a faire. C'est ce qui empeche une
         // rotation - ou une reprise du disque - de renvoyer au moteur un itineraire intact, et de le
         // perdre si le service ne repond pas (cf. RouteInputs).
@@ -331,6 +373,58 @@ fun PlannerEffects(
             if (!controller.isInView(p.lon, p.lat, haut, bas)) controller.centerInView(p.lat, p.lon, haut, bas)
         } else controller.clearCursor()
     }
+}
+
+/** Ce qui relance le calcul d'une trace en cours d'edition (cf. RouteInputs pour un itineraire ordinaire). */
+private data class EditInputs(val revision: Int, val profile: RoutingProfile)
+
+/**
+ * Met le parcours d'une trace en cours d'edition a jour de ses etapes, en ne demandant a [route] que les troncons qui
+ * ont change (cf. RouteLegs.plan), ou tous si la discipline a change.
+ *
+ * Rend le message a afficher quand rien n'a pu etre calcule. Les etapes reviennent alors a celles du parcours affiche.
+ */
+internal suspend fun computeEdit(
+    state: RoutePlannerState,
+    smoothingM: Double,
+    currentPosition: suspend () -> Pair<Double, Double>?,
+    route: suspend (List<Pair<Double, Double>>) -> RouteOutcome,
+): Int? {
+    val edited = state.edited ?: return null
+    // Moins de deux etapes le temps d'une saisie : le parcours affiche reste, sans pouvoir s'enregistrer.
+    if (state.editSettled || state.targets.size < 2) {
+        state.endRecompute()
+        return null
+    }
+    state.beginRecompute()
+    if (state.usesCurrentPosition) {
+        val position = currentPosition()
+        if (position == null) {
+            state.revertEdit()
+            return R.string.planner_no_position
+        }
+        state.rememberCurrentPosition(position)
+    }
+    val stops = state.wantedStops()
+    if (stops == null) {
+        state.endRecompute()
+        return null
+    }
+    val profile = state.profile
+    val outcome = withContext(Dispatchers.Default) {
+        LegRouting.complete(if (profile == edited.legsProfile) edited.legs.plan(stops) else edited.legs.planAll(stops), route)
+    }
+    val legs = when (outcome) {
+        is LegRouting.Outcome.Done -> outcome.route
+        LegRouting.Outcome.NoRoute -> { state.revertEdit(); return R.string.geocode_no_route }
+        LegRouting.Outcome.Unreachable -> { state.revertEdit(); return R.string.planner_no_network }
+    }
+    val (assembled, track) = withContext(Dispatchers.Default) {
+        val assembled = legs.assemble()
+        assembled to TrackMath.compute(assembled.points, smoothingM = smoothingM, maxPoints = 0, ignoreStops = false)
+    }
+    state.publishEdit(legs, profile, track, assembled.seconds, assembled.offline)
+    return null
 }
 
 /** Quand cadrer la carte sur le parcours (cf. le cadrage differe de PlannerEffects). */

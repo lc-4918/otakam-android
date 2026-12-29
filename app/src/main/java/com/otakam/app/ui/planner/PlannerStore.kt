@@ -1,6 +1,8 @@
 package com.otakam.app.ui.planner
 
 import android.content.Context
+import com.otakam.app.domain.geo.RouteStop
+import com.otakam.app.domain.geo.SavedRouteLegs
 import com.otakam.app.domain.model.ComputedTrack
 import com.otakam.app.domain.model.WaySegment
 import com.otakam.app.geocode.GeocodePlace
@@ -61,10 +63,26 @@ data class PlannerSnapshot(
     val profile: String,
     val collapsed: Boolean,
     val meters: Double,
-    val seconds: Double,
+    /** Nulle : une trace en cours d'edition dont la duree n'est pas connue (cf. RouteState.Done.seconds). */
+    val seconds: Double?,
     val track: ComputedTrack,
     /** Les attributs des voies (cf. RouteState.Done.segments). Vide par defaut : un fichier ecrit avant se relit. */
     val segments: List<WaySegment> = emptyList(),
+    /** La trace de la bibliotheque en cours d'edition ; nul pour un itineraire ordinaire. */
+    val edit: EditSnapshot? = null,
+)
+
+/** La trace en cours d'edition (cf. EditedTrack). [stepIds] : l'identifiant de chaque etape, celui de son RouteStop. */
+@Serializable
+data class EditSnapshot(
+    val layerId: Long,
+    val name: String,
+    val hadTimes: Boolean,
+    val secondsEstimated: Boolean,
+    val openedStops: List<RouteStop>,
+    val openedProfile: String,
+    val legs: SavedRouteLegs,
+    val stepIds: List<Long>,
 )
 
 /**
