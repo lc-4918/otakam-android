@@ -15,7 +15,7 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 | Session | Fiche | Attend | Etat |
 |---|---|---|---|
 | 0 | Creer le sous-projet | - | faite le 2026-12-29 |
-| 1 | [Garder les etapes](session-1-garder-les-etapes.md) | - | faite le 2026-12-29, sans tag |
+| 1 | [Garder les etapes](session-1-garder-les-etapes.md) | - | faite le 2026-12-29, essayee par Luc sur telephone, v0.61.0 |
 | 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | **la prochaine** |
 | 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | a faire |
 | 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | a faire |
@@ -63,7 +63,7 @@ apres la session 5, dans un decoupage a ecrire a ce moment-la.
 - L'export GeoJSON et le partage les retirent, comme la publication : leurs noms peuvent etre une adresse. La
   sauvegarde complete et l'export du compte sur le site les gardent.
 - Les noms des etapes partent sur le compte avec la synchronisation : inventaire du Play Store complete. La page /privacy du
-  site (otakam-web, `legal-texts.ts`, cinq langues) est a completer avant la publication de la version.
+  site le dit dans les cinq langues depuis le 2026-12-29 (otakam-web fbb46be).
 - Si une ancienne version de l'application, sur un autre appareil, modifie la trace, les etapes sont perdues.
 
 ## Deroulement d'une session
