@@ -1,7 +1,7 @@
 # Le site : decoupage propose
 
-Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 en ligne le 2026-12-29. S2 codee et testee
-le meme jour. Prochaine : S3.
+Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 en ligne le 2026-12-29. S2 et S3 codees et
+testees le meme jour. Prochaine : S4.
 
 ## Ce que dit le code d'otakam-web
 
@@ -94,3 +94,25 @@ Differences avec l'application, a connaitre pour S4 :
 - Les heures de passage (`coordTimes`) ne passent pas par le planificateur : si rien n'a change, S4 doit garder la geometrie
   d'origine, heures comprises.
 - Choisir en S4 le mode de calcul a l'ouverture (chemins et routes, traces, automatique).
+
+## Ce que la session S3 a pose (2026-12-29)
+
+Aucun ecran n'appelle encore ce code. Dossier `front/src/app/pages/map/routing`.
+
+- `step-deduction.ts` porte `RouteStepDeduction` : `deduceSteps(trace, points nommes)`, et `namedPointsOf(geometry)` pour tirer les
+  points nommes d'un parcours. Memes regles, memes cas de test.
+- `step-naming.ts` porte `RouteStepNaming` : `nameSteps(etapes, texte de la distance, adresse)`. Une erreur du service vaut un silence.
+- Compare a l'application sur ses quatre vraies traces de test, avec et sans 14 points nommes ajoutes : memes etapes, memes noms, moins
+  de 2 cm d'ecart. Le test de comparaison etait temporaire, il n'est pas garde.
+
+A savoir pour S4 :
+
+- N'appeler `deduceSteps` que pour une trace d'un seul tenant sans etapes gardees (`readRouteSteps` vide).
+- `nameSteps` rend les noms tous ensemble, a la fin. Ouvrir sans attendre, sous "km 12" (avec decimales sur une trace courte), puis poser
+  les adresses. Une etape renommee ou deplacee entre-temps garde son nouveau nom.
+- `StepLabels` demande seul l'adresse de tout point sans nom. Lui donner le nom provisoire des l'ouverture, sinon les adresses
+  seraient demandees deux fois. "km 12" n'a pas encore d'origine a lui dans `LabelOrigin`.
+- `placeAt` rend null quand il n'y a rien a cet endroit et leve une erreur en cas de panne. Pour `nameSteps`, le premier cas doit devenir
+  une liste vide, sinon un lieu sans adresse arreterait les demandes.
+- Difference avec l'application : le serveur choisit le nom d'un repere (`AppDocument.waypoint`). Un repere sans nom peut y porter
+  son altitude ou son symbole, que l'application ecarte. Une etape s'appellerait alors "812".
