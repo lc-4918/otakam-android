@@ -3,6 +3,8 @@ package com.otakam.app.ui.routes
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.data.db.AppDatabase
+import com.otakam.app.data.repo.LayerGeoJson
+import com.otakam.app.domain.model.RouteStep
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -49,7 +51,8 @@ class SavePlannedRouteTest {
         val vm = MainViewModel(app)
         var savedId: Long? = null
         var savedBounds: DoubleArray? = null
-        vm.savePlannedRoute(routeGpx, "Col.gpx", folderId = null, routingProfile = "foot") { id, bounds ->
+        vm.savePlannedRoute(routeGpx, "Col.gpx", folderId = null, routingProfile = "foot",
+            steps = listOf(RouteStep(listOf("Depart"), 5.70, 45.10), RouteStep(listOf("Col"), 5.73, 45.12))) { id, bounds ->
             savedId = id; savedBounds = bounds
         }
         settle { savedId != null && vm.computed.value != null }
@@ -63,5 +66,7 @@ class SavePlannedRouteTest {
         assertNull("le menu ne recadrera pas la carte a sa fermeture", vm.consumePendingFit())
         val layer = runBlocking { db.layers().all().first() }.first { it.id == savedId }
         assertEquals("la discipline du calcul est gardee", "foot", layer.routingProfile)
+        val stored = java.io.File(app.filesDir, "layers/${layer.geometryFile}").readText()
+        assertEquals("ses etapes sont gardees", listOf("Depart", "Col"), LayerGeoJson.parse(stored).steps.map { it.lines.single() })
     }
 }

@@ -34,6 +34,7 @@ import com.otakam.app.domain.geo.TrackCursor
 import com.otakam.app.domain.geo.TrackMath
 import com.otakam.app.domain.geo.TrackMeasure
 import com.otakam.app.domain.model.ComputedTrack
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.Sample
 import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PointLayerData
@@ -1087,15 +1088,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      *
      * Ne passe pas par le cadrage differe des imports (cf. [consumePendingFit]) : c'est [onSaved] qui
      * cadre la carte tout de suite, et la fermeture suivante du menu ne doit pas y revenir.
+     * [steps] : les etapes de l'itineraire, gardees avec la trace (cf. RoutePlannerState.stepsToKeep).
      * [onSaved] recoit l'id de la couche et son emprise, une fois son profil en cours d'ouverture.
      */
     fun savePlannedRoute(
         bytes: ByteArray, fileName: String, folderId: Long?, routingProfile: String?,
+        steps: List<RouteStep> = emptyList(),
         onSaved: (layerId: Long, bounds: DoubleArray) -> Unit,
     ) = viewModelScope.launch {
         bumpImporting(folderId, +1)
         try {
-            val imported = repo.importLayer(bytes, fileName, folderId, routingProfile) { active ->
+            val imported = repo.importLayer(bytes, fileName, folderId, routingProfile, steps = steps) { active ->
                 bumpElevating(folderId, if (active) +1 else -1)
             }
             // La couche n'est montrable qu'une fois arrivee dans la liste observee : le profil y lit son nom.

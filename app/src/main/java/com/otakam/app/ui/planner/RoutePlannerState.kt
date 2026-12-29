@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.otakam.app.ui.profile.ProfileZoom
 import com.otakam.app.domain.geo.TrackMath
 import com.otakam.app.domain.model.ComputedTrack
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.RoutingPrefs
 import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.WaySegment
@@ -381,12 +382,15 @@ class RoutePlannerState {
      * entiere. La bande ne propose pas ce doublon (cf. [canUseCurrentPosition]), mais un deplacement de
      * lignes peut toujours rapprocher deux poses qui ne l'etaient pas.
      */
-    val targets: List<StepTarget> get() = steps.filter { it.target != null }
+    val targets: List<StepTarget> get() = routedSteps.mapNotNull { it.target }
+
+    /** Les etapes que le calcul emploie : remplies, sans la position repetee deux fois de suite. */
+    private val routedSteps: List<PlannerStep> get() = steps.filter { it.target != null }
         .fold(mutableListOf<PlannerStep>()) { kept, step ->
             // Vaut aussi une fois la position fixee en lieu (cf. [fixCurrentPosition]).
             if (!step.isPosition || kept.lastOrNull()?.takeIf { it.isPosition }?.target != step.target) kept += step
             kept
-        }.mapNotNull { it.target }
+        }
 
     /** L'etape est la position du porteur, a resoudre ou deja fixee en lieu. */
     private val PlannerStep.isPosition: Boolean get() = target == StepTarget.CurrentPosition || fromCurrentPosition
@@ -1174,6 +1178,28 @@ class RoutePlannerState {
             track = fait.track,
             segments = fait.segments,
         )
+    }
+
+    /**
+     * Les etapes a garder avec la trace quand on range le parcours affiche dans la bibliotheque.
+     *
+     * Une etape "Position actuelle" s'y ecrit comme un lieu fixe, la ou le calcul l'a prise : le porteur sera
+     * ailleurs a la prochaine ouverture. Vide quand elles ne decrivent pas le parcours affiche, qu'un nouveau
+     * calcul va remplacer, ou que cette position n'est pas connue.
+     */
+    fun stepsToKeep(): List<RouteStep> {
+        if (done == null || recomputing) return emptyList()
+        if (computedFrom?.let { it.revision != revision } == true) return emptyList()
+        return routedSteps.map { step ->
+            when (val target = step.target) {
+                is StepTarget.Place -> RouteStep(target.place.lines, target.place.lon, target.place.lat,
+                    mapPicked = step.pickedOnMap != null)
+                else -> {
+                    val (lon, lat) = currentPositionUsed ?: return emptyList()
+                    RouteStep(listOf("%.5f, %.5f".format(java.util.Locale.US, lat, lon)), lon, lat)
+                }
+            }
+        }
     }
 
     /**

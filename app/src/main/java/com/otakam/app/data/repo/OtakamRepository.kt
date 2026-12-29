@@ -34,6 +34,7 @@ import com.otakam.app.data.db.routeUrl
 import com.otakam.app.data.db.routePrefs
 import com.otakam.app.domain.model.RouteEngine
 import com.otakam.app.domain.model.RoutingPrefs
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.routing.FolderExport
 import com.otakam.app.routing.GpxWriter
@@ -49,6 +50,7 @@ import com.otakam.app.map.offline.OfflineThumbnails
 import com.otakam.app.map.offline.OfflineTileDownloader
 import com.otakam.app.map.offline.OfflineDownloadRequest
 import com.otakam.app.domain.geo.RecordingName
+import com.otakam.app.domain.geo.RouteStepPlacement
 import com.otakam.app.domain.geo.TrackEdit
 import com.otakam.app.domain.geo.TrackRecording
 import com.otakam.app.domain.geo.TrackMath
@@ -335,11 +337,15 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
      *
      * [fileName] permet de **réécrire par-dessus** une couche existante, ce que fait une retouche : la
      * couche garde son identité, sa couleur et sa place dans l'arborescence.
+     *
+     * [steps] : les etapes de l'itineraire, deja placees sur la ligne. Qui ne les donne pas les efface : elles
+     * ne decriraient plus le trace qu'on ecrit.
      */
     private suspend fun writeGeometry(
         points: List<PointFeature>,
         lines: List<List<TrackPoint>>,
         fileName: String = "layer_${System.currentTimeMillis()}.geojson",
+        steps: List<RouteStep> = emptyList(),
     ): WrittenGeometry = withContext(Dispatchers.IO) {
         val simplify = simplifyRender()
         val smoothingM = profileSmoothing()
@@ -366,7 +372,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
             ImportComputation(
                 segmentStats = segmentStats,
                 schemaJson = LayerGeoJson.writeSchema(schema),
-                geoJson = LayerGeoJson.write(points, lines),
+                geoJson = LayerGeoJson.write(points, lines, steps),
                 // GeoJSON prêt-pour-carte précalculé (évite un parse+re-sérialisation coûteux au rendu
                 // de grosses traces) : le rendu se contente de relire ce fichier .map.
                 mapGeoJson = LayerGeoJson.writeForMap(points, lines, simplify),
@@ -417,11 +423,13 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
      * [routingProfile] : la discipline choisie a l'import (cle de RoutingProfile), gardee sur la couche
      * comme celle d'un parcours enregistre ; null la laisse a la discipline par defaut des reglages.
      * [photos] : pour un chemin de photo cite par le fichier, le document ou la lire (cf. CitedPhotos).
+     * [steps] : les etapes d'un itineraire calcule, gardees avec sa trace si elle est d'un seul tenant.
      */
     suspend fun importLayer(
         bytes: ByteArray, fileName: String, folderId: Long?, routingProfile: String? = null,
         localOnly: Boolean = false,
         photos: Map<String, android.net.Uri> = emptyMap(),
+        steps: List<RouteStep> = emptyList(),
         onElevation: (Boolean) -> Unit = {},
     ): ImportedLayer =
         withContext(Dispatchers.IO) {
@@ -435,7 +443,10 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
             val parsed = fillMissingElevation(
                 parsedRaw.copy(points = parsedRaw.points.map { resolveLocalImages(it, photos) }), onElevation,
             )
-            val written = writeGeometry(parsed.points, parsed.lines)
+            val placedSteps = withContext(Dispatchers.Default) {
+                parsed.lines.singleOrNull()?.let { RouteStepPlacement.place(it, steps) }.orEmpty()
+            }
+            val written = writeGeometry(parsed.points, parsed.lines, steps = placedSteps)
             val color = Palette.pick(db.layers().colorsInFolder(folderId))
             val layerId = library.insertNewLayer(
                 LayerEntity(
@@ -589,7 +600,8 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     }
 
     /**
-     * La couche en GeoJSON, telle qu'elle est stockée.
+     * La couche en GeoJSON, telle qu'elle est stockée, sans les étapes de l'itinéraire : leurs noms peuvent
+     * porter une adresse personnelle, et ce fichier est fait pour être donné (cf. [LayerGeoJson.withoutSteps]).
      *
      * Le fichier de géométrie EST déjà du GeoJSON : l'export est donc une copie, et il est le seul à garder
      * les champs de photo et l'image de garde (cf. [GpxWriter.writeLayer]). Les photos, elles, y figurent par leur chemin dans le stockage de
@@ -597,7 +609,9 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
      */
     suspend fun layerGeoJson(layer: LayerEntity): ByteArray = withContext(Dispatchers.IO) {
         val f = File(layersDir, layer.geometryFile)
-        if (f.exists()) f.readBytes() else ByteArray(0)
+        if (!f.exists()) return@withContext ByteArray(0)
+        val text = f.readText()
+        withContext(Dispatchers.Default) { LayerGeoJson.withoutSteps(text).toByteArray() }
     }
 
     /**
@@ -640,11 +654,14 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
      *
      * La couche garde ainsi son identité - sa couleur, son dossier, son rang, sa visibilité, et le profil
      * ouvert dessus reste ouvert. Seule la matière change.
+     *
+     * Les etapes de l'itineraire tombent si [steps] ne les redonne pas : couper et joindre les effacent.
      */
     private suspend fun rewriteLayer(
         layer: LayerEntity, points: List<PointFeature>, lines: List<List<TrackPoint>>,
+        steps: List<RouteStep> = emptyList(),
     ) {
-        val written = writeGeometry(points, lines, layer.geometryFile)
+        val written = writeGeometry(points, lines, layer.geometryFile, steps)
         val stored = db.layers().byIdIncludingDeleted(layer.id) ?: layer
         library.updateLayer(stored, layer.describedBy(written))
     }
@@ -657,10 +674,11 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         withContext(Dispatchers.Default) { LayerGeoJson.parse(text) }
     }
 
-    /** Inverse le sens de la trace. Les horodatages tombent (cf. [TrackEdit.reverse]). */
+    /** Inverse le sens de la trace, et l'ordre de ses etapes. Les horodatages tombent (cf. [TrackEdit.reverse]). */
     suspend fun reverseLayer(layer: LayerEntity) {
         val g = geometryOf(layer)
-        rewriteLayer(layer, g.points, TrackEdit.reverse(g.lines))
+        val steps = RouteStepPlacement.reverse(g.steps, TrackEdit.totalLengthM(g.lines))
+        rewriteLayer(layer, g.points, TrackEdit.reverse(g.lines), steps)
     }
 
     /** Où tombe un tap sur la géométrie d'une couche : segment touché et point exact (cf. [TrackEdit.locate]). */
@@ -867,12 +885,13 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         val layer: LayerEntity,
         val points: List<PointFeature>,
         val lines: List<List<TrackPoint>>,
+        val steps: List<RouteStep>,
     )
 
     /** Photographie une couche avant de la retoucher (cf. [restoreLayers]). */
     suspend fun snapshotLayer(layer: LayerEntity): LayerSnapshot {
         val g = geometryOf(layer)
-        return LayerSnapshot(layer, g.points, g.lines)
+        return LayerSnapshot(layer, g.points, g.lines, g.steps)
     }
 
     /**
@@ -889,7 +908,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     suspend fun restoreLayers(snapshots: List<LayerSnapshot>, deleteIds: List<Long>) {
         deleteIds.forEach { id -> db.layers().byId(id)?.let { deleteLayer(it) } }
         snapshots.forEach { s ->
-            val written = writeGeometry(s.points, s.lines, s.layer.geometryFile)
+            val written = writeGeometry(s.points, s.lines, s.layer.geometryFile, s.steps)
             library.restoreLayer(s.layer.describedBy(written))
         }
     }
@@ -913,7 +932,9 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
     /** Par le meme chemin que l'import (cf. [writeGeometry]) : un trace recu est decrit comme un trace importe. */
     override suspend fun writeReceivedGeometry(layer: LayerEntity, geoJson: String): LayerEntity {
         val parsed = withContext(Dispatchers.Default) { LayerGeoJson.parse(geoJson) }
-        val written = writeGeometry(parsed.points, parsed.lines, "layer_sync_${java.util.UUID.randomUUID()}.geojson")
+        val written = writeGeometry(
+            parsed.points, parsed.lines, "layer_sync_${java.util.UUID.randomUUID()}.geojson", parsed.steps,
+        )
         return layer.describedBy(written)
     }
 
@@ -1044,7 +1065,7 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
         data
     }
 
-    /** Réécrit les points (et le schéma) tout en préservant les lignes existantes du fichier. */
+    /** Réécrit les points (et le schéma) tout en préservant les lignes existantes du fichier, et leurs etapes. */
     suspend fun saveFeatures(layer: LayerEntity, data: PointLayerData) =
         withContext(Dispatchers.IO) {
             val f = File(layersDir, layer.geometryFile)
@@ -1053,8 +1074,9 @@ class OtakamRepository(private val ctx: Context) : com.otakam.app.data.sync.Sync
             // Parse de l'existant + ré-écriture GeoJSON (source + rendu) = CPU pur -> un seul passage sur
             // Dispatchers.Default (les écritures fichier restent sur IO).
             val (geoJson, mapGeoJson) = withContext(Dispatchers.Default) {
-                val existingLines = existingText?.let { LayerGeoJson.parse(it).lines } ?: emptyList()
-                LayerGeoJson.write(data.features, existingLines) to
+                val existing = existingText?.let { LayerGeoJson.parse(it) }
+                val existingLines = existing?.lines.orEmpty()
+                LayerGeoJson.write(data.features, existingLines, existing?.steps.orEmpty()) to
                     LayerGeoJson.writeForMap(data.features, existingLines, simplify)
             }
             f.writeText(geoJson)

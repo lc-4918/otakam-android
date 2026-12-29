@@ -582,7 +582,8 @@ internal fun MainDialogs(
                 // Le parcours range devient une trace de la bibliotheque : le calcul se ferme, et c'est elle
                 // qui prend sa place a l'ecran, selectionnee et cadree, son profil ouvert.
                 routeGpx(name)?.let { gpx ->
-                    vm.savePlannedRoute(gpx, GpxWriter.fileName(name), folderId, planner.profile.key, onPlannedRouteSaved)
+                    vm.savePlannedRoute(gpx, GpxWriter.fileName(name), folderId, planner.profile.key,
+                        planner.stepsToKeep(), onPlannedRouteSaved)
                     planner.close()
                 }
                 planner.importDialog = false

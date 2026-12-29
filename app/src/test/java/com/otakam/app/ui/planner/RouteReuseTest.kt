@@ -1,6 +1,7 @@
 package com.otakam.app.ui.planner
 
 import com.otakam.app.domain.model.ComputedTrack
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.RoutingPrefs
 import com.otakam.app.domain.model.RoutingProfile
 import com.otakam.app.domain.model.Sample
@@ -346,5 +347,33 @@ class RouteReuseTest {
         etat.addStep()
         etat.choose(etat.steps.last(), StepTarget.Place(GeocodePlace("Revel", 2.00, 43.46)))
         assertFalse(etat.adopt(entrees(etat)))
+    }
+
+    // ---------- Les etapes gardees avec la trace rangee ----------
+
+    @Test fun `the steps of the shown route are kept with their name and place`() {
+        val (state, _) = etatCalcule()
+        assertEquals(listOf(RouteStep(listOf("Mirepoix"), 1.87, 43.09), RouteStep(listOf("Soreze"), 2.07, 43.45)),
+            state.stepsToKeep())
+    }
+
+    @Test fun `the current position is kept as the fixed place the route starts from`() {
+        val state = RoutePlannerState()
+        state.restore(instantane().copy(steps = listOf(
+            StepSnapshot(lon = 5.70, lat = 45.20, currentPosition = true),
+            StepSnapshot(listOf("Soreze"), 2.07, 43.45, mapPicked = true),
+        )))
+        assertEquals(listOf(RouteStep(listOf("45.20000, 5.70000"), 5.70, 45.20),
+            RouteStep(listOf("Soreze"), 2.07, 43.45, mapPicked = true)), state.stepsToKeep())
+    }
+
+    /** Le parcours affiche est encore celui d'avant : les etapes nouvelles ne le decrivent pas. */
+    @Test fun `steps that no longer match the shown route are not kept`() {
+        val (state, _) = etatCalcule()
+        state.setEnd(GeocodePlace("Revel", 2.00, 43.46))
+        assertTrue(state.stepsToKeep().isEmpty())
+        state.beginRecompute()
+        assertTrue(state.stepsToKeep().isEmpty())
+        assertTrue(RoutePlannerState().stepsToKeep().isEmpty())
     }
 }

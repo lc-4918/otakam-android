@@ -6,6 +6,7 @@ import com.otakam.app.data.db.SettingsEntity
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.data.db.AppDatabase
 import com.otakam.app.data.imp.EmptyLayerException
+import com.otakam.app.domain.model.RouteStep
 import kotlinx.coroutines.flow.first
 import com.otakam.app.data.db.LayerEntity
 import com.otakam.app.data.db.FolderEntity
@@ -333,6 +334,83 @@ class OtakamRepositoryTest {
         assertTrue(db.layers().byId(demoLayer)!!.localOnly)
         assertFalse(db.layers().byId(ownLayer)!!.localOnly)
         assertTrue(db.layers().byId(ownLayer)!!.pendingSync)
+    }
+
+    // ---------- les etapes d'un itineraire ----------
+
+    private val plannedGpx = """<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>""" +
+        """<trkpt lat="45.0" lon="5.70"/><trkpt lat="45.0" lon="5.71"/><trkpt lat="45.0" lon="5.72"/><trkpt lat="45.0" lon="5.73"/>""" +
+        """</trkseg></trk></gpx>"""
+    private val plannedSteps = listOf(
+        RouteStep(listOf("Depart"), 5.70, 45.0),
+        RouteStep(listOf("Refuge"), 5.71, 45.0, mapPicked = true),
+        RouteStep(listOf("Arrivee"), 5.73, 45.0),
+    )
+
+    private suspend fun plannedLayer(): LayerEntity {
+        val imported = repo.importLayer(plannedGpx.toByteArray(), "Col.gpx", folderId = null, steps = plannedSteps)
+        return db.layers().byId(imported.layerId)!!
+    }
+
+    private suspend fun stepsOf(layer: LayerEntity) =
+        LayerGeoJson.parse(repo.readLayerGeoJson(db.layers().byId(layer.id)!!)!!).steps
+
+    @Test fun `a planned route keeps its steps, placed along the trace and hidden from its points`() = runTest {
+        val layer = plannedLayer()
+        val steps = stepsOf(layer)
+        assertEquals(plannedSteps, steps.map { it.copy(alongM = 0.0) })
+        assertEquals(0.0, steps[0].alongM, 0.0)
+        assertEquals(layer.distance / 3, steps[1].alongM, 1.0)
+        assertEquals(layer.distance, steps[2].alongM, 1.0)
+        assertFalse(layer.hasPoints)
+        assertTrue(repo.loadLayer(layer).features.isEmpty())
+        assertFalse(String(repo.layerGpx(layer)).contains("Refuge"))
+        assertFalse(String(repo.layerGeoJson(layer)).contains("Refuge"))
+        assertFalse(repo.layerMapFile(layer, simplify = true)!!.readText().contains("Refuge"))
+    }
+
+    @Test fun `editing the points of a planned route keeps its steps`() = runTest {
+        val layer = plannedLayer()
+        val steps = stepsOf(layer)
+        val data = repo.loadLayer(layer)
+        data.features.add(com.otakam.app.domain.model.PointFeature("p0", 5.71, 45.0, linkedMapOf()))
+        repo.saveFeatures(layer, data)
+        assertEquals(steps, stepsOf(layer))
+        assertEquals(1, repo.loadLayer(layer).features.size)
+    }
+
+    @Test fun `reversing a planned route reverses its steps`() = runTest {
+        val layer = plannedLayer()
+        repo.reverseLayer(layer)
+        val steps = stepsOf(layer)
+        assertEquals(listOf("Arrivee", "Refuge", "Depart"), steps.map { it.lines.single() })
+        assertEquals(0.0, steps[0].alongM, 0.0)
+        assertEquals(layer.distance * 2 / 3, steps[1].alongM, 1.0)
+    }
+
+    @Test fun `cutting a planned route drops its steps and undoing brings them back`() = runTest {
+        val layer = plannedLayer()
+        val steps = stepsOf(layer)
+        val before = repo.snapshotLayer(layer)
+        val secondId = repo.splitLayerAt(layer, repo.locateOnLayer(layer, 5.715, 45.0)!!)!!
+        assertTrue(stepsOf(layer).isEmpty())
+        assertTrue(stepsOf(db.layers().byId(secondId)!!).isEmpty())
+        repo.restoreLayers(listOf(before), listOf(secondId))
+        assertEquals(steps, stepsOf(layer))
+    }
+
+    @Test fun `joining a planned route to another drops its steps`() = runTest {
+        val layer = plannedLayer()
+        val other = plannedLayer()
+        repo.joinSegments(layer, 0, other, 0, OtakamRepository.JoinMode.STRAIGHT, com.otakam.app.domain.model.RoutingProfile.FOOT)
+        assertTrue(stepsOf(layer).isEmpty())
+    }
+
+    @Test fun `a planned route received from the account keeps its steps`() = runTest {
+        val sent = repo.readLayerGeoJson(plannedLayer())!!
+        val received = repo.writeReceivedGeometry(LayerEntity(name = "Recue", folderId = null, geometryFile = ""), sent)
+        assertEquals(LayerGeoJson.parse(sent).steps, LayerGeoJson.parse(repo.readLayerGeoJson(received)!!).steps)
+        assertFalse(received.hasPoints)
     }
 
     // ---------- la synchronisation des parcours ----------

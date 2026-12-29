@@ -13,7 +13,7 @@ de Google (securite-des-donnees.md) en decoulent : une ligne qui change ici chan
 | Rectangle de la zone | carte Otakam telechargee, index de lieux | non |
 | Pseudonyme, adresse electronique, mot de passe | compte | tant que le compte existe, mot de passe en empreinte Argon2id |
 | Identifiant Google ou Apple | connexion par eux | tant que le compte existe |
-| Traces, dossiers, points, notes, heures, identifiant d'installation | synchronisation (Premium) | tant que le compte existe, corbeille 30 jours |
+| Traces, dossiers, points, notes, heures, etapes des itineraires avec leur nom ou leur adresse, identifiant d'installation | synchronisation (Premium) | tant que le compte existe, corbeille 30 jours |
 | Photos des points, reduites a 2048 px, sans donnees EXIF | synchronisation (Premium) | idem. Apres la suppression du compte, effacees la nuit suivante |
 | Copie d'une trace, sans heures, points ni photos, avec le pseudonyme et un identifiant public tire au hasard | publication | publique, copie gardee 30 jours apres le retrait |
 | Signalement d'une trace | geste de l'utilisateur | tant que le compte existe |

@@ -8,6 +8,7 @@ import com.otakam.app.data.repo.LayerGeoJson
 import com.otakam.app.data.repo.LibraryWrites
 import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PropValue
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.TrackPoint
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -358,6 +359,16 @@ class SyncEngineTest {
         val stored = files.contents[received.geometryFile]!!
         assertTrue(stored.contains(File(imagesDirectory, "otakam_$sha256.jpg").absolutePath))
         assertTrue(File(imagesDirectory, "otakam_$sha256.jpg").isFile)
+    }
+
+    /** Le fichier part et revient tel quel, photos comprises : les etapes de l'itineraire avec lui. */
+    @Test fun `the steps of a planned route survive the photo rewriting both ways`() {
+        val steps = listOf(RouteStep(listOf("Depart"), 2.0, 45.0), RouteStep(listOf("Col"), 2.01, 45.01, alongM = 1361.0))
+        val photos = SyncPhotos(imagesDirectory, store, CountingCompressor())
+        val document = Json.parseToJsonElement(LayerGeoJson.write(emptyList(), listOf(line), steps))
+        val (outgoing, _) = photos.outgoing(document)
+        assertEquals(steps, LayerGeoJson.parse(outgoing.toString()).steps)
+        assertEquals(steps, LayerGeoJson.parse(photos.incoming(outgoing) { null }.toString()).steps)
     }
 
     // ---------- la lecture ----------

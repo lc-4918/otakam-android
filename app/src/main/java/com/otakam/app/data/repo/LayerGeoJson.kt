@@ -3,6 +3,7 @@ package com.otakam.app.data.repo
 import com.otakam.app.domain.model.PointFeature
 import com.otakam.app.domain.model.PropType
 import com.otakam.app.domain.model.PropValue
+import com.otakam.app.domain.model.RouteStep
 import com.otakam.app.domain.model.SchemaItem
 import com.otakam.app.domain.model.TrackPoint
 import kotlinx.serialization.json.Json
@@ -21,8 +22,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.time.Instant
 
-/** Résultat de la lecture d'un fichier de couche : points et segments de lignes, séparés. */
-data class ParsedLayerGeometry(val points: List<PointFeature>, val lines: List<List<TrackPoint>>)
+/** Résultat de la lecture d'un fichier de couche : points et segments de lignes, séparés.
+ *  [steps] : les etapes de l'itineraire dont la trace est faite, vide pour toute autre trace. */
+data class ParsedLayerGeometry(
+    val points: List<PointFeature>,
+    val lines: List<List<TrackPoint>>,
+    val steps: List<RouteStep> = emptyList(),
+)
 
 /** (Dé)sérialisation d'une couche : une seule FeatureCollection GeoJSON pouvant mélanger
  *  des Points (marqueurs, propriétés typées) et des LineString/MultiLineString (traces). */
@@ -53,11 +59,16 @@ object LayerGeoJson {
     }
 
     // ---- lecture/écriture de la géométrie complète (points + lignes) ----
-    fun write(points: List<PointFeature>, lines: List<List<TrackPoint>>): String = buildJsonObject {
+    /** [steps] : les etapes de l'itineraire (cf. [RouteStepsJson]). Elles decrivent un trace d'un seul tenant,
+     *  et ne s'ecrivent pas pour une trace en plusieurs morceaux. */
+    fun write(
+        points: List<PointFeature>, lines: List<List<TrackPoint>>, steps: List<RouteStep> = emptyList(),
+    ): String = buildJsonObject {
         put("type", "FeatureCollection")
         put("features", buildJsonArray {
             points.forEach { ft -> add(pointFeatureJson(ft)) }
-            lines.forEach { seg -> add(lineFeatureJson(seg)) }
+            val writtenSteps = if (lines.size == 1) steps else emptyList()
+            lines.forEach { seg -> add(lineFeatureJson(seg, writtenSteps)) }
         })
     }.toString()
 
@@ -66,6 +77,7 @@ object LayerGeoJson {
         val feats = root["features"]?.jsonArray ?: JsonArray(emptyList())
         val points = mutableListOf<PointFeature>()
         val lines = mutableListOf<List<TrackPoint>>()
+        var steps = emptyList<RouteStep>()
         feats.forEachIndexed { i, f ->
             val fo = f.jsonObject
             val geom = fo["geometry"]?.jsonObject ?: return@forEachIndexed
@@ -81,13 +93,17 @@ object LayerGeoJson {
                         points.add(PointFeature("p${i}_$j", lon, lat, props))
                     }
                 }
-                "LineString" -> lines.add(coordsToPoints(geom["coordinates"]?.jsonArray ?: JsonArray(emptyList()), fo["properties"]?.jsonObject))
+                "LineString" -> {
+                    val properties = fo["properties"]?.jsonObject
+                    lines.add(coordsToPoints(geom["coordinates"]?.jsonArray ?: JsonArray(emptyList()), properties))
+                    steps = RouteStepsJson.read(properties)
+                }
                 "MultiLineString" -> (geom["coordinates"]?.jsonArray ?: JsonArray(emptyList())).forEach { seg ->
                     lines.add(coordsToPoints(seg.jsonArray, null))
                 }
             }
         }
-        return ParsedLayerGeometry(points, lines)
+        return ParsedLayerGeometry(points, lines, if (lines.size == 1) steps else emptyList())
     }
 
     /** Tolérance de simplification (Douglas-Peucker) des lignes dans le fichier de rendu, en mètres.
@@ -165,6 +181,15 @@ object LayerGeoJson {
         return keep
     }
 
+    /**
+     * Le fichier d'une couche sans les etapes de l'itineraire, pour ce qui sort de l'application : leurs noms
+     * peuvent porter une adresse personnelle. Rendu tel quel, au caractere pres, quand il n'en porte pas.
+     */
+    fun withoutSteps(geojson: String): String {
+        if ("\"${RouteStepsJson.PROPERTY}\"" !in geojson) return geojson
+        return RouteStepsJson.without(Json.parseToJsonElement(geojson).jsonObject).toString()
+    }
+
     // ---- helpers points ----
     private fun pointFeatureJson(ft: PointFeature) = buildJsonObject {
         put("type", "Feature")
@@ -213,13 +238,14 @@ object LayerGeoJson {
     }
 
     // ---- helpers lignes ----
-    private fun lineFeatureJson(points: List<TrackPoint>): JsonObject = buildJsonObject {
+    private fun lineFeatureJson(points: List<TrackPoint>, steps: List<RouteStep> = emptyList()): JsonObject = buildJsonObject {
         put("type", "Feature")
         val hasTime = points.any { it.timeMs != null }
         put("properties", buildJsonObject {
             if (hasTime) put("coordTimes", buildJsonArray {
                 points.forEach { p -> add(if (p.timeMs != null) JsonPrimitive(Instant.ofEpochMilli(p.timeMs).toString()) else JsonNull) }
             })
+            if (steps.isNotEmpty()) put(RouteStepsJson.PROPERTY, RouteStepsJson.write(steps))
         })
         put("geometry", buildJsonObject {
             put("type", "LineString")
