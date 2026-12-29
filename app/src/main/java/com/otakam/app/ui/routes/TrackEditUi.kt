@@ -405,7 +405,7 @@ internal fun BoxWithConstraintsScope.CutHandleLayer(
         val reachPx = kotlin.math.hypot(
             (bubbleWpx + tailPx + radiusPx).toDouble(), (bubbleHpx + tailPx + radiusPx).toDouble(),
         ) + marginPx
-        val radiusM = reachPx * controller.metersPerPixel(q.lat)
+        val radiusM = reachPx / density.density * controller.metersPerDp(q.lat)
         val runs = withContext(Dispatchers.Default) { TrackEdit.nearbyRuns(geometry, q.lon, q.lat, radiusM) }
         val screenRuns = runs.map { run ->
             run.mapNotNull { r -> controller.screenOf(r.lon, r.lat)?.let { it.x to it.y } }

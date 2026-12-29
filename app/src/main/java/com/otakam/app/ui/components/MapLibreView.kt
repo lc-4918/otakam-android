@@ -2267,7 +2267,11 @@ class MapController {
         val t = cp.target ?: return null
         return Triple(t.latitude, t.longitude, cp.zoom)
     }
-    fun metersPerPixel(lat: Double): Double = map?.projection?.getMetersPerPixelAtLatitude(lat) ?: 0.0
+    /**
+     * Metres par dp a l'ecran. Malgre son nom, la methode de MapLibre ne compte pas en pixels physiques :
+     * une longueur en pixels est a diviser par la densite de l'ecran avant de s'en servir.
+     */
+    fun metersPerDp(lat: Double): Double = map?.projection?.getMetersPerPixelAtLatitude(lat) ?: 0.0
 
     /** Emprise géographique actuellement à l'écran, ou null si la carte n'est pas encore prête.
      *  Lue sur la région visible et non calculée depuis le centre : elle tient compte de la rotation
@@ -2307,14 +2311,15 @@ class MapController {
         lastUserFix = Triple(lon, lat, accuracyMeters)
         val s = style ?: return
         ensureUserLayers(s)
-        // rayon du cercle de précision en pixels écran, recalculé pour rester exact à tout niveau de zoom :
-        // à échelle Web Mercator, mètres/pixel double à chaque niveau de zoom, donc rayon(z) = rayon(0) * 2^z ;
+        // rayon du cercle de précision en dp, recalculé pour rester exact à tout niveau de zoom :
+        // à échelle Web Mercator, mètres/dp double à chaque niveau de zoom, donc rayon(z) = rayon(0) * 2^z ;
         // une interpolation exponentielle de base 2 entre deux points quelconques de cette courbe la reproduit
         // exactement (pas juste une approximation), pas besoin de la recalculer à chaque changement de zoom.
-        val mpp = metersPerPixel(lat)
+        // circleRadius se donne en dp, comme cette mesure.
+        val metersPerDp = metersPerDp(lat)
         val zoom = map?.cameraPosition?.zoom
-        if (mpp > 0.0 && zoom != null && accuracyMeters > 0f) {
-            val r0 = (accuracyMeters / mpp / 2.0.pow(zoom)).toFloat()
+        if (metersPerDp > 0.0 && zoom != null && accuracyMeters > 0f) {
+            val r0 = (accuracyMeters / metersPerDp / 2.0.pow(zoom)).toFloat()
             val r22 = (r0 * 2.0.pow(22.0)).toFloat()
             (s.getLayer(USER_ACCURACY) as? CircleLayer)?.setProperties(
                 PropertyFactory.circleRadius(Expression.interpolate(

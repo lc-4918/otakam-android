@@ -366,12 +366,10 @@ internal fun ScaleBar(
 ) {
     if (maxWidthPx <= 0f) return
     val cam = remember(tick) { controller.cameraState() }
-    val mpp = remember(tick) { cam?.let { controller.metersPerPixel(it.first) } ?: 0.0 }
-    if (mpp <= 0.0) return
-    val nice = niceDistance(maxWidthPx * mpp)
-    val barPx = (nice / mpp).toFloat()
+    val metersPerDp = remember(tick) { cam?.let { controller.metersPerDp(it.first) } ?: 0.0 }
+    if (metersPerDp <= 0.0) return
     val density = LocalDensity.current
-    val barDp = with(density) { barPx.toDp() }
+    val (nice, barDp) = scaleBarLength(with(density) { maxWidthPx.toDp() }, metersPerDp)
     val fontSizeSp = 11f
     val tickHeightDp = with(density) { (fontSizeSp * 0.5f * 1.5f).sp.toDp() }
     val label = if (nice >= 1000) {
@@ -426,6 +424,12 @@ internal fun ScaleBar(
             drawPath(bracket, look.ink, style = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Square))
         }
     }
+}
+
+/** La distance ronde que la barre annonce, en metres, et sa largeur a l'ecran : au plus [maxWidth]. */
+internal fun scaleBarLength(maxWidth: Dp, metersPerDp: Double): Pair<Double, Dp> {
+    val distance = niceDistance(maxWidth.value * metersPerDp)
+    return distance to (distance / metersPerDp).dp
 }
 
 internal fun niceDistance(max: Double): Double {
