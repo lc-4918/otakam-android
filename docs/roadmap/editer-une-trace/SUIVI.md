@@ -17,8 +17,8 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 | 0 | Creer le sous-projet | - | faite le 2026-12-29 |
 | 1 | [Garder les etapes](session-1-garder-les-etapes.md) | - | faite le 2026-12-29, essayee par Luc sur telephone, v0.61.0 |
 | 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | faite le 2026-12-29 |
-| 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | **la prochaine** |
-| 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | a faire |
+| 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | faite le 2026-12-29 |
+| 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | **la prochaine** |
 | 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | a faire |
 
 La session 1 est utile seule : plus tot elle est publiee, moins il y a de traces creees sans leurs etapes. Le site vient
@@ -35,6 +35,7 @@ apres la session 5, dans un decoupage a ecrire a ce moment-la.
 - L'application d'abord, le site ensuite.
 - Le calcul par troncon ne vaut que pour une trace en cours d'edition. L'itineraire ordinaire se calcule toujours d'un
   seul bloc.
+- Etapes deduites : 10 intermediaires au plus, et l'adresse du lieu pour nom.
 
 ## Ce que dit le code (lu le 2026-12-29, a reverifier)
 
@@ -96,6 +97,25 @@ A regler en session 4 :
   sans elles : les reposer a ce moment-la.
 - Apres un echec, les etapes du panneau et celles du parcours affiche ne sont plus les memes : remettre les anciennes, ou
   proposer de reessayer.
+
+## Ce que la session 3 a pose
+
+Aucun ecran n'appelle encore ce code.
+
+- `RouteStepDeduction.deduce` (`domain/geo`) rend le depart, 10 etapes au plus et l'arrivee, toutes posees sur le trace avec
+  leur `alongM`. A n'appeler que pour une trace d'un seul tenant, hors du fil principal.
+- Les points nommes a moins de 50 m du trace passent d'abord. Trop nombreux, les plus espaces restent. Un point a moins de 50 m
+  d'un bout nomme le depart ou l'arrivee. Aller-retour : le premier passage compte.
+- Des etapes a intervalle rond (100, 200, 500 m, 1, 2, 5 km et ainsi de suite) completent, les plus grands vides d'abord.
+  Pas de longueur minimale (choix de Luc) : seule une trace d'une centaine de metres n'a que ses deux bouts.
+- `RouteStepNaming.name` (`geocode`) nomme les etapes sans nom par leur adresse, une demande a la fois, et arrete au premier
+  silence. Sans adresse : la distance, "km 12", dont le texte est a fournir par l'ecran.
+- `PlaceSearch.trackAddressAt` donne l'adresse. Recherche de lieux eteinte, ce qui est le defaut, le trace ne part pas au
+  geocodeur : seul l'index hors ligne repond, sinon c'est "km 12". Regle confirmee par Luc le 2026-12-29.
+- La discipline : `layerDiscipline` (`ui/routes/MainDrawer.kt`) fait deja ce qu'il faut.
+
+A regler en session 4 : sur une trace courte la distance doit montrer ses decimales ("km 0,3"). Ouvrir sans attendre les adresses, qui remplacent "km 12" en arrivant. Une etape renommee ou
+deplacee entre-temps garde son nouveau nom.
 
 ## Deroulement d'une session
 

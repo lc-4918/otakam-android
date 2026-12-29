@@ -123,6 +123,7 @@ test unitaire.
 |---|---|---|
 | `TrackMathTest` | 14 | distance, dénivelé, pente, temps estimé, restant, **point courant interpolé** |
 | `RouteLegsTest` | 25 | éditer une trace : tronçons gardés, coupés, réunis ou à calculer, jonctions d'altitude, points inchangés ailleurs |
+| `RouteStepDeductionTest` | 19 | étapes proposées pour une trace qui n'en a pas : points nommés, intervalles ronds, boucle, aller-retour, vraies traces |
 | `TrackEditTest` | 20 | couper, joindre, fusionner et inverser une trace importée |
 | `FormatTest` | 14 | formatage des durées, distances et altitudes affichées dans le profil et sur les mesures de géocodage |
 | `TrackMeasureTest` | 12 | rabattement d'un tap sur la trace la plus proche, échantillonnage du parcours mesuré |
@@ -606,6 +607,7 @@ franchissement ; il ne sonne pas tant qu'on est loin.
 | Fichier | Tests | Ce qui est verrouillé |
 |---|---|---|
 | `PhotonTest` | 21 | construction des requêtes (recherche et inverse), lecture de la réponse du géocodeur et découpage de l'adresse en morceaux |
+| `RouteStepNamingTest` | 5 | nom des étapes proposées : adresse, distance à défaut, pas d'insistance hors réseau |
 | `LegRoutingTest` | 4 | calcul des seuls tronçons manquants, tout ou rien en cas d'échec |
 | `ValhallaTest` | 29 | construction de la requête et lecture de la réponse du premier moteur d'itinéraire |
 | `BrouterTest` | 22 | requête, réponse et table de traduction du second moteur |

@@ -56,6 +56,20 @@ object PlaceSearch {
     }
 
     /**
+     * L'adresse d'un point d'une trace de l'utilisateur, liste vide s'il n'y a rien la, null si rien n'a pu
+     * repondre. Meme refus que [townAt] : recherche de lieux eteinte, seul l'index hors ligne est interroge.
+     */
+    suspend fun trackAddressAt(ctx: Context, settings: SettingsEntity?, lon: Double, lat: Double): List<String>? {
+        if (settings?.geocodingEnabled != true) {
+            val offline = OfflinePlaces.of(ctx)
+            return if (offline.available()) offline.reverse(lon, lat).firstOrNull()?.lines.orEmpty() else null
+        }
+        val base = settings.geocodingUrl.takeIf { it.isNotBlank() } ?: Photon.DEFAULT_URL
+        return reverse(ctx, base, lon, lat, ctx.resources.configuration.locales[0].language)
+            ?.let { places -> places.firstOrNull()?.lines.orEmpty() }
+    }
+
+    /**
      * La commune d'un lieu PUBLIC de la carte, un restaurant par exemple, ou null : demandee au geocodeur meme
      * quand la recherche de lieux est eteinte, ce qu'elle est par defaut (Luc, 2026-12-27).
      *

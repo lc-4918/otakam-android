@@ -57,9 +57,14 @@ class PlaceSearchTest {
                 geocodingEnabled = false, geocodingUrl = "http://127.0.0.1:${server.localPort}/api",
             )
             assertNull(runBlocking { PlaceSearch.townAt(context, settings, 5.2, 44.7) })
+            assertNull(runBlocking { PlaceSearch.trackAddressAt(context, settings, 5.2, 44.7) })
             assertTrue("rien ne part pour une position", requests.isEmpty())
             assertEquals("Saillans", runBlocking { PlaceSearch.townOfPublicPlace(context, settings, 5.2, 44.7) })
             assertEquals(1, requests.size)
+            val searchOn = settings.copy(geocodingEnabled = true)
+            val address = runBlocking { PlaceSearch.trackAddressAt(context, searchOn, 5.2, 44.7) }
+            assertEquals("Le Tunnel", address!!.first())
+            assertEquals(2, requests.size)
         } finally {
             server.close()
         }
