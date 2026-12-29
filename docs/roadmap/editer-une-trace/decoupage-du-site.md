@@ -1,7 +1,7 @@
 # Le site : decoupage propose
 
 Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 en ligne le 2026-12-29. S2 et S3 codees et
-testees le meme jour. Prochaine : S4.
+testees le meme jour, S4 dans la nuit du 29 au 30. Prochaine : S5.
 
 ## Ce que dit le code d'otakam-web
 
@@ -116,3 +116,35 @@ A savoir pour S4 :
   une liste vide, sinon un lieu sans adresse arreterait les demandes.
 - Difference avec l'application : le serveur choisit le nom d'un repere (`AppDocument.waypoint`). Un repere sans nom peut y porter
   son altitude ou son symbole, que l'application ecarte. Une etape s'appellerait alors "812".
+
+## Ce que la session S4 a pose (2026-12-30)
+
+"Modifier les etapes" fonctionne sur le site, depuis la fiche de Mes parcours (`/?edit=<id>`) et le clic droit sur une trace de l'arbre.
+
+Serveur, ce que le decoupage n'avait pas prevu : rien ne savait remplacer le trace d'un parcours.
+
+- `PUT /api/tree/routes/{id}/line` (`sync/EditedLineController`, `EditedLineService`) remplace la ligne et ses etapes dans le document de
+  l'application. Points, photos, couleur, nom et dossier restent. La version du trace avance, le telephone le recoit par la synchronisation.
+- Points identiques : les heures de passage restent. Sinon elles partent.
+- 409 `route_changed` si le trace a change depuis l'ouverture. Refuse aussi une trace en plusieurs morceaux.
+
+Front (`front/src/app/pages/map`) :
+
+- `routing/edited-trace.ts` prepare l'ouverture et nomme les etapes, `components/save-steps-dialog` est la fenetre, le reste est dans
+  `map-page.ts` (`editSteps`, `openSaveSteps`, `saveSteps`).
+- Mode "Chemins et routes" a l'ouverture. La trace ouverte quitte la carte et le reseau des traces le temps de la modifier.
+- Une etape sans nom s'affiche "km 12" puis prend son adresse. "km 12" n'est jamais enregistre : le nom reste vide, l'application le relit.
+- Trace disparue ou changee ailleurs : la fenetre ne propose plus que la nouvelle trace. Trace publiee : elle dit que la version publiee
+  ne change pas.
+- Pas de "Tout effacer" sur une trace ouverte. Quitter une trace intacte ne pose pas de question.
+
+Essaye dans un navigateur avec une base jetable et le vrai BRouter, adresses simulees : ouverture sans calcul, enregistrement a l'identique
+(points, heures, repere), etape retiree, annulee, glissee, refus de la discipline, conflit, nouvelle trace, format telephone.
+
+Points pour S5 :
+
+- Essais avec un vrai compte entre le site et l'application, dans les deux sens. Remplacer sur le site, puis verifier sur le telephone que
+  les photos et la couleur sont la.
+- Aide du site et /privacy (les etapes sont gardees, les adresses sont demandees a Photon a l'ouverture).
+- Le serveur et le front se deploient ensemble : le front appelle la nouvelle adresse.
+- La construction avertit que le premier chargement depasse 1,80 Mo (1,86 Mo). Part de S4 non mesuree.
