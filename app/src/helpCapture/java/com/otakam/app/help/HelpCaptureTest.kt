@@ -83,10 +83,13 @@ class HelpCaptureTest {
 
     private fun pointOf(track: String, fraction: Double) = lines.getValue(track).let { it[(it.lastIndex * fraction).toInt()] }
 
-    /** Ouvre l'application sur la carte, centree en [lat], [lon]. */
+    /**
+     * Ouvre l'application sur la carte, centree en [lat], [lon]. En premium d'ordinaire : sans lui le bouton des
+     * points d'interet, que l'aide montre parmi ceux de la carte, n'y est pas.
+     */
     private fun open(
-        lat: Double = 45.845, lon: Double = 6.175, zoom: Double = 10.7, premium: Boolean = false,
-        onboarding: Boolean = false, settings: SettingsEntity.() -> SettingsEntity = { this },
+        lat: Double = 45.845, lon: Double = 6.175, zoom: Double = 10.7, onboarding: Boolean = false,
+        premium: Boolean = !onboarding, settings: SettingsEntity.() -> SettingsEntity = { this },
     ) {
         // Jamais la vraie position du telephone sur une image publique : la simulee est en place avant l'ouverture.
         simulateGps()
@@ -186,9 +189,9 @@ class HelpCaptureTest {
     private val lakeTrack get() = tracks.getValue("tour-du-lac")
 
     /** Ouvre la carte sur un point de la trace, le touche, et attend son panneau. */
-    private fun openTrack(track: String, fraction: Double, zoom: Double = 12.0, premium: Boolean = false) {
+    private fun openTrack(track: String, fraction: Double, zoom: Double = 12.0, premium: Boolean = true) {
         val touched = pointOf(track, fraction)
-        open(touched.lat, touched.lon, zoom, premium)
+        open(touched.lat, touched.lon, zoom, premium = premium)
         pilot.tapAt(centerX, centerY); pilot.settle(3_500)
     }
 
@@ -227,7 +230,7 @@ class HelpCaptureTest {
     }
 
     /** Le menu d'une trace, bibliotheque ouverte. */
-    private fun openTrackMenu(track: String, premium: Boolean = false) {
+    private fun openTrackMenu(track: String, premium: Boolean = true) {
         open(premium = premium)
         pilot.tap(text(R.string.action_menu)); pilot.settle(1_000)
         pilot.tap("#layer_menu_${tracks.getValue(track).id}")
@@ -478,11 +481,13 @@ class HelpCaptureTest {
             openLayers(add = true)
             pilot.tap("#layer_tab_offline"); pilot.settle(1_000)
             pilot.tap("#layer_action_download"); pilot.settle(1_500); shootAndDescribe("offline-area")
+            // Sans la ligne des points d'interet, reservee au premium : la carte de l'ecran suivant garde sa hauteur.
+            app.setPremium(false)
             pilot.tap(text(R.string.action_next)); pilot.settle(2_000)
             pilot.typeInto(0, "Duingt"); pilot.settle(2_000); awaitText(estimatedSize); shootAndDescribe("offline-config")
         },
         "offline-track" to {
-            openTrackMenu("tour-du-lac")
+            openTrackMenu("tour-du-lac", premium = false)
             pilot.tap(text(R.string.action_download_map)); pilot.settle(5_000); awaitText(estimatedSize); shootAndDescribe("offline-track")
         },
         "search" to {
@@ -502,11 +507,12 @@ class HelpCaptureTest {
             pilot.tap(text(R.string.poi_layer_title)); pilot.settle(1_000); shootAndDescribe("poi-filter")
         },
         "premium" to {
-            open()
-            pilot.tap(text(R.string.poi_layer_title)); pilot.settle(1_000); shootAndDescribe("premium-offer")
+            // Sans premium, l'offre s'ouvre par les reglages : le bouton n'est pas sur la carte.
+            openSettings()
+            pilot.tap(text(R.string.settings_sw_poi)); pilot.settle(1_000); shootAndDescribe("premium-offer")
         },
         "account" to {
-            open()
+            open(premium = false)
             pilot.tap(text(R.string.action_menu)); pilot.tap("#drawer_account"); pilot.settle(2_000); shootAndDescribe("account-sign-in")
         },
         "profile" to {
