@@ -16,8 +16,8 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 |---|---|---|---|
 | 0 | Creer le sous-projet | - | faite le 2026-12-29 |
 | 1 | [Garder les etapes](session-1-garder-les-etapes.md) | - | faite le 2026-12-29, essayee par Luc sur telephone, v0.61.0 |
-| 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | **la prochaine** |
-| 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | a faire |
+| 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | faite le 2026-12-29 |
+| 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | **la prochaine** |
 | 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | a faire |
 | 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | a faire |
 
@@ -33,6 +33,8 @@ apres la session 5, dans un decoupage a ecrire a ce moment-la.
   pour une sortie enregistree, car modifier le trace fait perdre les heures de passage.
 - Une trace en plusieurs morceaux est exclue de la premiere version : on propose de les joindre d'abord.
 - L'application d'abord, le site ensuite.
+- Le calcul par troncon ne vaut que pour une trace en cours d'edition. L'itineraire ordinaire se calcule toujours d'un
+  seul bloc.
 
 ## Ce que dit le code (lu le 2026-12-29, a reverifier)
 
@@ -65,6 +67,35 @@ apres la session 5, dans un decoupage a ecrire a ce moment-la.
 - Les noms des etapes partent sur le compte avec la synchronisation : inventaire du Play Store complete. La page /privacy du
   site le dit dans les cinq langues depuis le 2026-12-29 (otakam-web fbb46be).
 - Si une ancienne version de l'application, sur un autre appareil, modifie la trace, les etapes sont perdues.
+
+## Ce que la session 2 a pose
+
+Rien ne change encore dans l'application : aucun ecran n'appelle ce code avant la session 4.
+
+- `RouteLegs` (`domain/geo`) : les etapes et leurs troncons. Un troncon est une portion (debut et fin en metres) d'une
+  `LegSource`, la trace d'origine ou un calcul. Couper puis reunir rend donc les points d'avant, sans point ajoute.
+- `RouteLegs.open` ouvre la trace avec ses etapes et leur `alongM`. `plan(etapes)` dit ce qui se garde et ce qui se
+  calcule (`requests`). `planAll()` refait tout, pour un changement de discipline. `assemble()` rend les points, la duree
+  et les voies. Le profil et les totaux viennent ensuite de `TrackMath.compute`, avec le lissage du moment.
+- `LegRouting.complete` (`routing`) demande les troncons manquants a `Router.route`, l'un apres l'autre. Au premier echec il
+  rend `NoRoute` ou `Unreachable`, sans nouveau parcours : garder celui d'avant et afficher le message existant.
+- Une etape ajoutee ou deposee a moins de 15 m du trace (`ON_ROUTE_M`) est dessus : rien ne se calcule. Glisser une etape le
+  long du trace ne le change donc pas. Exception : le depart et l'arrivee, qui recalculent toujours leur troncon.
+- Un troncon calcule part du trace garde, pas de l'etape, qui peut etre a cote.
+- Altitude (`LegElevation`) : les troncons calcules sont decales pour rejoindre la trace d'origine, qui ne change jamais. Si
+  la trace d'origine n'a pas d'altitude, le parcours entier n'en a pas.
+- Aucun reglage ne relance de calcul. Un changement d'adresse du moteur ou de preferences ne vaut que pour les troncons
+  calcules ensuite, y compris pour ceux deja recalcules.
+- Les heures de passage tombent des qu'un troncon est calcule.
+
+A regler en session 4 :
+
+- La duree d'un troncon d'origine : `LegSource.seconds` est a donner a l'ouverture. Sans elle, la duree totale est
+  inconnue (nulle), alors que `RouteState.Done.seconds` ne l'accepte pas.
+- Les voies d'origine arrivent apres l'ouverture, par `withOriginalWays`. Un calcul lance avant leur arrivee rend un parcours
+  sans elles : les reposer a ce moment-la.
+- Apres un echec, les etapes du panneau et celles du parcours affiche ne sont plus les memes : remettre les anciennes, ou
+  proposer de reessayer.
 
 ## Deroulement d'une session
 
