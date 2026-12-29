@@ -140,12 +140,10 @@ fun OfflineDownloadConfigScreen(
      */
     overview: @Composable (DownloadPreview) -> Unit = { BboxOverview(it, styleJson) },
     /**
-     * Le fond Otakam (TL-16) : le poids exact d'une zone, dit par le serveur. Ses zones emportent tout le detail
-     * (jusqu'au niveau 14, agrandi au-dela) : pas de curseur de zoom. Le long d'une trace, la largeur se choisit comme
-     * pour les autres fonds, et le second parametre porte la bande a peser ; null pour une emprise rectangulaire.
-     * Null pour les autres fonds.
+     * Le fond Otakam (TL-16) : le poids exact d'une zone, dit par le serveur, a la bande et aux niveaux de zoom
+     * choisis. La bande est null pour une emprise rectangulaire. Null pour les autres fonds.
      */
-    otakamEstimate: (suspend (Bbox, OfflineCorridor?) -> ZoneResult<ZoneEstimate>)? = null,
+    otakamEstimate: (suspend (Bbox, OfflineCorridor?, IntRange) -> ZoneResult<ZoneEstimate>)? = null,
     /**
      * Ce qui reste de la limite des cartes telechargees sans compte premium (cf. OfflineQuota), null sans limite.
      * La fonction elle-meme nulle : pas de limite (tests d'ecran).
@@ -157,7 +155,9 @@ fun OfflineDownloadConfigScreen(
     val zoomBounds = providerMinZoom.toFloat()..providerMaxZoom.toFloat().coerceAtLeast(providerMinZoom.toFloat())
     // plage par défaut raisonnable : [min, min+6] bornée à la plage du provider (cf. SPEC section 3, "Détermination des niveaux").
     var zoomRange by remember {
-        mutableStateOf(providerMinZoom.toFloat()..(providerMinZoom + 6).coerceAtMost(providerMaxZoom).toFloat())
+        // Le fond Otakam propose d'office tous ses niveaux : le dernier porte le detail des chemins.
+        val defaultMaxZoom = if (otakamEstimate != null) providerMaxZoom else (providerMinZoom + 6).coerceAtMost(providerMaxZoom)
+        mutableStateOf(providerMinZoom.toFloat()..defaultMaxZoom.toFloat())
     }
     // Le nom est propose d'office : celui de la trace, sinon la commune au centre de la zone. La commune peut
     // se faire attendre ou ne pas venir : la date tient lieu de nom jusque-la, et rien ne bloque le bouton. Ce
@@ -199,8 +199,9 @@ fun OfflineDownloadConfigScreen(
     // L'emprise suit la portion : c'est elle que decrit le fichier, et que les points d'interet couvrent.
     val emprise = remember(portion, bbox) { portion?.takeIf { it.size >= 2 }?.let { TrackSection.bboxOf(it) } ?: bbox }
 
-    val minZ = zoomRange.start.toInt()
-    val maxZ = zoomRange.endInclusive.toInt()
+    // Arrondi, et non tronque : un cran du curseur tombe parfois juste sous l'entier (11,999999 pour 12).
+    val minZ = Math.round(zoomRange.start)
+    val maxZ = Math.round(zoomRange.endInclusive)
     // Le compte suit le mode : le couloir ne prend que ce qui borde la trace, et une meme tuile n'y compte
     // qu'une fois meme quand le parcours repasse dessus.
     //
@@ -229,10 +230,10 @@ fun OfflineDownloadConfigScreen(
     var otakamResult by remember { mutableStateOf<ZoneResult<ZoneEstimate>?>(null) }
     var otakamWeighing by remember { mutableStateOf(otakamEstimate != null) }
     if (otakamEstimate != null) {
-        LaunchedEffect(emprise, portion, halfWidthKm) {
+        LaunchedEffect(emprise, portion, halfWidthKm, minZ, maxZ) {
             otakamWeighing = true
             delay(300)
-            otakamResult = otakamEstimate(emprise, portion?.let { OfflineCorridor(it, halfWidthKm * 1000.0) })
+            otakamResult = otakamEstimate(emprise, portion?.let { OfflineCorridor(it, halfWidthKm * 1000.0) }, minZ..maxZ)
             otakamWeighing = false
         }
     }
@@ -329,18 +330,16 @@ fun OfflineDownloadConfigScreen(
                     // Dans l'ordre ou l'on decide : le zoom, la portion de la trace, la largeur - et le
                     // poids qui en decoule.
                     SettingsCard {
-                        if (otakamEstimate == null) {
-                            RangeBubbleValueRow(
-                                label = stringResource(R.string.offline_config_zoom_label),
-                                value = "$minZ - $maxZ",
-                                range = zoomRange, bounds = zoomBounds,
-                                onRange = { zoomRange = it },
-                                tag = "offline_zoom",
-                                steps = (providerMaxZoom - providerMinZoom - 1).coerceAtLeast(0),
-                            )
-                        }
+                        RangeBubbleValueRow(
+                            label = stringResource(R.string.offline_config_zoom_label),
+                            value = "$minZ - $maxZ",
+                            range = zoomRange, bounds = zoomBounds,
+                            onRange = { zoomRange = it },
+                            tag = "offline_zoom",
+                            steps = (providerMaxZoom - providerMinZoom - 1).coerceAtLeast(0),
+                        )
                         if (corridorPoints != null && totalKm > 0f) {
-                            if (otakamEstimate == null) RowDivider()
+                            RowDivider()
                             RangeBubbleValueRow(
                                 label = stringResource(R.string.offline_config_section_label),
                                 value = stringResource(R.string.offline_config_section_value,
@@ -356,7 +355,7 @@ fun OfflineDownloadConfigScreen(
                             )
                         }
                         if (corridorPoints != null) {
-                            if (otakamEstimate == null || totalKm > 0f) RowDivider()
+                            RowDivider()
                             // La largeur est dans la MEME carte que le zoom : les deux commandent le poids
                             // annonce juste dessous, et les separer ferait chercher laquelle agit.
                             Box(Modifier.tourTarget(TourTarget.DOWNLOAD_WIDTH)) {
@@ -377,7 +376,7 @@ fun OfflineDownloadConfigScreen(
                                 )
                             }
                         }
-                        if (otakamEstimate == null || corridorPoints != null) RowDivider()
+                        RowDivider()
                         // L'estimation suit les reglages dans la même carte : c'est leur conséquence, pas
                         // une rubrique de plus. Le poids seul dit ce que ça coûte.
                         // Hors premium, une zone qui ne tient plus dans la limite : la taille passe en rouge, et

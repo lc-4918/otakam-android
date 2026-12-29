@@ -1,5 +1,6 @@
 package com.otakam.app.basemap.offline
 
+import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.basemap.OtakamTileUrls
 import com.otakam.app.basemap.ZoneGrant
 import com.otakam.app.data.repo.LayerGeoJson
@@ -141,14 +142,15 @@ class OfflineZoneDownloader(
     private val http: ZoneHttp = UrlConnectionZoneHttp,
     private val nowMs: () -> Long = System::currentTimeMillis,
 ) {
-    /** [corridor] limite la zone a la bande le long d'une trace ; null pour tout le rectangle. */
+    /** [corridor] limite la zone a la bande le long d'une trace, null pour tout le rectangle. [zoomLevels] : les niveaux emportes. */
     suspend fun estimate(
         archives: List<String>, bbox: ZoneBbox, corridor: ZoneCorridor? = null,
+        zoomLevels: IntRange = OtakamBasemap.ZOOM_LEVELS,
     ): ZoneResult<ZoneEstimate> = withContext(Dispatchers.IO) {
         val bearer = token() ?: return@withContext ZoneResult.Failed(ZoneFailure.NOT_ENTITLED)
         var body: String? = null
         val status = try {
-            http.post("${base()}/estimate", headers(bearer), requestBody(archives, bbox, corridor)) { body = it.readBytes().toString(Charsets.UTF_8) }
+            http.post("${base()}/estimate", headers(bearer), requestBody(archives, bbox, corridor, zoomLevels)) { body = it.readBytes().toString(Charsets.UTF_8) }
         } catch (_: IOException) {
             return@withContext ZoneResult.Failed(ZoneFailure.OFFLINE)
         }
@@ -168,7 +170,7 @@ class OfflineZoneDownloader(
      */
     suspend fun download(
         name: String, plan: OtakamOfflinePlan, bbox: ZoneBbox, estimate: ZoneEstimate,
-        corridor: ZoneCorridor? = null, onProgress: (done: Long) -> Unit,
+        corridor: ZoneCorridor? = null, zoomLevels: IntRange = OtakamBasemap.ZOOM_LEVELS, onProgress: (done: Long) -> Unit,
     ): ZoneResult<OfflineZone> = withContext(Dispatchers.IO) {
         if (estimate.tooLarge) return@withContext ZoneResult.Failed(ZoneFailure.TOO_LARGE)
         val zoneId = UUID.randomUUID().toString()
@@ -183,7 +185,7 @@ class OfflineZoneDownloader(
                 for (archive in plan.archives) {
                     val bearer = token() ?: return@use ZoneFailure.NOT_ENTITLED
                     val status = try {
-                        http.post("${base()}/zone", headers(bearer), requestBody(listOf(archive), bbox, corridor)) { input ->
+                        http.post("${base()}/zone", headers(bearer), requestBody(listOf(archive), bbox, corridor, zoomLevels)) { input ->
                             ZoneStreamReader.read(input) { z, x, y, bytes ->
                                 if (job?.isActive == false) throw CancellationException()
                                 writer.put(archive, z, x, y, bytes)
@@ -230,9 +232,10 @@ class OfflineZoneDownloader(
         else -> ZoneFailure.FAILED
     }
 
-    private fun requestBody(archives: List<String>, bbox: ZoneBbox, corridor: ZoneCorridor?): String {
+    private fun requestBody(archives: List<String>, bbox: ZoneBbox, corridor: ZoneCorridor?, zoomLevels: IntRange): String {
         val body = JSONObject().put("archives", JSONArray(archives))
             .put("west", bbox.west).put("south", bbox.south).put("east", bbox.east).put("north", bbox.north)
+            .put("minZoom", zoomLevels.first).put("maxZoom", zoomLevels.last)
         // Une trace d'un seul point n'a pas de bande : le rectangle la couvre.
         val track = corridor?.simplifiedPoints()?.takeIf { it.size >= 2 } ?: return body.toString()
         return body.put("radiusMeters", corridor.radiusM)

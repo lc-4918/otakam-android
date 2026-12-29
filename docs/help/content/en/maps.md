@@ -84,7 +84,7 @@ A downloaded map works without a network.
 3. Choose the part of the track if you do not need all of it.
 4. Check the size, then tap {{offline_action_download}}.
 
-You also choose the width kept on each side of the track.
+You also choose the zoom levels and the width kept on each side of the track.
 
 ![Downloading along a track](offline-track)
 

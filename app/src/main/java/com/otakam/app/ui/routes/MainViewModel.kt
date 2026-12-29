@@ -161,10 +161,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Le poids d'une zone du fond Otakam, dit par le serveur (exact, plafond compris). */
     suspend fun estimateOtakamZone(
         bbox: com.otakam.app.map.offline.Bbox, corridor: com.otakam.app.map.offline.OfflineCorridor?,
+        zoomLevels: IntRange,
     ): ZoneResult<ZoneEstimate> {
         val plan = otakamOfflinePlan() ?: return ZoneResult.Failed(ZoneFailure.OFFLINE)
         return offlineZoneDownloader.estimate(plan.archives, ZoneBbox(bbox.west, bbox.south, bbox.east, bbox.north),
-            corridor?.let { ZoneCorridor(it.points, it.radiusM) })
+            corridor?.let { ZoneCorridor(it.points, it.radiusM) }, zoomLevels)
     }
 
     /** La commune d'un point, qui nomme d'office une zone a telecharger ; null quand elle ne se trouve pas. */
@@ -1382,14 +1383,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val bbox = ZoneBbox(req.bbox.west, req.bbox.south, req.bbox.east, req.bbox.north)
                 val corridor = req.corridor?.let { ZoneCorridor(it.points, it.radiusM) }
+                val zoomLevels = req.minZoom..req.maxZoom
                 val plan = otakamOfflinePlan()
-                val estimate = plan?.let { offlineZoneDownloader.estimate(it.archives, bbox, corridor) }
+                val estimate = plan?.let { offlineZoneDownloader.estimate(it.archives, bbox, corridor, zoomLevels) }
                 if (plan == null || estimate !is ZoneResult.Done) {
                     fail((estimate as? ZoneResult.Failed)?.reason ?: ZoneFailure.OFFLINE)
                     return@launch
                 }
                 _offlineDownload.update { it?.copy(total = estimate.value.tiles.toInt().coerceAtLeast(1)) }
-                val result = offlineZoneDownloader.download(req.name, plan, bbox, estimate.value, corridor) { done ->
+                val result = offlineZoneDownloader.download(req.name, plan, bbox, estimate.value, corridor, zoomLevels) { done ->
                     _offlineDownload.update { it?.copy(done = done.toInt()) }
                 }
                 val pois = if (req.withPois && result is ZoneResult.Done) {

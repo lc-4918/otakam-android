@@ -1005,7 +1005,7 @@
     <string name="otakam_zone_delete_text">Libera %1$s. Per riaverla, bisognerà scaricarla di nuovo.</string>
     <string name="offline_config_otakam_too_large">Oltre 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">Non disponibile</string>
-    <string name="offline_config_otakam_hint">La mappa Otakam si scarica con tutti i dettagli, al massimo 2 GB per zona. Una zona si legge per un mese senza rete, poi si riapre appena il telefono torna online.</string>
+    <string name="offline_config_otakam_hint">Al livello di zoom 14, la mappa Otakam ha tutti i dettagli. Una zona occupa al massimo 2 GB. Una zona si legge per un mese senza rete, poi si riapre appena il telefono torna online.</string>
     <string name="offline_progress_otakam_success">Zona \"%1$s\" scaricata per la mappa Otakam</string>
     <string name="offline_progress_otakam_not_entitled">Il server ha rifiutato la mappa Otakam offline. Riprova più tardi.</string>
     <string name="offline_progress_otakam_too_large">La zona supera 2 GB: scegline una più piccola.</string>

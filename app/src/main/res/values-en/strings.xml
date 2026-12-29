@@ -1005,7 +1005,7 @@
     <string name="otakam_zone_delete_text">This frees %1$s. To get it back, you will have to download it again.</string>
     <string name="offline_config_otakam_too_large">Over 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">Unavailable</string>
-    <string name="offline_config_otakam_hint">The Otakam map downloads with all its detail, 2 GB at most per area. An area can be read for a month without a network, then opens again as soon as the phone is back online.</string>
+    <string name="offline_config_otakam_hint">At zoom level 14, the Otakam map has all its detail. An area is 2 GB at most. An area can be read for a month without a network, then opens again as soon as the phone is back online.</string>
     <string name="offline_progress_otakam_success">Area \"%1$s\" downloaded for the Otakam map</string>
     <string name="offline_progress_otakam_not_entitled">The server refused the offline Otakam map. Try again later.</string>
     <string name="offline_progress_otakam_too_large">The area is over 2 GB: choose a smaller one.</string>

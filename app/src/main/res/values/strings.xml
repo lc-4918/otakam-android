@@ -1008,7 +1008,7 @@
     <string name="otakam_zone_delete_text">Elle libère %1$s. Pour la retrouver, il faudra la télécharger de nouveau.</string>
     <string name="offline_config_otakam_too_large">Plus de 2 Go</string>
     <string name="offline_config_otakam_estimate_failed">Indisponible</string>
-    <string name="offline_config_otakam_hint">La carte Otakam se télécharge avec tout son détail, 2 Go au plus par zone. Une zone se lit un mois sans réseau, puis se rouvre dès que le téléphone repasse en ligne.</string>
+    <string name="offline_config_otakam_hint">Au niveau de zoom 14, la carte Otakam a tout son détail. Une zone pèse 2 Go au plus. Une zone se lit un mois sans réseau, puis se rouvre dès que le téléphone repasse en ligne.</string>
     <string name="offline_progress_otakam_success">Zone \"%1$s\" téléchargée pour la carte Otakam</string>
     <string name="offline_progress_otakam_not_entitled">Le serveur a refusé la carte Otakam hors ligne. Réessayez plus tard.</string>
     <string name="offline_progress_otakam_too_large">La zone dépasse 2 Go : choisissez-en une plus petite.</string>

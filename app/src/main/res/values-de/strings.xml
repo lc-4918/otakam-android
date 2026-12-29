@@ -1005,7 +1005,7 @@
     <string name="otakam_zone_delete_text">Dadurch werden %1$s frei. Um es wiederzubekommen, musst du es erneut herunterladen.</string>
     <string name="offline_config_otakam_too_large">Über 2 GB</string>
     <string name="offline_config_otakam_estimate_failed">Nicht verfügbar</string>
-    <string name="offline_config_otakam_hint">Die Otakam-Karte wird mit allen Details heruntergeladen, höchstens 2 GB pro Bereich. Ein Bereich ist einen Monat ohne Netz lesbar und öffnet sich wieder, sobald das Telefon online ist.</string>
+    <string name="offline_config_otakam_hint">Auf Zoomstufe 14 hat die Otakam-Karte alle Details. Ein Bereich ist höchstens 2 GB groß. Ein Bereich ist einen Monat ohne Netz lesbar und öffnet sich wieder, sobald das Telefon online ist.</string>
     <string name="offline_progress_otakam_success">Gebiet \"%1$s\" für die Otakam-Karte heruntergeladen</string>
     <string name="offline_progress_otakam_not_entitled">Der Server hat die Offline-Otakam-Karte abgelehnt. Versuche es später erneut.</string>
     <string name="offline_progress_otakam_too_large">Das Gebiet ist größer als 2 GB: Wähle ein kleineres.</string>

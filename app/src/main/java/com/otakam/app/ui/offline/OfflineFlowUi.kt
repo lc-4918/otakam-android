@@ -46,17 +46,18 @@ internal fun BoxScope.OfflineFlowUi(
     onReturnToLibrary: () -> Unit,
 ) {
     offline.configBbox?.let { bbox ->
+        val isOtakam = currentProvider?.id == OtakamBasemap.PROVIDER_ID
         OfflineDownloadConfigScreen(
             bbox = bbox,
             corridorPoints = offline.corridor?.second,
             corridorName = offline.corridor?.first?.name.orEmpty(),
-            providerMinZoom = currentProvider?.minZoom ?: 0,
-            providerMaxZoom = currentProvider?.maxZoom ?: 19,
+            providerMinZoom = if (isOtakam) OtakamBasemap.ZOOM_LEVELS.first else currentProvider?.minZoom ?: 0,
+            providerMaxZoom = if (isOtakam) OtakamBasemap.ZOOM_LEVELS.last else currentProvider?.maxZoom ?: 19,
             dark = chrome.dark,
             styleJson = styleJson,
             poiAvailable = poiAvailable,
             onDismiss = { if (offline.finishConfig()) onReturnToLibrary() },
-            otakamEstimate = if (currentProvider?.id == OtakamBasemap.PROVIDER_ID) vm::estimateOtakamZone else null,
+            otakamEstimate = if (isOtakam) vm::estimateOtakamZone else null,
             remainingBytes = vm::offlineRemainingBytes,
             townAt = vm::townAt,
             onDownload = { request ->

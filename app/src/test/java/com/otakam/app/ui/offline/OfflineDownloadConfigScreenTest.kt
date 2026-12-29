@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.otakam.app.R
@@ -207,6 +208,8 @@ class OfflineDownloadConfigScreenTest {
         compose.onNodeWithText(ctx.getString(R.string.offline_config_label_size)).assertIsDisplayed()
     }
 
+    private val weighedLevels = mutableListOf<IntRange>()
+
     private fun otakamScreen(result: com.otakam.app.basemap.offline.ZoneResult<com.otakam.app.basemap.offline.ZoneEstimate>,
                              onDownload: (com.otakam.app.map.offline.OfflineDownloadRequest) -> Unit = {}) =
         compose.setContent {
@@ -214,25 +217,51 @@ class OfflineDownloadConfigScreenTest {
                 bbox = Bbox.of(6.0, 45.0, 6.01, 45.1), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = onDownload,
                 corridorPoints = trace, corridorName = "GR 9", overview = {},
-                otakamEstimate = { _, _ -> result },
+                otakamEstimate = { _, _, zoomLevels -> weighedLevels += zoomLevels; result },
             )
         }
 
-    /** Le fond Otakam : le poids dit par le serveur, sans curseur de zoom, mais avec la largeur le long d'une trace. */
-    @Test fun `the Otakam map shows the server size and the width, without zoom`() {
+    /** Le fond Otakam : le poids dit par le serveur, avec les memes reglages que les autres cartes. */
+    @Config(qualifiers = "fr-w360dp-h760dp")
+    @Test fun `the Otakam map shows the server size, the zoom levels and the width`() {
         val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
         otakamScreen(com.otakam.app.basemap.offline.ZoneResult.Done(
             com.otakam.app.basemap.offline.ZoneEstimate(tiles = 1200, bytes = 52_428_800, maxBytes = 2L shl 30),
         )) { requests += it }
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
-        compose.onNodeWithTag("offline_zoom").assertDoesNotExist()
+        // Tous ses niveaux d'office, et non les six premiers : le detail des chemins est au dernier.
+        compose.onNodeWithText("0 - 14").assertIsDisplayed()
         compose.onNodeWithText(ctx.getString(R.string.offline_config_width_label), substring = true).assertExists()
         compose.onNodeWithText(com.otakam.app.map.offline.TileMath.formatSize(52_428_800)).assertIsDisplayed()
         compose.onNodeWithText(ctx.getString(R.string.offline_action_download)).performClick()
         assertEquals(1_000.0, requests.single().corridor!!.radiusM, 0.0)
+        assertEquals(0..14, requests.single().minZoom..requests.single().maxZoom)
     }
 
+    /** Changer les niveaux fait repeser la zone par le serveur, et le telechargement les emporte. */
+    @Config(qualifiers = "fr-w360dp-h760dp")
+    @Test fun `the chosen zoom levels are weighed by the server and downloaded`() {
+        val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
+        otakamScreen(com.otakam.app.basemap.offline.ZoneResult.Done(
+            com.otakam.app.basemap.offline.ZoneEstimate(tiles = 1200, bytes = 52_428_800, maxBytes = 2L shl 30),
+        )) { requests += it }
+        compose.waitUntil(5_000) { weighedLevels.isNotEmpty() }
+        assertEquals(0..14, weighedLevels.last())
+        compose.onNodeWithTag("offline_zoom_value").performClick()
+        compose.waitForIdle()
+        val thumbs = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
+            androidx.compose.ui.semantics.SemanticsActions.SetProgress))
+        thumbs[1].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(12f) }
+        compose.waitForIdle()
+        compose.waitUntil("niveaux peses : $weighedLevels", 5_000) { weighedLevels.last() == 0..12 }
+        assertTrue(compose.onAllNodesWithText("0 - 12").fetchSemanticsNodes().isNotEmpty())
+        compose.waitUntil(5_000) { runCatching { downloadButton().assertIsEnabled() }.isSuccess }
+        downloadButton().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals(0..12, requests.single().minZoom..requests.single().maxZoom)
+    }
+
+    @Config(qualifiers = "fr-w360dp-h760dp")
     @Test fun `an Otakam area over 2 GB cannot be downloaded`() {
         val requests = mutableListOf<com.otakam.app.map.offline.OfflineDownloadRequest>()
         otakamScreen(com.otakam.app.basemap.offline.ZoneResult.Done(
@@ -322,7 +351,7 @@ class OfflineDownloadConfigScreenTest {
                 bbox = Bbox.of(5.9, 44.9, 6.1, 45.2), providerMinZoom = 0, providerMaxZoom = 14, dark = false,
                 styleJson = null, onDismiss = {}, onDownload = {}, corridorPoints = trace, corridorName = "GR 9",
                 overview = { preview = it },
-                otakamEstimate = { _, corridor -> estimated += corridor; com.otakam.app.basemap.offline.ZoneResult.Failed(
+                otakamEstimate = { _, corridor, _ -> estimated += corridor; com.otakam.app.basemap.offline.ZoneResult.Failed(
                     com.otakam.app.basemap.offline.ZoneFailure.OFFLINE) },
             )
         }

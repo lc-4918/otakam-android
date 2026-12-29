@@ -16,6 +16,9 @@ object OtakamBasemap {
     /** L'identifiant du fond dans la table des fonds. */
     const val PROVIDER_ID = "otakam"
 
+    /** Les niveaux que les archives du fond contiennent : au-dela du dernier, la carte agrandit ses tuiles. */
+    val ZOOM_LEVELS = 0..14
+
     /**
      * Le fond libre ou revient la carte si le serveur refuse le fond Otakam : pas le fond par defaut, qui est
      * Otakam lui-meme.

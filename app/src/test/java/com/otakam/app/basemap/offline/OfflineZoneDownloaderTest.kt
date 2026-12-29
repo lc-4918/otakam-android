@@ -78,6 +78,15 @@ class OfflineZoneDownloaderTest {
         }
     }
 
+    @Test fun `the chosen zoom levels go with every request, all of them by default`() = runBlocking {
+        val estimate = (downloader().estimate(plan.archives, bbox, zoomLevels = 8..12) as ZoneResult.Done).value
+        downloader().download("Monaco", plan, bbox, estimate, zoomLevels = 8..12) {}
+        assertEquals(3, bodies.size)
+        bodies.forEach { assertEquals(8..12, it.getInt("minZoom")..it.getInt("maxZoom")) }
+        downloader().estimate(plan.archives, bbox)
+        assertEquals(0..14, bodies.last().getInt("minZoom")..bodies.last().getInt("maxZoom"))
+    }
+
     @Test fun `a long recording is thinned to what the server accepts and keeps its ends`() {
         val recording = List(40_000) { index -> 5.0 + index * 1e-4 to 44.0 + if (index % 2 == 0) 0.0 else 0.002 }
         val sent = ZoneCorridor(recording, 1_000.0).simplifiedPoints()
