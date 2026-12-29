@@ -19,7 +19,7 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 | 2 | [Calculer par troncon](session-2-calculer-par-troncon.md) | - | faite le 2026-12-29 |
 | 3 | [Deduire les etapes](session-3-deduire-les-etapes.md) | - | faite le 2026-12-29 |
 | 4 | [Ouvrir et enregistrer](session-4-ouvrir-et-enregistrer.md) | 1, 2, 3 | faite le 2026-12-29 |
-| 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | en cours : reste l'essai de Luc, la synchronisation entre deux appareils et la mise en ligne |
+| 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | faite le 2026-12-29, essayee par Luc sur telephone, v0.62.0. Reste la synchronisation entre deux appareils |
 
 La session 1 est utile seule : plus tot elle est publiee, moins il y a de traces creees sans leurs etapes. Le site vient
 apres la session 5 : [decoupage propose](decoupage-du-site.md), a valider par Luc.
