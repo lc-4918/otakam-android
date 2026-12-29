@@ -1765,6 +1765,7 @@ fun MainScreen(
                     stopNotice = stopNotice,
                     imperial = imperialUnits,
                     topControlsPx = insets.topControlsPx,
+                    dashboardTopPx = { insets.dashboardCoverTopPx },
                 )
                 // Retouche des traces : les ciseaux sur la carte, la feuille du bas, et le bandeau qui dit
                 // ce qui vient d'etre fait (cf. TrackEditUi). En DERNIER, au-dessus de tout : la feuille

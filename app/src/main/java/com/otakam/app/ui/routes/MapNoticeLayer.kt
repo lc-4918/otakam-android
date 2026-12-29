@@ -1,11 +1,13 @@
 package com.otakam.app.ui.routes
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -50,6 +52,8 @@ import com.otakam.app.ui.location.LocationNoticeBar
  * @param topControlsPx hauteur de la colonne de boutons du haut : la banniere s'y glisse juste dessous,
  *   au meme endroit que celle qui propose de zoomer pour voir les points d'interet (cf. PoiStatusBanner) -
  *   ce sont deux avertissements de meme nature, et le regard doit les trouver au meme endroit.
+ * @param dashboardTopPx le haut du tableau de bord en pixels de la racine, null sans lui : la banniere remonte
+ *   de quoi rester au-dessus (cf. alertBannerTopPx). Lu a la pose, il change a chaque image d'un glissement.
  */
 /**
  * L'arret du suivi que la carte annonce dans son bandeau, ou null.
@@ -62,6 +66,17 @@ import com.otakam.app.ui.location.LocationNoticeBar
 internal fun mapStopNotice(stopNotice: LocationHub.StopReason?): LocationHub.StopReason? =
     stopNotice?.takeIf { it != LocationHub.StopReason.SENSOR_OFF }
 
+/**
+ * Le haut de la banniere d'eloignement : sous les boutons du haut, sauf si le tableau de bord monte jusque la.
+ * Des libelles longs (en allemand) ou une grande police font passer ses chiffres sur deux lignes, et la banniere
+ * couvrait alors ceux qu'on regarde pour revenir. Panneau deplie presque en entier, il n'y a plus de place
+ * au-dessus : elle s'arrete a la barre d'etat [minTopPx], une alerte cachee n'alertant personne.
+ */
+internal fun alertBannerTopPx(preferredTopPx: Int, bannerHeightPx: Int, dashboardTopPx: Int?, minTopPx: Int): Int {
+    if (dashboardTopPx == null) return preferredTopPx
+    return minOf(preferredTopPx, maxOf(minTopPx, dashboardTopPx - bannerHeightPx))
+}
+
 @Composable
 internal fun BoxScope.MapNoticeLayer(
     location: LocationControls,
@@ -72,6 +87,7 @@ internal fun BoxScope.MapNoticeLayer(
     stopNotice: LocationHub.StopReason?,
     imperial: Boolean,
     topControlsPx: Int,
+    dashboardTopPx: () -> Int? = { null },
 ) {
     /*
      * Bannière de l'alerte d'éloignement, sous les commandes du haut - au même endroit que celle
@@ -80,15 +96,18 @@ internal fun BoxScope.MapNoticeLayer(
      * position commune, à l'écart de ce qui occupe le bas de l'écran (profil, bande du
      * planificateur, consignes de saisie) et que ces boutons du bas recouvriraient sinon.
      */
-    val density = LocalDensity.current
+    val statusBarPx = WindowInsets.statusBars.getTop(LocalDensity.current)
     followed?.takeIf { alerting }?.let { suivie ->
         OffTrackAlertBar(
             trackName = suivie.layerName,
             awayM = awayM ?: alertDistanceM.toDouble(),
             imperial = imperial,
             onClose = { TrackWatch.silence() },
-            modifier = Modifier.align(Alignment.TopCenter)
-                .padding(top = with(density) { (topControlsPx + 16).toDp() }),
+            modifier = Modifier.align(Alignment.TopCenter).layout { measurable, constraints ->
+                val banner = measurable.measure(constraints)
+                val top = alertBannerTopPx(topControlsPx + 16, banner.height, dashboardTopPx(), statusBarPx)
+                layout(banner.width, top + banner.height) { banner.place(0, top) }
+            },
         )
     }
     /*
