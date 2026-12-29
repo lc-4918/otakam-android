@@ -1,6 +1,7 @@
 # Le site : decoupage propose
 
-Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 codee et testee le 2026-12-29.
+Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 en ligne le 2026-12-29. S2 codee et testee
+le meme jour. Prochaine : S3.
 
 ## Ce que dit le code d'otakam-web
 
@@ -70,3 +71,26 @@ gardees aussi sans Premium. La phrase actuelle ne parle que des traces synchroni
 - `alongM` est mesure avec le rayon de la Terre de l'application (6 371 000 m), different de celui du site (6 371 008,8 m).
 - Au-dela de 25 etapes, l'application ne reprend pas celles du site : elle en deduit d'autres (`TrackOpening.prepare`).
 - Reste a essayer : un itineraire enregistre sur le vrai site, puis ouvert dans l'application par "Modifier les etapes".
+
+## Ce que la session S2 a pose (2026-12-29)
+
+Rien ne change encore sur le site : aucun ecran n'ouvre une trace avant S4.
+
+- `RoutePlanner.openTrace(coordinates, steps)` ouvre une trace d'un seul tenant sans calcul. Nouvelle source de troncon,
+  `original` : une portion du trace ouvert (`map/routing/original-line.ts`), que l'on coupe et recolle sans ajouter de point.
+- Memes regles que `RouteLegs` : 15 m pour etre sur le trace, depart et arrivee deplaces toujours recalcules, un troncon calcule
+  part du trace garde et non de l'etape.
+- `step-placement.ts` porte `RouteStepPlacement`, avec les memes cas de test. `route-joining.ts` met les troncons bout a bout et
+  donne la place des etapes. `alignElevations` (`route-elevation.ts`) raccorde les altitudes, comme `LegElevation`.
+- L'itineraire ordinaire garde son comportement d'avant.
+
+Differences avec l'application, a connaitre pour S4 :
+
+- Un echec de calcul ne remet pas les etapes d'avant. L'etape reste, le troncon manquant est en tirets rouges, avec Reessayer et
+  Annuler, comme pour un itineraire ordinaire du site.
+- Une etape ajoutee puis retiree sur un troncon deja calcule le fait recalculer. Seule la trace d'origine se recolle.
+- Changer de discipline remplace aussi la trace d'origine dans l'historique : Annuler ne la rend pas. La confirmation est a
+  poser en S4.
+- Les heures de passage (`coordTimes`) ne passent pas par le planificateur : si rien n'a change, S4 doit garder la geometrie
+  d'origine, heures comprises.
+- Choisir en S4 le mode de calcul a l'ouverture (chemins et routes, traces, automatique).
