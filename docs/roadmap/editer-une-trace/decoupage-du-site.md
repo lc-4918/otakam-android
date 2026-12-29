@@ -1,6 +1,6 @@
 # Le site : decoupage propose
 
-Ecrit le 2026-12-29, a valider par Luc avant de commencer. Rien n'est code.
+Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 codee et testee le 2026-12-29.
 
 ## Ce que dit le code d'otakam-web
 
@@ -17,10 +17,56 @@ Ecrit le 2026-12-29, a valider par Luc avant de commencer. Rien n'est code.
 | S1 | Lire et ecrire `routeSteps`, dans le meme format que l'application. Un itineraire enregistre sur le site garde ses etapes | - |
 | S2 | Troncon d'origine dans `RoutePlanner` : ouvrir une trace sans calcul, ne recalculer qu'entre l'etape d'avant et celle d'apres | S1 |
 | S3 | Etapes deduites, memes regles que `RouteStepDeduction`, avec les memes cas de test | S2 |
-| S4 | "Modifier les etapes" dans Mes parcours et sur la carte, remplacer ou nouvelle trace, questions avant de perdre un travail | S2, S3 |
+| S4 | "Modifier les etapes" dans Mes parcours et au clic droit sur la carte, remplacer ou nouvelle trace, questions avant de perdre un travail | S2, S3 |
 | S5 | Essais entre le site et l'application, aide du site, page /privacy | S4 |
 
-## Questions a Luc
+## Decisions de Luc (2026-12-29)
 
-- Gratuit sur le site aussi, comme dans l'application ?
-- Sur la carte du site, ou seulement dans Mes parcours ?
+- Gratuit sur le site aussi.
+- Un bouton sur chaque trace de Mes parcours.
+- Sur la carte, une entree dans le menu du clic droit sur une trace de l'arbre, juste sous "Zoom sur la trace".
+- "Modifier les etapes" aux deux endroits. Le bouton "Modifier" de Mes parcours garde son role.
+- Seulement les traces de son propre compte. Celles de la Bibliotheque (rando, VTC, VTT) ne se modifient pas, meme en copie.
+
+## Ou cela se place
+
+- Mes parcours : `parcours/components/route-card/route-card.html`, rangee `actions`. Elle a deja un bouton "Modifier", qui
+  change le titre, la description, la discipline et le dossier. La carte s'ouvre deja sur une trace par `/?parcours=<id>`.
+- Clic droit : `map/components/layer-tree/layer-tree.ts` (`onMenu`) et le menu de `layer-tree.html`. Le menu sert aussi aux
+  dossiers et aux selections de plusieurs traces : l'entree n'y apparait que pour une seule trace.
+
+## Session S1 : ce que la lecture du code a montre
+
+Serveur (`back/src/main/java/com/otakam/web`) :
+
+- Le site ne lit pas le document de l'application mais `route_geometry.geometry`, la version relue par `RouteGeometry`, ou
+  `routeSteps` est perdu. `RouteGeometry.Segment` doit donc porter les etapes, et `fromGeoJson`, `fromStored`, `toGeoJson` et
+  `AppDocument.addSegment` les lire et les ecrire. Des etapes illisibles sont ignorees, jamais refusees.
+- L'application recoit `coalesce(document, geometry)` : une trace creee sur le site lui arrivera avec ses etapes sans autre
+  changement dans la synchronisation.
+- Migration V23 (derniere en place : V22) : recopier `routeSteps` de `document` vers `geometry` pour les traces deja synchronisees.
+- Publication : `PublicationService` recree les segments, les etapes doivent y rester absentes. A tester.
+
+Front (`front/src/app/pages/map`) :
+
+- `saveRoute`, `openSaveRoute`, `savePlanning`, `RouteToSave` (`pending-route-save.ts`) et `lineGeometry` (`saved-route.ts`) doivent
+  porter les etapes, y compris pendant le detour par la connexion.
+- `alongM` : les etapes sont aux jonctions de `planner.segments`, leur rang dans le trace suffit. Pas besoin de porter
+  `RouteStepPlacement` pour S1. Prendre etapes et troncons avant l'attente des altitudes.
+- `StepLabels` ne dit pas d'ou vient un nom : il le faut pour `mapPicked` (point clique ou glisse, pas un lieu cherche).
+- "Ma position" ne doit pas etre enregistre comme nom : l'application ecrit les coordonnees ("%.5f, %.5f", lat puis lon), comme
+  pour une etape sans nom.
+
+/privacy : la ligne "vos parcours et vos dossiers" doit citer les etapes, dans les cinq langues, en meme temps que S1 : elles seront
+gardees aussi sans Premium. La phrase actuelle ne parle que des traces synchronisees.
+
+## Ce que la session S1 a pose (2026-12-29)
+
+- Serveur : `RouteStep` lit et ecrit `routeSteps`, porte par `RouteGeometry.Segment`. Illisibles, les etapes sont ignorees toutes
+  ensemble. Migration `V23__route_steps.sql`. Une publication ne les emporte pas.
+- L'export du compte donne les etapes d'un itineraire du site dans `routes.json` : il n'a pas de document GeoJSON.
+- Front : `parcours/models/route-steps.ts` (format, lecture prete pour S2) et `map/routing/kept-steps.ts` (`stepsToKeep`,
+  `placeStepsOnRoute`). `StepLabels.originOf` dit d'ou vient un nom.
+- `alongM` est mesure avec le rayon de la Terre de l'application (6 371 000 m), different de celui du site (6 371 008,8 m).
+- Au-dela de 25 etapes, l'application ne reprend pas celles du site : elle en deduit d'autres (`TrackOpening.prepare`).
+- Reste a essayer : un itineraire enregistre sur le vrai site, puis ouvert dans l'application par "Modifier les etapes".
