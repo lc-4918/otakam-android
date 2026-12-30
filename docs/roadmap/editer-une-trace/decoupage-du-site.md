@@ -1,7 +1,8 @@
 # Le site : decoupage propose
 
 Ecrit le 2026-12-29, decisions de Luc ajoutees le meme jour. S1 en ligne le 2026-12-29. S2 et S3 codees et
-testees le meme jour, S4 dans la nuit du 29 au 30. Prochaine : S5.
+testees le meme jour, S4 dans la nuit du 29 au 30. S5 faite et tout en ligne le 2026-12-30 (otakam-web cf5621f).
+Reste l'aide du site, un sous-projet a part.
 
 ## Ce que dit le code d'otakam-web
 
@@ -148,3 +149,26 @@ Points pour S5 :
 - Aide du site et /privacy (les etapes sont gardees, les adresses sont demandees a Photon a l'ouverture).
 - Le serveur et le front se deploient ensemble : le front appelle la nouvelle adresse.
 - La construction avertit que le premier chargement depasse 1,80 Mo (1,86 Mo). Part de S4 non mesuree.
+
+## Ce que la session S5 a montre (2026-12-30)
+
+Site deploye en cf5621f (S2, S3, S4 et /privacy). Essais avec le compte de Luc, entre otakam.com et l'application 0.62.0 sur le S10e, sur
+deux traces creees pour cela puis supprimees. Ses 30 autres traces n'ont pas bouge.
+
+- Trace importee sur le telephone (562 points, heures, deux points nommes, une photo), une etape deplacee sur le site, puis remplacee : seuls les
+  deux troncons voisins sont recalcules. Le telephone la recoit avec sa couleur, ses points, sa photo et ses 11 etapes nommees. Les heures
+  sont parties, comme la fenetre l'annonce.
+- Itineraire cree sur le site, ouvert dans l'application par "Modifier les etapes" : memes etapes, memes noms, aucun calcul. C'etait
+  l'essai qui restait de S1.
+- Etape deplacee sur le telephone, trace remplacee puis synchronisee : le site la recoit avec ses etapes.
+- Trace changee sur le telephone pendant qu'elle est ouverte sur le site : le site ne propose plus que "Nouvelle trace".
+- A savoir : "Seulement en Wi-Fi" coche, le telephone en 4G ne recoit rien tant qu'on ne touche pas Synchroniser.
+
+/privacy, cinq langues : Photon recoit les coordonnees des etapes sans nom d'une trace modifiee sur le site, et ces etapes sont gardees
+avec la trace.
+
+Aide du site : elle n'existe pas (/help/web/ rend 404). Decision de Luc du 2026-12-30 : une aide web complete, plus tard, dans un sous-projet a
+part. Rien n'est ecrit.
+
+Pas essaye : le conflit inverse (trace ouverte sur le telephone pendant qu'elle change sur le site), et un appareil avec une version
+de l'application d'avant les etapes.

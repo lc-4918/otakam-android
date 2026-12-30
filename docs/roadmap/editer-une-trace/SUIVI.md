@@ -22,7 +22,8 @@ Demande de Luc du 2026-12-29. Sous-projet a part, independant du Play Store et d
 | 5 | [Essais, textes et aide](session-5-essais-textes-et-aide.md) | 4 | faite le 2026-12-29, essayee par Luc sur telephone, v0.62.0. Reste la synchronisation entre deux appareils |
 
 La session 1 est utile seule : plus tot elle est publiee, moins il y a de traces creees sans leurs etapes. Le site vient
-apres la session 5 : [decoupage propose](decoupage-du-site.md), a valider par Luc.
+apres la session 5 : [decoupage](decoupage-du-site.md), sessions S1 a S5 faites et en ligne le 2026-12-30. Reste l'aide du site,
+un sous-projet a part, plus tard.
 
 ## Decisions de Luc (2026-12-29)
 
