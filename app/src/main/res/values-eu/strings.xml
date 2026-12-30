@@ -994,6 +994,7 @@
     <string name="profile_basemap">Lineaz kanpoko mapak</string>
     <string name="offline_quota_maximum">Gehienez %1$s</string>
     <string name="offline_quota_maximum_total">Gehienez %1$s (%2$s guztira)</string>
+    <string name="offline_tile_limit">Gehienez %1$s lauza mapa honetarako</string>
     <string name="profile_maps_unlimited">Mugarik gabe</string>
     <string name="profile_premium_until">%1$s arte</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

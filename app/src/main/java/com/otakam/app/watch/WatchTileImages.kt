@@ -28,6 +28,12 @@ object WatchTileImages {
      */
     data class SourcePiece(val x: Int, val y: Int, val left: Float, val top: Float, val right: Float, val bottom: Float)
 
+    /** Le nombre de tuiles du fond a demander pour [tiles] : plusieurs tuiles montre partagent la meme. */
+    fun sourceTileCount(tiles: List<WatchTiles.WatchTile>, detail: WatchTiles.Detail): Long =
+        tiles.flatMapTo(HashSet()) { tile ->
+            sourcePieces(tile, detail.zoom, detail.sourceZoom).map { it.x to it.y }
+        }.size.toLong()
+
     /**
      * Les tuiles du fond au zoom [sourceZoom] qui recouvrent [tile], posee sur la grille du zoom [zoom], et ou
      * chacune tombe. Un fond limite a un zoom plus bas que [zoom] donne une tuile montre plus petite que sa tuile :

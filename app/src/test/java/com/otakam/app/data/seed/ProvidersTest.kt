@@ -22,7 +22,7 @@ class ProvidersTest {
     }
 
     @Test fun `maps drawn from OpenStreetMap link to its copyright page`() {
-        listOf("otakam", "osm", "openfreemap", "freemap_outdoor", "sk").forEach { id ->
+        listOf("otakam", "osm", "openfreemap", "freemap_outdoor").forEach { id ->
             val urls = MapAttribution.credits(all.filter { it.id == id }).flatMap(MapAttribution::segments).map { it.url }
             assertTrue(id, "https://www.openstreetmap.org/copyright" in urls)
         }
@@ -124,12 +124,21 @@ class ProvidersTest {
         assertEquals(20, af3v.maxZoom)
     }
 
-    /** Sans accord ecrit de leur fournisseur, ces cartes ne sont plus livrees (Luc, 2026-12-23). */
-    @Test fun `the maps without a written agreement are no longer shipped`() {
+    /** Sans accord ecrit de leur fournisseur, ou abandonnees par lui (Freemap), ces cartes ne sont plus livrees. */
+    @Test fun `the retired maps are no longer shipped`() {
         val retiredIds = Providers.retired().map { it.id }
-        assertEquals(setOf("af3v", "way_mtb", "way_cycle", "hu"), retiredIds.toSet())
+        assertEquals(setOf("af3v", "way_mtb", "way_cycle", "hu", "sk"), retiredIds.toSet())
         assertTrue(all.none { it.id in retiredIds })
-        assertTrue(all.none { provider -> listOf("af3v.org", "waymarkedtrails", "turistautak").any { it in provider.urlTemplate } })
+        assertTrue(all.none { provider -> listOf("af3v.org", "waymarkedtrails", "turistautak", "//tiles.freemap.sk").any { it in provider.urlTemplate } })
+    }
+
+    /** Ce que Freemap Slovakia demande (courriel du 2026-12-24) : licence, page des sources, et rien au-dela du zoom 18. */
+    @Test fun `Freemap Outdoor follows the written agreement`() {
+        val freemap = all.single { it.id == "freemap_outdoor" }
+        assertEquals(18, freemap.maxZoom)
+        val segments = MapAttribution.credits(listOf(freemap)).flatMap(MapAttribution::segments)
+        assertTrue(segments.any { "CC BY-SA 4.0" in it.text })
+        assertTrue("https://outdoor.tiles.freemap.sk/licenses" in segments.map { it.url })
     }
 
     /** Une ancienne liste de cartes restauree les remet avec leur source. */

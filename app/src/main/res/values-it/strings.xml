@@ -994,6 +994,7 @@
     <string name="profile_basemap">Mappe offline</string>
     <string name="offline_quota_maximum">Massimo %1$s</string>
     <string name="offline_quota_maximum_total">Massimo %1$s (%2$s in totale)</string>
+    <string name="offline_tile_limit">Massimo %1$s tessere per questa mappa</string>
     <string name="profile_maps_unlimited">Senza limiti</string>
     <string name="profile_premium_until">fino al %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

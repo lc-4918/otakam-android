@@ -994,6 +994,7 @@
     <string name="profile_basemap">Offline-Karten</string>
     <string name="offline_quota_maximum">Maximal %1$s</string>
     <string name="offline_quota_maximum_total">Maximal %1$s (%2$s insgesamt)</string>
+    <string name="offline_tile_limit">Maximal %1$s Kacheln für diese Karte</string>
     <string name="profile_maps_unlimited">Unbegrenzt</string>
     <string name="profile_premium_until">bis %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

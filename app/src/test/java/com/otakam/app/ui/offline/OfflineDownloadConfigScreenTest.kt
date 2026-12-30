@@ -65,6 +65,33 @@ class OfflineDownloadConfigScreenTest {
         compose.onNodeWithText(ctx.getString(R.string.offline_config_section_label)).assertDoesNotExist()
     }
 
+    private fun showWithTileLimit(tileLimit: Long) {
+        compose.setContent {
+            OfflineDownloadConfigScreen(
+                bbox = Bbox.of(6.0, 45.0, 6.5, 45.5), providerMinZoom = 8, providerMaxZoom = 16, dark = false,
+                styleJson = null, onDismiss = {}, onDownload = {}, overview = {}, tileLimit = tileLimit,
+            )
+        }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("...").fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    /** Au-dela de ce que le service de la carte accepte, la limite se lit sous la taille et rien ne part. */
+    @Test fun `a zone over the tile limit of the service cannot be downloaded`() {
+        showWithTileLimit(5)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag(OfflineTileLimitHintTag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(OfflineTileLimitHintTag).assertTextEquals(ctx.getString(R.string.offline_tile_limit, "5"))
+        compose.onNodeWithText(ctx.getString(R.string.offline_action_download)).assertIsNotEnabled()
+    }
+
+    @Test fun `a zone within the tile limit of the service can be downloaded`() {
+        showWithTileLimit(1_000_000)
+        val download = compose.onNodeWithText(ctx.getString(R.string.offline_action_download))
+        compose.waitUntil(5_000) { runCatching { download.assertIsEnabled() }.isSuccess }
+        compose.onNodeWithTag(OfflineTileLimitHintTag).assertDoesNotExist()
+    }
+
     /** L'explication de la largeur est derriere le "i" : absente de l'ecran, elle parait au toucher. */
     @Test fun `l'explication de la largeur parait au toucher du i`() {
         ecran(trace)

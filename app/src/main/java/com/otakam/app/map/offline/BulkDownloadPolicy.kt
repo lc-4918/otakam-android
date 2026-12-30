@@ -23,7 +23,8 @@ import com.otakam.app.map.CommunityBasemap
  * Lus le 2026-12-23 aussi (docs/roadmap/play-store/droits-des-donnees.md) :
  * - Waymarked Trails deconseille le telechargement en masse, et reserve ses tuiles aux applications non commerciales ;
  * - turistautak.hu (Hongrie) limite tout ce qui n'est pas sa base de donnees a l'usage prive ;
- * - Freemap Slovakia demande qu'on la contacte avant un usage important de ses tuiles ;
+ * - l'ancienne carte de Freemap Slovakia (tiles.freemap.sk), retiree. Freemap Outdoor, elle, se telecharge dans les
+ *   limites que Freemap a donnees (courriel du 2026-12-24, cf. [limitsOf]) ;
  * - la Norvege soumet la copie de ses niveaux 12 et plus a un accord particulier ;
  * - la Suisse renvoie l'usage hors ligne a son service de fichiers et exclut l'aspiration de ses tuiles ;
  * - la Belgique interdit les robots de sauvegarde (carte retiree, mais encore possible en carte ajoutee) ;
@@ -39,9 +40,23 @@ object BulkDownloadPolicy {
     /** Les services qui refusent, reconnus a leur adresse : une carte ajoutee a la main suit la meme regle. */
     private val FORBIDDEN_SERVICES = listOf(
         "tile.openstreetmap.org", "tiles.maps.eox.at", "geoportal.gov.pl", "sig.af3v.org",
-        "waymarkedtrails.org", "turistautak.hu", "freemap.sk", "kartverket.no", "geo.admin.ch", "ngi.be",
+        "waymarkedtrails.org", "turistautak.hu", "//tiles.freemap.sk", "kartverket.no", "geo.admin.ch", "ngi.be",
         "tiles.openfreemap.org/styles",
     )
+
+    /** Ce qu'un service accepte par telechargement : [maxZoom] au plus, et [maxTiles] tuiles au plus. */
+    data class Limits(val maxZoom: Int, val maxTiles: Long)
+
+    private const val FREEMAP_OUTDOOR_SERVICE = "outdoor.tiles.freemap.sk"
+    private val FREEMAP_OUTDOOR_LIMITS = Limits(maxZoom = 16, maxTiles = 10_000)
+
+    /** Les limites du service de [provider], pour le hors ligne comme pour l'envoi a la montre, ou null s'il n'en fixe pas. */
+    fun limitsOf(provider: ProviderEntity): Limits? =
+        FREEMAP_OUTDOOR_LIMITS.takeIf { provider.urlTemplate.contains(FREEMAP_OUTDOOR_SERVICE, ignoreCase = true) }
+
+    /** Le zoom le plus fin qui se telecharge : celui de la carte, ou la limite de son service. */
+    fun maxDownloadZoom(provider: ProviderEntity): Int =
+        minOf(provider.maxZoom, limitsOf(provider)?.maxZoom ?: provider.maxZoom)
 
     fun forbids(provider: ProviderEntity): Boolean =
         FORBIDDEN_SERVICES.any { provider.urlTemplate.contains(it, ignoreCase = true) } ||

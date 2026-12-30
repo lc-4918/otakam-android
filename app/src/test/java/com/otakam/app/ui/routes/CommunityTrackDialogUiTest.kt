@@ -16,6 +16,7 @@ import com.otakam.app.data.publication.HiddenAuthor
 import com.otakam.app.data.publication.PublicationApi
 import com.otakam.app.data.publication.PublicationDiscipline
 import com.otakam.app.data.sync.BinaryResponse
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -51,7 +52,7 @@ class CommunityTrackDialogUiTest {
             reports += body!!.toString(Charsets.UTF_8)
             BinaryResponse(204, emptyMap(), ByteArray(0))
         } else BinaryResponse(200, emptyMap(), detail.toByteArray())
-    }) { "session" }
+    }, io = Dispatchers.Unconfined) { "session" }
 
     private var added: Pair<String, String?>? = null
     private var dismissed = false

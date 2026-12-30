@@ -1,5 +1,6 @@
 package com.otakam.app.data.publication
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -114,7 +115,12 @@ sealed interface CommunityOutcome<out T> {
 }
 
 /** La fiche d'une trace de la Communaute : son trace complet, et le signalement, avec la session du compte. */
-class CommunityTrackService(private val api: PublicationApi, private val token: () -> String?) {
+class CommunityTrackService(
+    private val api: PublicationApi,
+    /** Le fil des requetes. Les tests d'ecran le remplacent, pour ne pas dependre d'une course entre deux fils. */
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val token: () -> String?,
+) {
 
     suspend fun detail(id: String): CommunityOutcome<CommunityTrackDetail> = call { api.detail(id) }
 
@@ -126,7 +132,7 @@ class CommunityTrackService(private val api: PublicationApi, private val token: 
         return call { api.report(session, track.id, if (aboutAuthor) "OTHER" else reason, text.trim().take(MAX_REPORT_COMMENT)) }
     }
 
-    private suspend fun <T> call(block: () -> T): CommunityOutcome<T> = withContext(Dispatchers.IO) {
+    private suspend fun <T> call(block: () -> T): CommunityOutcome<T> = withContext(io) {
         try {
             CommunityOutcome.Done(block())
         } catch (_: IOException) {

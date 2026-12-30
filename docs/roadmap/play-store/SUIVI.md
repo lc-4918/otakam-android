@@ -62,7 +62,7 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 | OpenStreetMap France (formulaire de openstreetmap.fr/contact) | serveur Overpass | non envoye, serveur retire | - |
 | Waymarked Trails (lonvia@denofr.de) | tuiles dans une application commerciale | 2026-12-23 | - |
 | turistautak.hu (info@turistautak.hu) | affichage des tuiles | 2026-12-23 | - |
-| Freemap Slovakia (freemap@freemap.sk) | affichage et hors ligne | 2026-12-23 | - |
+| Freemap Slovakia (freemap@freemap.sk) | affichage et hors ligne | 2026-12-23 | accord le 2026-12-24, avec limites |
 | FFRandonnee | traces GR | 2026-12-15 | - |
 
 ## Decisions
@@ -122,6 +122,10 @@ Telephone, deploiement du site, tag et courriels : jamais sans l'accord de Luc.
 
 - 2026-12-24 : photos de la trace EV1 prises par Luc. Public de 16 ans et plus accepte. Diffusion aussi en Russie et en Bielorussie
   si rien ne l'interdit, a reverifier a la session 16 (Luc).
+
+- 2026-12-30 : accord de Freemap Slovakia applique, base 115. Mention CC BY-SA 4.0 avec la page des sources, zoom 18 au plus (19 et 20
+  reserves a leurs abonnes), ancienne carte "Freemap" remplacee par Freemap Outdoor. Hors ligne ouvert, zoom 16 et 10 000 tuiles au
+  plus, envoi a la montre compris (Luc). Garder l'identification Otakam des requetes : Freemap la demande.
 
 ## Restes de la session 14
 

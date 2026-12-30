@@ -1907,7 +1907,7 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ENABLE_MISSING_ELEVATION_FILL)
         assertEquals("1:42|1:36", scalar(db,
             "SELECT group_concat(fillMissingElevation || ':' || markerSize, '|') FROM (SELECT * FROM settings ORDER BY id)") { it.getString(0) })
-        assertEquals(listOf(111 to 112, 112 to 113, 113 to 114), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
+        assertEquals(listOf(112 to 113, 113 to 114, 114 to 115), AppDatabase.ALL_MIGRATIONS.takeLast(3).map { it.startVersion to it.endVersion })
         db.close()
     }
 
@@ -1986,6 +1986,48 @@ class MigrationsTest {
         db.execSQL(MigrationSql.ADD_HIDDEN_AUTHORS)
         assertEquals("", scalar(db, "SELECT hiddenAuthors FROM settings") { it.getString(0) })
         db.close()
+    }
+
+    private val oldFreemapAttribution = """<a href="https://www.freemap.sk/">© Freemap Slovakia</a>, """ +
+        """<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>"""
+
+    private fun freemapV114(
+        name: String, legacyBuiltin: Int = 1, legacyEnabled: Int = 1, defaultBasemapId: String = "sk",
+        outdoorUrl: String = "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}", outdoorAttribution: String = oldFreemapAttribution,
+    ): SQLiteDatabase = freshDb(name).also { db ->
+        db.execSQL("CREATE TABLE providers (id TEXT PRIMARY KEY NOT NULL, urlTemplate TEXT, attribution TEXT, maxZoom INTEGER, " +
+            "enabled INTEGER, checkedOrder INTEGER, builtin INTEGER NOT NULL)")
+        db.execSQL("INSERT INTO providers VALUES ('otakam', 'x', 'x', 18, 1, 0, 1), " +
+            "('freemap_outdoor', '$outdoorUrl', '$outdoorAttribution', 19, 0, 3, 1), ('sk', 'x', 'x', 20, $legacyEnabled, 7, $legacyBuiltin)")
+        db.execSQL("CREATE TABLE composites (id INTEGER PRIMARY KEY, backgroundProviderId TEXT, foregroundProviderId TEXT)")
+        db.execSQL("INSERT INTO composites VALUES (1, 'sk', 'community')")
+        db.execSQL("CREATE TABLE settings (id INTEGER PRIMARY KEY, defaultBasemapId TEXT NOT NULL)")
+        db.execSQL("INSERT INTO settings VALUES (0, '$defaultBasemapId')")
+        repeat(2) { MigrationSql.FREEMAP_AGREEMENT.forEach(db::execSQL) }
+    }
+
+    private fun outdoorColumn(db: SQLiteDatabase, column: String): String =
+        scalar(db, "SELECT $column FROM providers WHERE id = 'freemap_outdoor'") { it.getString(0) }
+
+    @Test fun `114 vers 115 replaces the old Freemap map by Freemap Outdoor`() {
+        val db = freemapV114("m114115a")
+        assertEquals(com.otakam.app.data.seed.Providers.attributionOf("freemap_outdoor"), outdoorColumn(db, "attribution"))
+        assertEquals("18|1|7", outdoorColumn(db, "maxZoom || '|' || enabled || '|' || checkedOrder"))
+        assertEquals("freemap_outdoor", scalar(db, "SELECT backgroundProviderId FROM composites") { it.getString(0) })
+        assertEquals("freemap_outdoor,otakam|1|freemap_outdoor", belgiumState(db))
+    }
+
+    @Test fun `114 vers 115 leaves Freemap Outdoor unchecked when the old map was`() {
+        val db = freemapV114("m114115b", legacyEnabled = 0, defaultBasemapId = "otakam")
+        assertEquals("0|3", outdoorColumn(db, "enabled || '|' || checkedOrder"))
+        assertEquals("freemap_outdoor,otakam|1|otakam", belgiumState(db))
+    }
+
+    @Test fun `114 vers 115 keeps what the user wrote`() {
+        val tokenUrl = "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}?token=fm_x"
+        val db = freemapV114("m114115c", legacyBuiltin = 0, outdoorUrl = tokenUrl, outdoorAttribution = "Ma mention")
+        assertEquals("Ma mention|19|0", outdoorColumn(db, "attribution || '|' || maxZoom || '|' || enabled"))
+        assertEquals("freemap_outdoor,otakam,sk|1|sk", belgiumState(db))
     }
 
     /** Seules les mentions ecrites par la migration precedente changent, pas celles de l'utilisateur. */

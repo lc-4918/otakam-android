@@ -45,18 +45,20 @@ class WatchTileSource(private val provider: ProviderEntity, private val mbtilesF
         fun supports(provider: ProviderEntity): Boolean =
             WatchVectorSource.isVector(provider) || WatchOsmSource.isOsm(provider) || (
                 provider.type in SUPPORTED_TYPES && !provider.transparent &&
-                    WatchTiles.Detail.FINE.sourceZoom in provider.minZoom..provider.maxZoom &&
+                    WatchTiles.Detail.FINE.sourceZoom in provider.minZoom..BulkDownloadPolicy.maxDownloadZoom(provider) &&
                     !BulkDownloadPolicy.forbids(provider) && !forbiddenForWatch(provider)
                 )
 
         /**
          * Les niveaux de detail que ce fond sait remplir : ceux dont le zoom du fond existe. Au-dela de son zoom
-         * maximal un fond n'apporte pas plus de detail, il ne ferait qu'agrandir ses pixels.
+         * maximal, ou de celui que son service laisse telecharger, un fond n'apporte pas plus de detail, il ne ferait qu'agrandir ses pixels.
          */
         fun availableDetails(provider: ProviderEntity): List<WatchTiles.Detail> =
             if (WatchVectorSource.isVector(provider)) WatchTiles.Detail.entries
             else if (WatchOsmSource.isOsm(provider)) WatchTiles.Detail.entries
-            else WatchTiles.Detail.entries.filter { it != WatchTiles.Detail.ULTRA_FINE && it.sourceZoom in provider.minZoom..provider.maxZoom }
+            else WatchTiles.Detail.entries.filter {
+                it != WatchTiles.Detail.ULTRA_FINE && it.sourceZoom in provider.minZoom..BulkDownloadPolicy.maxDownloadZoom(provider)
+            }
 
         /**
          * Le fichier d'un fond MBTiles : chemin absolu derriere `mbtiles://`, ou nom de fichier dans

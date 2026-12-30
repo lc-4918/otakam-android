@@ -5,8 +5,8 @@ import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.map.CommunityBasemap
 
 /**
- * Fonds de carte par défaut. Repris de tefeciste/2024 js/map.js + OSM (défaut),
- * OpenFreeMap, overlays Waymarked Trails et DEM pour le relief.
+ * Fonds de carte livrés avec l'application : le monde (Otakam par défaut), le relief (DEM) et les cartes par pays.
+ * Aucun n'a besoin d'une clé. Les cartes retirées sont à part, dans [retired].
  * Tous éditables ensuite (URL + clé) dans les réglages.
  * {KEY} est remplacé par apiKey ; {s} est étendu selon subdomains.
  *
@@ -14,10 +14,10 @@ import com.otakam.app.map.CommunityBasemap
  * déjà, et le repeter volait la moitie de la ligne du gestionnaire ("France - IGN Scan").
  *
  * Seuls quelques-uns sont cochés d'entrée (Otakam, Sentinel-2, OSM, Plan IGN, photos aériennes IGN, IGN MTN, relief) : le Basemap Control
- * ne montre que les fonds activés, une liste de trente entrées y serait illisible. Les autres restent
+ * ne montre que les fonds activés, la liste entière y serait illisible. Les autres restent
  * semés, donc activables d'un toggle dans les réglages, sans avoir à ressaisir leur URL. Ce choix pilote
  * aussi la remise à zéro des réglages (cf. SettingsViewModel.resetAllSettings).
- * L'AF3V fait exception à la règle "décoché = invisible" : il est la couche de premier plan du composite
+ * La carte Communauté fait exception à la règle "décoché = invisible" : elle est la couche de premier plan du composite
  * semé par [Composites], et un composite affiche ses deux couches sans regarder leur "enabled"
  * (cf. MainViewModel.buildStyle).
  */
@@ -32,7 +32,8 @@ object Providers {
         "&FORMAT=image/jpeg&SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&STYLE=normal&TILEMATRIXSET=PM" +
         "&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}"
     const val IGN_ORTHO_ATTRIBUTION = "IGN, BD ORTHO, Licence Ouverte Etalab"
-
+    const val FREEMAP_OUTDOOR_URL = "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}"
+    const val FREEMAP_OUTDOOR_MAX_ZOOM = 18
 
     /** La mention de la carte livree ou retiree [id], ou null si l'application ne la livre pas. */
     fun attributionOf(id: String): String? = (defaults() + retired()).firstOrNull { it.id == id }?.attribution
@@ -41,7 +42,8 @@ object Providers {
     fun legendAssetOf(id: String): String? = (defaults() + retired()).firstOrNull { it.id == id }?.legendAsset
 
     /**
-     * Les cartes retirees faute d'accord ecrit de leur fournisseur (Luc, 2026-12-23, cf. MigrationSql.RETIRE_UNLICENSED_MAPS).
+     * Les cartes retirees : faute d'accord ecrit de leur fournisseur (Luc, 2026-12-23, cf.
+     * MigrationSql.RETIRE_UNLICENSED_MAPS), ou parce qu'il ne l'entretient plus (Freemap).
      * Plus rien ne les seme : une ancienne liste de cartes restauree peut les remettre, et retrouve ici leur mention
      * et leur legende.
      */
@@ -70,6 +72,11 @@ object Providers {
             ProviderEntity("hu", "Turistautak", "Pays", "XYZ",
                 "https://terkep.turistautak.hu/tiles/turistautak-domborzattal/{z}/{x}/{y}.png",
                 maxZoom = 17, enabled = false, attribution = Attributions.HUNGARY),
+            // Retiree le 2026-12-30 a la demande de Freemap Slovakia : ancienne, plus mise a jour, souvent en panne.
+            // Freemap Outdoor la remplace (cf. MigrationSql.FREEMAP_AGREEMENT).
+            ProviderEntity("sk", "Freemap", "Pays", "XYZ",
+                "https://tiles.freemap.sk/T/{z}/{x}/{y}.png", maxZoom = 20, enabled = false,
+                attribution = Attributions.FREEMAP_LEGACY),
     )
 
     fun defaults(): List<ProviderEntity> {
@@ -95,9 +102,11 @@ object Providers {
             ProviderEntity("openfreemap", "OpenFreeMap Liberty", "Monde", "VECTOR",
                 "https://tiles.openfreemap.org/styles/liberty", enabled = false, attribution = Attributions.OPENFREEMAP, sortOrder = n()),
             // MapTiler Outdoor retire le 2026-11-29, meme raison (cf. migration 85 -> 86).
-            ProviderEntity("freemap_outdoor", "Freemap Outdoor", "Monde", "XYZ",
-                "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}", enabled = false, attribution = Attributions.FREEMAP, sortOrder = n()),
-            // Les traces publiees sur otakam.com, transparente comme l'AF3V (choix de Luc, 2026-12-22).
+            // Accord ecrit de Freemap Slovakia le 2026-12-24, hors ligne compris (cf. BulkDownloadPolicy.limitsOf).
+            // maxZoom 18 : les zooms 19 et 20 sont reserves a leurs abonnes.
+            ProviderEntity("freemap_outdoor", "Freemap Outdoor", "Monde", "XYZ", FREEMAP_OUTDOOR_URL,
+                maxZoom = FREEMAP_OUTDOOR_MAX_ZOOM, enabled = false, attribution = Attributions.FREEMAP, sortOrder = n()),
+            // Les traces publiees sur otakam.com, en couche transparente (choix de Luc, 2026-12-22).
             ProviderEntity(CommunityBasemap.PROVIDER_ID, CommunityBasemap.NAME, "Monde", "VECTOR", CommunityBasemap.TRACKS_URL,
                 attribution = CommunityBasemap.ATTRIBUTION, transparent = true, enabled = false, sortOrder = n()),
 
@@ -125,13 +134,10 @@ object Providers {
             ProviderEntity("ign_es", "MTN Raster", "Pays", "WMS",
                 "https://www.ign.es/wms-inspire/mapa-raster?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=mtn_rasterizado&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
                 maxZoom = 20, attribution = Attributions.SPAIN, sortOrder = n()),
-            ProviderEntity("sk", "Freemap", "Pays", "XYZ",
-                "https://tiles.freemap.sk/T/{z}/{x}/{y}.png", maxZoom = 20, enabled = false, attribution = Attributions.FREEMAP, sortOrder = n()),
             ProviderEntity("at", "geolandbasemap", "Pays", "XYZ",
                 "https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png",
                 subdomains = "1,2,3,4", maxZoom = 19, enabled = false, attribution = Attributions.AUSTRIA, sortOrder = n()),
             ProviderEntity("no", "Toporaster", "Pays", "XYZ",
-                //"https://opencache.statkart.no/gatekeeper/gk/gk.open_gmaps?layers=toporaster3&zoom={z}&x={x}&y={y}",
                 "https://cache.kartverket.no/v1/wmts/1.0.0/toporaster/default/webmercator/{z}/{y}/{x}.png",
                 maxZoom = 17, enabled = false, attribution = Attributions.NORWAY, sortOrder = n()),
             // Belgique (CartoWeb.be de l'IGN belge) retiree le 2026-12-23 : CC BY-NC, une redevance annuelle est due
@@ -150,10 +156,6 @@ object Providers {
             ProviderEntity("de", "Raster farbe", "Pays", "WMTS",
                 "https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png",
                 maxZoom = 19, enabled = false, attribution = Attributions.GERMANY, sortOrder = n()),
-            // Jeu de matrices WGS84_Pseudo-Mercator (niveaux 0 à 18) et non ETRS-TM35FIN : ce dernier est
-            // en EPSG:3067, projection que MapLibre ne sait pas afficher. La clé est obligatoire, le service
-            // répond 401 sans elle. Autres couches au même endroit : taustakartta (fond atténué),
-            // selkokartta (simplifiée), ortokuva (orthophoto, en .jpg).
             // En WMS et non en WMTS : le WMTS de GURS (gwc-si-gurs-dts) ne publie ses matrices qu'en
             // EPSG:3794 (D96/TM slovène), que MapLibre ne sait pas afficher. Le WMS, lui, annonce
             // EPSG:3857 et reprojette à la volée. maxZoom 16 : au-delà, cette carte au 1:50 000 n'a plus
@@ -169,11 +171,6 @@ object Providers {
             ProviderEntity("cz", "ZTM", "Pays", "XYZ",
                 "https://ags.cuzk.cz/arcgis1/rest/services/ZTM_WM/MapServer/tile/{z}/{y}/{x}",
                 maxZoom = 19, enabled = false, attribution = Attributions.CZECHIA, sortOrder = n()),
-            // Outdoor est le seul style topographique d'OS publie en 3857. Le style Leisure, celui qui
-            // porte le Landranger 1:50 000 et l'Explorer 1:25 000, n'existe qu'en Leisure_27700 : matrice
-            // British National Grid, que MapLibre ne sait pas afficher, et sans facade WMS pour reprojeter.
-            // minZoom 7 : la matrice 3857 d'OS commence la, en dessous le service repond 400.
-            // maxZoom 16 : au-dela les tuiles sont en donnees Premium et le plan gratuit repond 403.
             // Ce WMS ne declare que les CRS polonais et le 4326 dans son GetCapabilities, mais son moteur
             // ArcGIS accepte et reprojette quand meme le 3857 : verifie sur le Palais de la Culture, qui
             // tombe bien au centre d'une bbox centree dessus. Les WMTS du geoportail (TOPO, BDOT10k) sont

@@ -1,5 +1,8 @@
 package com.otakam.app.ui.watch
 
+import com.otakam.app.watch.WatchTileImages
+import com.otakam.app.ui.offline.tileLimitText
+import com.otakam.app.map.offline.BulkDownloadPolicy
 import com.otakam.app.ui.components.basemapDisplayName
 import com.otakam.app.ui.theme.brandedText
 import com.otakam.app.ui.theme.secondaryButtonBorder
@@ -70,6 +73,7 @@ import com.otakam.app.watch.WatchTileSource
 import com.otakam.app.watch.vector.WatchOsmSource
 import com.otakam.app.watch.vector.WatchVectorSource
 import com.otakam.app.watch.WatchTiles
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -140,11 +144,13 @@ fun WatchSendDialog(
     onStop: () -> Unit,
     onDismiss: () -> Unit,
     onOpenPermissionSettings: () -> Unit = {},
+    /** Ou se comptent les tuiles. Les tests le remplacent, pour ne pas dependre d'une course entre deux fils. */
+    computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     ProvideSettingsPalette(dark = dark) {
         if (session != null) WatchSendProgressDialog(session, link, onStop, onDismiss, onOpenPermissionSettings)
         else WatchSendSetupDialog(trackName, trackPoints, providers, initialProviderId, link, onSend, onDismiss,
-            onOpenPermissionSettings)
+            onOpenPermissionSettings, computeDispatcher)
     }
 }
 
@@ -158,6 +164,7 @@ private fun WatchSendSetupDialog(
     onSend: (provider: ProviderEntity, tiles: List<WatchTiles.WatchTile>, detail: WatchTiles.Detail) -> Boolean,
     onDismiss: () -> Unit,
     onOpenPermissionSettings: () -> Unit,
+    computeDispatcher: CoroutineDispatcher,
 ) {
     var selectedProviderId by remember {
         mutableStateOf(providers.firstOrNull { it.id == initialProviderId }?.id ?: providers.firstOrNull()?.id)
@@ -175,9 +182,17 @@ private fun WatchSendSetupDialog(
     var tiles by remember { mutableStateOf<List<WatchTiles.WatchTile>?>(null) }
     var computing by remember { mutableStateOf(true) }
     var sendFailed by remember { mutableStateOf(false) }
-    LaunchedEffect(radiusMeters, trackPoints, detail) {
+    // Le nombre de tuiles que le service de la carte accepte par telechargement, quand il en fixe un.
+    val tileLimit = selectedProvider?.let { BulkDownloadPolicy.limitsOf(it) }?.maxTiles
+    var overTileLimit by remember { mutableStateOf(false) }
+    LaunchedEffect(radiusMeters, trackPoints, detail, tileLimit) {
         computing = true
-        tiles = withContext(Dispatchers.Default) { WatchTiles.tilesAlong(trackPoints, radiusMeters, detail) }
+        val (corridorTiles, exceedsLimit) = withContext(computeDispatcher) {
+            val corridorTiles = WatchTiles.tilesAlong(trackPoints, radiusMeters, detail)
+            corridorTiles to (tileLimit != null && WatchTileImages.sourceTileCount(corridorTiles, detail) > tileLimit)
+        }
+        tiles = corridorTiles
+        overTileLimit = exceedsLimit
         computing = false
     }
     val palette = settingsPalette
@@ -234,6 +249,10 @@ private fun WatchSendSetupDialog(
                     else stringResource(R.string.watch_send_size_value, tileCount,
                         TileMath.formatSize(tileCount * estimatedBytesPerTile(selectedProvider, detail))),
                 )
+                if (tileLimit != null && overTileLimit && !computing) {
+                    Text(tileLimitText(tileLimit), Modifier.testTag("watch_send_tile_limit"),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
                 if (sendFailed) {
                     Text(stringResource(R.string.watch_send_failed), color = MaterialTheme.colorScheme.error)
                 }
@@ -243,7 +262,7 @@ private fun WatchSendSetupDialog(
         // contour, l'action en aplat, tous deux de 44 dp.
         confirmButton = {
             Button(
-                enabled = selectedProvider != null && !computing && !tiles.isNullOrEmpty(),
+                enabled = selectedProvider != null && !computing && !tiles.isNullOrEmpty() && !(tileLimit != null && overTileLimit),
                 onClick = {
                     val provider = selectedProvider ?: return@Button
                     sendFailed = !onSend(provider, tiles.orEmpty(), detail)

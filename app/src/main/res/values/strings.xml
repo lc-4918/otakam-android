@@ -997,6 +997,7 @@
     <string name="profile_basemap">Cartes hors ligne</string>
     <string name="offline_quota_maximum">Maximum %1$s</string>
     <string name="offline_quota_maximum_total">Maximum %1$s (%2$s au total)</string>
+    <string name="offline_tile_limit">Maximum %1$s tuiles pour cette carte</string>
     <string name="profile_maps_unlimited">Sans limite</string>
     <string name="profile_premium_until">jusqu\'au %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

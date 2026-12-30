@@ -1,5 +1,6 @@
 package com.otakam.app.ui.offline
 
+import com.otakam.app.map.offline.BulkDownloadPolicy
 import com.otakam.app.basemap.OtakamBasemap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +53,8 @@ internal fun BoxScope.OfflineFlowUi(
             corridorPoints = offline.corridor?.second,
             corridorName = offline.corridor?.first?.name.orEmpty(),
             providerMinZoom = if (isOtakam) OtakamBasemap.ZOOM_LEVELS.first else currentProvider?.minZoom ?: 0,
-            providerMaxZoom = if (isOtakam) OtakamBasemap.ZOOM_LEVELS.last else currentProvider?.maxZoom ?: 19,
+            providerMaxZoom = if (isOtakam) OtakamBasemap.ZOOM_LEVELS.last else currentProvider?.let { BulkDownloadPolicy.maxDownloadZoom(it) } ?: 19,
+            tileLimit = currentProvider?.let { BulkDownloadPolicy.limitsOf(it) }?.maxTiles,
             dark = chrome.dark,
             styleJson = styleJson,
             poiAvailable = poiAvailable,

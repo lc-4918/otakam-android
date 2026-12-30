@@ -994,6 +994,7 @@
     <string name="profile_basemap">Mapes fora de línia</string>
     <string name="offline_quota_maximum">Màxim %1$s</string>
     <string name="offline_quota_maximum_total">Màxim %1$s (%2$s en total)</string>
+    <string name="offline_tile_limit">Màxim %1$s tessel·les per a aquest mapa</string>
     <string name="profile_maps_unlimited">Sense límit</string>
     <string name="profile_premium_until">fins al %1$s</string>
     <!-- Zones hors ligne du fond Otakam (TL-16). -->

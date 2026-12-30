@@ -4,6 +4,7 @@ import com.otakam.app.data.seed.Providers
 import com.otakam.app.map.CommunityBasemap
 import com.otakam.app.ui.offline.offlineDownloadAvailable
 import com.otakam.app.watch.WatchTileSource
+import com.otakam.app.watch.WatchTiles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -66,9 +67,27 @@ class BulkDownloadPolicyTest {
         assertTrue(WatchTileSource.supports(com.otakam.app.watch.vector.WatchOsmSource.provider("Otakam")))
     }
 
+    /** L'accord de Freemap : zoom 16 et 10 000 tuiles au plus, meme pour une carte ajoutee a la main avec un jeton. */
+    @Test fun `Freemap Outdoor can be downloaded within the limits of its service`() {
+        val freemap = seeded.first { it.id == "freemap_outdoor" }
+        assertTrue(offlineDownloadAvailable("freemap_outdoor", seeded))
+        assertTrue(WatchTileSource.supports(freemap))
+        assertEquals(listOf(WatchTiles.Detail.FINE), WatchTileSource.availableDetails(freemap))
+        listOf(freemap, freemap.copy(id = "custom", builtin = false, maxZoom = 20, urlTemplate = freemap.urlTemplate + "@2x?token=x")).forEach {
+            assertEquals(BulkDownloadPolicy.Limits(maxZoom = 16, maxTiles = 10_000), BulkDownloadPolicy.limitsOf(it))
+            assertEquals(16, BulkDownloadPolicy.maxDownloadZoom(it))
+        }
+    }
+
+    @Test fun `a service without limits keeps the zoom of the map`() {
+        val ortho = seeded.first { it.id == Providers.IGN_ORTHO_ID }
+        assertEquals(null, BulkDownloadPolicy.limitsOf(ortho))
+        assertEquals(ortho.maxZoom, BulkDownloadPolicy.maxDownloadZoom(ortho))
+    }
+
     @Test fun `the other shipped maps keep their offline download`() {
         val refused = seeded.filter { BulkDownloadPolicy.forbids(it) }.map { it.id }.toSet()
-        assertEquals(setOf("osm", "otakam", "pl", "sk", "freemap_outdoor", "no", "ch",
+        assertEquals(setOf("osm", "otakam", "pl", "no", "ch",
             "openfreemap", Providers.SENTINEL2_ID, CommunityBasemap.PROVIDER_ID), refused)
     }
 }

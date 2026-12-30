@@ -24,7 +24,14 @@ internal object Attributions {
 
     val OTAKAM = sources(OPENMAPTILES, OPENSTREETMAP, TERRAIN, CONTOURS)
     val OPENFREEMAP = sources(link("https://openfreemap.org", "OpenFreeMap"), OPENMAPTILES, OPENSTREETMAP)
-    val FREEMAP = sources(link("https://www.freemap.sk/", "© Freemap Slovakia") + ", " +
+
+    /** La mention demandee par Freemap Slovakia (courriel du 2026-12-24). Le lien "sources" nomme les donnees d'altitude regionales. */
+    val FREEMAP = sources(OPENSTREETMAP, link("https://www.freemap.sk/", "© Freemap Slovakia") + ", " +
+        link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0") +
+        " (" + link("https://outdoor.tiles.freemap.sk/licenses", "sources") + ")")
+
+    /** L'ancienne carte de Freemap, retiree : sa licence d'origine. */
+    val FREEMAP_LEGACY = sources(link("https://www.freemap.sk/", "© Freemap Slovakia") + ", " +
         link("https://creativecommons.org/licenses/by-sa/2.0/", "CC BY-SA 2.0"), OPENSTREETMAP)
     val WAYMARKED_TRAILS = sources(link("https://waymarkedtrails.org", "© Waymarked Trails") + ", " +
         link("https://creativecommons.org/licenses/by-sa/3.0/de/", "CC BY-SA 3.0 DE"), OPENSTREETMAP)

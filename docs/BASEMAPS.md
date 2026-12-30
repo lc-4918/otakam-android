@@ -76,7 +76,7 @@ dans les réglages, sans qu'il faille ressaisir leur URL.
 | Monde | Otakam traces, transparente | non |
 | Relief | DEM terrarium | oui (listé ; son ombrage, lui, est éteint) |
 | Pays | France (Plan IGN, photos aériennes IGN), Espagne (IGN MTN) | oui |
-| Pays | Slovaquie, Autriche, Norvège, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
+| Pays | Autriche, Norvège, Croatie, Suisse, Allemagne, Slovénie, Tchéquie, Pologne | non |
 
 L'AF3V, Waymarked Trails (VTT et Cycle) et la carte hongroise ont été retirées le 23/12/2026 (migration 113 vers 114),
 faute d'accord écrit. Une ancienne liste de cartes restaurée les remet (`Providers.retired`).
@@ -129,9 +129,11 @@ pas à encombrer la liste des fonds pour être visible dans celui-ci.
 - **Zone téléchargée** : délimiter une emprise sur la carte et choisir une plage de zoom produit un
   MBTiles écrit par l'application, qui devient un fond local comme un autre. Le téléchargement vaut pour
   tous les types, WMS compris, sauf pour les services qui le refusent (`BulkDownloadPolicy`) : OpenStreetMap,
-  Sentinel-2 d'EOX, la Pologne, Freemap, les cartes retirées (AF3V, Waymarked Trails, Hongrie), la Norvège, la Suisse et
+  Sentinel-2 d'EOX, la Pologne, les cartes retirées (AF3V, Waymarked Trails, Hongrie, ancienne carte Freemap), la Norvège, la Suisse et
   OpenFreeMap. Les raisons, source par source, sont dans
   [droits-des-donnees.md](roadmap/play-store/droits-des-donnees.md). L'envoi à la montre suit la même règle.
+  Freemap Outdoor se télécharge dans les limites que Freemap a données (`BulkDownloadPolicy.limitsOf`) : zoom 16 et
+  10 000 tuiles au plus par téléchargement.
 - Un fond local sert de fond ou de surcouche selon qu'il est opaque ou transparent, comme un fond distant.
 
 ## Légendes

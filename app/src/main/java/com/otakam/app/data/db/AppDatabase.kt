@@ -3,6 +3,7 @@ package com.otakam.app.data.db
 import com.otakam.app.basemap.OtakamBasemap
 import com.otakam.app.map.CommunityBasemap
 import com.otakam.app.data.seed.Composites
+import com.otakam.app.data.seed.Attributions
 import com.otakam.app.data.seed.Providers
 import android.content.Context
 import androidx.room.Database
@@ -1033,6 +1034,28 @@ internal object MigrationSql {
     /** 113 -> 114 : les auteurs masques de la carte Communaute (cf. HiddenAuthors) : aucun. */
     const val ADD_HIDDEN_AUTHORS = "ALTER TABLE settings ADD COLUMN hiddenAuthors TEXT NOT NULL DEFAULT ''"
 
+    /**
+     * 114 -> 115 : ce que Freemap Slovakia demande en donnant son accord (courriel du 2026-12-24). Freemap Outdoor porte
+     * la licence CC BY-SA 4.0 et s'arrete au zoom 18, sauf adresse changee a la main (un abonne y met son jeton). L'ancienne
+     * carte "sk" s'en va, et Freemap Outdoor prend sa place partout ou elle servait. Une mention ecrite a la main et une
+     * carte ajoutee a la main (builtin = 0) restent. Rejouee, elle ne change rien.
+     */
+    val FREEMAP_AGREEMENT: List<String> = run {
+        val legacyShipped = "EXISTS (SELECT 1 FROM providers WHERE id = 'sk' AND builtin = 1)"
+        val replaceable = "$legacyShipped AND EXISTS (SELECT 1 FROM providers WHERE id = 'freemap_outdoor')"
+        listOf(
+            "UPDATE providers SET attribution = '${Attributions.FREEMAP.replace("'", "''")}' WHERE id = 'freemap_outdoor' " +
+                "AND builtin = 1 AND attribution LIKE '<a href=%freemap.sk%/by-sa/2.0/%'",
+            "UPDATE providers SET maxZoom = ${Providers.FREEMAP_OUTDOOR_MAX_ZOOM} WHERE id = 'freemap_outdoor' AND builtin = 1 " +
+                "AND urlTemplate = '${Providers.FREEMAP_OUTDOOR_URL}' AND maxZoom > ${Providers.FREEMAP_OUTDOOR_MAX_ZOOM}",
+            "UPDATE providers SET enabled = 1, checkedOrder = (SELECT checkedOrder FROM providers WHERE id = 'sk') " +
+                "WHERE id = 'freemap_outdoor' AND enabled = 0 " +
+                "AND EXISTS (SELECT 1 FROM providers WHERE id = 'sk' AND builtin = 1 AND enabled = 1)",
+            "UPDATE settings SET defaultBasemapId = 'freemap_outdoor' WHERE defaultBasemapId = 'sk' AND $replaceable",
+            "UPDATE composites SET backgroundProviderId = 'freemap_outdoor' WHERE backgroundProviderId = 'sk' AND $replaceable",
+        ) + retireShippedMaps("sk")
+    }
+
     private fun retireShippedMaps(vararg ids: String): List<String> {
         val shipped = "id IN (${ids.joinToString { "'$it'" }}) AND builtin = 1"
         val retired = "SELECT id FROM providers WHERE $shipped"
@@ -1079,7 +1102,7 @@ internal object MigrationSql {
  * **A incrementer avec toute evolution de schema**, et jamais seule : une migration doit l'accompagner
  * (cf. `ALL_MIGRATIONS`).
  */
-internal const val DB_VERSION = 114
+internal const val DB_VERSION = 115
 
 @Database(
     entities = [FolderEntity::class, LayerEntity::class, ProviderEntity::class,
@@ -1866,7 +1889,14 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108, MIGRATION_108_109, MIGRATION_109_110, MIGRATION_110_111, MIGRATION_111_112, MIGRATION_112_113, MIGRATION_113_114)
+        /** L'accord de Freemap Slovakia : cf. [MigrationSql.FREEMAP_AGREEMENT]. */
+        internal val MIGRATION_114_115 = object : Migration(114, 115) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MigrationSql.FREEMAP_AGREEMENT.forEach { db.execSQL(it) }
+            }
+        }
+
+        internal val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40, MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44, MIGRATION_44_45, MIGRATION_45_46, MIGRATION_46_47, MIGRATION_47_48, MIGRATION_48_49, MIGRATION_49_50, MIGRATION_50_51, MIGRATION_51_52, MIGRATION_52_53, MIGRATION_53_54, MIGRATION_54_55, MIGRATION_55_56, MIGRATION_56_57, MIGRATION_57_58, MIGRATION_58_59, MIGRATION_59_60, MIGRATION_60_61, MIGRATION_61_62, MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73, MIGRATION_73_74, MIGRATION_74_75, MIGRATION_75_76, MIGRATION_76_77, MIGRATION_77_78, MIGRATION_78_79, MIGRATION_79_80, MIGRATION_80_81, MIGRATION_81_82, MIGRATION_82_83, MIGRATION_83_84, MIGRATION_84_85, MIGRATION_85_86, MIGRATION_86_87, MIGRATION_87_88, MIGRATION_88_89, MIGRATION_89_90, MIGRATION_90_91, MIGRATION_91_92, MIGRATION_92_93, MIGRATION_93_94, MIGRATION_94_95, MIGRATION_95_96, MIGRATION_96_97, MIGRATION_97_98, MIGRATION_98_99, MIGRATION_99_100, MIGRATION_100_101, MIGRATION_101_102, MIGRATION_102_103, MIGRATION_103_104, MIGRATION_104_105, MIGRATION_105_106, MIGRATION_106_107, MIGRATION_107_108, MIGRATION_108_109, MIGRATION_109_110, MIGRATION_110_111, MIGRATION_111_112, MIGRATION_112_113, MIGRATION_113_114, MIGRATION_114_115)
 
         /**
          * La plus ancienne version depuis laquelle on sait migrer.

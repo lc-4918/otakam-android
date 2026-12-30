@@ -16,6 +16,7 @@ import com.otakam.app.data.db.ProviderEntity
 import com.otakam.app.watch.WatchExportSession
 import com.otakam.app.watch.WatchLink
 import com.otakam.app.watch.WatchTiles
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -48,17 +49,21 @@ class WatchSendDialogTest {
 
     private fun show(
         providers: List<ProviderEntity>, session: WatchExportSession.State? = null, sendSucceeds: Boolean = true,
-        link: WatchLink = WatchLink.Connected("fenix 6X Pro"),
+        link: WatchLink = WatchLink.Connected("fenix 6X Pro"), trackPoints: List<Pair<Double, Double>> = track,
     ) {
         compose.setContent {
             WatchSendDialog(
-                trackName = "Tour de Chamrousse", trackPoints = track, providers = providers,
+                trackName = "Tour de Chamrousse", trackPoints = trackPoints, providers = providers,
                 initialProviderId = "osm", session = session, link = link, dark = false,
                 onSend = { provider, tiles, detail -> sentProvider = provider; sentTiles = tiles; sentDetail = detail; sendSucceeds },
-                onStop = { stopCount++ }, onDismiss = {},
+                onStop = { stopCount++ }, onDismiss = {}, computeDispatcher = Dispatchers.Unconfined,
             )
         }
         compose.waitForIdle()
+        // Avant la fin du compte des tuiles, rien ne peut partir.
+        if (session == null) compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("watch_send_estimate").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test fun `sending uses the displayed basemap and the corridor tiles`() {
@@ -102,6 +107,27 @@ class WatchSendDialogTest {
         assertEquals(WatchTiles.Detail.FINE, chooseDetail(WatchTiles.Detail.VERY_FINE, raster.dropLast(1)))
         assertEquals(WatchTiles.Detail.FINE, chooseDetail(WatchTiles.Detail.ULTRA_FINE, raster))
         assertEquals(WatchTiles.Detail.FINE, chooseDetail(WatchTiles.Detail.VERY_FINE, listOf(WatchTiles.Detail.FINE)))
+    }
+
+    private val freemap = ProviderEntity(id = "freemap_outdoor", name = "Freemap Outdoor", groupName = "Monde", type = "XYZ",
+        urlTemplate = "https://outdoor.tiles.freemap.sk/{z}/{x}/{y}", maxZoom = 18)
+
+    @Test fun `a track within the tile limit of the service can be sent`() {
+        show(listOf(freemap))
+        compose.onNodeWithTag("watch_send_tile_limit").assertDoesNotExist()
+        compose.onNodeWithTag("watch_send_confirm").assertIsEnabled()
+    }
+
+    /** Freemap accepte 10 000 tuiles par telechargement : une trace de 2 000 km, un point par kilometre, en demande davantage. */
+    @Test fun `a track over the tile limit of the service cannot be sent`() {
+        show(listOf(freemap), trackPoints = (0..2_000).map { kilometer -> 6.0 to 40.0 + kilometer / 111.195 })
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("watch_send_tile_limit").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("watch_send_confirm").assertIsNotEnabled()
+    }
+
+    @Test fun `source tiles shared by several watch tiles count once`() {
+        val tiles = listOf(0 to 0, 1 to 0, 0 to 1, 1 to 1, 2 to 0).map { (x, y) -> WatchTiles.WatchTile(x, y) }
+        assertEquals(2L, com.otakam.app.watch.WatchTileImages.sourceTileCount(tiles, WatchTiles.Detail.FINE))
     }
 
     @Test fun `another basemap can be chosen`() {

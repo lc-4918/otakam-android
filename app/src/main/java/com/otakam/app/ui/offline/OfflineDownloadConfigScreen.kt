@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.otakam.app.R
+import java.text.NumberFormat
 import java.time.LocalDate
 import com.otakam.app.ui.settings.TextWithInfo
 import androidx.compose.foundation.layout.width
@@ -151,6 +152,8 @@ fun OfflineDownloadConfigScreen(
     remainingBytes: (suspend () -> Long?)? = null,
     /** La commune d'un point (lon, lat), pour nommer une zone ; null quand elle ne se trouve pas. */
     townAt: (suspend (Double, Double) -> String?)? = null,
+    /** Le nombre de tuiles que le service de la carte accepte par telechargement ; null quand il n'en fixe pas. */
+    tileLimit: Long? = null,
 ) {
     val zoomBounds = providerMinZoom.toFloat()..providerMaxZoom.toFloat().coerceAtLeast(providerMinZoom.toFloat())
     // plage par défaut raisonnable : [min, min+6] bornée à la plage du provider (cf. SPEC section 3, "Détermination des niveaux").
@@ -251,6 +254,7 @@ fun OfflineDownloadConfigScreen(
     val estimateBytes: Long? = if (otakamEstimate != null) (otakamResult as? ZoneResult.Done)?.value?.bytes
         else tileCount?.let { TileMath.estimateSizeBytes(it) }
     val overQuota = quotaRead && estimateBytes != null && !OfflineQuota.fits(estimateBytes, remaining)
+    val overTileLimit = tileLimit != null && (tileCount ?: 0L) > tileLimit
     val sizeLabel = when {
         otakamEstimate == null -> tileCount?.let { TileMath.formatSize(TileMath.estimateSizeBytes(it)) } ?: "..."
         otakamTooLarge -> stringResource(R.string.offline_config_otakam_too_large)
@@ -385,13 +389,14 @@ fun OfflineDownloadConfigScreen(
                         SetRow(
                             stringResource(R.string.offline_config_label_size),
                             info = if (otakamEstimate != null) stringResource(R.string.offline_config_otakam_hint) else null,
-                            labelColor = if (overQuota) danger else p.label,
+                            labelColor = if (overQuota || overTileLimit) danger else p.label,
                         ) {
                             if (if (otakamEstimate != null) otakamWeighing else calcul) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp,
                                 color = p.accent)
-                            else ValueText(sizeLabel, color = if (overQuota) danger else p.accent)
+                            else ValueText(sizeLabel, color = if (overQuota || overTileLimit) danger else p.accent)
                         }
                         if (overQuota) QuotaMaximumHint(remaining ?: 0L)
+                        if (tileLimit != null && overTileLimit) LimitHint(tileLimitText(tileLimit), OfflineTileLimitHintTag)
                     }
                     Spacer(Modifier.height(12.dp))
                     // Cadree sur la trace ENTIERE, qui s'y dessine toute : seule la zone tampon suit la
@@ -405,7 +410,8 @@ fun OfflineDownloadConfigScreen(
                 val enabled = quotaRead && !overQuota && if (otakamEstimate != null) {
                     !otakamWeighing && !otakamTooLarge && ((otakamResult as? ZoneResult.Done)?.value?.tiles ?: 0L) > 0
                 } else {
-                    (tileCount ?: 0L) > 0
+                    // Une limite du service : le bouton attend le compte du nouveau reglage, pour ne pas la depasser.
+                    (tileCount ?: 0L) > 0 && !overTileLimit && !(tileLimit != null && calcul)
                 }
                 Button(
                     onClick = {
@@ -444,11 +450,23 @@ private fun QuotaMaximumHint(remainingBytes: Long) {
     val text = OfflineQuota.remainingToMention(remainingBytes)?.let {
         stringResource(R.string.offline_quota_maximum_total, TileMath.formatSizeRound(it), limitLabel)
     } ?: stringResource(R.string.offline_quota_maximum, limitLabel)
-    Text(
-        text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag(OfflineQuotaHintTag),
-    )
+    LimitHint(text, OfflineQuotaHintTag)
 }
+
+/** Sous la taille, en rouge : la limite que ce telechargement depasse. */
+@Composable
+private fun LimitHint(text: String, tag: String) = Text(
+    text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag(tag),
+)
+
+/** "Maximum 10 000 tuiles pour cette carte" : la limite que son service fixe (cf. BulkDownloadPolicy.limitsOf). */
+@Composable
+internal fun tileLimitText(maxTiles: Long): String =
+    stringResource(R.string.offline_tile_limit, NumberFormat.getIntegerInstance().format(maxTiles))
+
+/** L'etiquette de test de la limite de tuiles sous la taille. */
+internal const val OfflineTileLimitHintTag = "offline_tile_limit_hint"
 
 /** L'etiquette de test du texte "Maximum ..." sous la taille. */
 internal const val OfflineQuotaHintTag = "offline_quota_hint"
